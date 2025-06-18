@@ -5,6 +5,8 @@ macros:
     description: '{{ doc("growth_type")}}'
   - name: sales_qualified_source_cleaning
     description: '{{ doc("sales_qualified_source_cleaning") }}'
+  - name: sales_qualified_source_cleaning_for_target
+    description: '{{ doc("sales_qualified_source_cleaning_for_target") }}'
   - name: sales_segment_cleaning
     description: '{{ doc("sales_segment_cleaning") }}'
   - name: sfdc_account_fields

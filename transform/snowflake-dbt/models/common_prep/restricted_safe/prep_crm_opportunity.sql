@@ -339,23 +339,26 @@ final AS (
       END
     )                                                                                                 AS is_booked_net_arr,
     /*
-        Stop coalescing is_pipeline_created_eligible and is_net_arr_pipeline_created
+      Stop coalescing is_pipeline_created_eligible and is_net_arr_pipeline_created
       Definition changed for is_pipeline_created_eligible and if we coalesce both, the values will be inaccurate for
       snapshots before the definition changed in SFDC: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5331
-      Use is_net_arr_pipeline_created as the SSOT
-      */
+      Use is_net_arr_pipeline_created as the SSOT.
+
+      We are updating is_ner_arr_pipeline_created so that only snapshot fields are used for the calculation, instead of mixing snapshot and live fields.
+      https://gitlab.com/gitlab-data/analytics/-/issues/24022
+    */
     CASE
-      WHEN base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth')
-        AND base.is_edu_oss_live = 0
+      WHEN base.order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth')
+        AND base.is_edu_oss = 0
         AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
-        AND base.opportunity_category_live IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
+        AND base.opportunity_category IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
         AND base.stage_name NOT IN ('00-Pre Opportunity', '10-Duplicate', '9-Unqualified', '0-Pending Acceptance')
         AND (
           net_arr > 0
-          OR base.opportunity_category_live = 'Credit'
+          OR base.opportunity_category = 'Credit'
         )
-        AND base.sales_qualified_source_live != 'Web Direct Generated'
-        AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
+        AND base.sales_qualified_source != 'Web Direct Generated'
+        AND (base.is_jihu_account != TRUE OR base.is_jihu_account IS NULL)
         AND base.stage_1_discovery_date IS NOT NULL
         THEN 1
       ELSE 0
@@ -363,6 +366,8 @@ final AS (
     /*
     A snapshot version of is_net_arr_pipeline_created to support XDR Comp reporting
     https://gitlab.com/gitlab-data/analytics/-/issues/23163
+
+    -- to be deprecated with updating is_net_arr_pipeline_created with snapshot fields instead of using live fields
     */
     CASE
       WHEN base.order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth')

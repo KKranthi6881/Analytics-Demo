@@ -90,35 +90,47 @@ Join subscription information with count of pings
 Aggregate mart_charge information (used as the basis of truth), this gets rid of host deviation
 */
 
+), filtered_charges AS (
+
+  SELECT
+    dim_date.date_actual                         AS arr_month,
+    fct_charge.dim_subscription_id               AS dim_subscription_id,
+    dim_product_detail.product_delivery_type     AS product_delivery_type,
+    dim_product_detail.product_deployment_type   AS product_deployment_type,
+    fct_charge.quantity,
+    fct_charge.arr
+  FROM fct_charge
+  INNER JOIN dim_date
+    ON effective_start_month <= dim_date.date_actual
+    AND (effective_end_month >= dim_date.date_actual OR effective_end_month IS NULL)
+    AND dim_date.day_of_month = 1
+  INNER JOIN dim_charge
+    ON fct_charge.dim_charge_id = dim_charge.dim_charge_id
+  INNER JOIN dim_subscription
+    ON fct_charge.dim_subscription_id = dim_subscription.dim_subscription_id
+  INNER JOIN dim_product_detail
+    ON fct_charge.dim_product_detail_id = dim_product_detail.dim_product_detail_id
+  WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
+    AND subscription_status IN ('Active','Cancelled')
+    AND dim_product_detail.product_tier_name NOT IN ('Not Applicable', 'Storage')
+    -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/19656
+    AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
+            AND arr = 0)
+    AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month
+    QUALIFY dim_charge.effective_start_date = MAX(dim_charge.effective_start_date) 
+      OVER (PARTITION BY fct_charge.dim_subscription_id)
+
 ), mart_charge_cleaned AS (
 
   SELECT
-       dim_date.date_actual                         AS arr_month,
-       fct_charge.dim_subscription_id               AS dim_subscription_id,
-       dim_product_detail.product_delivery_type     AS product_delivery_type,
-       dim_product_detail.product_deployment_type   AS product_deployment_type,
-       SUM(quantity)                                AS licensed_user_count,
-       IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
-     FROM fct_charge
-     INNER JOIN dim_date
-        ON effective_start_month <= dim_date.date_actual
-        AND (effective_end_month >= dim_date.date_actual OR effective_end_month IS NULL)
-        AND dim_date.day_of_month = 1
-        AND effective_start_month != effective_end_month 
-     INNER JOIN dim_charge
-       ON fct_charge.dim_charge_id = dim_charge.dim_charge_id
-     INNER JOIN dim_subscription
-       ON fct_charge.dim_subscription_id = dim_subscription.dim_subscription_id
-     INNER JOIN dim_product_detail
-       ON fct_charge.dim_product_detail_id = dim_product_detail.dim_product_detail_id
-      WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
-        AND subscription_status IN ('Active','Cancelled')
-        AND dim_product_detail.product_tier_name NOT IN ('Not Applicable', 'Storage')
-        -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/19656
-        AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
-                AND arr = 0)
-        AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month
-      {{ dbt_utils.group_by(n=4)}}
+    arr_month,
+    dim_subscription_id,
+    product_delivery_type,
+    product_deployment_type,
+    SUM(quantity)                                AS licensed_user_count,
+    IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
+  FROM filtered_charges
+    {{ dbt_utils.group_by(n=4)}}
 
 /*
 Join mart_charge information bringing in mart_charge subscriptions which DO NOT appear in ping fact data

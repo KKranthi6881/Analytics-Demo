@@ -179,8 +179,7 @@ historical_opportunities AS (
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
-  INNER JOIN current_date_values
-    ON 1 = 1
+  CROSS JOIN current_date_values
   LEFT JOIN mart_crm_opportunity
     ON mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN mgp_opportunities

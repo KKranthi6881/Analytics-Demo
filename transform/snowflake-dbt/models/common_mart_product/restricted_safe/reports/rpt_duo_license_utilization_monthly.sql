@@ -177,23 +177,17 @@ final AS (
                 combined_duo_info.dim_crm_account_id
             ORDER BY
                 MAX(duo_seat_assignments.duo_billable_user_count) DESC NULLS LAST,
-                -- Tiebreaker: Pro > Enterprise > Amazon Q > Core
-                CASE 
-                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Pro' THEN 1
-                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Enterprise' THEN 2
-                    WHEN combined_duo_info.add_on_name = 'GitLab Duo with Amazon Q' THEN 3
-                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' THEN 4
-                    ELSE 5
-                END
+                -- Tiebreaker: Use ARR
+                MAX(combined_duo_info.duo_arr) DESC NULLS LAST
         )                                                                                                        AS addon_priority_rank,
         combined_duo_info.is_duo_subscription_paid,
         MAX(combined_duo_info.major_minor_version_id)                                                            AS major_minor_version_id,
-        (MAX(combined_duo_info.duo_seats))                                                                       AS paid_duo_seats,
-        (MAX(duo_seat_assignments.duo_billable_user_count))                                                      AS count_seats_assigned,
-        (COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id))              AS duo_active_users,
-        (duo_active_users / NULLIF(paid_duo_seats, 0))                                                           AS pct_usage_seat_utilization,
+        MAX(combined_duo_info.duo_seats)                                                                         AS paid_duo_seats,
+        MAX(duo_seat_assignments.duo_billable_user_count)                                                        AS count_seats_assigned,
+        COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id)                AS duo_active_users,
+        DIV0(duo_active_users / paid_duo_seats)                                                                  AS pct_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                       AS standard_pct_usage_seat_utilization,
-        (count_seats_assigned / NULLIF(paid_duo_seats, 0))                                                       AS pct_assignment_seat_utilization,
+        DIV0(count_seats_assigned / paid_duo_seats)                                                              AS pct_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                             AS standard_pct_assignment_seat_utilization,
         COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                               AS is_oss_or_edu_rate_plan,
         combined_duo_info.account_owner,

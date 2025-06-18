@@ -5,7 +5,8 @@
 
 ticket_tags AS (
     SELECT 
-        ticket_id,
+        ticket_id AS dim_support_ticket_id,
+        -- Create a list of the tags associated with a given ticket
         COALESCE(
             LISTAGG(lower(tag_name), ', ') WITHIN GROUP (ORDER BY tag_name), 
             ''
@@ -17,20 +18,20 @@ ticket_tags AS (
 ticket_enriched AS (
     SELECT 
       -- Primary identifiers
-      ticket_source.ticket_id,
+      ticket_source.ticket_id           AS dim_support_ticket_id,
       ticket_source.external_id,
       
       -- Foreign keys
       ticket_source.assignee_id,
       ticket_source.brand_id,
       ticket_source.forum_topic_id,
-      ticket_source.organization_id,
+      ticket_source.organization_id     AS dim_support_organization_id,
       ticket_source.requester_id,
       ticket_source.submitter_id,
       ticket_source.group_id,
       ticket_source.custom_status_id,
       ticket_source.problem_id,
-      ticket_source.ticket_form_id,
+      ticket_source.ticket_form_id      AS dim_support_ticket_form_id,
       
       -- Ticket attributes
       ticket_source.ticket_type,
@@ -98,7 +99,7 @@ ticket_enriched AS (
 
     FROM ticket_source
     LEFT JOIN ticket_tags
-      ON ticket_source.ticket_id = ticket_tags.ticket_id
+      ON ticket_source.ticket_id = ticket_tags.dim_support_ticket_id
 )
 
 SELECT * 

@@ -6,10 +6,10 @@ final AS (
 
     SELECT
         --IDs
-      user_id,
+      dim_support_user_id,
       custom_role_id,
-      default_group_id,
-      organization_id
+      dim_support_group_id,
+      dim_support_organization_id
     FROM source
 
 )

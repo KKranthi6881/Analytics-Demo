@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'fct_ticket_field_change_id',
+    unique_key = 'fct_support_ticket_field_change_id',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -16,11 +16,11 @@ WITH source AS (
 final AS (
 
     SELECT 
-      fct_ticket_field_change_id,
+      fct_support_ticket_field_change_id,
 
       --Surrogate keys  
-      ticket_id,
-      user_id,
+      dim_support_ticket_id,
+      dim_support_user_id,
       
       -- Field change details
       field_name,
@@ -30,7 +30,6 @@ final AS (
       -- Date/time information
       updated_at,
       previous_field_updated_at
-      
     FROM source
     
 )

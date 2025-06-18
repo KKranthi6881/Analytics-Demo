@@ -6,20 +6,20 @@ final AS (
 
   SELECT 
     -- Primary identifiers
-    ticket_id,
+    dim_support_ticket_id,
     external_id,
 
     -- Foreign keys
     assignee_id,
     brand_id,
     forum_topic_id,
-    organization_id,
+    dim_support_organization_id,
     requester_id,
     submitter_id,
     group_id,
     custom_status_id,
     problem_id,
-    ticket_form_id,
+    dim_support_ticket_form_id,
 
     -- Ticket attributes
     ticket_type,

@@ -5,12 +5,12 @@ WITH organization_source AS (
 
 final AS (
     SELECT
-        organization_id,
-        group_id,
+        organization_id             AS dim_support_organization_id,
+        group_id                    AS dim_support_group_id,
         external_id,
         salesforce_account_id,
 
-        -- Organisation attributes
+        -- Organization attributes
         organization_url,
         organization_name,
         organization_details,

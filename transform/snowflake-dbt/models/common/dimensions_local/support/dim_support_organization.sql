@@ -1,17 +1,17 @@
 WITH organization_source AS (
     SELECT *
-    FROM {{ ref('prep_support_organisation') }}
+    FROM {{ ref('prep_support_organization') }}
 ),
 
 final AS (
 
     SELECT 
-      organisation_id,
-      group_id,
+      dim_support_organization_id,
+      dim_support_group_id,
       external_id,
       salesforce_account_id,
 
-      -- Organisation attributes
+      -- Organization attributes
       organization_url,
       organization_name,
       organization_details,

@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'fct_ticket_field_change_id',
+    unique_key = 'fct_support_ticket_field_change_id',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -13,11 +13,11 @@ WITH source AS (
 
 ),
 
-field_history_with_previous AS (
+field_history_with_previous_value AS (
     SELECT 
         -- Primary identifiers
-        ticket_id,
-        user_id,
+        ticket_id                 AS dim_support_ticket_id,
+        user_id                   AS dim_support_user_id,
         updated_at,
         
         -- Field information
@@ -42,24 +42,12 @@ final AS (
   
     SELECT 
         {{ dbt_utils.generate_surrogate_key([
-          'ticket_id', 'field_name', 'updated_at'
-        ]) }} AS fct_ticket_field_change_id,
-        
-        -- Foreign keys for dimensional modeling
-        ticket_id,
-        user_id,
-        
-        -- Field change details
-        field_name,
-        field_value,
-        previous_field_value,
-        
-        -- Date/time information
-        updated_at,
-        previous_field_updated_at
-
-        
-    FROM field_history_with_previous
+          'dim_support_ticket_id', 
+          'field_name', 
+          'updated_at'
+        ]) }}                                 AS fct_support_ticket_field_change_id,
+        field_history_with_previous_value.*
+    FROM field_history_with_previous_value
 )
 
 SELECT * 

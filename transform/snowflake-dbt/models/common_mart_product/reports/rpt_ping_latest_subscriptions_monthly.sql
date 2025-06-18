@@ -98,7 +98,9 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
     dim_product_detail.product_delivery_type     AS product_delivery_type,
     dim_product_detail.product_deployment_type   AS product_deployment_type,
     fct_charge.quantity,
-    fct_charge.arr
+    fct_charge.arr,
+    dim_charge.effective_start_date              AS effective_start_date,
+    fct_charge.dim_charge_id                     AS dim_charge_id
   FROM fct_charge
   INNER JOIN dim_date
     ON effective_start_month <= dim_date.date_actual
@@ -117,8 +119,37 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
     AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
             AND arr = 0)
     AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month
-    QUALIFY dim_charge.effective_start_date = MAX(dim_charge.effective_start_date) 
-      OVER (PARTITION BY fct_charge.dim_subscription_id)
+
+
+-- New CTE to get the latest effective date per subscription per month
+), latest_charges_per_month AS (
+  
+  SELECT 
+    arr_month,
+    dim_subscription_id,
+    product_delivery_type,
+    product_deployment_type,
+    MAX(effective_start_date) AS latest_effective_start_date
+  FROM filtered_charges
+  GROUP BY 1, 2, 3, 4
+
+-- Filter to only the latest charges and then aggregate
+), filtered_charges_latest AS (
+
+  SELECT
+    fc.arr_month,
+    fc.dim_subscription_id,
+    fc.product_delivery_type,
+    fc.product_deployment_type,
+    fc.quantity,
+    fc.arr
+  FROM filtered_charges fc
+  INNER JOIN latest_charges_per_month lcpm
+    ON fc.arr_month = lcpm.arr_month
+    AND fc.dim_subscription_id = lcpm.dim_subscription_id 
+    AND fc.product_delivery_type = lcpm.product_delivery_type
+    AND fc.product_deployment_type = lcpm.product_deployment_type
+    AND fc.effective_start_date = lcpm.latest_effective_start_date
 
 ), mart_charge_cleaned AS (
 
@@ -129,7 +160,7 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
     product_deployment_type,
     SUM(quantity)                                AS licensed_user_count,
     IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
-  FROM filtered_charges
+  FROM filtered_charges_latest  
     {{ dbt_utils.group_by(n=4)}}
 
 /*

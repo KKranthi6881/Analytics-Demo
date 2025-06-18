@@ -124,19 +124,10 @@ historical_opportunities AS (
     mart_crm_opportunity.days_since_last_activity,
     --Use snapshot values for key fields
     mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
-    CASE
-      WHEN mart_crm_opportunity_daily_snapshot.sales_qualified_source_name = 'SDR Generated'
-        THEN 'SDR Generated'
-      ELSE 'Non-SDR Generated'
-    END                                                                                                                                   AS sdr_sqs_or_not,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
-    CASE
-      WHEN mart_crm_opportunity_daily_snapshot.order_type = '2. New - Connected'
-        THEN '3. Growth'
-      ELSE mart_crm_opportunity_daily_snapshot.order_type
-    END                                                                                                                                   AS order_type_grouped,
+    mart_crm_opportunity_daily_snapshot.order_type_grouped,
     mart_crm_opportunity.report_geo,
     mart_crm_opportunity.report_region,
     mart_crm_opportunity.report_area,
@@ -160,7 +151,6 @@ historical_opportunities AS (
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity_daily_snapshot.stage_name                                                                                       AS stage_name_snapshot,
     mart_crm_opportunity.stage_name,
-    mart_crm_opportunity.stage_name                                                                                                      AS stage_name_live,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.product_details,
     mart_crm_opportunity.products_purchased,
@@ -195,9 +185,11 @@ historical_opportunities AS (
     ON mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN mgp_opportunities
     ON mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id = mgp_opportunities.dim_crm_opportunity_id
+  LEFT JOIN quarters_to_use_live
+    ON mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name = quarters_to_use_live.fiscal_quarter_name_fy
   WHERE snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
     --Exclude quarters that should use live data
-    AND snapshot_dates.fiscal_quarter_name_fy NOT IN (SELECT fiscal_quarter_name_fy FROM quarters_to_use_live)
+    AND quarters_to_use_live.fiscal_quarter_name_fy IS NULL 
 
 ),
 
@@ -234,19 +226,10 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.days_in_sao,
     mart_crm_opportunity.days_since_last_activity,
     mart_crm_opportunity.sales_qualified_source_name,
-    CASE
-      WHEN mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated'
-        THEN 'SDR Generated'
-      ELSE 'Non-SDR Generated'
-    END                                                                                                                                   AS sdr_sqs_or_not,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
-    CASE
-      WHEN mart_crm_opportunity.order_type = '2. New - Connected'
-        THEN '3. Growth'
-      ELSE mart_crm_opportunity.order_type
-    END                                                                                                                                   AS order_type_grouped,
+    mart_crm_opportunity.order_type_grouped,
     mart_crm_opportunity.report_geo,
     mart_crm_opportunity.report_region,
     mart_crm_opportunity.report_area,
@@ -270,7 +253,6 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.stage_name                                                                                                      AS stage_name_snapshot,
     mart_crm_opportunity.stage_name,
-    mart_crm_opportunity.stage_name                                                                                                      AS stage_name_live,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.product_details,
     mart_crm_opportunity.products_purchased,
@@ -300,7 +282,8 @@ current_quarter_opportunities AS (
   CROSS JOIN current_date_values
   LEFT JOIN mgp_opportunities
     ON mart_crm_opportunity.dim_crm_opportunity_id = mgp_opportunities.dim_crm_opportunity_id
-  WHERE mart_crm_opportunity.pipeline_created_fiscal_quarter_name IN (SELECT fiscal_quarter_name_fy FROM quarters_to_use_live)
+  INNER JOIN quarters_to_use_live 
+    ON mart_crm_opportunity.pipeline_created_fiscal_quarter_name = quarters_to_use_live.fiscal_quarter_name_fy
 
 ),
 
@@ -355,11 +338,21 @@ SELECT
   combined_opportunities.days_in_sao,
   combined_opportunities.days_since_last_activity,
   combined_opportunities.sales_qualified_source_name,
+  CASE
+      WHEN combined_opportunities.sales_qualified_source_name = 'SDR Generated'
+        THEN 'SDR Generated'
+      ELSE 'Non-SDR Generated'
+  END                                                                                                                                     AS sdr_sqs_or_not,
   combined_opportunities.sdr_sqs_or_not,
   combined_opportunities.report_segment,
   combined_opportunities.order_type,
   combined_opportunities.order_type_live,
   combined_opportunities.order_type_grouped,
+  CASE
+      WHEN combined_opportunities.order_type = '2. New - Connected'
+        THEN '3. Growth'
+      ELSE combined_opportunities.order_type
+  END                                                                                                                                     AS order_type_target_match,
   combined_opportunities.report_geo,
   combined_opportunities.report_region,
   combined_opportunities.report_area,

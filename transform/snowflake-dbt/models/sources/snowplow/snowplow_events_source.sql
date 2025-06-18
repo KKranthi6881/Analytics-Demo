@@ -455,7 +455,7 @@ derived_fields AS (
       se_label::VARCHAR                                                                                      AS event_label,
       se_property::VARCHAR                                                                                   AS event_property,
       se_value::DECIMAL                                                                                      AS event_value,
-      unstruct_event::VARIANT,
+      unstruct_event::VARIANT                                                                                AS unstructured_event,
       user_fingerprint::INT                                                                                  AS user_fingerprint,
       useragent::VARCHAR                                                                                     AS useragent,
       v_collector                                                                                            AS collector_version,

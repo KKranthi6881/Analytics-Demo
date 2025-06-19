@@ -1,28 +1,6 @@
 version: 2
   
 models:
-  - name: gitlab_dotcom_user_custom_attributes
-    columns:
-      - name: user_id
-        description: '{{ doc("dim_user_id") }}'
-        data_tests:  
-          - not_null
-      - name: created_at
-        description: '{{ doc("created_at") }}'
-        data_tests:
-          - not_null
-      - name: updated_at
-        description: '{{ doc("updated_at") }}'
-        data_tests:
-          - not_null
-      - name: user_custom_key
-        description: The key or name of the custom attribute defined for the user.
-        data_tests:
-          - not_null
-      - name: user_custom_value
-        description: The value associated with the custom attribute for the user.
-        data_tests:
-          - not_null
 
   - name: gitlab_dotcom_environments_xf
     description: '{{ doc("gitlab_dotcom_environments_xf") }}'

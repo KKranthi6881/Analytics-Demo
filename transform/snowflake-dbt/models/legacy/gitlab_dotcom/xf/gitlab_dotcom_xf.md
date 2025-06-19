@@ -1,9 +1,3 @@
-{% docs gitlab_dotcom_user_custom_attributes %}
-
-This table contains all [Custom Attributes](https://docs.gitlab.com/ee/api/custom_attributes.html) associated with a User Namespace.
-
-{% enddocs %}
-
 {% docs gitlab_dotcom_environments_xf %}
 
 This model anonymizes three fields: `environment_name`, `slug`, `external_url` based on the visibility of the projects the environments are associated to 

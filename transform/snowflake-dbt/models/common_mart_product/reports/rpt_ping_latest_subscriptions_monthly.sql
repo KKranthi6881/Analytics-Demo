@@ -121,7 +121,6 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
         AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
                 AND arr = 0)
         AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month
-      {{ dbt_utils.group_by(n=4)}}
 
 ), mart_charge_cleaned AS (
 
@@ -134,6 +133,8 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
        IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
      FROM ranked_charges
      WHERE rn = 1
+    {{ dbt_utils.group_by(n=4)}}
+
 
 /*
 Join mart_charge information bringing in mart_charge subscriptions which DO NOT appear in ping fact data

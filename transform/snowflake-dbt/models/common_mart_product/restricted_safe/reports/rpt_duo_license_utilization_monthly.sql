@@ -170,10 +170,9 @@ final AS (
         combined_duo_info.add_on_name,
         combined_duo_info.clean_paired_tier                                                                      AS paired_tier,
         combined_duo_info.is_product_entity_associated_w_subscription,
-        -- Add ranking to identify primary add-on for each subscription + account combination
         ROW_NUMBER() OVER (
-            PARTITION BY 
-                combined_duo_info.reporting_month, 
+            PARTITION BY
+                combined_duo_info.reporting_month,
                 combined_duo_info.dim_subscription_id,
                 combined_duo_info.dim_crm_account_id
             ORDER BY

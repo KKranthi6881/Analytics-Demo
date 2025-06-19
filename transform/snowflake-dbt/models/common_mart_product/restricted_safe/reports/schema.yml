@@ -821,7 +821,14 @@ models:
       - name: product_deployment
         description: Using the deployment listed in product_rate_plan_name from mart_arr and renaming 'SaaS' to 'Gitlab.com' for clarity. 
       - name: add_on_name
-        description: Duo Pro or Duo Enterprise.
+        description: Name of the add-on.
+      - name: addon_priority_rank
+        description: >
+          Ranks Duo add-on subscriptions within each reporting month and account combination 
+          to identify the primary subscription when multiple add-ons exist. Uses a priority 
+          system based on billable user count and ARR to ensure consistent selection of the 
+          most significant add-on.
+          A rank of 1 indicates the primary/most important Duo add-on for that month-subscription-account combination.
       - name: paired_tier
         description: Tier or tiers associated with the Duo Add On purchase with reported revenue in the same month that Duo revenue is reported within mart_arr.
       - name: is_duo_subscription
@@ -898,7 +905,14 @@ models:
       - name: product_deployment
         description: Using the deployment listed in product_rate_plan_name from mart_arr and renaming 'SaaS' to 'Gitlab.com' for clarity. 
       - name: add_on_name
-        description: Duo Pro or Duo Enterprise.
+        description: Name of the add-on.
+      - name: addon_priority_rank
+        description: >
+          Ranks Duo add-on subscriptions within each reporting week and account combination 
+          to identify the primary subscription when multiple add-ons exist. Uses a priority 
+          system based on billable user count and ARR to ensure consistent selection of the 
+          most significant add-on.
+          A rank of 1 indicates the primary/most important Duo add-on for that week-subscription-account combination.
       - name: paired_tier
         description: Tier or tiers associated with the Duo Add On purchase with reported revenue in the same week that Duo revenue is reported within mart_arr.
       - name: is_product_entity_associated_w_subscription

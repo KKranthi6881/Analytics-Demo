@@ -126,10 +126,10 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
 ), mart_charge_cleaned AS (
 
   SELECT
-       dim_date.date_actual                         AS arr_month,
-       fct_charge.dim_subscription_id               AS dim_subscription_id,
-       dim_product_detail.product_delivery_type     AS product_delivery_type,
-       dim_product_detail.product_deployment_type   AS product_deployment_type,
+       arr_month,
+       dim_subscription_id,
+       product_delivery_type,
+       product_deployment_type,
        SUM(quantity)                                AS licensed_user_count,
        IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
      FROM ranked_charges

@@ -487,6 +487,10 @@ models:
         +materialized: table
         +schema: version_db
 
+      vulnmapper:
+        +materialized: table
+        +schema: vulnmapper
+        
       workday:
         +schema: workday
         +materialized: table

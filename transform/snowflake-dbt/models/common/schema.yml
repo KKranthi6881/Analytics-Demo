@@ -7961,7 +7961,6 @@ models:
         description: '{{ doc("page_type") }}' 
       - name: page_sub_type
         description: '{{ doc("page_sub_type") }}' 
-      - name: referrer_medium
       - name: url_namespace_id
         description: '{{ doc("behavior_url_namespace_id") }}' 
       - name: url_project_id
@@ -10107,19 +10106,21 @@ models:
         data_tests:
           - not_null
       - name: employment_status
-        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave)
+        meta:
+          masking_policy: analyst_people_sensitive
         data_tests:
           - not_null
       - name: termination_reason
-        description: Categorical variable that indicates the reason why a team member has been terminated
+        description: Masked. The reason why a team member has been terminated
         meta:
           masking_policy: analyst_people_sensitive
       - name: termination_type
-        description: Categorical variable that indicates whether the termination was voluntary or involuntary.
+        description: Masked. Category that indicates whether the termination was voluntary or involuntary.
         meta:
           masking_policy: analyst_people_sensitive
       - name: exit_impact
-        description: Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
+        description: Masked. Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
         meta:
           masking_policy: analyst_people_sensitive
       - name: status_effective_date
@@ -10172,7 +10173,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -10219,7 +10222,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -10227,19 +10232,21 @@ models:
       - name: is_position_active
         description: Whether the team member's job position is active.
       - name: employment_status
-        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        meta:
+          masking_policy: analyst_people_sensitive        
         data_tests:
           - not_null
       - name: termination_reason
-        description: Categorical variable that indicates the reason why a team member has been terminated
+        description: Masked. The reason why a team member has been terminated
         meta:
-          masking_policy: analyst_people_sensitive
+          masking_policy: analyst_people_sensitive      
       - name: termination_type
-        description: Categorical variable that indicates whether the termination was voluntary or involuntary.
+        description: Masked. Category that indicates whether the termination was voluntary or involuntary.
         meta:
           masking_policy: analyst_people_sensitive
       - name: exit_impact
-        description: Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
+        description: Masked. Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
         meta:
           masking_policy: analyst_people_sensitive
       - name: is_current
@@ -10915,7 +10922,7 @@ models:
       - name: job_role
         description: The team member's job role
       - name: job_grade
-        description: The team member's job grade
+        description: Masked. The team member's job grade
         meta:
           masking_policy: analyst_people_sensitive
       - name: job_specialty_single
@@ -11183,3 +11190,54 @@ models:
       - name: employee_type
         description: employee type assigned to the team member
 
+
+
+  - name: fct_support_ticket_field_history
+    description: This fact table records changes to ticket fields.
+    columns:
+      - name: fct_support_ticket_field_change_id
+        description: A unique ID for each time a ticket field changes.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_support_ticket
+    description: Fact table for support tickets as well as surrogate keys linked to a given ticket.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket.
+        data_tests:
+          - not_null
+          - unique
+      - name: fct_support_ticket_sk
+        description: A unique ID for each row in the support ticket fact table.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_ticket
+    description: Dimensional model showing relevant fields for support tickets.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_user
+    description: Dimensional model showing support users.
+    columns:
+      - name: dim_support_user_id
+        description: A unique ID for each support user.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_organization
+    description: This model prepares data for the dimension model for organizations in Zendesk.
+    columns:
+      - name: dim_support_organization_id
+        description: A unique ID for each organizations in Zendesk.
+        data_tests:
+          - not_null
+          - unique

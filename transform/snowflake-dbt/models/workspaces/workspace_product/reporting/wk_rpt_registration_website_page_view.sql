@@ -47,7 +47,6 @@ website_page_views AS (
     dim.page_group,
     dim.page_type,
     dim.page_sub_type,
-    dim.referrer_medium,
     dim.url_namespace_id,
     dim.url_project_id,
     dim.url_path_category,
@@ -85,5 +84,5 @@ website_page_views AS (
     created_by="@eneuberger",
     updated_by="@mdrussell",
     created_date="2023-07-12",
-    updated_date="2023-07-17"
+    updated_date="2025-06-05"
 ) }}

@@ -29,8 +29,12 @@ class ZuoraQueriesAPI:
         :param config_dict:
         :type config_dict:
         """
-        zuora_api_client_id = env["ZUORA_DEV_API_CLIENT_ID"]
-        zuora_api_client_secret = env["ZUORA_DEV_API_CLIENT_SECRET"]
+        if env["instance"] == "10000796":
+            zuora_api_client_id = env["ZUORA_DEV_API_CLIENT_ID"]
+            zuora_api_client_secret = env["ZUORA_DEV_API_CLIENT_SECRET"]
+        elif env["instance"] == "10000719":
+            zuora_api_client_id = env["ZUORA_STG_API_CLIENT_ID"]
+            zuora_api_client_secret = env["ZUORA_STG_API_CLIENT_SECRET"]
         self.base_url = "https://rest.test.zuora.com"
 
         self.snowflake_engine = snowflake_engine_factory(config_dict, "LOADER")

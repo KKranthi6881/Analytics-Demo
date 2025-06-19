@@ -87,7 +87,6 @@ opportunity_snapshot_base AS (
     ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
   WHERE snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
     AND mart_crm_opportunity_daily_snapshot.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_opportunity_id ORDER BY snapshot_date ASC) = 1
 
 ),
 
@@ -170,11 +169,7 @@ sales_dev_opps AS (
     mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
     mart_crm_opportunity.report_role_level_1,
     mart_crm_opportunity.report_role_level_2,
-    SPLIT_PART(mart_crm_opportunity.report_role_level_2, '_', 2)                                                                         AS report_role_level_2_clean,
     mart_crm_opportunity.report_role_level_3,
-    COALESCE(SPLIT_PART(mart_crm_opportunity.report_role_level_3, '_', 3), SPLIT_PART(mart_crm_opportunity.report_role_level_2, '_', 2)) AS report_role_level_3_clean,
-    mart_crm_opportunity.report_role_level_4,
-    mart_crm_opportunity.report_role_level_5,
     mart_crm_opportunity.pipe_council_grouping,
     mart_crm_opportunity.parent_crm_account_territory,
     mart_crm_opportunity.parent_crm_account_sales_segment,
@@ -188,9 +183,9 @@ sales_dev_opps AS (
     close_date.day_of_fiscal_year_normalised                                                                                             AS close_day_of_fiscal_year,
     close_date.fiscal_quarter_name_fy                                                                                                    AS close_fiscal_quarter_name,
     close_date.fiscal_quarters_ago                                                                                                       AS close_fiscal_quarters_ago,
-    stage_1_date.current_date_actual - 1                                                                                                AS current_date_actual,
-    stage_1_date.current_day_of_fiscal_quarter_normalised - 1                                                                           AS current_day_of_fiscal_quarter,
-    stage_1_date.current_day_of_fiscal_year - 1                                                                                         AS current_day_of_fiscal_year,
+    stage_1_date.current_date_actual - 1                                                                                                 AS current_date_actual,
+    stage_1_date.current_day_of_fiscal_quarter_normalised - 1                                                                            AS current_day_of_fiscal_quarter,
+    stage_1_date.current_day_of_fiscal_year - 1                                                                                          AS current_day_of_fiscal_year,
     IFNULL(opportunity_snapshot_base.new_logo_count, mart_crm_opportunity.new_logo_count)                                                AS new_logo_count,
     IFNULL(opportunity_snapshot_base.opportunity_category, mart_crm_opportunity.opportunity_category)                                    AS opportunity_category,
     mart_crm_opportunity.stage_name,
@@ -374,18 +369,18 @@ contacts_on_opps AS (
 activity_base AS (
 
   SELECT
-    mart_crm_event.event_id         AS activity_id,
+    mart_crm_event.event_id                    AS activity_id,
     mart_crm_event.dim_crm_user_id,
     mart_crm_event.dim_crm_opportunity_id,
     mart_crm_event.dim_crm_account_id,
     mart_crm_event.sfdc_record_id,
     mart_crm_event.dim_crm_person_id,
-    dim_crm_user.dim_crm_user_id    AS booked_by_user_id,
-    mart_crm_event.event_date       AS activity_date,
-    dim_date.day_of_fiscal_quarter  AS activity_day_of_fiscal_quarter,
-    dim_date.fiscal_quarter_name_fy AS activity_fiscal_quarter_name,
-    'Event'                         AS activity_type,
-    mart_crm_event.event_type       AS activity_subtype
+    dim_crm_user.dim_crm_user_id               AS booked_by_user_id,
+    mart_crm_event.event_date                  AS activity_date,
+    dim_date.day_of_fiscal_quarter_normalised  AS activity_day_of_fiscal_quarter,
+    dim_date.fiscal_quarter_name_fy            AS activity_fiscal_quarter_name,
+    'Event'                                    AS activity_type,
+    mart_crm_event.event_type                  AS activity_subtype
   FROM mart_crm_event
   LEFT JOIN dim_crm_user
     ON booked_by_employee_number = dim_crm_user.employee_number
@@ -397,18 +392,18 @@ activity_base AS (
   WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
   UNION
   SELECT
-    mart_crm_task.task_id                   AS activity_id,
+    mart_crm_task.task_id                      AS activity_id,
     mart_crm_task.dim_crm_user_id,
     mart_crm_task.dim_crm_opportunity_id,
     mart_crm_task.dim_crm_account_id,
     mart_crm_task.sfdc_record_id,
     mart_crm_task.dim_crm_person_id,
-    NULL                                    AS booked_by_user_id,
-    DATE(mart_crm_task.task_completed_date) AS activity_date,
-    dim_date.day_of_fiscal_quarter          AS activity_day_of_fiscal_quarter,
-    dim_date.fiscal_quarter_name_fy         AS activity_fiscal_quarter_name,
-    mart_crm_task.task_type                 AS activity_type,
-    mart_crm_task.task_subtype              AS activity_subtype
+    NULL                                       AS booked_by_user_id,
+    DATE(mart_crm_task.task_completed_date)    AS activity_date,
+    dim_date.day_of_fiscal_quarter_normalised  AS activity_day_of_fiscal_quarter,
+    dim_date.fiscal_quarter_name_fy            AS activity_fiscal_quarter_name,
+    mart_crm_task.task_type                    AS activity_type,
+    mart_crm_task.task_subtype                 AS activity_subtype
   FROM mart_crm_task
   INNER JOIN sales_dev_opps
     ON mart_crm_task.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
@@ -503,15 +498,15 @@ final AS (
     COALESCE(opp_to_lead.dim_crm_account_id, mart_crm_person.dim_crm_account_id)                           AS dim_crm_account_id,
     mart_crm_account.bdr_prospecting_status,
     mart_crm_person.mql_date_latest,
-    dim_mql_date.day_of_fiscal_quarter                                                                     AS mql_day_of_fiscal_quarter,
-    dim_mql_date.fiscal_quarter_name_fy                                                                    AS mql_fiscal_quarter_name,
+    mql_date_first.day_of_fiscal_quarter_normalised                                                        AS mql_day_of_fiscal_quarter,
+    mql_date_first.fiscal_quarter_name_fy                                                                  AS mql_fiscal_quarter_name,
     mql_date_first.fiscal_quarter_name_fy                                                                  AS first_mql_fiscal_quarter_name,
     mql_date_first.day_of_fiscal_quarter                                                                   AS first_mql_day_of_fiscal_quarter,
     mql_date_first.date_day                                                                                AS first_mql_date,
     mql_date_first.fiscal_quarters_ago                                                                     AS fiscal_quarters_ago_mql_date_first,
     mart_crm_person.inquiry_date_pt,
     mart_crm_person.high_priority_datetime,
-    dim_inquiry_date.day_of_fiscal_quarter                                                                 AS inquiry_day_of_fiscal_quarter,
+    dim_inquiry_date.day_of_fiscal_quarter_normalised                                                      AS inquiry_day_of_fiscal_quarter,
     dim_inquiry_date.fiscal_quarter_name_fy                                                                AS inquiry_fiscal_quarter_name,
     mart_crm_person.account_demographics_sales_segment                                                     AS person_sales_segment,
     mart_crm_person.account_demographics_sales_segment_grouped                                             AS person_sales_segment_grouped,
@@ -519,6 +514,7 @@ final AS (
     map_person_territory.report_geo                                                                        AS report_person_geo, 
     map_person_territory.report_region                                                                     AS report_person_region,
     map_person_territory.report_area                                                                       AS report_person_area,
+    map_person_territory.report_sales_segment                                                              AS report_person_sales_segment,
     mart_crm_person.is_mql,
     mart_crm_person.is_first_order_person,
     mart_crm_person.person_first_country,
@@ -665,11 +661,7 @@ final AS (
     opp_to_lead.parent_crm_account_geo_pubsec_segment,
     opp_to_lead.report_role_level_1,
     opp_to_lead.report_role_level_2,
-    opp_to_lead.report_role_level_2_clean,
     opp_to_lead.report_role_level_3,
-    opp_to_lead.report_role_level_3_clean,
-    opp_to_lead.report_role_level_4,
-    opp_to_lead.report_role_level_5,
     opp_to_lead.pipe_council_grouping,
     opp_to_lead.deal_path_name,
     opp_to_lead.opp_created_date,
@@ -742,8 +734,6 @@ final AS (
   FROM mart_crm_person
   LEFT JOIN map_person_territory
     ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
-  LEFT JOIN dim_date AS dim_mql_date
-    ON mart_crm_person.mql_date_latest_pt = dim_mql_date.date_day
   LEFT JOIN dim_date AS mql_date_first
     ON mart_crm_person.mql_date_first_pt = mql_date_first.date_day
   LEFT JOIN dim_date AS dim_inquiry_date
@@ -787,6 +777,7 @@ final AS (
     NULL                                                           AS report_person_geo,
     NULL                                                           AS report_person_region,
     NULL                                                           AS report_person_area,
+    NULL                                                           AS report_person_sales_segment,
     NULL                                                           AS is_mql,
     NULL                                                           AS is_first_order_person,
     NULL                                                           AS person_first_country,
@@ -920,11 +911,7 @@ final AS (
     opps_missing_link.parent_crm_account_geo_pubsec_segment,
     opps_missing_link.report_role_level_1,
     opps_missing_link.report_role_level_2,
-    opps_missing_link.report_role_level_2_clean,
     opps_missing_link.report_role_level_3,
-    opps_missing_link.report_role_level_3_clean,
-    opps_missing_link.report_role_level_4,
-    opps_missing_link.report_role_level_5,
     opps_missing_link.pipe_council_grouping,
     opps_missing_link.deal_path_name,
     opps_missing_link.opp_created_date,

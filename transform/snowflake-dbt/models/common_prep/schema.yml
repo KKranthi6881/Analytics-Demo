@@ -2986,7 +2986,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -3548,7 +3550,7 @@ models:
       - name: recorded_hours
         description: How many hours were recorded as OOO for this event.
       - name: absence_status
-        description: The team member's absence status.
+        description: Masked. The team member's absence status.
         meta:
           masking_policy: analyst_people_sensitive
       - name: employee_day_length
@@ -3558,7 +3560,6 @@ models:
       - name: pto_type_name
         meta:
           masking_policy: analyst_people_sensitive
-
 
   - name: prep_crm_case_history
     description: '{{ doc("prep_crm_case_history") }}'
@@ -3678,7 +3679,7 @@ models:
       - name: job_role
         description: The team member's job role
       - name: job_grade
-        description: The team member's job grade
+        description: Masked. The team member's job grade
         meta:
           masking_policy: analyst_people_sensitive
       - name: job_specialty_single
@@ -4354,6 +4355,41 @@ models:
       - name: employee_type
         description: employee type assigned to the team member
 
+  - name: prep_support_ticket_field_history
+    description: This model prepares data for the fact table recording changes to ticket fields.
+    columns:
+      - name: fct_support_ticket_field_change_id
+        description: A unique ID for each time a ticket field changes.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_ticket
+    description: This model prepares data for the dimension model for support tickets.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_user
+    description: This model prepares data for the dimension model for users in Zendesk.
+    columns:
+      - name: dim_support_user_id
+        description: A unique ID for each support user.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_organization
+    description: This model prepares data for the dimension model for organizations in Zendesk.
+    columns:
+      - name: dim_support_organization_id
+        description: A unique ID for each organizations in Zendesk.
+        data_tests:
+          - not_null
+          - unique  
   - name: prep_contact_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 
                 Grain is at the individual email activity level, where each record represents a unique email event (identified by 'source_system', 'email_activity_type', 'activity_date', 'contact_email_address','email_activity_id').

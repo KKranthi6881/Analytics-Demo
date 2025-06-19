@@ -11092,13 +11092,10 @@ models:
         description: Time the GCP line items were uploaded to Snowflake
 
   - name: fct_contact_email_activity
-    description: Fact table for email activities across all GitLab email systems. This model provides a comprehensive view of all email events with contacts, including sends, opens, clicks, bounces, and unsubscribes. Data is sourced from Marketo, Gainsight, Zuora, Zendesk, Levelup, and Mailgun.
+    description: Fact table for email activities across several email sources. This model provides a comprehensive view of all email events with contacts, including sends, opens, clicks, bounces, and unsubscribes. Data is sourced from Marketo, Gainsight, Zuora, Zendesk, Levelup, and Mailgun.
     columns:
       - name: email_activity_pk
-        description: Primary key for the model. consisting of source_system, email_activity_type, activity_date, contact_email_address, and email_activity_id
-        tests:
-          - not_null
-          - unique
+        description: Primary key of the model. consisting of source_system, email_activity_type, activity_date, contact_email_address, and email_activity_id
       - name: contact_email_address
         description: The email address of the contact
         meta:

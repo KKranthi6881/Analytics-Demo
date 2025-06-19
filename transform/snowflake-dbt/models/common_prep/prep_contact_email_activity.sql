@@ -17,7 +17,7 @@
         ('zuora_contact_source', 'zuora_contact_source'),
         ('zendesk_tickets_source', 'zendesk_tickets_source'),
         ('zendesk_users_source', 'zendesk_users_source'),
-        ('mart_marketo_person_source', 'mart_marketo_person'),
+        ('prep_marketo_person_source', 'prep_marketo_person'),
         ('marketo_lead_source', 'marketo_lead_source'),
         ('mailgun_events', 'mailgun_events')
     ])
@@ -328,104 +328,23 @@ zendesk_emails AS (
     ON zendesk_tickets_source.requester_id = requester.user_id
 ),
 
-mart_marketo_person AS (
+prep_marketo_person AS (
   SELECT DISTINCT
-    mart_marketo_person_source.dim_marketo_person_id,
+    prep_marketo_person_source.dim_marketo_person_id,
     marketo_lead_source.email AS marketo_email_address
-  FROM mart_marketo_person_source
+  FROM prep_marketo_person_source
   LEFT JOIN marketo_lead_source
-    ON mart_marketo_person_source.email_hash = marketo_lead_source.email_hash
+    ON prep_marketo_person_source.email_hash = marketo_lead_source.email_hash
 ),
-
-/*
--- union all of marketo email activities
-marketo_emails_base AS (
-  SELECT
-    source_system,
-    email_activity_type,
-    dim_marketo_person_id,
-    email_activity_id,
-    activity_date,
-    campaign_id,
-    email_name,
-    marketo_email_id
-  FROM marketo_activity_send_email_source
-
-  UNION ALL
-
-  SELECT
-    source_system,
-    email_activity_type,
-    dim_marketo_person_id,
-    email_activity_id,
-    activity_date,
-    campaign_id,
-    email_name,
-    marketo_email_id
-  FROM marketo_activity_open_email_source
-
-  UNION ALL
-
-  SELECT
-    source_system,
-    email_activity_type,
-    dim_marketo_person_id,
-    email_activity_id,
-    activity_date,
-    campaign_id,
-    email_name,
-    marketo_email_id
-  FROM marketo_activity_click_email_source
-
-  UNION ALL
-
-  SELECT
-    source_system,
-    email_activity_type,
-    dim_marketo_person_id,
-    email_activity_id,
-    activity_date,
-    campaign_id,
-    email_name,
-    marketo_email_id
-  FROM marketo_activity_email_bounced_source
-
-  UNION ALL
-
-  SELECT
-    source_system,
-    email_activity_type,
-    dim_marketo_person_id,
-    email_activity_id,
-    activity_date,
-    campaign_id,
-    email_name,
-    marketo_email_id
-  FROM marketo_activity_email_bounced_soft_source
-
-  UNION ALL
-
-  SELECT
-    source_system,
-    email_activity_type,
-    dim_marketo_person_id,
-    email_activity_id,
-    activity_date,
-    campaign_id,
-    email_name,
-    marketo_email_id
-  FROM marketo_activity_unsubscribe_email_source
-
-), */
 
 marketo_emails AS (
 
   SELECT
     marketo_emails_base.*,
-    mart_marketo_person.marketo_email_address
+    prep_marketo_person.marketo_email_address
   FROM marketo_emails_base
-  LEFT JOIN mart_marketo_person
-    ON marketo_emails_base.dim_marketo_person_id = mart_marketo_person.dim_marketo_person_id
+  LEFT JOIN prep_marketo_person
+    ON marketo_emails_base.dim_marketo_person_id = prep_marketo_person.dim_marketo_person_id
 
 ),
 
@@ -528,11 +447,6 @@ final AS (
     combined_emails.source_system,
     combined_emails.email_activity_type,
     combined_emails.activity_date,
-    -- EMAIL CONSOLIDATION LOGIC: Prioritized COALESCE based on data quality assessment
-    -- Marketo: Highest quality, most complete
-    -- Gainsight: Second priority, good coverage  
-    -- Zuora: Business-critical but limited scope
-    -- Levelup/Zendesk/Mailgun: Supplementary sources
     COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address,mailgun_emails.mailgun_email_address) AS contact_email_address,
     CASE 
           WHEN marketo_emails.email_activity_id  IS NOT NULL
@@ -543,7 +457,7 @@ final AS (
             THEN zuora_emails.email_activity_id::VARCHAR
           WHEN zendesk_emails.email_activity_id IS NOT NULL
             THEN zendesk_emails.email_activity_id::VARCHAR
-        END AS email_activity_id, --sequence decided based on completeness % for each source
+        END AS email_activity_id, 
       CASE 
           WHEN marketo_emails.dim_marketo_person_id  IS NOT NULL
             THEN marketo_emails.dim_marketo_person_id::VARCHAR

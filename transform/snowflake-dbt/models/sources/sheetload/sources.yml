@@ -100,6 +100,7 @@ sources:
       - name: osat
       - name: percent_over_comp_band_historical
       - name: people_budget
+      - name: persona_mapping_keywords
       - name: planned_values
       - name: procurement_cost_savings
       - name: product_maturity_historical

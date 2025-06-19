@@ -176,52 +176,6 @@ A `days_active` column is added by comparing `created_at` with `last_activity_on
 
 {% enddocs %}
 
-{% docs gitlab_dotcom_users_blocked_xf%}
-This model extends the base model `gitlab_dotcom_users` and adds several other dimensions as well a filter out active users
-
-### Age cohorts
-This model adds account age cohorts to the users table, the defined cohorts are:
-
-1-  1 day or less  
-2-  2 to 7 days  
-3-  8 to 14 days  
-4-  15 to 30 days  
-5-  31 to 60 days  
-6-  Over 60 days  
-
-The CTE does this by comparing the time of the dbt run with `created_at` in the users table.
-
-### Highest inherited subscription
-
-This model documents the highest subscription a user inherits from. Rules around inheritance are a bit complicated, as stated in the handbook [here](https://about.gitlab.com/handbook/marketing/product-marketing/enablement/dotcom-subscriptions/#common-misconceptions),
-
->>>
-Reality: GitLab.com subscriptions are scoped to a namespace, and individual users could participate in many groups with different subscription types. For example, they might have personal projects on a Free subscription type, participate in an open-source project that has Gold features (because it's public) while their company has a Silver subscription.
->>>
-
-A user inherits from a subscription when:
-* They are a member of a group/sub-group that has a paid subscription.
-* They are a member of a project which belongs to a group with a paid subscription
-* They have a personal subscription attached to their personal namespace.
-
-Some gotchas:
-* If a user is part of a public open-source (or edu) group/project, they will not inherit from the Gold subscription of the group/project.
-* If a user is part of a project created by another user's personal namespace, they won't inherit from the owner's namespace subscription.
-
-We then know for each user: what's the highest plan they inherit from and where they inherit it from.
-
-If a user inherits from 2+ subscriptions with the same plan, we choose one subscription over the other based on the inheritance source: First, user, then groups, then projects.
-
-### Subscription Portal (customers.gitlab.com) data 
-
-This model surfaces also if a user has created an account or not in the subscription portal by joining with the `customers_db_customers` table. It also informs us if a specific user has already started a trial and if so when. 
-
-### Misc
-
-A `days_active` column is added by comparing `created_at` with `last_activity_on`
-
-{% enddocs %}
-
 {% docs xf_visibility_documentation %}
 
 This content will be masked for privacy in one of the following conditions:

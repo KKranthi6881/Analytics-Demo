@@ -233,17 +233,6 @@ models:
       - name: days_active
         description: days between user creation and last activity
       - name: account_age_cohort
-        description: cohorting of time between last dbt run and user creation date.    
-  - name: gitlab_dotcom_users_blocked_xf
-    description: '{{ doc("gitlab_dotcom_users_blocked_xf") }}'
-    columns:
-      - name: user_id
-        data_tests:
-          - not_null
-          - unique
-      - name: days_active
-        description: days between user creation and last activity
-      - name: account_age_cohort
         description: cohorting of time between last dbt run and user creation date.
 
   - name: gitlab_dotcom_notes_xf

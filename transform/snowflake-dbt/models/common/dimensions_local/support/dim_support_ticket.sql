@@ -7,19 +7,6 @@ final AS (
   SELECT 
     -- Primary identifiers
     dim_support_ticket_id,
-    external_id,
-
-    -- Foreign keys
-    assignee_id,
-    brand_id,
-    forum_topic_id,
-    dim_support_organization_id,
-    requester_id,
-    submitter_id,
-    group_id,
-    custom_status_id,
-    problem_id,
-    dim_support_ticket_form_id,
 
     -- Ticket attributes
     ticket_type,
@@ -27,7 +14,6 @@ final AS (
     ticket_status,
     recipient_email,
     has_incidents,
-    is_public,
     allow_channelback,
     allow_attachments,
     ticket_url,
@@ -39,7 +25,6 @@ final AS (
     company_name,
     support_ticket_category,
     gitlab_install_type,
-    is_assignee_ooo,
     ticket_weight,
     gitlab_version,
     customer_priority,
@@ -54,22 +39,8 @@ final AS (
     gitlab_issue_or_merge_request,
     gitlab_issue,
     gitlab_project_path,
-    gitlab_namespace,
-    merged_ticket_ids,
-    followup_ids,
+    gitlab_namespace
 
-    -- Timestamps
-    created_at,
-    updated_at,
-    due_at,
-
-    -- Classifiers
-    ticket_tags,
-    is_duplicate,
-    is_follow_up,
-    is_2fa,
-    is_engineering_involved,
-    is_closed
 
   FROM source
 

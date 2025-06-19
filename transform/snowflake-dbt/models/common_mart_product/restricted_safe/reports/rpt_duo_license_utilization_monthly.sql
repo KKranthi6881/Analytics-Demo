@@ -30,6 +30,7 @@ monthly_duo_seats AS (
         SUM(mart_arr_all.quantity)                                     AS d_seats,
         SUM(mart_arr_all.arr)                                          AS duo_arr,
         IFF(SUM(mart_arr_all.arr) > 0, TRUE, FALSE)                    AS is_duo_subscription_paid,
+        IFF(add_on_name != 'GitLab Duo Core', TRUE, FALSE)             AS is_duo_subscription,
         mart_arr_all.turn_on_cloud_licensing,
         CASE 
             WHEN mart_arr_all.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
@@ -180,6 +181,7 @@ final AS (
                 -- Tiebreaker: Use ARR
                 MAX(combined_duo_info.duo_arr) DESC NULLS LAST
         )                                                                                                        AS addon_priority_rank,
+        combined_duo_info.is_duo_subscription,
         combined_duo_info.is_duo_subscription_paid,
         MAX(combined_duo_info.major_minor_version_id)                                                            AS major_minor_version_id,
         MAX(combined_duo_info.duo_seats)                                                                         AS paid_duo_seats,

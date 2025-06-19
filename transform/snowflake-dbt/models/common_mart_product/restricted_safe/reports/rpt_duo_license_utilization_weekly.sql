@@ -33,6 +33,7 @@ weekly_duo_seats AS (
         SUM(mart_arr_all_weekly.quantity)                                    AS d_seats,
         SUM(mart_arr_all_weekly.arr)                                         AS duo_arr,
         IFF(SUM(mart_arr_all_weekly.arr) > 0, TRUE, FALSE)                   AS is_duo_subscription_paid,
+        IFF(add_on_name != 'GitLab Duo Core', TRUE, FALSE)                   AS is_duo_subscription,
         mart_arr_all_weekly.turn_on_cloud_licensing,
         CASE 
             WHEN mart_arr_all_weekly.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
@@ -173,6 +174,7 @@ final AS (
         combined_duo_info.add_on_name,
         combined_duo_info.clean_paired_tier                                                                   AS paired_tier,
         combined_duo_info.is_product_entity_associated_w_subscription,
+        combined_duo_info.is_duo_subscription,
         combined_duo_info.is_duo_subscription_paid,
         MAX(combined_duo_info.major_minor_version_id)                                                         AS major_minor_version_id,
         ZEROIFNULL(MAX(combined_duo_info.duo_seats))                                                          AS paid_duo_seats,

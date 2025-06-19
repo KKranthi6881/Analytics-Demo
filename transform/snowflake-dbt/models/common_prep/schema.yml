@@ -4355,3 +4355,38 @@ models:
       - name: employee_type
         description: employee type assigned to the team member
 
+  - name: prep_support_ticket_field_history
+    description: This model prepares data for the fact table recording changes to ticket fields.
+    columns:
+      - name: fct_support_ticket_field_change_id
+        description: A unique ID for each time a ticket field changes.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_ticket
+    description: This model prepares data for the dimension model for support tickets.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_user
+    description: This model prepares data for the dimension model for users in Zendesk.
+    columns:
+      - name: dim_support_user_id
+        description: A unique ID for each support user.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_organization
+    description: This model prepares data for the dimension model for organizations in Zendesk.
+    columns:
+      - name: dim_support_organization_id
+        description: A unique ID for each organizations in Zendesk.
+        data_tests:
+          - not_null
+          - unique

@@ -3624,7 +3624,7 @@ tables:
   work_item_type_custom_fields:
     deletes_exempt: True
     is_incremental: True
-    database_type: secure
+    database_type: main
     export_schema: "gitlab_com"
     export_table: work_item_type_custom_fields
     export_table_primary_key: id
@@ -3642,7 +3642,7 @@ tables:
   work_item_select_field_values:
     deletes_exempt: True
     is_incremental: True
-    database_type: secure
+    database_type: main
     export_schema: "gitlab_com"
     export_table: work_item_select_field_values
     export_table_primary_key: id
@@ -3661,7 +3661,7 @@ tables:
   work_item_text_field_values:
     deletes_exempt: True
     is_incremental: True
-    database_type: secure
+    database_type: main
     export_schema: "gitlab_com"
     export_table: work_item_text_field_values
     export_table_primary_key: id
@@ -3681,7 +3681,7 @@ tables:
     additional_filtering: AND namespace_id in {INTERNAL_NAMESPACE_IDS}
     deletes_exempt: True
     is_incremental: True
-    database_type: secure
+    database_type: main
     export_schema: "gitlab_com"
     export_table: work_item_text_field_values_internal_only
     export_table_primary_key: id

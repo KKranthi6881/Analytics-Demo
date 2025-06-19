@@ -90,15 +90,19 @@ Join subscription information with count of pings
 Aggregate mart_charge information (used as the basis of truth), this gets rid of host deviation
 */
 
-), mart_charge_cleaned AS (
+), ranked_charges AS (
 
   SELECT
-       dim_date.date_actual                         AS arr_month,
-       fct_charge.dim_subscription_id               AS dim_subscription_id,
-       dim_product_detail.product_delivery_type     AS product_delivery_type,
-       dim_product_detail.product_deployment_type   AS product_deployment_type,
-       SUM(quantity)                                AS licensed_user_count,
-       IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
+      dim_date.date_actual                         AS arr_month,
+      fct_charge.dim_subscription_id               AS dim_subscription_id,
+      dim_product_detail.product_delivery_type     AS product_delivery_type,
+      dim_product_detail.product_deployment_type   AS product_deployment_type,
+      quantity,
+      arr,
+      RANK() OVER (
+          PARTITION BY fct_charge.dim_subscription_id, dim_date.date_actual 
+          ORDER BY dim_charge.effective_end_date DESC
+      ) as rn
      FROM fct_charge
      INNER JOIN dim_date
         ON effective_start_month <= dim_date.date_actual
@@ -117,9 +121,19 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
         AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
                 AND arr = 0)
         AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month
-        AND dim_charge.charged_through_date >= DATEADD(MONTH, 1, arr_month)
-
       {{ dbt_utils.group_by(n=4)}}
+
+), mart_charge_cleaned AS (
+
+  SELECT
+       dim_date.date_actual                         AS arr_month,
+       fct_charge.dim_subscription_id               AS dim_subscription_id,
+       dim_product_detail.product_delivery_type     AS product_delivery_type,
+       dim_product_detail.product_deployment_type   AS product_deployment_type,
+       SUM(quantity)                                AS licensed_user_count,
+       IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
+     FROM ranked_charges
+     WHERE rn = 1
 
 /*
 Join mart_charge information bringing in mart_charge subscriptions which DO NOT appear in ping fact data

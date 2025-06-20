@@ -90,19 +90,15 @@ Join subscription information with count of pings
 Aggregate mart_charge information (used as the basis of truth), this gets rid of host deviation
 */
 
-), ranked_charges AS (
+), mart_charge_cleaned AS (
 
   SELECT
-      dim_date.date_actual                         AS arr_month,
-      fct_charge.dim_subscription_id               AS dim_subscription_id,
-      dim_product_detail.product_delivery_type     AS product_delivery_type,
-      dim_product_detail.product_deployment_type   AS product_deployment_type,
-      quantity,
-      arr,
-      RANK() OVER (
-          PARTITION BY fct_charge.dim_subscription_id, dim_date.date_actual 
-          ORDER BY dim_charge.effective_end_date DESC
-      ) as rn
+       dim_date.date_actual                         AS arr_month,
+       fct_charge.dim_subscription_id               AS dim_subscription_id,
+       dim_product_detail.product_delivery_type     AS product_delivery_type,
+       dim_product_detail.product_deployment_type   AS product_deployment_type,
+       SUM(quantity)                                AS licensed_user_count,
+       IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
      FROM fct_charge
      INNER JOIN dim_date
         ON effective_start_month <= dim_date.date_actual
@@ -121,20 +117,7 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
         AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
                 AND arr = 0)
         AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month
-
-), mart_charge_cleaned AS (
-
-  SELECT
-       arr_month,
-       dim_subscription_id,
-       product_delivery_type,
-       product_deployment_type,
-       SUM(quantity)                                AS licensed_user_count,
-       IFF(SUM(arr) > 0, TRUE, FALSE)               AS is_paid_subscription
-     FROM ranked_charges
-     WHERE rn = 1
-    {{ dbt_utils.group_by(n=4)}}
-
+      {{ dbt_utils.group_by(n=4)}}
 
 /*
 Join mart_charge information bringing in mart_charge subscriptions which DO NOT appear in ping fact data
@@ -260,22 +243,29 @@ Join to capture missing metrics, uses the last value found for these in fct_char
 ), final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['ping_created_date_month', 'latest_subscription_id', 'dim_installation_id', 'ping_edition', 'version_is_prerelease']) }}             AS ping_latest_subscriptions_monthly_id,
-        latest_subs_unioned.ping_created_date_month                                                                                                                               AS ping_created_date_month,
-        latest_subs_unioned.dim_installation_id                                                                                                                                   AS dim_installation_id,
-        latest_subs_unioned.latest_subscription_id                                                                                                                                AS latest_subscription_id,
-        latest_subs_unioned.subscription_name                                                                                                                                     AS subscription_name,
-        latest_subs_unioned.ping_delivery_type                                                                                                                                    AS ping_delivery_type,
-        latest_subs_unioned.ping_deployment_type                                                                                                                                  AS ping_deployment_type,
-        latest_subs_unioned.ping_edition                                                                                                                                          AS ping_edition,
-        latest_subs_unioned.version_is_prerelease                                                                                                                                 AS version_is_prerelease,
-        latest_subs_unioned.major_minor_version_id                                                                                                                                AS major_minor_version_id,
-        latest_subs_unioned.instance_user_count                                                                                                                                   AS instance_user_count,
-        FLOOR(latest_subs_unioned.licensed_user_count)                                                                                                                            AS licensed_user_count,
-        latest_subs_unioned.is_paid_subscription                                                                                                                                  AS is_paid_subscription,
-        IFNULL(latest_subs_unioned.ping_count, 0)                                                                                                                                 AS ping_count,
-        IFF(latest_subs_unioned.ping_edition IS NULL, FALSE, TRUE)                                                                                                                AS has_sent_pings,
-        latest_subs_unioned.is_missing_charge_subscription                                                                                                                        AS is_missing_charge_subscription
+        {{ dbt_utils.generate_surrogate_key([
+          'ping_created_date_month', 
+          'latest_subscription_id', 
+          'dim_installation_id', 
+          'ping_edition', 
+          'version_is_prerelease', 
+          'ping_delivery_type'
+          ]) }}                                                     AS ping_latest_subscriptions_monthly_id,
+        latest_subs_unioned.ping_created_date_month                 AS ping_created_date_month,
+        latest_subs_unioned.dim_installation_id                     AS dim_installation_id,
+        latest_subs_unioned.latest_subscription_id                  AS latest_subscription_id,
+        latest_subs_unioned.subscription_name                       AS subscription_name,
+        latest_subs_unioned.ping_delivery_type                      AS ping_delivery_type,
+        latest_subs_unioned.ping_deployment_type                    AS ping_deployment_type,
+        latest_subs_unioned.ping_edition                            AS ping_edition,
+        latest_subs_unioned.version_is_prerelease                   AS version_is_prerelease,
+        latest_subs_unioned.major_minor_version_id                  AS major_minor_version_id,
+        latest_subs_unioned.instance_user_count                     AS instance_user_count,
+        FLOOR(latest_subs_unioned.licensed_user_count)              AS licensed_user_count,
+        latest_subs_unioned.is_paid_subscription                    AS is_paid_subscription,
+        IFNULL(latest_subs_unioned.ping_count, 0)                   AS ping_count,
+        IFF(latest_subs_unioned.ping_edition IS NULL, FALSE, TRUE)  AS has_sent_pings,
+        latest_subs_unioned.is_missing_charge_subscription          AS is_missing_charge_subscription
     FROM latest_subs_unioned
       WHERE ping_created_date_month < DATE_TRUNC('month', CURRENT_DATE)
 

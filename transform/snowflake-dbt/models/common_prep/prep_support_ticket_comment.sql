@@ -1,3 +1,11 @@
+{{
+  config(
+    materialized = 'incremental',
+    unique_key = 'dim_support_ticket_comment_id',
+    on_schema_change = 'sync_all_columns'
+  )
+}}
+
 WITH source AS (
 
     SELECT *

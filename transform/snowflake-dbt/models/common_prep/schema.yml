@@ -4399,3 +4399,15 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: prep_support_ticket_form
+    description: Contains information related to the forms used to create support tickets. It selects the most recent version of a given form so that there is a unique row for each dim_support_ticket_form_id.
+    columns:
+      - name: dim_support_ticket_form_id
+        description: A unique ID for each support ticket form
+        data_tests:
+          - not_null
+          - unique
+
+
+          

@@ -10,6 +10,9 @@ WITH source AS (
 
     SELECT *
     FROM {{ ref('zendesk_fivetran_ticket_form_history_source') }}
+    {% if is_incremental() %}
+    WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
+    {% endif %}
 
 ),
 

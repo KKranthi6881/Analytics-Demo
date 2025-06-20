@@ -4376,7 +4376,7 @@ models:
   - name: prep_support_ticket_comment
     description: This model prepares support ticket comment data for downstream dimensional modeling.
     columns:
-      - name: dim_support_ticket_comment_id
+      - name: fct_support_ticket_comment_sk
         description: A unique ID for each support ticket comment
         data_tests:
           - not_null
@@ -4405,6 +4405,24 @@ models:
     columns:
       - name: dim_support_ticket_form_id
         description: A unique ID for each support ticket form
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_sla_policy
+    description: Shows the most recent description and time metrics per support service level agreement.
+    columns:
+      - name: dim_support_sla_policy_id
+        description: A unique ID for each support ticket form
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_ticket_sla_policy
+    description: Shows when a service level agreement policy was applied to a support ticket.
+    columns:
+      - name: fct_support_ticket_sla_policy_sk
+        description: A unique ID for each event when a SLA policy was applied to a support ticket.
         data_tests:
           - not_null
           - unique

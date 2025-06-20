@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'dim_support_ticket_comment_id',
+    unique_key = 'fct_support_ticket_comment_sk',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -13,33 +13,24 @@ WITH source AS (
 
 ),
 
-renamed AS (
-
-    SELECT
-        --ids
-        ticket_comment_id                     AS dim_support_ticket_comment_id,
-        ticket_id                             AS dim_support_ticket_id,
-        user_id                               AS dim_support_user_id,
-
-        --fields
-        is_public,
-
-        --dates
-        created_at
-
-    FROM source
-
-),
-
 final AS (
 
   SELECT
+      --ids
     {{ dbt_utils.generate_surrogate_key([
-      'dim_support_ticket_comment_id', 
+      'ticket_comment_id', 
       'created_at' 
-    ]) }}                                     AS fct_support_ticket_comment_id,
-    *
-  FROM renamed
+    ]) }}                                 AS fct_support_ticket_comment_sk,
+    ticket_comment_id                     AS dim_support_ticket_comment_id,
+    ticket_id                             AS dim_support_ticket_id,
+    user_id                               AS dim_support_user_id,
+
+    --fields
+    is_public,
+
+    --dates
+    created_at
+  FROM source
 )
 
 SELECT *

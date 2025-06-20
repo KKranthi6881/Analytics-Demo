@@ -728,12 +728,6 @@ models:
       trusted_data_framework:
         +tags: ["tdf"]
 
-      zuora:
-        restricted_safe:
-          +schema: restricted_safe_legacy
-          +tags: ["safe"]
-          secure: true
-
     # ------------------
     # Workspaces
     # ------------------

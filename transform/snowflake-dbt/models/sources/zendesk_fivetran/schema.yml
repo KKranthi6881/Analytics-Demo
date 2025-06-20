@@ -46,3 +46,14 @@ models:
     
   - name: zendesk_fivetran_ticket_schedule_source
     description: '{{ doc("zendesk_fivetran_ticket_schedule_source") }}'
+
+  - name: zendesk_fivetran_ticket_comment_source
+    description: '{{ doc("zendesk_fivetran_ticket_comment_source") }}'
+    columns:
+    - name: ticket_comment_id
+      data_tests:
+      - not_null
+      - unique
+    - name: ticket_id
+      data_tests:
+      - not_null

@@ -11179,6 +11179,15 @@ models:
           - not_null
           - unique
 
+  - name: fct_support_ticket_comment
+    description: This fact table records comments added to support tickets.
+    columns:
+      - name: dim_support_ticket_comment_id
+        description: A unique ID for each time a comment is added.
+        data_tests:
+          - not_null
+          - unique
+
   - name: fct_support_ticket
     description: Fact table for support tickets as well as surrogate keys linked to a given ticket.
     columns:

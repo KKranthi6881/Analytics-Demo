@@ -1,0 +1,38 @@
+WITH source AS (
+
+    SELECT *
+    FROM {{ ref('zendesk_fivetran_ticket_comment_source') }}
+
+),
+
+renamed AS (
+
+    SELECT
+        --ids
+        ticket_comment_id                     AS dim_support_ticket_comment_id,
+        ticket_id                             AS dim_support_ticket_id,
+        user_id                               AS dim_support_user_id,
+
+        --fields
+        is_public,
+
+        --dates
+        created_at
+
+    FROM source
+
+),
+
+final AS (
+
+  SELECT
+    {{ dbt_utils.generate_surrogate_key([
+      'dim_support_ticket_comment_id', 
+      'created_at' 
+    ]) }}                                     AS fct_support_ticket_comment_id,
+    *
+  FROM renamed
+)
+
+SELECT *
+FROM final

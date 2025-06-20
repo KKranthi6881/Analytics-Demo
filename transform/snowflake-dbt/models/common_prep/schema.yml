@@ -4373,6 +4373,15 @@ models:
           - not_null
           - unique
 
+  - name: prep_support_ticket_comment
+    description: This model prepares support ticket comment data for downstream dimensional modeling.
+    columns:
+      - name: dim_support_ticket_comment_id
+        description: A unique ID for each support ticket comment
+        data_tests:
+          - not_null
+          - unique
+
   - name: prep_support_user
     description: This model prepares data for the dimension model for users in Zendesk.
     columns:

@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'fct_support_ticket_sla_policy_sk',
+    unique_key = 'fct_support_ticket_sla_policy_id',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -25,7 +25,7 @@ final AS (
       'ticket_id', 
       'sla_policy_id', 
       'policy_applied_at'
-    ]) }}                                               AS fct_support_ticket_sla_policy_sk,
+    ]) }}                                               AS fct_support_ticket_sla_policy_id,
     ticket_id                                           AS dim_support_ticket_id,
     sla_policy_id                                       AS dim_support_sla_policy_id,
 

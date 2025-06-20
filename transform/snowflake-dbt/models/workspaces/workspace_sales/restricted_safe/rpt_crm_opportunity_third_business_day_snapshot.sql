@@ -342,7 +342,6 @@ SELECT
         THEN 'SDR Generated'
       ELSE 'Non-SDR Generated'
   END                                                                                                                                     AS sdr_sqs_or_not,
-  combined_opportunities.sdr_sqs_or_not,
   combined_opportunities.report_segment,
   combined_opportunities.order_type,
   combined_opportunities.order_type_live,

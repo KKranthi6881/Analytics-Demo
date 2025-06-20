@@ -6,7 +6,6 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      user_email::VARCHAR       AS user_email,
       signup_date::TIMESTAMP    AS signup_date,
       domain::VARCHAR           AS domain,
       username::VARCHAR         AS username,

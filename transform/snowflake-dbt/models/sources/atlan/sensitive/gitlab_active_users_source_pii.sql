@@ -8,7 +8,6 @@ WITH source AS (
     SELECT
       active_date::TIMESTAMP    AS active_date,
       account_name::VARCHAR     AS account_name,
-      email::VARCHAR            AS email,
       username::VARCHAR         AS username,
       event_count::INT          AS event_count
 

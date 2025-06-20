@@ -14,7 +14,6 @@ WITH source AS (
       asset_type::VARCHAR          AS asset_type,
       asset_connector::VARCHAR     AS asset_connector,
       asset_guid::VARCHAR          AS asset_guid,
-      email::VARCHAR               AS email,
       username::VARCHAR            AS username,
       role::VARCHAR                AS role,
       event_count::INT             AS event_count

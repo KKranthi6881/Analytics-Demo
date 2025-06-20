@@ -387,7 +387,6 @@ SELECT
   combined_opportunities.opportunity_category,
   combined_opportunities.stage_name_snapshot,
   combined_opportunities.stage_name,
-  combined_opportunities.stage_name_live,
   combined_opportunities.product_category,
   combined_opportunities.product_details,
   combined_opportunities.products_purchased,

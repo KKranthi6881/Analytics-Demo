@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'fct_support_ticket_comment_id',
+    unique_key = 'fct_support_ticket_comment_sk',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -20,7 +20,7 @@ final AS (
     {{ dbt_utils.generate_surrogate_key([
       'ticket_comment_id', 
       'created_at' 
-    ]) }}                                 AS fct_support_ticket_comment_id,
+    ]) }}                                 AS fct_support_ticket_comment_sk,
     ticket_comment_id                     AS dim_support_ticket_comment_id,
     ticket_id                             AS dim_support_ticket_id,
     user_id                               AS dim_support_user_id,

@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'fct_support_ticket_comment_id',
+    unique_key = 'fct_support_ticket_comment_sk',
     on_schema_change = 'sync_all_columns'
   )
 }}

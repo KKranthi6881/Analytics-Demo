@@ -1,8 +1,14 @@
 {{ simple_cte([
     ('targets', 'fct_sales_funnel_target_pivoted'),
-    ('prep_date', 'prep_date'),
-    ('fct_crm_opportunity', 'fct_crm_opportunity')
+    ('prep_date', 'prep_date')
 ]) }},
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
 
 actuals AS (
 

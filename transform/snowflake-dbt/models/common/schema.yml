@@ -5854,7 +5854,6 @@ models:
     description: '{{ doc("dim_crm_opportunity") }}'
     versions:
       - v: 1
-        defined_in: dim_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             description: primary key for Salesforce Opportunities
@@ -6202,7 +6201,7 @@ models:
           description: '{{ doc("vsa_status") }}'
         - name: vsa_end_date
           description: '{{ doc("vsa_end_date") }}'
-    latest_version: 1
+    latest_version: 2
     
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'
@@ -6560,7 +6559,6 @@ models:
     description: '{{ doc("fct_crm_opportunity") }}'
     versions:
       - v: 1
-        defined_in: fct_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             description: A dbt generated surrogate key combining the sfdc_record_id and the sales_accepted_date.
@@ -7156,7 +7154,7 @@ models:
           description: '{{ doc("arr_basis_for_clari") }}'
         - name: override_arr_basis_clari
           description: '{{ doc("override_arr_basis_clari") }}'
-    latest_version: 1
+    latest_version: 2
 
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'

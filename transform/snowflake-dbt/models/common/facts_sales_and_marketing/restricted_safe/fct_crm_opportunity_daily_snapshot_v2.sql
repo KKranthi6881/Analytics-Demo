@@ -61,7 +61,6 @@ final AS (
     prep_crm_opportunity.dim_crm_opportunity_id,    
     prep_crm_opportunity.merged_opportunity_id                                          AS merged_crm_opportunity_id,
     prep_crm_opportunity.merged_opportunity_id,
-    prep_crm_opportunity.merged_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
     prep_crm_opportunity.duplicate_opportunity_id,
     prep_crm_opportunity.dim_crm_account_id,

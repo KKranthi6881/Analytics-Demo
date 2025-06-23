@@ -75,7 +75,6 @@ final AS (
     prep_crm_opportunity.ga_client_id,
     prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
-    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
     prep_crm_opportunity.contract_reset_opportunity_id,
     prep_crm_opportunity.invoice_number,                                                                                                                                                                                                                                       
     {{ get_keyed_nulls('prep_sales_qualified_source.dim_sales_qualified_source_id') }}   AS dim_sales_qualified_source_id,
@@ -382,7 +381,6 @@ final AS (
 
     -- Other
     prep_crm_opportunity.potential_seat_count,
-    prep_crm_opportunity.booked_ps_value,
     prep_crm_opportunity.edu_services_value,
     prep_crm_opportunity.investment_services_value,
     prep_crm_opportunity.probability

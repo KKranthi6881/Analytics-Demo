@@ -43,6 +43,7 @@ up_events AS (
     fct_behavior_structured_event.* EXCLUDE (feature_category),
     fct_behavior_structured_event.behavior_at::DATE AS behavior_date,
     fct_behavior_structured_event.feature_category  AS feature_category_at_event_time,
+    fct_behavior_structured_event.user_type,
     dim_behavior_event.event,
     dim_behavior_event.event_name,
     dim_behavior_event.platform,
@@ -364,6 +365,7 @@ joined AS (
     -- user attributes
     flattened_with_installation_id.user_country,
     flattened_with_installation_id.user_timezone_name,
+    flattened_with_installation_id.user_type,
 
     -- event attributes
     flattened_with_installation_id.event_value,

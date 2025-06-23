@@ -389,7 +389,8 @@ filtered_source as (
       events_with_flattened_context.model_provider,
       events_with_flattened_context.feature_enablement_type,
       events_with_flattened_context.unique_instance_id,
-      events_with_flattened_context.ultimate_parent_namespace_id
+      events_with_flattened_context.ultimate_parent_namespace_id,
+      events_with_flattened_context.user_type
 
     FROM base
     LEFT JOIN events_with_flattened_context

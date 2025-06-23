@@ -1755,7 +1755,7 @@ models:
           - not_null
           - unique
           - relationships:
-              to: ref('fct_targets_actuals_daily_snapshot', v=2)
+              to: ref('fct_targets_actuals_daily_snapshot')
               field: targets_actuals_daily_snapshot_pk
 
   - name: mart_crm_opportunity_daily_snapshot_aggregate

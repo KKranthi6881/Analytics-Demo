@@ -347,6 +347,7 @@ final AS (
     prep_crm_opportunity.closed_won_opps,
     prep_crm_opportunity.closed_opps,
     prep_crm_opportunity.created_deals,
+    prep_crm_opportunity.booked_ps_value,
 
     -- Churn AND Contraction Metrics
     prep_crm_opportunity.churned_contraction_deal_count,

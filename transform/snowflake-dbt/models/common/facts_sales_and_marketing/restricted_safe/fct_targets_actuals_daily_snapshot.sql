@@ -11,6 +11,14 @@ actuals AS (
 
 ),
 
+max_snapshot_date AS (
+
+  SELECT MAX(snapshot_date) AS max_snapshot_date_actuals
+  FROM actuals
+  WHERE snapshot_date >= DATEADD('day', -3, CURRENT_DATE())
+
+),
+
 live_actuals AS (
 
   /* 

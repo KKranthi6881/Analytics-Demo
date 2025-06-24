@@ -286,6 +286,102 @@ current_quarter_opportunities AS (
 
 ),
 
+non_pipeline_opportunities AS (
+    SELECT
+    'Non - Pipeline'                                                                                                                      AS data_source,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_name                                                                             AS snapshot_fiscal_quarter_name_fy,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_date                                                                             AS snapshot_fiscal_quarter_date,           
+    mart_crm_opportunity.dim_crm_account_id,
+    mart_crm_opportunity.dim_crm_opportunity_id,
+    mart_crm_opportunity.sales_accepted_date,
+    mart_crm_opportunity.sales_accepted_fiscal_quarter_name,
+    mart_crm_opportunity.stage_0_pending_acceptance_date,
+    mart_crm_opportunity.stage_0_pending_acceptance_month,
+    mart_crm_opportunity.stage_0_pending_acceptance_fiscal_quarter_name,
+    mart_crm_opportunity.stage_1_discovery_date,
+    mart_crm_opportunity.stage_1_discovery_month,
+    mart_crm_opportunity.stage_1_discovery_fiscal_quarter_name,
+    mart_crm_opportunity.stage_2_scoping_date,
+    mart_crm_opportunity.stage_2_scoping_month,
+    mart_crm_opportunity.stage_2_scoping_fiscal_quarter_name,
+    mart_crm_opportunity.stage_3_technical_evaluation_date,
+    mart_crm_opportunity.stage_3_technical_evaluation_month,
+    mart_crm_opportunity.stage_3_technical_evaluation_fiscal_quarter_name,
+    --Use live values for current quarter
+    mart_crm_opportunity.pipeline_created_date,
+    mart_crm_opportunity.pipeline_created_month,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_name,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_date,
+    mart_crm_opportunity.pipeline_created_fiscal_year,
+    mart_crm_opportunity.days_in_1_discovery,
+    mart_crm_opportunity.days_in_sao,
+    mart_crm_opportunity.days_since_last_activity,
+    mart_crm_opportunity.sales_qualified_source_name,
+    mart_crm_opportunity.report_segment,
+    mart_crm_opportunity.order_type,
+    mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
+    mart_crm_opportunity.order_type_grouped,
+    mart_crm_opportunity.report_geo,
+    mart_crm_opportunity.report_region,
+    mart_crm_opportunity.report_area,
+    mart_crm_opportunity.report_geo_pubsec_segment,
+    mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
+    mart_crm_opportunity.report_role_level_1,
+    mart_crm_opportunity.report_role_level_2,
+    mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.pipe_council_grouping,
+    mart_crm_opportunity.parent_crm_account_territory,
+    mart_crm_opportunity.parent_crm_account_sales_segment,
+    mart_crm_opportunity.parent_crm_account_geo,
+    mart_crm_opportunity.parent_crm_account_region,
+    mart_crm_opportunity.parent_crm_account_area,
+    mart_crm_opportunity.deal_path_name,
+    mart_crm_opportunity.created_date,
+    mart_crm_opportunity.close_date,
+    mart_crm_opportunity.new_logo_count                                                                                                  AS new_logo_count_snapshot,
+    mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity.opportunity_category                                                                                            AS opportunity_category_snapshot,
+    mart_crm_opportunity.opportunity_category,
+    mart_crm_opportunity.stage_name                                                                                                      AS stage_name_snapshot,
+    mart_crm_opportunity.stage_name,
+    mart_crm_opportunity.product_category,
+    mart_crm_opportunity.product_details,
+    mart_crm_opportunity.products_purchased,
+    mart_crm_opportunity.crm_account_focus_account,
+    mart_crm_opportunity.is_sao,
+    mart_crm_opportunity.is_booked_net_arr,
+    mart_crm_opportunity.is_net_arr_closed_deal,
+    mart_crm_opportunity.is_net_arr_pipeline_created,
+    mart_crm_opportunity.is_eligible_age_analysis,
+    mart_crm_opportunity.is_eligible_open_pipeline,
+    mart_crm_opportunity.fpa_master_bookings_flag,
+    mart_crm_opportunity.is_stage_3_plus,
+    mart_crm_opportunity.is_closed,
+    mart_crm_opportunity.is_won,
+    mart_crm_opportunity.is_jihu_account,
+    mgp_opportunities.is_mgp_opportunity,
+    mart_crm_opportunity.crm_business_dev_rep_id,
+    mart_crm_opportunity.crm_sales_dev_rep_id,
+    mart_crm_opportunity.crm_business_dev_rep_id                                                                                         AS snapshot_business_dev_rep_id,
+    mart_crm_opportunity.crm_sales_dev_rep_id                                                                                            AS snapshot_sales_dev_rep_id,
+    mart_crm_opportunity.net_arr,
+    mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
+    mart_crm_opportunity.net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_3
+  FROM mart_crm_opportunity
+  LEFT JOIN current_quarter_opportunities
+    ON mart_crm_opportunity.dim_crm_opportunity_id = current_quarter_opportunities.dim_crm_opportunity_id
+  LEFT JOIN historical_opportunities
+    ON mart_crm_opportunity.dim_crm_opportunity_id = historical_opportunities.dim_crm_opportunity_id
+  CROSS JOIN current_date_values
+  LEFT JOIN mgp_opportunities
+    ON mart_crm_opportunity.dim_crm_opportunity_id = mgp_opportunities.dim_crm_opportunity_id
+  WHERE current_quarter_opportunities.dim_crm_opportunity_id IS NULL 
+  AND historical_opportunities.dim_crm_opportunity_id IS NULL
+  
+),
+
 --Union historical and current data
 combined_opportunities AS (
 
@@ -294,6 +390,10 @@ combined_opportunities AS (
   UNION ALL
 
   SELECT * FROM current_quarter_opportunities
+
+  UNION ALL 
+
+  SELECT * FROM non_pipeline_opportunities 
 
 )
 
@@ -307,7 +407,7 @@ SELECT
   ROW_NUMBER() OVER (
     PARTITION BY combined_opportunities.dim_crm_opportunity_id 
     ORDER BY combined_opportunities.close_date DESC
-  )                                                                                                                                       AS opp_row_num,
+  )                                                                                                                                      AS opp_row_num,
   combined_opportunities.sales_accepted_date,
   combined_opportunities.sales_accepted_fiscal_quarter_name,
   stage_1_date.day_of_fiscal_quarter_normalised                                                                                          AS sao_day_of_fiscal_quarter,
@@ -491,7 +591,7 @@ SELECT
       AND combined_opportunities.is_booked_net_arr = TRUE
       THEN combined_opportunities.net_arr
   END                                                                                                                                     AS first_order_booked_net_arr,
-  IFF(opp_row_num = 1, combined_opportunities.net_arr, 0)                                                                                 AS net_arr_live,
+  IFF(opp_row_num = 1, combined_opportunities.net_arr_live, 0)                                                                            AS net_arr_live,
   combined_opportunities.net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_3

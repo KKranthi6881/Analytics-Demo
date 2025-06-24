@@ -351,7 +351,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.is_sao,
     mart_crm_opportunity.is_booked_net_arr,
     mart_crm_opportunity.is_net_arr_closed_deal,
-    FALSE                                                                                                                                AS is_net_arr_pipeline_created,
+    0                                                                                                                                    AS is_net_arr_pipeline_created,
     mart_crm_opportunity.is_eligible_age_analysis,
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.fpa_master_bookings_flag,

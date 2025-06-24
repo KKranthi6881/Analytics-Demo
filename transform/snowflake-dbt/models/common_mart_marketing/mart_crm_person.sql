@@ -230,6 +230,7 @@
       dim_crm_person.number_of_employees,
       map_person_title_to_persona_group.priority_score,
       map_person_title_to_persona_group.persona_category,
+      map_person_title_to_persona_group.is_management,
       dim_crm_person.company_address_country,
       dim_crm_person.company_address_state,
       dim_crm_person.zoominfo_phone_number, 

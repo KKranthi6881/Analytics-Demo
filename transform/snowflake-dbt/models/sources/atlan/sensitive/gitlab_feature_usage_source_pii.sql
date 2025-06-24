@@ -6,7 +6,7 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      usage_timestamp::TIMESTAMP    AS usage_timestamp,
+      usage_timestamp::TIMESTAMP   AS usage_timestamp,
       feature_used::VARCHAR        AS feature_used,
       event_type::VARCHAR          AS event_type,
       link::VARCHAR                AS link,
@@ -14,8 +14,7 @@ WITH source AS (
       asset_type::VARCHAR          AS asset_type,
       asset_connector::VARCHAR     AS asset_connector,
       asset_guid::VARCHAR          AS asset_guid,
-      email::VARCHAR               AS email,
-      username::VARCHAR            AS username,
+      user_id::VARCHAR             AS user_id,
       role::VARCHAR                AS role,
       event_count::INT             AS event_count
       

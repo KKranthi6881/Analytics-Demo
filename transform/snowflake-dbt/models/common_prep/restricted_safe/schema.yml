@@ -2043,7 +2043,8 @@ models:
       - name: sales_dev_rep_user_role_level_3
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_user_role_hierarchy_fiscal_year
-        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used. 
+        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used.          
+
   - name: prep_zendesk_users_masked_source  
     description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.    
     columns:

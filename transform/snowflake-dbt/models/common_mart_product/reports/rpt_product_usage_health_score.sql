@@ -59,6 +59,21 @@ joined AS (
     paid_user_metrics.duo_amazon_q_license_user_count,
     paid_user_metrics.duo_amazon_q_billable_user_count,
     paid_user_metrics.duo_amazon_q_billable_user_count / paid_user_metrics.duo_amazon_q_license_user_count                                                                                                                              AS duo_amazon_q_license_utilization,
+    paid_user_metrics.is_duo_core_features_enabled                                                                                                                                                                                      AS is_duo_core_features_enabled,
+    -- Duo Core metrics use a different calculation methodology than other Duo products:
+    -- Duo Core Eligible Users = Base License Users - Add-on Billable Users (where Duo Core toggled on)
+    CASE WHEN paid_user_metrics.is_duo_core_features_enabled = TRUE
+      THEN paid_user_metrics.license_user_count - (ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_amazon_q_billable_user_count))
+      ELSE NULL
+    END                                                                                                                                                                                                                                 AS duo_core_license_user_count,
+    -- Duo Core Allocated Users = Base Billable Users - Add-on Billable Users (where Duo Core toggled on)
+    GREATEST(0,
+      CASE WHEN paid_user_metrics.is_duo_core_features_enabled = TRUE
+        THEN paid_user_metrics.billable_user_count - (ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_amazon_q_billable_user_count))
+        ELSE NULL
+      END)                                                                                                                                                                                                                              AS duo_core_billable_user_count,
+    -- Duo Core Utilization Rate = Duo Core Billable Users / Duo Core Licensed Users
+    duo_core_billable_user_count / NULLIFZERO(duo_core_license_user_count)                                                                                                                                                              AS duo_core_utilization_rate,
     CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL
         AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL 
         AND paid_user_metrics.duo_amazon_q_billable_user_count IS NULL THEN NULL

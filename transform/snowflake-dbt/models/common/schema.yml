@@ -5854,7 +5854,6 @@ models:
     description: '{{ doc("dim_crm_opportunity") }}'
     versions:
       - v: 1
-        defined_in: dim_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             description: primary key for Salesforce Opportunities
@@ -6202,7 +6201,7 @@ models:
           description: '{{ doc("vsa_status") }}'
         - name: vsa_end_date
           description: '{{ doc("vsa_end_date") }}'
-    latest_version: 1
+    latest_version: 2
     
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'
@@ -6560,7 +6559,6 @@ models:
     description: '{{ doc("fct_crm_opportunity") }}'
     versions:
       - v: 1
-        defined_in: fct_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             description: A dbt generated surrogate key combining the sfdc_record_id and the sales_accepted_date.
@@ -7156,7 +7154,7 @@ models:
           description: '{{ doc("arr_basis_for_clari") }}'
         - name: override_arr_basis_clari
           description: '{{ doc("override_arr_basis_clari") }}'
-    latest_version: 1
+    latest_version: 2
 
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
@@ -11201,6 +11199,24 @@ models:
           - not_null
           - unique
 
+  - name: fct_support_ticket_comment
+    description: This fact table records comments added to support tickets.
+    columns:
+      - name: fct_support_ticket_comment_sk
+        description: A unique ID for each time a comment is added.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_ticket_form
+    description: Contains information related to the forms used to create support tickets.
+    columns:
+      - name: dim_support_ticket_form_id
+        description: A unique ID for each ticket form.
+        data_tests:
+          - not_null
+          - unique
+
   - name: fct_support_ticket
     description: Fact table for support tickets as well as surrogate keys linked to a given ticket.
     columns:
@@ -11238,6 +11254,24 @@ models:
     columns:
       - name: dim_support_organization_id
         description: A unique ID for each organizations in Zendesk.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_sla_policy
+    description: Shows the most recent description and time metrics per support service level agreement.
+    columns:
+      - name: dim_support_sla_policy_id
+        description: A unique ID for each support ticket form
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_support_ticket_sla_policy
+    description: Shows when a service level agreement policy was applied to a support ticket.
+    columns:
+      - name: fct_support_ticket_sla_policy_sk
+        description: A unique ID for each event when a SLA policy was applied to a support ticket.
         data_tests:
           - not_null
           - unique

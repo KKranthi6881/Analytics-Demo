@@ -12,14 +12,10 @@ models:
           description: "The name of the account (e.g.,organization or company) associated with the user."
           data_tests:
             - not_null
-        - name: email
-          description: "The user's email address. Used as a unique identifier for user communication and login."
+        - name: user_id
+          description: "A unique identifier for the user."
           data_tests:
            - not_null
-        - name: username
-          description: "The user's application-specific username."
-          data_tests:
-            - not_null
         - name: event_count
           description: "The number of tracked events (e.g., clicks, logins, actions) performed by the user on the active date."
           data_tests:
@@ -54,12 +50,8 @@ models:
           description: "The source system or connector associated with the asset (e.g., Snowflake, Databricks etc.)."
         - name: asset_guid
           description: "Unique identifier of the asset being interacted with.."
-        - name: email
-          description: "The user's email address, used as a unique identifier."
-          data_tests:
-            - not_null
-        - name: username
-          description: "TApplication-specific username of the user."
+        - name: user_id
+          description: "A unique identifier for the user."
           data_tests:
             - not_null
         - name: role
@@ -74,8 +66,8 @@ models:
     - name: gitlab_user_details_source_pii
       description: "This table captures essential information about each user within the platform, including signup metadata, organizational attributes, assigned roles, and technical environment details. This table is foundational for understanding user segmentation, persona-based access, and platform usage preferences."
       columns:
-        - name: user_email
-          description: "The user's email address. Serves as a unique identifier for each user."
+        - name: user_id
+          description: "A unique identifier for the user."
           data_tests:
             - not_null
         - name: signup_date
@@ -84,10 +76,6 @@ models:
             - not_null
         - name: domain
           description: "The domain the user belongs to, inferred from their email or organization mapping."
-          data_tests:
-            - not_null
-        - name: username
-          description: "Application-specific username used by the user within the platform."
           data_tests:
             - not_null
         - name: role

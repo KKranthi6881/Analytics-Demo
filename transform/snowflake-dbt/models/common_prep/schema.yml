@@ -4390,6 +4390,7 @@ models:
         data_tests:
           - not_null
           - unique  
+            
   - name: prep_contact_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 
                 Grain is at the individual email activity level, where each record represents a unique email event (identified by 'source_system', 'email_activity_type', 'activity_date', 'contact_email_address','email_activity_id').

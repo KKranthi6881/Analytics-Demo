@@ -112,19 +112,11 @@ dotcom_add_on_purchases AS (
     IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE) AS namespace_is_internal,
     purchases_snapshot.subscription_add_on_id,
     purchases_snapshot.quantity,
-    purchases_snapshot.corrected_purchase_date,
-    purchases_snapshot.corrected_expires_on_date
+    purchases_snapshot.corrected_valid_from_date,
+    purchases_snapshot.corrected_valid_to_date
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
   LEFT JOIN prep_namespace
     ON purchases_snapshot.namespace_id = prep_namespace.dim_namespace_id
-  -- get the most recent record for each namespace/subscription combination.
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY
-      purchases_snapshot.namespace_id,
-      purchases_snapshot.subscription_add_on_id
-    ORDER BY purchases_snapshot.valid_from DESC
-  ) = 1
-
 ),
 
 dotcom_add_on_deleted_assignments AS (
@@ -194,9 +186,9 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
     AND dotcom_add_on_assignments.add_on_purchase_id = purchases_snapshot.id
   CROSS JOIN dim_date
   WHERE 
-    -- Main date range: from purchase date to expiration date (or current date if no expiration)
-    dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) 
-                             AND COALESCE(purchases_snapshot.corrected_expires_on_date, CURRENT_DATE())
+    -- Only consider rows within the snapshot's effective time frame to avoid double-counting assignments across version
+    dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_valid_from_date)
+                              AND COALESCE(purchases_snapshot.corrected_valid_to_date, CURRENT_DATE())
   GROUP BY ALL
 
 ),

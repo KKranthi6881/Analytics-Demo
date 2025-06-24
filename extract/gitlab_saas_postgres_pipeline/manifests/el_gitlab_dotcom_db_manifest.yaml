@@ -952,7 +952,7 @@ tables:
       , updated_at
       , archived_at
       , field_type
-      , NULL AS name 
+      , NULL AS name
       , created_by_id
       , updated_by_id
       FROM custom_fields
@@ -972,7 +972,7 @@ tables:
       , namespace_id
       , created_at
       , updated_at
-      , name 
+      , name
       FROM custom_fields
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -1943,6 +1943,14 @@ tables:
       , latest_merge_request_diff_id
       , allow_maintainer_to_push
       , NULL AS description
+      , merge_commit_sha
+      , rebase_commit_sha
+      , sprint_id
+      , draft
+      , prepared_at
+      , imported_from
+      , retargeted
+      , override_requested_changes
       FROM merge_requests
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

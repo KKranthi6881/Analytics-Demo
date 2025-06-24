@@ -2915,6 +2915,18 @@ Flag indicating the Snowplow event includes fields from the [Web Page Context](h
 
 {% enddocs %}
 
+{% docs is_bad_unstructed_event %}
+
+is_bad_unstructed_event
+
+{% enddocs %}
+
+{% docs referrer_url_host_path %}
+
+referrer_url_host_path
+
+{% enddocs %}
+
 {% docs web_page_id %}
 
 Web page id provided by Snowplow event.
@@ -9393,3 +9405,487 @@ Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). S
 Branch someone requests to merge changes into.
 
 {% enddocs %}
+
+{% docs focus_form_form_id %}
+
+focus_form_form_id
+
+{% enddocs %}
+
+{% docs etl_timestamp %}
+
+etl_timestamp
+
+{% enddocs %}
+
+{% docs browser_color_depth %}
+
+browser_colordepth
+
+{% enddocs %}
+
+{% docs submit_form_classes %}
+
+submit_form_classes
+
+{% enddocs %}
+
+{% docs etl_version %}
+
+etl_version
+
+{% enddocs %}
+
+{% docs link_click_element_classes %}
+
+link_click_element_classes
+
+{% enddocs %}
+
+{% docs has_browser_features_gears %}
+
+has_browser_features_gears
+
+{% enddocs %}
+
+{% docs page_url_port %}
+
+page_url_port
+
+{% enddocs %}
+
+{% docs device_sent_timestamp %}
+
+device_sent_tstamp
+
+{% enddocs %}
+
+{% docs device_screen_width %}
+
+device_screen_width
+
+{% enddocs %}
+
+{% docs is_good_snowplow_record %}
+
+is_good_snowplow_record
+
+{% enddocs %}
+
+{% docs google_analytics_client_id %}
+
+google_analytics_client_id
+
+{% enddocs %}
+
+{% docs focus_form_element_classes %}
+
+focus_form_element_classes
+
+{% enddocs %}
+
+{% docs is_gitlab_team_member %}
+
+is_gitlab_team_member
+
+{% enddocs %}
+
+{% docs network_user_id %}
+
+network_user_id
+
+{% enddocs %}
+
+{% docs link_click_element_target %}
+
+link_click_element_target
+
+{% enddocs %}
+
+{% docs feature_enabled_by_namespace_ids %}
+
+feature_enabled_by_namespace_ids
+
+{% enddocs %}
+
+{% docs has_browser_features_silverlight %}
+
+has_browser_features_silverlight
+
+{% enddocs %}
+
+{% docs has_browser_features_realplayer %}
+
+has_browser_features_realplayer
+
+{% enddocs %}
+
+{% docs source %}
+
+source
+
+{% enddocs %}
+
+{% docs referrer_url_fragment %}
+
+referrer_url_fragment
+
+{% enddocs %}
+
+{% docs track_timing_category %}
+
+track_timing_category
+
+{% enddocs %}
+
+{% docs browser_view_width %}
+
+browser_view_width
+
+{% enddocs %}
+
+{% docs has_browser_features_flash %}
+
+has_browser_features_flash
+
+{% enddocs %}
+
+{% docs track_timing_label %}
+
+track_timing_label
+
+{% enddocs %}
+
+{% docs project_id %}
+
+project_id
+
+{% enddocs %}
+
+{% docs browser_view_height %}
+
+browser_view_height
+
+{% enddocs %}
+
+{% docs collector_timestamp %}
+
+collector_timestamp
+
+{% enddocs %}
+
+{% docs device_screen_height %}
+
+device_screen_height
+
+{% enddocs %}
+
+{% docs extra %}
+
+extra
+
+{% enddocs %}
+
+{% docs change_form_node_name %}
+
+change_form_node_name
+
+{% enddocs %}
+
+{% docs has_browser_features_quicktime %}
+
+has_browser_features_quicktime
+
+{% enddocs %}
+
+{% docs change_form_value %}
+
+change_form_value
+
+{% enddocs %}
+
+{% docs namespace_id %}
+
+namespace_id
+
+{% enddocs %}
+
+{% docs collector_version %}
+
+collector_version
+
+{% enddocs %}
+
+{% docs track_timing_variable %}
+
+track_timing_variable
+
+{% enddocs %}
+
+{% docs is_page_view_event %}
+
+is_page_view_event
+
+{% enddocs %}
+
+{% docs submit_form_elements %}
+
+submit_form_elements
+
+{% enddocs %}
+
+{% docs track_timing_timing %}
+
+track_timing_timing
+
+{% enddocs %}
+
+{% docs has_browser_features_java %}
+
+has_browser_features_java
+
+{% enddocs %}
+
+{% docs focus_form_element_type %}
+
+focus_form_element_type
+
+{% enddocs %}
+
+{% docs browser_type %}
+
+browser_type
+
+{% enddocs %}
+
+{% docs unstructured_event %}
+
+unstructured_event
+
+{% enddocs %}
+
+{% docs change_form_element_classes %}
+
+change_form_element_classes
+
+{% enddocs %}
+
+{% docs focus_form_value %}
+
+focus_form_value
+
+{% enddocs %}
+
+{% docs pseudonymized_user_id %}
+
+pseudonymized_user_id
+
+{% enddocs %}
+
+{% docs referrer_url_port %}
+
+referrer_url_port
+
+{% enddocs %}
+
+{% docs link_click_element_content %}
+
+link_click_element_content
+
+{% enddocs %}
+
+{% docs has_browser_features_pdf %}
+
+has_browser_features_pdf
+
+{% enddocs %}
+
+{% docs has_browser_features_windowsmedia %}
+
+has_browser_features_windowsmedia
+
+{% enddocs %}
+
+{% docs plan %}
+
+plan
+
+{% enddocs %}
+
+{% docs device_created_timestamp %}
+
+device_created_timestamp
+
+{% enddocs %}
+
+{% docs has_browser_features_director %}
+
+has_browser_features_director
+
+{% enddocs %}
+
+{% docs has_browser_cookies %}
+
+has_browser_cookies
+
+{% enddocs %}
+
+{% docs doc_charset %}
+
+doc_charset
+
+{% enddocs %}
+
+{% docs doc_height %}
+
+doc_height
+
+{% enddocs %}
+
+{% docs doc_width %}
+
+doc_height
+
+{% enddocs %}
+
+{% docs event %}
+
+event
+
+{% enddocs %}
+
+{% docs event_format %}
+
+event_format
+
+{% enddocs %}
+
+{% docs event_vendor %}
+
+event_vendor
+
+{% enddocs %}
+
+{% docs event_version %}
+
+event_version
+
+{% enddocs %}
+
+{% docs name_tracker %}
+
+name_tracker
+
+{% enddocs %}
+
+{% docs page_title %}
+
+page_title
+
+{% enddocs %}
+
+{% docs platform %}
+
+platform
+
+{% enddocs %}
+
+{% docs pp_xoffset_max %}
+
+pp_xoffset_max
+
+{% enddocs %}
+
+{% docs pp_xoffset_min %}
+
+pp_xoffset_min
+
+{% enddocs %}
+
+{% docs pp_yoffset_max %}
+
+pp_yoffset_max
+
+{% enddocs %}
+
+{% docs pp_yoffset_min %}
+
+pp_yoffset_min
+
+{% enddocs %}
+
+{% docs referrer_url_host %}
+
+referrer_url_host
+
+{% enddocs %}
+
+{% docs referrer_url_path %}
+
+referrer_url_path
+
+{% enddocs %}
+
+{% docs referrer_url_query %}
+
+referrer_url_query
+
+{% enddocs %}
+
+{% docs referrer_url_scheme %}
+
+referrer_url_scheme
+
+{% enddocs %}
+
+{% docs user_fingerprint %}
+
+user_fingerprint
+
+{% enddocs %}
+
+{% docs useragent %}
+
+useragent
+
+{% enddocs %}
+
+{% docs instance_version %}
+
+instance_version
+
+{% enddocs %}
+
+{% docs context_items_count %}
+
+context_items_count
+
+{% enddocs %}
+
+{% docs environment %}
+
+environment
+
+{% enddocs %}
+
+{% docs correlation_id %}
+
+correlation_id
+
+{% enddocs %}
+
+{% docs infra_source %}
+
+infra_source
+
+{% enddocs %}
+
+{% docs glm_source %}
+
+glm_source
+
+{% enddocs %}
+
+
+
+

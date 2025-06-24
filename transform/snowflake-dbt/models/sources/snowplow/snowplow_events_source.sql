@@ -287,7 +287,7 @@ derived_fields AS (
       WHEN LENGTH(unstruct_event) > 0 AND TRY_PARSE_JSON(unstruct_event) IS NULL
         THEN TRUE
       ELSE FALSE 
-    END                                                                                                                                                         AS is_bad_unstruct_event,
+    END                                                                                                                                                         AS is_bad_unstructed_event,
     REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                    AS page_url_host_path,
     REGEXP_REPLACE(page_referrer, '^https?:\/\/')                                                                                                               AS referrer_url_host_path,
     'GitLab'                                                                                                                                                    AS infra_source,
@@ -378,7 +378,7 @@ derived_fields AS (
   SELECT 
       -- Most data types taken from https://docs.snowplow.io/docs/fundamentals/canonical-event/
       app_id::VARCHAR AS app_id,
-      br_colordepth::VARCHAR                                                                                 AS browser_colordepth,
+      br_colordepth::VARCHAR                                                                                 AS browser_color_depth,
       br_cookies::BOOLEAN                                                                                    AS has_browser_cookies,
       br_family::VARCHAR                                                                                     AS browser_name,
       br_features_director::BOOLEAN                                                                          AS has_browser_features_director,
@@ -410,7 +410,7 @@ derived_fields AS (
       is_device_mobile::BOOLEAN                                                                              AS is_device_mobile,
       dvce_screenheight::INT                                                                                 AS device_screen_height,
       dvce_screenwidth::INT                                                                                  AS device_screen_width,
-      dvce_sent_tstamp::TIMESTAMP                                                                            AS device_sent_tstamp,
+      dvce_sent_tstamp::TIMESTAMP                                                                            AS device_sent_timestamp,
       dvce_type::VARCHAR                                                                                     AS device_type,
       etl_tstamp::TIMESTAMP                                                                                  AS etl_timestamp,
       event::VARCHAR                                                                                         AS event,
@@ -596,7 +596,7 @@ derived_fields AS (
       clean_event_label,
       clean_url_path,
       deployment_type,
-      is_bad_unstruct_event,
+      is_bad_unstructed_event,
       page_url_host_path,
       referrer_url_host_path,
       infra_source,

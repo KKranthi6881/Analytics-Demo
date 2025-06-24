@@ -218,7 +218,7 @@ Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_s
 
 
 
-**Triage unassigned issues** using the [issue backlog list](https://gitlab.com/groups/gitlab-data/-/issues/?sort=updated_desc&state=opened&assignee_id=None&label_name%5B%5D=Team%3A%3AData%20Platform&label_name%5B%5D=workflow%3A%3A1%20-%20triage%20%26%20validation&not%5Blabel_name%5D%5B%5D=Triage&first_page_size=20). Follow the [triage instructions](/handbook/enterprise-data/how-we-work/triage.md#new-issue-triaging-for-the-data-platform-team) in the handbook. <br> 
+**Triage unassigned issues** using the [issue backlog list](https://gitlab.com/groups/gitlab-data/-/issues/?sort=updated_desc&state=opened&assignee_id=None&label_name%5B%5D=Team%3A%3AData%20Platform&label_name%5B%5D=workflow%3A%3A1%20-%20triage%20%26%20validation&not%5Blabel_name%5D%5B%5D=Triage&first_page_size=100). Follow the [triage instructions](/handbook/enterprise-data/how-we-work/triage.md#new-issue-triaging-for-the-data-platform-team) in the handbook. <br> 
 </td>
 <td>
 

@@ -67,6 +67,10 @@ sheets:
     owner: '@iweeks'
     tabs:
       - days_to_close
+  - name: fy_mql_targets
+    owner: '@rkohnke'
+    tabs:
+      - fy_mql_targets
   - name: fy23_quota
     owner: '@hselim'
     tabs:

@@ -89,6 +89,15 @@ models:
     - name: field_segment
       data_tests:
       - not_null
+- name: sheetload_fy_mql_targets_source
+  description: MQL targets by fiscal quarter and region.
+  columns:
+    - name: fiscal_quarter
+      data_tests:
+        - not_null
+    - name: target
+      data_tests:
+        - not_null
 - name: sheetload_fy23_quota_source
   description: Load of FY23 Xactly quotas used temporarily as we model for the Xactly Sales Attainment data.
   columns: 

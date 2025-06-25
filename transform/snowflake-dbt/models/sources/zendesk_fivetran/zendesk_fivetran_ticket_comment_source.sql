@@ -15,7 +15,7 @@ renamed AS (
         user_id                                             AS user_id,
 
         --fields
-        -- body                                                AS comment_body, omitting this until we confirm we can process Red data
+        body                                                AS ticket_comment_body_text,
         public                                              AS is_public,
 
         --dates

@@ -344,7 +344,7 @@ final AS (
       snapshots before the definition changed in SFDC: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5331
       Use is_net_arr_pipeline_created as the SSOT.
 
-      We are updating is_ner_arr_pipeline_created so that only snapshot fields are used for the calculation, instead of mixing snapshot and live fields.
+      We are updating is_net_arr_pipeline_created so that only snapshot fields are used for the calculation, instead of mixing snapshot and live fields.
       https://gitlab.com/gitlab-data/analytics/-/issues/24022
     */
     CASE

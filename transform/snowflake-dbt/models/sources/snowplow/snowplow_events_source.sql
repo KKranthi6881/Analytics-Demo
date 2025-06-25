@@ -598,7 +598,6 @@ derived_fields AS (
       is_bad_unstructed_event,
       page_url_host_path,
       referrer_url_host_path,
-      infra_source,
       is_good_snowplow_record,
       is_staging_event,
       glm_source,

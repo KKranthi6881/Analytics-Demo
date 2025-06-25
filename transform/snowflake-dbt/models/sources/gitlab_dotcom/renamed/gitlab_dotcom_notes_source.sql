@@ -62,6 +62,7 @@ combined AS (
     all_notes.discussion_id           AS discussion_id,
     all_notes.cached_markdown_version AS cached_markdown_version,
     all_notes.resolved_by_push        AS resolved_by_push,
+    all_notes.review_id               AS review_id,
     internal_notes.internal_note_html AS note_html
   FROM all_notes
   LEFT JOIN internal_notes

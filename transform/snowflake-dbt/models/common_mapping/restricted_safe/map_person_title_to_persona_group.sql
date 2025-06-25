@@ -7,7 +7,7 @@
 
 , person_base AS (
 
-    SELECT DISTINCT
+    SELECT
         prep_crm_person.dim_crm_person_id,
         prep_crm_person.title,
         sheetload_persona_mapping_keywords_source.title_group
@@ -20,20 +20,21 @@
     SELECT
         person_base.dim_crm_person_id,
         LOWER(person_base.title) AS lower_title,
-        IFF(person_base.title_group = 'security_titles',TRUE,FALSE) AS security_match,
-        IFF(person_base.title_group = 'short_c_level_titles',TRUE,FALSE) AS short_c_level_match,
-        IFF(person_base.title_group = 'exact_c_level_titles',TRUE,FALSE) AS exact_c_level_match,
-        IFF(person_base.title_group = 'c_level_titles',TRUE,FALSE) AS c_level_match,
-        IFF(person_base.title_group = 'upper_management_titles',TRUE,FALSE) AS mgmt_match,
-        IFF(person_base.title_group = 'release_change_mgmt_titles',TRUE,FALSE) AS release_match,
-        IFF(person_base.title_group = 'edu_titles',TRUE,FALSE) AS edu_match,
-        IFF(person_base.title_group = 'program_mgmt_titles',TRUE,FALSE) AS program_match,
-        IFF(person_base.title_group = 'sales_exclusions',TRUE,FALSE) AS sales_exclusion,
-        IFF(person_base.title_group = 'ic_developer_titles',TRUE,FALSE) AS ic_dev_match,
-        IFF(person_base.title_group = 'non_dev_back_office_titles',TRUE,FALSE) AS non_dev_back_office_match,
-        IFF(person_base.title_group = 'platform_ops_titles',TRUE,FALSE) AS platform_ops_match,
-        IFF(person_base.title_group = 'not_enough_info_titles',TRUE,FALSE) AS not_enough_info_match
-    FROM person_base   
+        MAX(IFF(person_base.title_group = 'security_titles',TRUE,FALSE)) AS security_match,
+        MAX(IFF(person_base.title_group = 'short_c_level_titles',TRUE,FALSE)) AS short_c_level_match,
+        MAX(IFF(person_base.title_group = 'exact_c_level_titles',TRUE,FALSE)) AS exact_c_level_match,
+        MAX(IFF(person_base.title_group = 'c_level_titles',TRUE,FALSE)) AS c_level_match,
+        MAX(IFF(person_base.title_group = 'upper_management_titles',TRUE,FALSE)) AS mgmt_match,
+        MAX(IFF(person_base.title_group = 'release_change_mgmt_titles',TRUE,FALSE)) AS release_match,
+        MAX(IFF(person_base.title_group = 'edu_titles',TRUE,FALSE)) AS edu_match,
+        MAX(IFF(person_base.title_group = 'program_mgmt_titles',TRUE,FALSE)) AS program_match,
+        MAX(IFF(person_base.title_group = 'sales_exclusions',TRUE,FALSE)) AS sales_exclusion,
+        MAX(IFF(person_base.title_group = 'ic_developer_titles',TRUE,FALSE)) AS ic_dev_match,
+        MAX(IFF(person_base.title_group = 'non_dev_back_office_titles',TRUE,FALSE)) AS non_dev_back_office_match,
+        MAX(IFF(person_base.title_group = 'platform_ops_titles',TRUE,FALSE)) AS platform_ops_match,
+        MAX(IFF(person_base.title_group = 'not_enough_info_titles',TRUE,FALSE)) AS not_enough_info_match
+    FROM person_base
+    GROUP BY 1,2
 
 ), priority_scored AS (
 

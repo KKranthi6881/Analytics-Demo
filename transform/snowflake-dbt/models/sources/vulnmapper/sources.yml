@@ -42,3 +42,5 @@ sources:
         description: Mapping between vulnerabilities and packages from VulnMapper
       - name: vulnerabilities_servers_mapping
         description: Mapping between vulnerabilities and servers from VulnMapper
+      - name: vulnerabilities_advisories_mapping
+        description: Mapping between vulnerabilities and advisories from VulnMapper

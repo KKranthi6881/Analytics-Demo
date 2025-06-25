@@ -78,7 +78,8 @@ structured_behavior AS (
     model_name,
     model_provider,
     feature_enablement_type,
-    deployment_type
+    deployment_type,
+    user_type
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
     {% if is_incremental() %}
@@ -143,6 +144,7 @@ report AS (
     structured_behavior.model_name,
     structured_behavior.model_provider,
     structured_behavior.feature_enablement_type,
+    structured_behavior.user_type,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -189,5 +191,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2025-05-01"
+    updated_date="2025-06-23"
 ) }}

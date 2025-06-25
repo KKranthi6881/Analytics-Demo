@@ -16,6 +16,8 @@ WITH prep_user AS (
     --legacy natural_key to be deprecated during change management plan
     dim_user_id,
 
+    email,
+    
     --Other attributes
     it_job_title_hierarchy,
     user_name,

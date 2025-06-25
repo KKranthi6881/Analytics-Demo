@@ -3237,6 +3237,10 @@ models:
           Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers, 
           managers, or individual contributors within IT, information systems, or engineering. Titles 
           outside these areas are assigned NULL.
+      - name: email
+        description: User's email address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
       - name: role

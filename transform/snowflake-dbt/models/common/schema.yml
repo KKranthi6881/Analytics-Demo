@@ -3239,8 +3239,6 @@ models:
           outside these areas are assigned NULL.
       - name: email
         description: User's email address
-        meta:
-           masking_policy: sensitive_pii_data_viewer
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
       - name: role

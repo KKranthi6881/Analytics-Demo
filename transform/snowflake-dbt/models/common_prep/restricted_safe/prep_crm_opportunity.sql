@@ -945,14 +945,14 @@ final AS (
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
           AND is_eligible_open_pipeline = TRUE 
-          AND base.is_stage_3_plus = 1 
+          AND base.is_stage_3_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                    AS open_3plus_net_arr_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
           AND is_eligible_open_pipeline = TRUE 
-          AND base.is_stage_4_plus = 1 
+          AND base.is_stage_4_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                    AS open_4plus_net_arr_in_snapshot_quarter,
@@ -965,14 +965,14 @@ final AS (
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
         AND is_eligible_open_pipeline = TRUE 
-        AND base.is_stage_3_plus = 1 
+        AND base.is_stage_3_plus = TRUE 
       THEN calculated_deal_count 
       ELSE NULL 
     END                                                                                                    AS open_3plus_deal_count_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
           AND is_eligible_open_pipeline = TRUE 
-          AND base.is_stage_4_plus = 1 
+          AND base.is_stage_4_plus = TRUE 
       THEN calculated_deal_count 
       ELSE NULL 
     END                                                                                                    AS open_4plus_deal_count_in_snapshot_quarter,
@@ -1037,7 +1037,7 @@ final AS (
     CASE 
       WHEN new_logo_count != 0 
           AND is_eligible_open_pipeline = TRUE
-          AND base.is_stage_3_plus = 1 
+          AND base.is_stage_3_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_saos,
@@ -1045,7 +1045,7 @@ final AS (
     CASE 
       WHEN new_logo_count != 0 
           AND is_eligible_open_pipeline = TRUE
-          AND base.is_stage_4_plus = 1 
+          AND base.is_stage_4_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_saos,
@@ -1059,7 +1059,7 @@ final AS (
     -- FO bookings count
     CASE 
       WHEN new_logo_count != 0 
-          AND is_booked_net_arr = 1 
+          AND is_booked_net_arr = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals,
@@ -1096,7 +1096,7 @@ final AS (
     CASE 
       WHEN new_logo_count != 0
           AND is_eligible_open_pipeline = TRUE 
-          AND base.is_stage_3_plus = 1 
+          AND base.is_stage_3_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_pipeline,
@@ -1104,7 +1104,7 @@ final AS (
     CASE 
       WHEN new_logo_count != 0
           AND is_eligible_open_pipeline = TRUE 
-          AND base.is_stage_4_plus = 1 
+          AND base.is_stage_4_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_pipeline,
@@ -1118,7 +1118,7 @@ final AS (
     -- FO bookings sum
     CASE 
       WHEN new_logo_count != 0 
-          AND is_booked_net_arr = 1
+          AND is_booked_net_arr = TRUE
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings,
@@ -1142,7 +1142,7 @@ final AS (
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
           AND is_eligible_open_pipeline = TRUE
-          AND base.is_stage_3_plus = 1 
+          AND base.is_stage_3_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_saos_in_snapshot_quarter,
@@ -1150,7 +1150,7 @@ final AS (
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
           AND is_eligible_open_pipeline = TRUE
-          AND base.is_stage_4_plus = 1 
+          AND base.is_stage_4_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_saos_in_snapshot_quarter,
@@ -1164,7 +1164,7 @@ final AS (
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_booked_net_arr = 1 
+          AND is_booked_net_arr = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
@@ -1201,7 +1201,7 @@ final AS (
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
           AND is_eligible_open_pipeline = TRUE 
-          AND base.is_stage_3_plus = 1 
+          AND base.is_stage_3_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_pipeline_in_snapshot_quarter,
@@ -1209,7 +1209,7 @@ final AS (
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
           AND is_eligible_open_pipeline = TRUE 
-          AND base.is_stage_4_plus = 1 
+          AND base.is_stage_4_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_pipeline_in_snapshot_quarter,
@@ -1223,7 +1223,7 @@ final AS (
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_booked_net_arr = 1
+          AND is_booked_net_arr = TRUE
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings_in_snapshot_quarter,

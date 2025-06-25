@@ -125,7 +125,7 @@ attribution_touchpoints AS (
 
   SELECT *
   FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
-  WHERE is_deleted = 'FALSE'
+  WHERE is_deleted = FALSE
 
 ),
 
@@ -396,7 +396,7 @@ final AS (
       AND base.stage_name NOT IN ('10-Duplicate', '9-Unqualified'), FALSE
     )                                                                                                 AS is_win_rate_calc,
     COALESCE(
-      sfdc_opportunity_stage.is_won = 'TRUE'
+      sfdc_opportunity_stage.is_won = TRUE
       AND base.is_closed = TRUE
       AND base.is_edu_oss_live = FALSE, FALSE
     )                                                                                                 AS is_closed_won,

@@ -104,8 +104,8 @@ models:
         description: ' {{ doc("device_type") }} '
       - name: etl_timestamp
         description: ' {{ doc("etl_timestamp") }} '
-      - name: event
-        description: ' {{ doc("event") }} '
+      - name: event_type
+        description: ' {{ doc("event_type") }} '
       - name: event_format
         description: ' {{ doc("event_format") }} '
       - name: event_id
@@ -287,13 +287,13 @@ models:
       - name: extra
         description: ' {{ doc("extra") }} '
       - name: namespace_id
-        description: ' {{ doc("namespace_id") }} '
+        description: ' {{ doc("dim_namespace_id") }} '
       - name: plan
-        description: ' {{ doc("plan") }} '
+        description: ' {{ doc("plan_name") }} '
       - name: google_analytics_client_id
         description: ' {{ doc("google_analytics_client_id") }} '
       - name: project_id
-        description: ' {{ doc("project_id") }} '
+        description: ' {{ doc("dim_project_id") }} '
       - name: pseudonymized_user_id
         description: ' {{ doc("pseudonymized_user_id") }} '
       - name: source
@@ -472,8 +472,6 @@ models:
         description: ' {{ doc("page_url_host_path") }} '
       - name: referrer_url_host_path
         description: ' {{ doc("referrer_url_host_path") }} '
-      - name: infra_source
-        description: ' {{ doc("infra_source") }} '
       - name: is_good_snowplow_record
         description: ' {{ doc("is_good_snowplow_record") }} '
       - name: is_staging_event

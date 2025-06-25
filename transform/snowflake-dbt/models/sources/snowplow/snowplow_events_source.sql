@@ -3,7 +3,7 @@
     unique_key = "event_id",
     post_hook =["{{ rolling_window_delete('behavior_at','month', 25) }}"],
     on_schema_change = "sync_all_columns",
-    cluster_by = ['event', 'behavior_at::DATE'],
+    cluster_by = ['behavior_at::DATE'],
     automatic_clustering = true,
     full_refresh = only_force_full_refresh(),
     snowflake_warehouse = generate_warehouse_name('XL')
@@ -290,7 +290,6 @@ derived_fields AS (
     END                                                                                                                                                         AS is_bad_unstructed_event,
     REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                    AS page_url_host_path,
     REGEXP_REPLACE(page_referrer, '^https?:\/\/')                                                                                                               AS referrer_url_host_path,
-    'GitLab'                                                                                                                                                    AS infra_source,
      IFF(app_id IS NOT NULL
          AND derived_tstamp IS NOT NULL
          AND (
@@ -413,7 +412,7 @@ derived_fields AS (
       dvce_sent_tstamp::TIMESTAMP                                                                            AS device_sent_timestamp,
       dvce_type::VARCHAR                                                                                     AS device_type,
       etl_tstamp::TIMESTAMP                                                                                  AS etl_timestamp,
-      event::VARCHAR                                                                                         AS event,
+      event::VARCHAR                                                                                         AS event_type,
       event_format::VARCHAR                                                                                  AS event_format,
       event_id::VARCHAR                                                                                      AS event_id,
       event_name::VARCHAR                                                                                    AS event_name,

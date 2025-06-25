@@ -9408,139 +9408,139 @@ Branch someone requests to merge changes into.
 
 {% docs focus_form_form_id %}
 
-focus_form_form_id
+The id of the focus form the element belongs to
 
 {% enddocs %}
 
 {% docs etl_timestamp %}
 
-etl_timestamp
+Timestamp for when the event was validated and enriched. Note: the name is historical and does not mean that the event is loaded at this point (this is further downstream).
 
 {% enddocs %}
 
 {% docs browser_color_depth %}
 
-browser_colordepth
+Bit depth of the browser color palette
 
 {% enddocs %}
 
 {% docs submit_form_classes %}
 
-submit_form_classes
+An array of the classes on the submit form
 
 {% enddocs %}
 
 {% docs etl_version %}
 
-etl_version
+ETL version in Snowplow
 
 {% enddocs %}
 
 {% docs link_click_element_classes %}
 
-link_click_element_classes
+Array of element classes for a link click
 
 {% enddocs %}
 
 {% docs has_browser_features_gears %}
 
-has_browser_features_gears
+Whether Google Gears is installed
 
 {% enddocs %}
 
 {% docs page_url_port %}
 
-page_url_port
+Port if specified, scheme dependent if not (443 for https, 80 for http)
 
 {% enddocs %}
 
 {% docs device_sent_timestamp %}
 
-device_sent_tstamp
+When the Snowplow event was actually sent by the client device
 
 {% enddocs %}
 
 {% docs device_screen_width %}
 
-device_screen_width
+Screen width in pixels
 
 {% enddocs %}
 
 {% docs is_good_snowplow_record %}
 
-is_good_snowplow_record
+Flag indicating the Snowplow record meets our criteria for inclusion in downstream models
 
 {% enddocs %}
 
 {% docs google_analytics_client_id %}
 
-google_analytics_client_id
+Google Analytics ID from the marketing site
 
 {% enddocs %}
 
 {% docs focus_form_element_classes %}
 
-focus_form_element_classes
+An array of the classes on the element in the focus form
 
 {% enddocs %}
 
 {% docs is_gitlab_team_member %}
 
-is_gitlab_team_member
+Boolean flag that aims to distinguish between GitLab team members and non-team members. This is defined using the [gitlab-com namespace members list](https://gitlab.com/groups/gitlab-com/-/group_members), meaning that non-team members like contractors and core team members could trigger `gsc_is_gitlab_team_member = TRUE`. When `gsc_is_gitlab_team_member = TRUE`, the event was triggered by a member of the gitlab-com namespace. When `gsc_is_gitlab_team_member = FALSE`, the event was not triggered by a member of the gitlab-com namespace.
 
 {% enddocs %}
 
 {% docs network_user_id %}
 
-network_user_id
+User ID set by Snowplow using server-set cookie, which may be 1st or 3rd party, depending on collector configuration.
 
 {% enddocs %}
 
 {% docs link_click_element_target %}
 
-link_click_element_target
+Where the linked document is opened, such as a new tab or new window
 
 {% enddocs %}
 
 {% docs feature_enabled_by_namespace_ids %}
 
-feature_enabled_by_namespace_ids
+List of namespaces that allow the user to use the tracked feature. This list does not have to be 1:1 with the event and does not necessarily correspond to where the event took place.
 
 {% enddocs %}
 
 {% docs has_browser_features_silverlight %}
 
-has_browser_features_silverlight
+Whether Microsoft Silverlight is installed
 
 {% enddocs %}
 
 {% docs has_browser_features_realplayer %}
 
-has_browser_features_realplayer
+Whether RealPlayer is installed
 
 {% enddocs %}
 
 {% docs source %}
 
-source
+Name of the source application/ event tracker, such as gitlab-rails or gitlab-javascript. This field can be used to distinguish front-end events V/S back-end events. When `gsc_source = 'gitlab-rails'` THEN back-end event i.e. event was tracked using Ruby. When `gsc_source = 'gitlab-javascript'` THEN front-end event i.e. event was tracked using Javascript.
 
 {% enddocs %}
 
 {% docs referrer_url_fragment %}
 
-referrer_url_fragment
+Referrer URL fragment
 
 {% enddocs %}
 
 {% docs track_timing_category %}
 
-track_timing_category
+Defines the timing category
 
 {% enddocs %}
 
 {% docs browser_view_width %}
 
-browser_view_width
+Viewport width
 
 {% enddocs %}
 
@@ -9552,133 +9552,127 @@ has_browser_features_flash
 
 {% docs track_timing_label %}
 
-track_timing_label
-
-{% enddocs %}
-
-{% docs project_id %}
-
-project_id
+An optional string to further identify the timing event
 
 {% enddocs %}
 
 {% docs browser_view_height %}
 
-browser_view_height
+Viewport height
 
 {% enddocs %}
 
 {% docs collector_timestamp %}
 
-collector_timestamp
+Timestamp for the event recorded by the collector
 
 {% enddocs %}
 
 {% docs device_screen_height %}
 
-device_screen_height
+Screen height in pixels
 
 {% enddocs %}
 
 {% docs extra %}
 
-extra
+Any additional data associated with the event, in the form of key-value pairs.
 
 {% enddocs %}
 
 {% docs change_form_node_name %}
 
-change_form_node_name
+The node type of the element in the change form
 
 {% enddocs %}
 
 {% docs has_browser_features_quicktime %}
 
-has_browser_features_quicktime
+Whether QuickTime is installed
 
 {% enddocs %}
 
 {% docs change_form_value %}
 
-change_form_value
-
-{% enddocs %}
-
-{% docs namespace_id %}
-
-namespace_id
+The value of the element in the change form when it gained focus
 
 {% enddocs %}
 
 {% docs collector_version %}
 
-collector_version
+Collector version
 
 {% enddocs %}
 
 {% docs track_timing_variable %}
 
-track_timing_variable
+Defines the timing variable measured.
 
 {% enddocs %}
 
 {% docs is_page_view_event %}
 
-is_page_view_event
+Flag to indicate if a Snowplow event is a page view
 
 {% enddocs %}
 
 {% docs submit_form_elements %}
 
-submit_form_elements
+Elements of a submit form including name, value, node name, and type
 
 {% enddocs %}
 
 {% docs track_timing_timing %}
 
-track_timing_timing
+Represents the time tracked
 
 {% enddocs %}
 
 {% docs has_browser_features_java %}
 
-has_browser_features_java
+Whether Java is installed
 
 {% enddocs %}
 
 {% docs focus_form_element_type %}
 
-focus_form_element_type
+The type of input element in focus form (ex. "button", "checkbox", "color", "date", "datetime", "datetime-local", "email", "file", "hidden", "image")
 
 {% enddocs %}
 
 {% docs browser_type %}
 
-browser_type
+Browser type
 
 {% enddocs %}
 
 {% docs unstructured_event %}
 
-unstructured_event
+[Unstructured/Self-describing events](https://docs.snowplow.io/docs/fundamentals/canonical-event/#self-describing-events) can contain their own set of fields, defined by their schema. For each type of self-describing event, there will be a dedicated column that holds the event-specific fields.
 
 {% enddocs %}
 
 {% docs change_form_element_classes %}
 
-change_form_element_classes
+An array of the classes on the element in a change form
 
 {% enddocs %}
 
 {% docs focus_form_value %}
 
-focus_form_value
+The value of the element when it gained focus
 
 {% enddocs %}
 
 {% docs pseudonymized_user_id %}
 
-pseudonymized_user_id
+User database record ID attribute. This value undergoes a pseudonymization process at the collector level. Note: This field is only populated after a user successfully registers on GitLab.com i.e. they verify their e-mail and log-in for the first time. This value will be NULL in the following situations:
+
+- The event occurred before `2021-09-29` (when the collection of this data started)
+- A user is not logged in
+- The event occurs on a page outside of the SaaS product (ex. about.gitlab.com, docs.gitlab.com)
+- It is an unstructured event
+- The event is not associated with a user (some backend events)
 
 {% enddocs %}
 
@@ -9690,199 +9684,187 @@ referrer_url_port
 
 {% docs link_click_element_content %}
 
-link_click_element_content
+Link click content
 
 {% enddocs %}
 
 {% docs has_browser_features_pdf %}
 
-has_browser_features_pdf
+Whether the browser recognizes PDFs
 
 {% enddocs %}
 
 {% docs has_browser_features_windowsmedia %}
 
-has_browser_features_windowsmedia
-
-{% enddocs %}
-
-{% docs plan %}
-
-plan
+Whether mplayer2 is installed
 
 {% enddocs %}
 
 {% docs device_created_timestamp %}
 
-device_created_timestamp
+Timestamp for the event recorded on the client device
 
 {% enddocs %}
 
 {% docs has_browser_features_director %}
 
-has_browser_features_director
+Whether Adobe Shockwave is installed
 
 {% enddocs %}
 
 {% docs has_browser_cookies %}
 
-has_browser_cookies
+Whether cookies are enabled
 
 {% enddocs %}
 
 {% docs doc_charset %}
 
-doc_charset
+The page’s character encoding
 
 {% enddocs %}
 
 {% docs doc_height %}
 
-doc_height
+The page's height in pixels
 
 {% enddocs %}
 
 {% docs doc_width %}
 
-doc_height
+The page's width in pixels
 
 {% enddocs %}
 
-{% docs event %}
+{% docs event_type %}
 
-event
+The type of event recorded
 
 {% enddocs %}
 
 {% docs event_format %}
 
-event_format
+Format for event
 
 {% enddocs %}
 
 {% docs event_vendor %}
 
-event_vendor
+Who defined the event
 
 {% enddocs %}
 
 {% docs event_version %}
 
-event_version
+Version of event schema
 
 {% enddocs %}
 
 {% docs name_tracker %}
 
-name_tracker
+Tracker namespace
 
 {% enddocs %}
 
 {% docs page_title %}
 
-page_title
+Web page title
 
 {% enddocs %}
 
 {% docs platform %}
 
-platform
+Platform, limited to specific values
 
 {% enddocs %}
 
 {% docs pp_xoffset_max %}
 
-pp_xoffset_max
+Maximum page x offset seen in the last ping period
 
 {% enddocs %}
 
 {% docs pp_xoffset_min %}
 
-pp_xoffset_min
+Minimum page x offset seen in the last ping period
 
 {% enddocs %}
 
 {% docs pp_yoffset_max %}
 
-pp_yoffset_max
+Minimum page y offset seen in the last ping period
 
 {% enddocs %}
 
 {% docs pp_yoffset_min %}
 
-pp_yoffset_min
+Maximum page y offset seen in the last ping period
 
 {% enddocs %}
 
 {% docs referrer_url_host %}
 
-referrer_url_host
+Referrer host
 
 {% enddocs %}
 
 {% docs referrer_url_path %}
 
-referrer_url_path
+Referrer page path
 
 {% enddocs %}
 
 {% docs referrer_url_query %}
 
-referrer_url_query
+Referrer URL query string
 
 {% enddocs %}
 
 {% docs referrer_url_scheme %}
 
-referrer_url_scheme
+Referrer scheme
 
 {% enddocs %}
 
 {% docs user_fingerprint %}
 
-user_fingerprint
+A user fingerprint generated by looking at the individual browser features
 
 {% enddocs %}
 
 {% docs useragent %}
 
-useragent
+Raw useragent
 
 {% enddocs %}
 
 {% docs instance_version %}
 
-instance_version
+Version of the GitLab instance where the event comes from.
 
 {% enddocs %}
 
 {% docs context_items_count %}
 
-context_items_count
+The count of context items sent to AI Gateway
 
 {% enddocs %}
 
 {% docs environment %}
 
-environment
+Name of the source environment, such as `production` or `staging.
 
 {% enddocs %}
 
 {% docs correlation_id %}
 
-correlation_id
-
-{% enddocs %}
-
-{% docs infra_source %}
-
-infra_source
+Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
 {% docs glm_source %}
 
-glm_source
+Source taken from page url
 
 {% enddocs %}
 

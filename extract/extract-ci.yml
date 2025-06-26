@@ -17,17 +17,35 @@
   tags:
     - analytics
 
+.sheetload_template: &sheetload_definition
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
+  stage: 🚂 Extract
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
+    - echo $BRANCH_NAME
+    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_LOAD_DATABASE="RAW"; else export SNOWFLAKE_LOAD_DATABASE="${CI_COMMIT_REF_NAME^^}_RAW"; fi
+    - echo $SNOWFLAKE_LOAD_DATABASE
+    - echo $BRANCH_NAME
+    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PREP_DATABASE="PREP"; else export SNOWFLAKE_PREP_DATABASE="${CI_COMMIT_REF_NAME^^}_PREP"; fi
+    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PROD_DATABASE="PROD"; else export SNOWFLAKE_PROD_DATABASE="${CI_COMMIT_REF_NAME^^}_PROD"; fi
+    - echo $SNOWFLAKE_PREP_DATABASE
+    - echo $SNOWFLAKE_PROD_DATABASE
+    - export GCP_SERVICE_CREDS=$(echo "$ENCODED_GCP" | base64 -d)
+  tags:
+    - analytics
+
 💀boneyard_sheetload:
-  <<: *extract_definition
+  <<: *sheetload_definition
   script:
-    - cd extract/sheetload/
-    - python3 sheetload.py sheets --sheet_file boneyard/sheets.yml --schema boneyard --database PROD
+    - pwd
+    - ls
+    - python3 /sheetload/src/sheetload.py sheets --sheet_file boneyard/sheets.yml --schema boneyard --database PROD
   only:
     - merge_requests
   when: manual
 
 📜sheetload:
-  <<: *extract_definition
+  <<: *sheetload_definition
   script:
     - cd extract/sheetload/
     - python3 sheetload.py sheets --sheet_file sheets.yml
@@ -36,7 +54,7 @@
   when: manual
 
 📜driveload:
-  <<: *extract_definition
+  <<: *sheetload_definition
   script:
     - cd extract/sheetload/
     - python3 sheetload.py drive --drive_file drives.yml
@@ -45,9 +63,9 @@
   when: manual
 
 qualtrics_sheetload:
-  <<: *extract_definition
+  <<: *sheetload_definition
   script:
-    - cd extract/sheetload/
+    - cd sheetload/src
     - python3 sheetload.py qualtrics --load_type test
   only:
     - merge_requests

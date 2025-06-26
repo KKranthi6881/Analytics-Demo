@@ -1,6 +1,7 @@
 {{ config(
     materialized="incremental",
-    unique_key="crm_opportunity_snapshot_id"
+    unique_key="crm_opportunity_snapshot_id",
+    on_schema_change="sync_all_columns"
 ) }}
 
 {{ simple_cte([
@@ -26,7 +27,9 @@ fct_crm_opportunity as (
   SELECT *
   FROM {{ ref('fct_crm_opportunity_daily_snapshot', v=2) }}
   {% if is_incremental() %}
+
   WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
+
   {% endif %}
 
 ),
@@ -36,7 +39,9 @@ dim_crm_opportunity AS (
   SELECT *
   FROM {{ ref('dim_crm_opportunity_daily_snapshot') }}
   {% if is_incremental() %}
+
   WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
+
   {% endif %}
 
 ),
@@ -90,26 +95,6 @@ final AS (
     dim_crm_opportunity.downgrade_reason,
     dim_crm_opportunity.downgrade_details,
     fct_crm_opportunity.ssp_id,
-    dim_crm_opportunity_source_and_path.subscription_type,
-    dim_crm_opportunity_deal.deal_path AS deal_path_name,
-    
-    -- Order type fields from dimension
-    dim_order_type.order_type_name AS order_type,
-    dim_order_type.order_type_grouped,
-    dim_order_type_current.order_type_name AS order_type_current,
-    
-    -- Partner and alliance fields from dimensions
-    dim_dr_partner_engagement.dr_partner_engagement_name,
-    dim_alliance_type.alliance_type_name,
-    dim_alliance_type.alliance_type_short_name,
-    dim_channel_type.channel_type_name,
-    
-    -- Sales qualified source from dimension
-    dim_sales_qualified_source.sales_qualified_source_name,
-    dim_sales_qualified_source_simplified.sales_qualified_source_name AS sales_qualified_source_name_simplified,
-    dim_sales_qualified_source.sales_qualified_source_grouped,
-    dim_sales_qualified_source.sqs_bucket_engagement,
-    
     dim_crm_opportunity_source_and_path.subscription_type,
     dim_crm_opportunity_deal.deal_path AS deal_path_name,
     
@@ -673,6 +658,8 @@ final AS (
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities
     ON fct_crm_opportunity.dim_crm_opportunity_id = dates_fields_for_opportunities.dim_crm_opportunity_id
+  LEFT JOIN dim_crm_opportunity
+    ON fct_crm_opportunity.crm_opportunity_snapshot_id = dim_crm_opportunity.crm_opportunity_snapshot_id
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   LEFT JOIN dim_crm_opportunity_deal
@@ -683,8 +670,6 @@ final AS (
     ON fct_crm_opportunity.dim_crm_opportunity_partner_sk = dim_crm_opportunity_partner.dim_crm_opportunity_partner_sk
   LEFT JOIN dim_crm_command_plan
     ON fct_crm_opportunity.dim_crm_command_plan_sk = dim_crm_command_plan.dim_crm_command_plan_sk
-  LEFT JOIN dim_crm_opportunity
-    ON fct_crm_opportunity.crm_opportunity_snapshot_id = dim_crm_opportunity.crm_opportunity_snapshot_id
   LEFT JOIN dim_crm_account
     ON fct_crm_opportunity.dim_crm_account_id = dim_crm_account.dim_crm_account_id
       AND fct_crm_opportunity.snapshot_id = dim_crm_account.snapshot_id

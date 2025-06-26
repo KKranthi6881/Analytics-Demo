@@ -36,7 +36,7 @@ prep_crm_opportunity AS (
     AND prep_crm_opportunity.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
 
     {% endif %}
-
+    
 ),
 
 final AS (

@@ -92,3 +92,55 @@ models:
           description: "The operating system/platform the user most commonly uses (e.g., macOS, Windows)."
         - name: data_brands
           description: "Browser or client details inferred  from session metadata (e.g., Chrome, Safari, Firefox)."
+        
+    - name: gitlab_event_details_source_pii
+      description: "This table tracks enrichment-related user events within the platform. Each row captures metadata about an enrichment action (such as editing a description, tagging, or adding documentation), including who performed it, when, and in which context. This table helps analyze user contributions and the depth of asset enrichment activity."
+      columns:
+        - name: usage_timestamp
+          description: "The exact date and time the enrichment event occurred."
+          data_tests:
+            - not_null
+        - name: enrichment_event
+          description: "The specific type or detail of the enrichment action (e.g.,added tag, edited description)."
+          data_tests:
+            - not_null
+        - name: enrichment_url
+          description: "URL where the enrichment action took place, showing context of the asset or feature."
+          data_tests:
+            - not_null
+        - name: account_name
+          description: "Name of the organization or workspace the user belongs to."
+          data_tests:
+            - not_null
+        - name: user_role
+          description: "User's role within the platform (e.g., Admin, Member, Guest)."
+          data_tests:
+            - not_null
+        - name: event_count
+          description: "Number of enrichment events aggregated in the same context (timestamp + user + asset)."
+          data_tests:
+            - not_null
+        - name: user_id
+          description: "A unique identifier for the user."
+          data_tests:
+           - not_null
+
+    - name: gitlab_user_licenses_details_source_pii
+      description: "This table shows the current licenses assignment details."
+      columns:
+        - name: recorded_date
+          description: "Date on which the user and license values were recorded."
+          data_tests:
+            - not_null
+        - name: domain
+          description: "gitlab.atlan.com"
+          data_tests:
+            - not_null
+        - name: event_name
+          description: "Either enabled_user_count_by_role or licenses_count_by_role for assigned licenses and total licenses respectively"
+          data_tests:
+            - not_null
+        - name: event_value
+          description: "JSON storing role wise values for the respective event_names"
+          data_tests:
+            - not_null

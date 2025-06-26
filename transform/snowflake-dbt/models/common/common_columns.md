@@ -8989,6 +8989,36 @@ Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
 
 {% enddocs %}
 
+{% docs assignable_feature_set %}
+
+The product feature set (GitLab, Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.)
+
+{% enddocs %}
+
+{% docs assignable_feature_set_clean %}
+
+Standardized version of the assignable feature set for easier querying
+
+{% enddocs %}
+
+{% docs report_date %}
+
+The date for which the data is reported.
+
+{% enddocs %}
+
+{% docs license_users_source %}
+
+Identifies the source system from which the license users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}
+
+{% docs billable_users_source %}
+
+Identifies the source system from which the billable users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}
+
 {% docs sfdc_opportunity_amount %}
 
 `amount` field from SFDC Opportunity Object.
@@ -9335,5 +9365,49 @@ With the Help text: Estimate of the Net ARR value of this opportunity based on a
 `how_many_seats_are_they_interested_in__c` (potential_seat_count) from SFDC Opportunity Object.
 [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHpRP/view)
 With the Help text: How many seats are they interested in purchasing?
+
+{% enddocs %}
+
+{% docs is_net_most_likely_opportunity %}
+
+`Net_50_50__c` (Net Most Likely) from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWSQK/view)
+Checkbox (boolean) field that is checked by ASM when an Opportunity is part of the forecast for the Opportunity's closing quarter.
+
+{% enddocs %}
+
+{% docs is_trial_subscription %}
+
+Boolean field indicating if a subscription is a trial.
+
+{% enddocs %}
+
+{% docs duo_core_license_user_count %}
+
+The number of users licensed to use Duo Core features. Calculated as Base License Users minus Add-on Billable Users. This represents users who have a Premium/Ultimate license and are not actively using a paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_billable_user_count %}
+
+The number of users billable to Duo Core based on usage patterns. Calculated as Base Billable Users minus Add-on Billable Users. This represents users who are actively using GitLab features and are not counted as billable users for any paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_utilization_rate %}
+
+The ratio of Duo Core Billable Users to Duo Core Licensed Users. This metric shows what percentage of eligible users are actively using GitLab features with Duo Core capabilities. Unlike traditional license utilization, this metric uses a different calculation methodology specific to Duo Core's implementation.
+
+{% enddocs %}
+
+{% docs booked_ps_value %}
+
+Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). See the `professional_services_value` definition for additional details on the underlying definition. 
+
+{% enddocs %}
+
+{% docs target_branch %}
+
+Branch someone requests to merge changes into.
 
 {% enddocs %}

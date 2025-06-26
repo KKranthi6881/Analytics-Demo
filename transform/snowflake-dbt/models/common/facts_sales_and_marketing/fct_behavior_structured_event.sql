@@ -159,7 +159,9 @@ structured_event_renamed AS (
       model_provider,
       total_tokens,
       feature_enablement_type,
-      unique_instance_id
+      unique_instance_id,
+      dim_ultimate_parent_namespace_id,
+      user_type
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
@@ -205,6 +207,8 @@ structured_events_w_dim AS (
       events_with_plan.unique_instance_id,
       events_with_plan.host_name,
       events_with_plan.dim_plan_id,
+      events_with_plan.dim_ultimate_parent_namespace_id,
+      events_with_plan.user_type,
 
       -- Time Attributes
       events_with_plan.dvce_created_tstamp,
@@ -361,5 +365,5 @@ structured_events_w_dim AS (
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2022-09-01",
-    updated_date="2025-01-15"
+    updated_date="2025-06-23"
 ) }}

@@ -6,7 +6,7 @@
     ('rpt_lead_to_revenue','rpt_lead_to_revenue'),
     ('dim_quote','dim_quote'),
     ('dim_date', 'dim_date'), 
-    ('zuora_invoice_charges', 'zuora_invoice_charges'), 
+    ('zuora_invoice_charges', 'fct_invoice_item'), 
     ('mart_crm_opportunity', 'mart_crm_opportunity'), 
     ('fct_quote_item','fct_quote_item'),
     ('dim_product_detail','dim_product_detail')
@@ -140,7 +140,7 @@ LEFT JOIN mart_crm_opportunity
 LEFT JOIN dim_quote_final
   ON lead_to_revenue.dim_crm_opportunity_id=dim_quote_final.dim_crm_opportunity_id
 LEFT JOIN zuora_invoice_charges
-  ON dim_quote_final.dim_subscription_id=zuora_invoice_charges.subscription_id
+  ON dim_quote_final.dim_subscription_id=zuora_invoice_charges.dim_subscription_id
 LEFT JOIN date_details opp_created_date
   ON lead_to_revenue.opp_created_date=opp_created_date.date_day
 LEFT JOIN date_details sao_date

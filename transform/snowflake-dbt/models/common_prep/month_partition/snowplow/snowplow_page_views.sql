@@ -93,6 +93,7 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'Asia/Shangh' THEN 'Asia/Shanghai'
             WHEN os_timezone = 'America/Buenos_Airesnos_Aires' THEN 'America/Buenos_Aires'
             WHEN os_timezone = 'Asia/SaigonMinh' THEN 'Asia/Ho_Chi_Minh'
+            WHEN os_timezone = 'Asia/Singaporen27lirczxx' THEN 'Asia/Singapore'
             WHEN os_timezone = 'Etc/Unknown' THEN NULL
             WHEN os_timezone = 'America/A' THEN NULL
             WHEN os_timezone = 'SystemV/EST5' THEN NULL
@@ -100,10 +101,16 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'EuropeALondon' THEN 'Europe/London'
             WHEN os_timezone = 'SystemV/CST6' THEN NULL
             WHEN os_timezone = 'America/New_York01ix691pvh' THEN NULL
+            WHEN os_timezone = 'America/Coyhaique' THEN NULL
             WHEN os_timezone = '9072hrct3fqlaw0xcgxjbdbltczan6sukm8evij7' THEN NULL
             WHEN os_timezone = 'cbbkv8gayz' THEN NULL
             WHEN REGEXP_INSTR(os_timezone, 'oastify.com') != 0 THEN NULL
             WHEN os_timezone = 'SystemV/MST7' THEN NULL
+            WHEN os_timezone = 'UTC' THEN 'UTC'
+            WHEN LEFT(os_timezone, 13) = 'Europe/Zurich' THEN 'Europe/Zurich'
+            WHEN os_timezone = 'Asia/Singaporegpad8vnkdm' THEN 'Asia/Singapore'
+            WHEN os_timezone = 'Asia/Singaporere6mvs9sb0' THEN 'Asia/Singapore'
+            WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
           END,
           '%2F', '/'
@@ -326,7 +333,6 @@ session_index AS (
 )
 
 SELECT
-  NULL                                                         AS user_custom_id,
   page_view_data[0]['domain_userid']::VARCHAR                  AS user_snowplow_domain_id,
   page_view_data[0]['network_userid']::VARCHAR                 AS user_snowplow_crossdomain_id,
   min_derived_at                                               AS min_tstamp,
@@ -366,16 +372,6 @@ SELECT
   page_view_data[0]['refr_urlquery']::VARCHAR                  AS referer_url_query,
   page_view_data[0]['refr_urlfragment']::VARCHAR               AS referer_url_fragment,
   referer_url_host || referer_url_path                         AS referer_url,
-  NULL                                                         AS referer_medium,
-  NULL                                                         AS referer_source,
-  NULL                                                         AS referer_term,
-  NULL                                                         AS marketing_medium,
-  NULL                                                         AS marketing_source,
-  NULL                                                         AS marketing_term,
-  NULL                                                         AS marketing_content,
-  NULL                                                         AS marketing_campaign,
-  NULL                                                         AS marketing_click_id,
-  NULL                                                         AS marketing_network,
   page_view_data[0]['geo_country']::VARCHAR                    AS geo_country,
   page_view_data[0]['geo_region']::VARCHAR                     AS geo_region,
   page_view_data[0]['geo_region_name']::VARCHAR                AS geo_region_name,
@@ -385,10 +381,6 @@ SELECT
   NULL                                                         AS geo_longitude,
   page_view_data[0]['geo_timezone']::VARCHAR                   AS geo_timezone,
   NULL                                                         AS ip_address,
-  NULL                                                         AS ip_isp,
-  NULL                                                         AS ip_organization,
-  NULL                                                         AS ip_domain,
-  NULL                                                         AS ip_net_speed,
   page_view_data[0]['app_id']::VARCHAR                         AS app_id,
   NULL                                                         AS browser,
   page_view_data[0]['br_family']::VARCHAR                      AS browser_name,

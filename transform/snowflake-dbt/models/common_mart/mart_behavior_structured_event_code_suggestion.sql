@@ -2,6 +2,7 @@
     materialized='incremental',
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
+    full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     snowflake_warehouse=generate_warehouse_name('XL')
   ) }}
@@ -189,7 +190,8 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.context_tokens_used,
     code_suggestions_context.debounce_interval,
     code_suggestions_context.region,
-    code_suggestions_context.resolution_strategies
+    code_suggestions_context.resolution_strategies,
+    code_suggestions_context.feature_enablement_type
   FROM code_suggestions_context
   LEFT JOIN dim_behavior_event
     ON code_suggestions_context.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk

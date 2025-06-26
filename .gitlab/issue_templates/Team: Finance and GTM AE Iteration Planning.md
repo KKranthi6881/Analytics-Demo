@@ -11,9 +11,7 @@ How many days do you plan on working next iteration? We want this to be transpar
 | @chrissharp |              |                                                         |
 | @j_kim      |              |                                                         |
 | @dantenel   |              |                                                         |
-| @annie-analyst |           |                                                         |
-| @annapiaseczna |           |                                                         |
-| @csnehansh  |              |                                                         |    
+| @annapiaseczna |           |                                                         |    
 
 # Capacity
 
@@ -24,9 +22,7 @@ How many points do you expect to complete next iteration? Use the above section 
 | @chrissharp |                |       |
 | @j_kim      |                |       |
 | @dantenel   |                |       |
-| @annie-analyst |             |       |
-| @annapiaseczna |             |       |
-| @csnehansh  |                |       |    
+| @annapiaseczna |             |       |    
 
 # Open Issues
 
@@ -36,7 +32,7 @@ How many points do you expect to complete next iteration? Use the above section 
 display: table
 fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM" label = "AE Sub Team::Finance") and label = "Team::Analytics Engineering" and iteration = x and state = opened
+query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM", "AE Sub Team::Finance") and label = "Team::Analytics Engineering" and iteration = x and state = opened
 ```
 
 ### DEs
@@ -44,7 +40,7 @@ query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM" label 
 display: table
 fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM" label = "AE Sub Team::Finance") and label = "Team::Data Platform" and iteration = x and state = opened
+query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM", "AE Sub Team::Finance") and label = "Team::Data Platform" and iteration = x and state = opened
 ```
 
 # Closed Issues
@@ -55,7 +51,7 @@ query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM" label 
 display: table
 fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM" label = "AE Sub Team::Finance") and label = "Team::Analytics Engineering" and iteration = x and state = closed
+query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM", "AE Sub Team::Finance") and label = "Team::Analytics Engineering" and iteration = x and state = closed
 ```
 
 ### DEs
@@ -63,7 +59,7 @@ query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM" label 
 display: table
 fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM" label = "AE Sub Team::Finance") and label = "Team::Data Platform" and iteration = x and state = closed
+query: project = "gitlab-data/analytics" and label in ("AE Sub Team::GTM", "AE Sub Team::Finance") and label = "Team::Data Platform" and iteration = x and state = closed
 ```
 
 # Personal development
@@ -75,11 +71,10 @@ Do you have any personal development time planned in the next iteration? Remembe
 | @chrissharp |        |       |
 | @j_kim      |        |       |
 | @dantenel   |        |       |
-| @annie-analyst |        |       |
-| @annapiaseczna |        |       |
-| @csnehansh  |              |                 |    
+| @annapiaseczna |     |    | 
 
 
 Please leave any questions, comments, or concerns in the comments.
 
 /label ~"AE Sub Team::GTM" ~"AE Sub Team::Finance" ~"Iteration Planning"
+/assign @chrissharp @j_kim @dantenel @annapiaseczna @iweeks

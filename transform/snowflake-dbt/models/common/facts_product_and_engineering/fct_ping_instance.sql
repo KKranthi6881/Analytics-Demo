@@ -7,7 +7,6 @@
 ) }}
 
 {{ simple_cte([
-    ('prep_license', 'prep_license'),
     ('prep_subscription', 'prep_subscription'),
     ('dim_date', 'dim_date'),
     ('map_ip_to_country', 'map_ip_to_country'),
@@ -63,6 +62,7 @@
       dim_product_tier.dim_product_tier_id                                               AS dim_product_tier_id,
       prep_app_release_major_minor.dim_app_release_major_minor_sk                        AS dim_app_release_major_minor_sk,
       latest_version.dim_app_release_major_minor_sk                                      AS dim_latest_available_app_release_major_minor_sk,
+      add_country_info_to_usage_ping.ping_deployment_type                                AS product_deployment_type,
       add_country_info_to_usage_ping.ping_created_at                                     AS ping_created_at,
       add_country_info_to_usage_ping.uploaded_at                                         AS uploaded_at,
       add_country_info_to_usage_ping.hostname                                            AS hostname,
@@ -85,6 +85,8 @@
       add_country_info_to_usage_ping.is_duo_core_features_enabled                        AS is_duo_core_features_enabled,
       add_country_info_to_usage_ping.product_tier                                        AS product_tier,
       add_country_info_to_usage_ping.main_edition                                        AS main_edition,
+      add_country_info_to_usage_ping.dim_subscription_id                                 AS dim_subscription_id,
+      add_country_info_to_usage_ping.dim_license_id                                      AS dim_license_id
     FROM add_country_info_to_usage_ping
     LEFT JOIN dim_product_tier
       ON TRIM(LOWER(add_country_info_to_usage_ping.product_tier)) = TRIM(LOWER(dim_product_tier.product_tier_historical_short))
@@ -109,18 +111,19 @@
       prep_usage_ping_cte.ping_created_at                                                                 AS ping_created_at,
       prep_usage_ping_cte.uploaded_at                                                                     AS uploaded_at,
       prep_usage_ping_cte.dim_product_tier_id                                                             AS dim_product_tier_id,
-      COALESCE(sha256.dim_subscription_id, md5.dim_subscription_id)                                       AS dim_subscription_id,
+      prep_usage_ping_cte.dim_subscription_id                                                             AS dim_subscription_id,
       prep_usage_ping_cte.license_subscription_id                                                         AS license_subscription_id,
       prep_usage_ping_cte.dim_location_country_id                                                         AS dim_location_country_id,
       dim_date.date_id                                                                                    AS dim_ping_date_id,
       prep_usage_ping_cte.dim_instance_id                                                                 AS dim_instance_id,
       prep_usage_ping_cte.dim_host_id                                                                     AS dim_host_id,
       prep_usage_ping_cte.dim_installation_id                                                             AS dim_installation_id,
-      COALESCE(sha256.dim_license_id, md5.dim_license_id)                                                 AS dim_license_id,
+      prep_usage_ping_cte.dim_license_id                                                                  AS dim_license_id,
       prep_usage_ping_cte.dim_app_release_major_minor_sk                                                  AS dim_app_release_major_minor_sk,
       prep_usage_ping_cte.dim_latest_available_app_release_major_minor_sk                                 AS dim_latest_available_app_release_major_minor_sk,
       prep_usage_ping_cte.license_sha256                                                                  AS license_sha256,
       prep_usage_ping_cte.license_md5                                                                     AS license_md5,
+      prep_usage_ping_cte.product_deployment_type                                                         AS product_deployment_type,
       prep_usage_ping_cte.license_billable_users                                                          AS license_billable_users,
       prep_usage_ping_cte.Instance_user_count                                                             AS instance_user_count,
       prep_usage_ping_cte.historical_max_users                                                            AS historical_max_user_count,
@@ -140,10 +143,6 @@
       prep_usage_ping_cte.main_edition                                                                    AS main_edition_product_tier,
       'VERSION_DB'                                                                                        AS data_source,
     FROM prep_usage_ping_cte
-    LEFT JOIN prep_license AS md5
-      ON prep_usage_ping_cte.license_md5 = md5.license_md5
-    LEFT JOIN prep_license AS sha256
-      ON prep_usage_ping_cte.license_sha256 = sha256.license_sha256
     LEFT JOIN dim_date
       ON TO_DATE(prep_usage_ping_cte.ping_created_at) = dim_date.date_day
 
@@ -168,6 +167,7 @@
       prep_usage_ping_and_license.dim_latest_available_app_release_major_minor_sk                            AS dim_latest_available_app_release_major_minor_sk,
       prep_usage_ping_and_license.license_sha256                                                             AS license_sha256,
       prep_usage_ping_and_license.license_md5                                                                AS license_md5,
+      prep_usage_ping_and_license.product_deployment_type                                                    AS product_deployment_type,
       prep_usage_ping_and_license.license_billable_users                                                     AS license_billable_users,
       prep_usage_ping_and_license.instance_user_count                                                        AS instance_user_count,
       dim_installation.installation_creation_date                                                            AS installation_creation_date,

@@ -119,7 +119,12 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 
 {% enddocs %}
 
+{% enddocs %}
 
+{% docs dim_crm_opportunity_daily_snapshot %}
+This model contains a snapshot for each day for a given opportunity. The grain is crm_opportunity_snapshot_id which is a combination of dim_crm_opportunity and the snapshot date. 
+
+{% enddocs %}
 
 {% docs dim_crm_opportunity_deal %}
 Contains information on sales opportunities related to deal size and category, creating a dimension table with unique combinations of CRM opportunity deal fields.
@@ -2069,6 +2074,12 @@ Contains the team members' employment history.
 
 {% enddocs %}
 
+{% docs fct_team_member_org_history %}
+
+Contains the team member's history for department, division, cost center, entity, and employee type.
+
+{% enddocs %}
+
 {% docs fct_ping_namespace_metric %}
 
 Unions together Gitlabdotcom Namespace Service Ping prep data for both database metrics and internal events metrics; each record represents one metric in one ping for one namespace. It is the Gitlabdotcom-equivalent model of `fct_ping_instance_metric`, which contains metric-level data for Self-Managed.
@@ -2102,5 +2113,13 @@ Dimension table representing each Partner Category. Partner Category is derived 
 {% docs fct_gcp_billing_line_item %}
 
 GCP billing line items with credits
+
+{% enddocs %}
+
+{% docs fct_license_utilization %}
+
+This fact model consolidates license and billable user data from multiple sources including Zuora, 
+Seat Link, Service Ping, GitLab.com add-on assignments, and GitLab.com subscriptions. It provides 
+a unified view of license utilization across all GitLab deployment types and product features.
 
 {% enddocs %}

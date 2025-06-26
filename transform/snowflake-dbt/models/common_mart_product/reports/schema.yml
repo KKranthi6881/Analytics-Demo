@@ -1792,6 +1792,12 @@ models:
       description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
     - name: duo_amazon_q_billable_user_count
       description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+    - name: duo_core_license_user_count
+      description: '{{ doc("duo_core_license_user_count") }}'
+    - name: duo_core_billable_user_count
+      description: '{{ doc("duo_core_billable_user_count") }}'
+    - name: duo_core_utilization_rate
+      description: '{{ doc("duo_core_utilization_rate") }}'
     - name: license_utilization_score
       description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
     - name: license_utilization_color
@@ -2167,6 +2173,8 @@ models:
       description: ' {{ doc("code_suggestions_region") }}'
     - name: resolution_strategies
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'
@@ -2282,6 +2290,8 @@ models:
       description: '{{ doc("code_suggestions_context") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
 - name: rpt_product_usage_health_score_account_roll_up
   description: '{{ doc("rpt_product_usage_health_score_account_roll_up") }}'

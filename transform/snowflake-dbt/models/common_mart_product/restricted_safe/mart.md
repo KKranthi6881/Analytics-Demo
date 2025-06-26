@@ -8,3 +8,11 @@ After that, it adds useful data around these issues and epics as well the crm_ac
 More documentation around the use cases this model solves for can be found in the [Customer Issue Prioritization Framework Handbook Page](https://about.gitlab.com/handbook/product/product-processes/customer-issues-prioritization-framework/)
 
 {% enddocs %}
+
+{% docs mart_license_utilization_daily %}
+
+This mart model enhances the fct_license_utilization model with additional business context such as 
+trial information, instance type details, and internal namespace identification. It serves as the 
+primary model for license utilization reporting and analysis.
+
+{% enddocs %}

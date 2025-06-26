@@ -66,7 +66,6 @@ WITH zuora_product AS (
       common_product_tier_mapping.product_category                                      AS product_category,
       sfdc_zuora_product_rate_plan.product_category                                     AS product_rate_plan_category,
       zuora_product_rate_plan_charge.charge_type                                        AS charge_type,
-      zuora_product_rate_plan_charge.is_seat                                            AS is_seat,
       CASE
         WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE '%support%'
           THEN 'Support Only'
@@ -116,6 +115,7 @@ WITH zuora_product AS (
             THEN FALSE
             ELSE TRUE
       END                                                                               AS is_arpu,
+      zuora_product_rate_plan_charge.is_seat,
       MIN(zuora_product_rate_plan_charge_tier.price)                                    AS billing_list_price
     FROM zuora_product
     INNER JOIN sfdc_zuora_product 
@@ -136,7 +136,7 @@ WITH zuora_product AS (
     WHERE zuora_product.is_deleted = FALSE
       AND zuora_product_rate_plan_charge_tier.currency = 'USD'
       AND zuora_product_rate_plan_charge_tier.active = TRUE
-    {{ dbt_utils.group_by(n=24) }}
+    GROUP BY ALL
     ORDER BY 1, 3
 
 ), final AS (--add annualized billing list price
@@ -165,7 +165,30 @@ WITH zuora_product AS (
           OR LOWER(product_name)                    LIKE '%5 year%'
           THEN (billing_list_price/5)
         ELSE billing_list_price
-      END                                                                               AS annual_billing_list_price
+      END                                                                               AS annual_billing_list_price,
+      CASE
+        WHEN product_rate_plan_category ILIKE '%Enterprise Agile Planning%'
+          THEN 'Enterprise Agile Planning'
+        WHEN product_rate_plan_category ILIKE '%Duo Pro%'
+          THEN 'Duo Pro'
+        WHEN product_rate_plan_category ILIKE '%Duo Enterprise%'
+          THEN 'Duo Enterprise'
+        WHEN product_rate_plan_category ILIKE '%Duo with Amazon Q%'
+          THEN 'Duo with Amazon Q'
+        WHEN product_rate_plan_category ILIKE ANY (
+          '%Basic%',
+          '%Bronze%',
+          '%Starter%',
+          '%Silver%',
+          '%Premium%',
+          '%Ultimate%',
+          '%Dedicated%',
+          '%Standard%',
+          '%GitLab Enterprise Edition%'
+          )
+          THEN 'GitLab'
+        ELSE NULL
+      END                                                                             AS assignable_feature_set
     FROM joined
 
 )
@@ -173,7 +196,7 @@ WITH zuora_product AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@rakhireddy",
+    updated_by="@michellecooper",
     created_date="2020-12-16",
-    updated_date="2025-04-23"
+    updated_date="2025-04-28"
 ) }}

@@ -175,6 +175,13 @@ models:
         +materialized: table
         +schema: airflow
 
+      atlan:
+        +materialized: table
+        +schema: atlan
+        sensitive:
+          +schema: sensitive
+          secure: true
+
       aws_billing:
         +materialized: table
         +schema: aws_billing
@@ -192,6 +199,9 @@ models:
       clari:
         +materialized: table
         +schema: clari
+
+      clickhouse_billing:
+        +schema: clickhouse_billing
 
       commonroom:
         +schema: commonroom
@@ -441,12 +451,19 @@ models:
         +materialized: table
         +schema: version_db
 
+      vulnmapper:
+        +materialized: table
+        +schema: vulnmapper
+        
       workday:
         +schema: workday
         +materialized: table
 
       zendesk:
         +schema: zendesk
+
+      zendesk_fivetran:
+        +schema: zendesk_fivetran
 
       zengrc:
         +schema: zengrc
@@ -516,6 +533,11 @@ models:
           +tags: ["safe"]
           secure: true
       facts_sales_and_marketing:
+        restricted_safe:
+          +schema: restricted_safe_common
+          +tags: ["safe"]
+          secure: true
+      facts_product_and_engineering:
         restricted_safe:
           +schema: restricted_safe_common
           +tags: ["safe"]
@@ -673,12 +695,6 @@ models:
 
       trusted_data_framework:
         +tags: ["tdf"]
-
-      zuora:
-        restricted_safe:
-          +schema: restricted_safe_legacy
-          +tags: ["safe"]
-          secure: true
 
     # ------------------
     # Workspaces

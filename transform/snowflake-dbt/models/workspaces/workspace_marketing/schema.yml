@@ -216,8 +216,21 @@ models:
         description: The Person's LevelUp Person ID. 
       - name: is_in_levelup
         description: Boolean - Is the person in LevelUp.
+      - name: is_in_rally
+        description: Boolean - Is the person in Rally.
+      - name: is_in_mailgun
+        description: Boolean - Is the person in Mailgun.
       - name: source_system_array
         description: An Array of all Source Systems this Person is in. 
 
   - name: rpt_product_usage_marketing
     description: Product usage, Trial, and Namespace data combined together.
+
+  - name: map_person_territory
+    description: Territory mapping of leads for Geo / Region / Area
+    columns:
+      - name: dim_crm_person_id
+        description: Unique key for this model.
+        data_tests:
+          - not_null
+          - unique

@@ -794,6 +794,8 @@ models:
         description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
+      - name: is_duo_core_features_enabled
+        description: Boolean flag indicating whether GitLab Duo Core features are enabled for the namespace. This is determined from either service ping data or namespace settings.
 
   - name: rpt_duo_license_utilization_monthly
     description: This model provides reporting on monthly Duo seat utilization. Metric nuances described in column descriptions.
@@ -831,7 +833,8 @@ models:
       - name: duo_active_users
         description: >
           Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
-          Excludes Duo Core users to focus only on paid add-on license utilization.
+          For paid Duo add-ons, This metric specifically counts users whose activities were enabled by paid add-ons.
+          For Duo Core, This metric specifically counts users whose activities were enabled by Duo Core.
           Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
@@ -839,6 +842,7 @@ models:
           This value is derived from the `rpt_product_usage_health_score` model, using the installation
           with the highest base tier billable user count for each subscription at the end of the month.
           This approach aligns with GitLab's licensing policy for calculating billable users across multiple instances.
+          For Duo Core: Number of Duo Core Allocated Users, calculated as Base Billable Users minus Add-on Billable Users.
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users
@@ -902,19 +906,23 @@ models:
       - name: major_minor_version_id
         description: Latest major_minor_version_id reported for SM or Dedicated installation within a week. Gitlab.com deployments are always up to date and managed by the internal GitLab team.
       - name: paid_duo_seats
-        description: quantity associated with Duo subscription from mart_arr within a given reporting week.
+        description: >
+          For paid Duo add-ons: quantity associated with Duo subscription from mart_arr within a given reporting week.
+          For Duo Core: Number of Duo Core Eligible Users, calculated as Base License Users minus Add-on Billable Users.
       - name: duo_active_users
         description: >
           Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
-          Excludes Duo Core users to focus only on paid add-on license utilization.
+          For paid Duo add-ons, This metric specifically counts users whose activities were enabled by paid add-ons.
+          For Duo Core, This metric specifically counts users whose activities were enabled by Duo Core.
           Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
-          The maximum number of Duo seats assigned to users for a given product entity in the reporting week.
+          For paid Duo add-ons: The maximum number of Duo seats assigned to users for a given product entity in the reporting week.
           Due to current data model limitations, this uses the same "billable installation" identified at the end of the month
           for all weeks within that month. The billable installation is the one with the highest base tier billable user count
           for each subscription. This approach approximates GitLab's licensing policy for calculating billable users across
           multiple instances, with plans to refine to true weekly data in the future.
+          For Duo Core: Number of Duo Core Allocated Users, calculated as Base Billable Users minus Add-on Billable Users.
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users
@@ -946,3 +954,36 @@ models:
       - name: license_type
         description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), or standard cloud licensing ('Yes', '').
 
+  - name: rpt_license_utilization_daily
+    description: '{{ doc("rpt_license_utilization_daily") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - reporting_date
+            - dim_namespace_id
+            - dim_installation_id
+    columns:
+      - name: reporting_date
+        description: Date of reported license/billable user count associated with Duo Pro and Duo Enterprise and EAP.
+      - name: dim_installation_id
+        description: Unique identifier for Self-Managed/Dedicated installations.
+      - name: dim_namespace_id
+        description: Unique identifier for GitLab.com namespaces.
+      - name: duo_pro_license_users_coalesced
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_users
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_users
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_users
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_users
+        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+      - name: duo_amazon_q_billable_users
+        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+      - name: is_duo_pro_trial
+        description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
+      - name: is_duo_enterprise_trial
+        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
+      - name: namespace_is_internal
+        description: '{{ doc("namespace_is_internal") }}'

@@ -300,6 +300,7 @@ final AS (
     prep_crm_opportunity.renewal_swing_arr,
     prep_crm_opportunity.renewal_manager,
     prep_crm_opportunity.renewal_forecast_health,
+    prep_crm_opportunity.is_net_most_likely_opportunity,
     prep_crm_opportunity.sales_segment,
     prep_crm_opportunity.parent_segment,
     prep_crm_opportunity.days_in_0_pending_acceptance,
@@ -582,6 +583,7 @@ final AS (
     prep_crm_opportunity.open_3plus_deal_count,
     prep_crm_opportunity.open_4plus_deal_count,
     prep_crm_opportunity.booked_deal_count,
+    prep_crm_opportunity.booked_ps_value,
 
     prep_crm_opportunity.first_order_open_1plus_saos,
     prep_crm_opportunity.first_order_open_3plus_saos,

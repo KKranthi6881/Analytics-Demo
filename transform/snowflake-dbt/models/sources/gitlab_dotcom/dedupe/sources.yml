@@ -151,6 +151,16 @@ sources:
       - name: clusters_applications_runners
         identifier: gitlab_db_clusters_applications_runners
         freshness: null
+      - name: compromised_password_detections
+        identifier: gitlab_db_compromised_password_detections
+      - name: custom_fields
+        identifier: gitlab_db_custom_fields
+      - name: custom_fields_internal_only
+        identifier: gitlab_db_custom_fields_internal_only
+      - name: custom_field_select_options
+        identifier: gitlab_db_custom_field_select_options
+      - name: custom_field_select_options_internal_only
+        identifier: gitlab_db_custom_field_select_options_internal_only
       - name: gitlab_db_container_repositories
       - name: dast_profiles
         identifier: gitlab_db_dast_profiles
@@ -529,6 +539,14 @@ sources:
         identifier: gitlab_db_work_item_parent_links
       - name: work_item_types
         identifier: gitlab_db_work_item_types
+      - name: work_item_type_custom_fields
+        identifier: gitlab_db_work_item_type_custom_fields
+      - name: work_item_select_field_values
+        identifier: gitlab_db_work_item_select_field_values
+      - name: work_item_text_field_values
+        identifier: gitlab_db_work_item_text_field_values
+      - name: work_item_text_field_values_internal_only
+        identifier: gitlab_db_work_item_text_field_values_internal_only
       - name: workspaces
         identifier: gitlab_db_workspaces
       - name: workspaces_agent_configs

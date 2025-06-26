@@ -100,7 +100,6 @@ SELECT
   dvce_type                                                                                                         AS device_type,
   -- Fix incorrectly identified mobile devices found in https://gitlab.com/gitlab-data/analytics/-/issues/22227
   IFF(dvce_type = 'Tablet' AND dvce_ismobile::BOOLEAN = TRUE, FALSE, dvce_ismobile::BOOLEAN)                        AS is_device_mobile,
-  refr_medium                                                                                                       AS referrer_medium,
   refr_urlhost                                                                                                      AS referrer_url_host,
   refr_urlpath                                                                                                      AS referrer_url_path,
   refr_urlscheme                                                                                                    AS referrer_url_scheme,
@@ -235,7 +234,9 @@ SELECT
   total_tokens                                                                                                      AS total_tokens,
   model_provider                                                                                                    AS model_provider,
   feature_enablement_type                                                                                           AS feature_enablement_type,
-  unique_instance_id                                                                                                AS unique_instance_id
+  unique_instance_id                                                                                                AS unique_instance_id,
+  ultimate_parent_namespace_id                                                                                      AS dim_ultimate_parent_namespace_id,
+  user_type                                                                                                         AS user_type
 FROM unioned_view
 
 {% endmacro %}

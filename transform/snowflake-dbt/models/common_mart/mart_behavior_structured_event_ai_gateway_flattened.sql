@@ -364,6 +364,7 @@ joined AS (
     -- user attributes
     flattened_with_installation_id.user_country,
     flattened_with_installation_id.user_timezone_name,
+    flattened_with_installation_id.user_type,
 
     -- event attributes
     flattened_with_installation_id.event_value,

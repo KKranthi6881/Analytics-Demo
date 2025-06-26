@@ -15,13 +15,14 @@
     IFF(latest_update = updated_time, TRUE, FALSE) AS is_latest
   FROM facebook_ads_ad_history_source
 
-),current_ads AS (
-  SELECT
-    *
+), current_ads AS (
+
+  SELECT *
   FROM find_current_ads
   WHERE is_latest
 
 ), find_current_creatives AS (
+
   SELECT
     *,
     MAX(
@@ -31,8 +32,8 @@
   FROM facebook_ads_creative_history_source
 
 ),current_creatives AS (
-  SELECT
-    *
+
+  SELECT *
   FROM find_current_creatives
   WHERE is_latest
 
@@ -46,13 +47,24 @@
     SELECT 
       ad_id,
       ad_date,
-      value
+      SUM(value) AS pixel_value
     FROM facebook_ads_basic_all_levels_actions_source
     WHERE action_type = 'offsite_conversion.fb_pixel_custom'
+    GROUP BY 1,2
+
+), fb_landing_page_source as (
+
+    SELECT 
+      ad_id,
+      ad_date,
+      SUM(value) AS landing_page_value
+    FROM facebook_ads_basic_all_levels_actions_source
+    WHERE action_type = 'landing_page_view'
+    GROUP BY 1,2
 
 )
 
-select
+SELECT DISTINCT
     /* Account Info */
     basic_all_levels.account_id,
     
@@ -78,8 +90,8 @@ select
     basic_all_levels.impressions,
     basic_all_levels.inline_link_clicks,
     basic_all_levels.spend,
-    fb_pixel_source.value         AS fb_pixel_value,
-    fb_pixel_source.ad_date       AS fb_pixel_date
+    fb_pixel_source.pixel_value   AS fb_pixel_value,
+    fb_landing_page_source.landing_page_value  AS fb_landing_page_value
 FROM basic_all_levels
 LEFT JOIN current_ads 
   ON basic_all_levels.ad_id = current_ads.ad_id
@@ -87,3 +99,7 @@ LEFT JOIN current_creatives
   ON current_ads.creative_id = current_creatives.creative_id
 LEFT JOIN fb_pixel_source
   ON basic_all_levels.ad_id = fb_pixel_source.ad_id
+    AND basic_all_levels.ad_date = fb_pixel_source.ad_date
+LEFT JOIN fb_landing_page_source
+  ON basic_all_levels.ad_id = fb_landing_page_source.ad_id
+    AND basic_all_levels.ad_date = fb_landing_page_source.ad_date

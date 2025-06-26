@@ -31,7 +31,6 @@ prep_crm_opportunity AS (
       {{ dbt_utils.generate_surrogate_key(get_opportunity_partner_fields()) }}          AS dim_crm_opportunity_partner_sk  
     FROM {{ref('prep_crm_opportunity')}}  
     WHERE is_live = 0 -- not live data because we rely on snapshots. Live data is in fct_crm_opportunity
-    
     {% if is_incremental() %}
 
     AND prep_crm_opportunity.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})

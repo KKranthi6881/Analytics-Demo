@@ -39,7 +39,7 @@
   <<: *extract_definition
   image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
   script:
-    - python3 /sheetload/src/sheetload.py drive --sheet_file extract/sheetload/drives.yml
+    - python3 /sheetload/src/sheetload.py drive --drive_file extract/sheetload/drives.yml
   only:
     - merge_requests
   when: manual

@@ -107,9 +107,8 @@ renamed AS (
     --legacy natural_key to be deprecated during change management plan
     source.user_id                                                                              AS dim_user_id,
 
-    source.email,
-
     --Other attributes
+    source.email,
     user_details.it_job_title_hierarchy,
     source.remember_created_at,
     source.sign_in_count,

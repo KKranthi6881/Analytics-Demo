@@ -110,6 +110,26 @@ final AS (
     dim_sales_qualified_source.sales_qualified_source_grouped,
     dim_sales_qualified_source.sqs_bucket_engagement,
     
+    dim_crm_opportunity_source_and_path.subscription_type,
+    dim_crm_opportunity_deal.deal_path AS deal_path_name,
+    
+    -- Order type fields from dimension
+    dim_order_type.order_type_name AS order_type,
+    dim_order_type.order_type_grouped,
+    dim_order_type_current.order_type_name AS order_type_current,
+    
+    -- Partner and alliance fields from dimensions
+    dim_dr_partner_engagement.dr_partner_engagement_name,
+    dim_alliance_type.alliance_type_name,
+    dim_alliance_type.alliance_type_short_name,
+    dim_channel_type.channel_type_name,
+    
+    -- Sales qualified source from dimension
+    dim_sales_qualified_source.sales_qualified_source_name,
+    dim_sales_qualified_source_simplified.sales_qualified_source_name AS sales_qualified_source_name_simplified,
+    dim_sales_qualified_source.sales_qualified_source_grouped,
+    dim_sales_qualified_source.sqs_bucket_engagement,
+    
     fct_crm_opportunity.closed_buckets,
     dim_crm_opportunity.opportunity_category,
     dim_crm_opportunity_source_and_path.source_buckets,

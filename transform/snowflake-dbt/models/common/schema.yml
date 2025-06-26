@@ -6211,10 +6211,8 @@ models:
         description: The unique identifier for each row, consisting of dim_crm_opportunity_id and the date in prep_crm_opportunity.
         data_tests:
         - not_null
-        - unique
-
-
-    
+        - unique  
+          
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'
     columns:

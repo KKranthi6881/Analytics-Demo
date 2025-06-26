@@ -6202,7 +6202,17 @@ models:
         - name: vsa_end_date
           description: '{{ doc("vsa_end_date") }}'
     latest_version: 2
-    
+
+
+  - name: dim_crm_opportunity_daily_snapshot
+    description: '{{ doc("dim_crm_opportunity_daily_snapshot") }}'
+    columns:
+      - name: crm_opportunity_snapshot_id
+        description: The unique identifier for each row, consisting of dim_crm_opportunity_id and the date in prep_crm_opportunity.
+        data_tests:
+        - not_null
+        - unique  
+          
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'
     columns:

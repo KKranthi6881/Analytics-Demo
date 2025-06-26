@@ -94,9 +94,7 @@
     opportunity_base.parent_crm_account_geo_pubsec_segment,
     opportunity_base.report_role_level_1,
     opportunity_base.report_role_level_2,
-    opportunity_base.report_role_level_2_clean,
     opportunity_base.report_role_level_3,
-    opportunity_base.report_role_level_3_clean,
     opportunity_base.pipe_council_grouping,
 
     -- Touchpoint Dimensions

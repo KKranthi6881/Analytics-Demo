@@ -33,7 +33,10 @@ fct_crm_opportunity as (
 dim_crm_opportunity AS (
 
   SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
+  FROM {{ ref('dim_crm_opportunity_daily_snapshot') }}
+  {% if is_incremental() %}
+  WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
+  {% endif %}
 
 ),
 
@@ -660,7 +663,7 @@ final AS (
   LEFT JOIN dim_crm_command_plan
     ON fct_crm_opportunity.dim_crm_command_plan_sk = dim_crm_command_plan.dim_crm_command_plan_sk
   LEFT JOIN dim_crm_opportunity
-    ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+    ON fct_crm_opportunity.crm_opportunity_snapshot_id = dim_crm_opportunity.crm_opportunity_snapshot_id
   LEFT JOIN dim_crm_account
     ON fct_crm_opportunity.dim_crm_account_id = dim_crm_account.dim_crm_account_id
       AND fct_crm_opportunity.snapshot_id = dim_crm_account.snapshot_id

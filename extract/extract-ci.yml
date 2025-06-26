@@ -37,9 +37,7 @@
 💀boneyard_sheetload:
   <<: *sheetload_definition
   script:
-    - pwd
-    - ls
-    - python3 /sheetload/src/sheetload.py sheets --sheet_file boneyard/sheets.yml --schema boneyard --database PROD
+    - python3 /sheetload/src/sheetload.py sheets --sheet_file extract/sheetload/boneyard/sheets.yml --schema boneyard --database PROD
   only:
     - merge_requests
   when: manual

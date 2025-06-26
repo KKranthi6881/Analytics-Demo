@@ -17,25 +17,9 @@
   tags:
     - analytics
 
-.sheetload_template: &sheetload_definition
-  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
-  stage: 🚂 Extract
-  before_script:
-    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
-    - echo $BRANCH_NAME
-    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_LOAD_DATABASE="RAW"; else export SNOWFLAKE_LOAD_DATABASE="${CI_COMMIT_REF_NAME^^}_RAW"; fi
-    - echo $SNOWFLAKE_LOAD_DATABASE
-    - echo $BRANCH_NAME
-    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PREP_DATABASE="PREP"; else export SNOWFLAKE_PREP_DATABASE="${CI_COMMIT_REF_NAME^^}_PREP"; fi
-    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PROD_DATABASE="PROD"; else export SNOWFLAKE_PROD_DATABASE="${CI_COMMIT_REF_NAME^^}_PROD"; fi
-    - echo $SNOWFLAKE_PREP_DATABASE
-    - echo $SNOWFLAKE_PROD_DATABASE
-    - export GCP_SERVICE_CREDS=$(echo "$ENCODED_GCP" | base64 -d)
-  tags:
-    - analytics
-
 💀boneyard_sheetload:
-  <<: *sheetload_definition
+  <<: *extract_definition
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
   script:
     - python3 /sheetload/src/sheetload.py sheets --sheet_file extract/sheetload/boneyard/sheets.yml --schema boneyard --database PROD
   only:
@@ -43,28 +27,28 @@
   when: manual
 
 📜sheetload:
-  <<: *sheetload_definition
+  <<: *extract_definition
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
   script:
-    - cd extract/sheetload/
-    - python3 sheetload.py sheets --sheet_file sheets.yml
+    - python3 /sheetload/src/sheetload.py sheets --sheet_file extract/sheetload/sheets.yml
   only:
     - merge_requests
   when: manual
 
 📜driveload:
-  <<: *sheetload_definition
+  <<: *extract_definition
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
   script:
-    - cd extract/sheetload/
-    - python3 sheetload.py drive --drive_file drives.yml
+    - python3 /sheetload/src/sheetload.py sheets --sheet_file extract/sheetload/drives.yml
   only:
     - merge_requests
   when: manual
 
 qualtrics_sheetload:
-  <<: *sheetload_definition
+  <<: *extract_definition
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
   script:
-    - cd sheetload/src
-    - python3 sheetload.py qualtrics --load_type test
+    - python3 /sheetload/src/sheetload.py qualtrics --load_type test
   only:
     - merge_requests
   when: manual

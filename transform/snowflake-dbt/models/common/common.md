@@ -119,7 +119,12 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 
 {% enddocs %}
 
+{% enddocs %}
 
+{% docs dim_crm_opportunity_daily_snapshot %}
+This model contains a snapshot for each day for a given opportunity. The grain is crm_opportunity_snapshot_id which is a combination of dim_crm_opportunity and the snapshot date. 
+
+{% enddocs %}
 
 {% docs dim_crm_opportunity_deal %}
 Contains information on sales opportunities related to deal size and category, creating a dimension table with unique combinations of CRM opportunity deal fields.

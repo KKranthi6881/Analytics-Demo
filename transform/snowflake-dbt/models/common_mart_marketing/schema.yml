@@ -364,6 +364,12 @@ models:
           description: The name of the UserGem's past account.
         - name: is_no_longer_at_company
           description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
+        - name: priority_score
+          description: The person's persona priority score.
+        - name: persona_category
+          description: The person's persona category. 
+        - name: is_management
+          description: Boolean flag that indicates if the person's title is management-level or not. 
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.

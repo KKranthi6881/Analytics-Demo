@@ -52,21 +52,21 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/docs/                      @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/macros/                    @chrissharp @snalamaru @pempey
 
-/transform/snowflake-dbt/models/legacy/bamboohr/    @pempey
-/transform/snowflake-dbt/models/legacy/covid19/     @pempey
+/transform/snowflake-dbt/models/legacy/bamboohr/    @pempey @rakhireddy @lisvinueza 
+/transform/snowflake-dbt/models/legacy/covid19/     @pempey @chrissharp 
 
-/transform/snowflake-dbt/models/common/bridge/                                       @chrissharp @snalamaru @pempey
+/transform/snowflake-dbt/models/common/bridge/                                       @chrissharp @snalamaru @pempey @lisvinueza
 /transform/snowflake-dbt/models/common/dimensions_local/financial/                   @chrissharp @snalamaru @annapiaseczna
-/transform/snowflake-dbt/models/common/dimensions_local/general_and_administrative/  @pempey @lisvinueza
-/transform/snowflake-dbt/models/common/dimensions_local/product_and_engineering/     @chrissharp @snalamaru @pempey
+/transform/snowflake-dbt/models/common/dimensions_local/general_and_administrative/  @pempey @lisvinueza @chrissharp 
+/transform/snowflake-dbt/models/common/dimensions_local/product_and_engineering/     @chrissharp @snalamaru @pempey @lisvinueza
 /transform/snowflake-dbt/models/common/dimensions_local/sales_and_marketing/         @chrissharp @snalamaru @lisvinueza @dantenel @j_kim
 /transform/snowflake-dbt/models/common/dimensions_shared/                            @chrissharp @snalamaru @pempey @lisvinueza
-/transform/snowflake-dbt/models/common/facts_general_and_administrative/             @pempey @lisvinueza
-/transform/snowflake-dbt/models/common/facts_product_and_engineering/                @chrissharp @snalamaru @pempey
+/transform/snowflake-dbt/models/common/facts_general_and_administrative/             @pempey @lisvinueza @chrissharp 
+/transform/snowflake-dbt/models/common/facts_product_and_engineering/                @chrissharp @snalamaru @pempey @lisvinueza
 /transform/snowflake-dbt/models/common/facts_sales_and_marketing/                    @chrissharp @snalamaru @lisvinueza @dantenel @j_kim
 /transform/snowflake-dbt/models/common/facts_financial/                              @chrissharp @snalamaru @annapiaseczna
 
-/transform/snowflake-dbt/models/common_mapping/     @chrissharp @snalamaru @pempey
+/transform/snowflake-dbt/models/common_mapping/     @chrissharp @snalamaru @pempey @lisvinueza
 /transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @pempey @lisvinueza
 
 /transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @pempey @lisvinueza
@@ -88,21 +88,21 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/sources/engineering/        @jjstark @paul_armstrong @pempey @lisvinueza
 /transform/snowflake-dbt/models/legacy/engineering/         @pempey @lisvinueza
 
-/transform/snowflake-dbt/models/sources/gainsight_customer_success/ @jjstark @rbacovic
+/transform/snowflake-dbt/models/sources/gainsight_customer_success/ @jjstark @rbacovic @lisvinueza 
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/ @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/    @chrissharp @snalamaru
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/ @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/    @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/feature_flags_source.sql          @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_latest.sql      @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_historical.sql  @chrissharp @snalamaru
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/feature_flags_source.sql          @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_latest.sql      @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_historical.sql  @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/flaky_tests_source.sql            @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_latest.sql        @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_historical.sql    @chrissharp @snalamaru
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/flaky_tests_source.sql            @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_latest.sql        @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_historical.sql    @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_dotcom/      @vedprakash2021 @rbacovic @jjstark @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/gitlab_dotcom/       @chrissharp @snalamaru
+/transform/snowflake-dbt/models/sources/gitlab_dotcom/      @vedprakash2021 @rbacovic @jjstark @chrissharp @snalamaru @lisvinueza
+/transform/snowflake-dbt/models/legacy/gitlab_dotcom/       @chrissharp @snalamaru @lisvinueza
 
 /transform/snowflake-dbt/models/sources/greenhouse/         @jjstark @rigerta @paul_armstrong @pempey @lisvinueza
 /transform/snowflake-dbt/models/legacy/greenhouse/          @pempey @lisvinueza
@@ -117,7 +117,7 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/legacy/netsuite/            @chrissharp
 
 /transform/snowflake-dbt/models/sources/qualtrics           @jjstark @paul_armstrong
-/transform/snowflake-dbt/models/legacy/qualtrics            @chrissharp
+/transform/snowflake-dbt/models/legacy/qualtrics            @chrissharp @pempey @lisvinueza
 
 /transform/snowflake-dbt/models/sources/saas_usage_ping     @vedprakash @rbacovic @jjstark
 
@@ -125,23 +125,23 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/legacy/sfdc/                @chrissharp @snalamaru @lisvinueza
 
 /transform/snowflake-dbt/models/sources/snowflake/          @jjstark @paul_armstrong @pempey
-/transform/snowflake-dbt/models/legacy/snowflake/           @pempey
+/transform/snowflake-dbt/models/legacy/snowflake/           @pempey @chrissharp
 
 /transform/snowflake-dbt/models/sources/version/            @jjstark @paul_armstrong @chrissharp @snalamaru
 /transform/snowflake-dbt/models/legacy/version/             @chrissharp @snalamaru
 
 /transform/snowflake-dbt/models/sources/zendesk             @rigerta @vedprakash2021
-/transform/snowflake-dbt/models/legacy/zendesk              @snalamaru
+/transform/snowflake-dbt/models/legacy/zendesk              @snalamaru @dantenel @chrissharp 
 
 /transform/snowflake-dbt/models/sources/zuora               @rigerta @vedprakash2021 @michellecooper @snalamaru
-/transform/snowflake-dbt/models/legacy/zuora                @snalamaru
+/transform/snowflake-dbt/models/legacy/zuora                @snalamaru @chrissharp @pempey 
 
-/transform/snowflake-dbt/models/marts/arr                   @paul_armstrong @snalamaru
-/transform/snowflake-dbt/models/marts/sales_funnel          @snalamaru
+/transform/snowflake-dbt/models/marts/arr                   @paul_armstrong @snalamaru @chrissharp @annapiaseczna 
+/transform/snowflake-dbt/models/marts/sales_funnel          @snalamaru @chrissharp @j_kim @dantenel 
 
 transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong
-transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @utkarsh060
-transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql @utkarsh060
+transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @utkarsh060 @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql @utkarsh060 @lisvinueza @pempey 
 transform/snowflake-dbt/models/marts/pumps/pump_sfdc_seat_utilization.sql @utkarsh060
 transform/snowflake-dbt/models/marts/pumps/schema.yml       @utkarsh060 @jjstark @paul_armstrong
 transform/snowflake-dbt/models/marts/pumps/pumps.md         @utkarsh060 @jjstark @paul_armstrong
@@ -157,7 +157,7 @@ transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armst
 
 /transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @snalamaru @chrissharp @bbutterfield @nk312 @jbudreski
 
-/transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @eneuberger @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 
+/transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @eneuberger @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
 
 /transform/snowflake-dbt/models/workspaces/workspace_marketing/         @rkohnke @degan @dmicovic @snalamaru @chrissharp @lisvinueza @dantenel @j_kim
 

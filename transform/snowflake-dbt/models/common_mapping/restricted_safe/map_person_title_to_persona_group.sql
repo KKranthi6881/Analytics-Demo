@@ -83,7 +83,7 @@
         COALESCE(priority_scored.dim_crm_person_id, prep_crm_person.dim_crm_person_id) AS dim_crm_person_id,
         COALESCE(priority_scored.lower_title, LOWER(prep_crm_person.title)) AS lower_title,
         COALESCE(priority_scored.persona_category, 'Uncategorized') AS persona_category,
-        COALESCE(priority_scored.priority_order, 9) AS priority_order,
+        COALESCE(priority_scored.priority_order, 9) AS priority_score,
         COALESCE(priority_scored.description, 'Fallback category for unmatched titles') AS description,
         COALESCE(priority_scored.is_management, FALSE) AS is_management
     FROM prep_crm_person

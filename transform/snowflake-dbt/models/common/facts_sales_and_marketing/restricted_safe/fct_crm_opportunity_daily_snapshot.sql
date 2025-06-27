@@ -465,6 +465,8 @@ final AS (
     prep_crm_opportunity.is_duplicate,
     prep_crm_opportunity.is_credit,
     prep_crm_opportunity.is_contract_reset,
+    prep_crm_opportunity.is_sales_dev_qualified_opportunity,
+    prep_crm_opportunity.is_sales_dev_pipeline_created,
 
     prep_crm_opportunity.alliance_type_current,
     prep_crm_opportunity.alliance_type_short_current,
@@ -598,7 +600,8 @@ final AS (
     prep_crm_opportunity.first_order_closed_deals,
     prep_crm_opportunity.first_order_closed_opps,
     prep_crm_opportunity.first_order_closed_won_opps,
-    prep_crm_opportunity.first_order_closed_net_arr
+    prep_crm_opportunity.first_order_closed_net_arr,
+    prep_crm_opportunity.sales_dev_first_order_booked_deal_count
 
   FROM prep_crm_opportunity
   LEFT JOIN prep_crm_user_hierarchy

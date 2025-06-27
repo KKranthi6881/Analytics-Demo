@@ -314,6 +314,7 @@ final AS (
     prep_crm_opportunity.first_order_closed_opps,
     prep_crm_opportunity.first_order_closed_won_opps,
     prep_crm_opportunity.first_order_closed_net_arr,
+    prep_crm_opportunity.sales_dev_first_order_booked_deal_count,
 
     -- First order in snapshot quarter
     prep_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,

@@ -43,6 +43,8 @@ WITH prep_crm_opportunity AS (
       is_net_arr_closed_deal,
       is_booked_net_arr,
       is_win_rate_calc,
+      is_sales_dev_qualified_opportunity,
+      is_sales_dev_pipeline_created,
 
       -- Deal Quality/Risk Indicators
       is_risky,

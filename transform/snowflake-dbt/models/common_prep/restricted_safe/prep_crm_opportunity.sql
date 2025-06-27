@@ -1235,6 +1235,23 @@ final AS (
       ELSE NULL 
     END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    
 
+    -- Sales dev reporting fields
+    CASE
+      WHEN base.opportunity_category != 'Credit'
+          AND base.sales_qualified_source = 'SDR Generated'
+          AND is_net_arr_pipeline_created = TRUE
+      THEN TRUE
+      ELSE FALSE
+    END                                                                                                  AS is_sales_dev_pipeline_created,
+    CASE
+      WHEN base.opportunity_category != 'Credit'
+          AND base.sales_qualified_source = 'SDR Generated'
+          AND is_booked_net_arr = TRUE
+          AND new_logo_count != 0
+      THEN new_logo_count
+      ELSE 0
+    END                                                                                                  AS sales_dev_first_order_booked_deal_count,
+
     {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
     close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
 

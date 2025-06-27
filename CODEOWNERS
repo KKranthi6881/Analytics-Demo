@@ -139,13 +139,13 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/marts/arr                   @paul_armstrong @snalamaru @chrissharp @annapiaseczna 
 /transform/snowflake-dbt/models/marts/sales_funnel          @snalamaru @chrissharp @j_kim @dantenel 
 
-transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong
+transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong @lisvinueza @pempey 
 transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @utkarsh060 @lisvinueza @pempey 
 transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql @utkarsh060 @lisvinueza @pempey 
 transform/snowflake-dbt/models/marts/pumps/pump_sfdc_seat_utilization.sql @utkarsh060 @lisvinueza @pempey 
-transform/snowflake-dbt/models/marts/pumps/schema.yml       @utkarsh060 @jjstark @paul_armstrong
-transform/snowflake-dbt/models/marts/pumps/pumps.md         @utkarsh060 @jjstark @paul_armstrong
-transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong              
+transform/snowflake-dbt/models/marts/pumps/schema.yml       @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps/pumps.md         @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong @lisvinueza @pempey          
 
 /transform/snowflake-dbt/models/workspaces/workspace_sales/          @mvilain @snalamaru @chrissharp @lisvinueza @dantenel @j_kim 
 

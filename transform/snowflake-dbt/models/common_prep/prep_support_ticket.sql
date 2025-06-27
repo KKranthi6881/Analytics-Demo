@@ -13,19 +13,61 @@ ticket_tags AS (
         COALESCE(
             LISTAGG(lower(tag_name), ', ') WITHIN GROUP (ORDER BY tag_name), 
             ''
-        ) AS ticket_tags
+        ) AS ticket_tags,
+        -- Also create array for precise tag matching
+        ARRAY_AGG(tag_name) AS ticket_tags_array
     FROM ticket_tags_source
     GROUP BY 1
 ),
 
+-- Enhanced solved_tickets CTE to calculate resolution time
 solved_tickets AS (
     SELECT 
         dim_support_ticket_id,
-        MIN(updated_at) AS solved_at
+        MAX(updated_at) AS solved_at  -- Use MAX instead of MIN to get the latest solved timestamp
     FROM ticket_field_history
     WHERE field_name = 'status' 
         AND field_value = 'solved'
     GROUP BY 1
+),
+
+-- Calculate time to resolve with business logic adjustments
+ticket_resolution_time AS (
+    SELECT 
+        ticket_source.ticket_id AS dim_support_ticket_id,
+        ticket_source.created_at AS ticket_created_at,
+        solved_tickets.solved_at,
+        -- Calculate raw resolution time in minutes from creation to solved
+        DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at) AS time_to_resolve_minutes_raw,
+        
+        -- Apply GitLab business rules for MTTR calculation (based on autosolve tags)
+        CASE 
+            -- skip_autosolve: no adjustment
+            WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['skip_autosolve'::VARIANT])
+                THEN DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at)
+                
+            -- autosolve_ticket: subtract 168 hours (7 days), minimum 0
+            WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve_ticket'::VARIANT])
+                THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at) - (168 * 60))
+                
+            -- pending_followup_notification + ticket_autosolve: subtract 336 hours (14 days), minimum 0
+            WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['pending_followup_notification'::VARIANT])
+                AND ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['ticket_autosolve'::VARIANT])
+                THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at) - (336 * 60))
+                
+            -- autosolve: subtract 480 hours (20 days), minimum 0
+            WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve'::VARIANT])
+                THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at) - (480 * 60))
+                
+            -- No adjustment
+            ELSE DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at)
+        END AS time_to_resolve_minutes
+        
+    FROM ticket_source
+    INNER JOIN solved_tickets 
+        ON ticket_source.ticket_id = solved_tickets.dim_support_ticket_id
+    LEFT JOIN ticket_tags
+        ON ticket_source.ticket_id = ticket_tags.dim_support_ticket_id
 ),
 
 -- Improved First Reply Time Calculation
@@ -157,13 +199,14 @@ ticket_enriched AS (
       ticket_source.updated_at,
       ticket_source.due_at,
       
-      -- Add ticket tags 
+      -- Add ticket tags (both formats for compatibility)
       ticket_tags.ticket_tags,
+      ticket_tags.ticket_tags_array,
       
-      -- Columns for downstream filtering
-      IFF(CONTAINS(ticket_tags.ticket_tags, 'closed_by_merge'), TRUE, FALSE) AS is_duplicate,
+      -- Columns for downstream filtering with enhanced reduced effort logic
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['closed_by_merge'::VARIANT]), TRUE, FALSE) AS is_duplicate,
       
-      IFF(CONTAINS(ticket_tags.ticket_tags, 'followup_ticket'), TRUE, FALSE) AS is_follow_up,
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['followup_ticket'::VARIANT]), TRUE, FALSE) AS is_follow_up,
       
       IFF(CONTAINS(ticket_tags.ticket_tags, 'autoresponder_'), TRUE, FALSE) AS is_2fa,
       
@@ -174,7 +217,48 @@ ticket_enriched AS (
           FALSE
       ) AS is_engineering_involved,
 
-      solved_tickets.solved_at,
+      -- Enhanced reduced effort classification using precise array matching
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, [
+              'autoclose-2fa-free'::VARIANT,
+              'autoresponder_free_tickets'::VARIANT,
+              'auto_reply_free_plan'::VARIANT,
+              'agent_identified_free_user'::VARIANT,
+              'autowork_account_blocked'::VARIANT,
+              'autowork_no_confirmation_email'::VARIANT,
+              'autowork_forgot_password'::VARIANT,
+              'autoreply_saas_free'::VARIANT,
+              'autoreply_prospect_free'::VARIANT,
+              'close_unmonitored_inbox'::VARIANT,
+              'autoclose_namesquatting_free'::VARIANT,
+              'autoclose_security'::VARIANT,
+              'autoresponder_gdpr'::VARIANT,
+              'autoclose_sm_free'::VARIANT,
+              'closed_unassociated_ticket'::VARIANT,
+              'saas_account_access_issues_locked'::VARIANT,
+              'submitted_via_gitlab_email'::VARIANT,
+              'autoclose_nonapproved_users'::VARIANT
+          ])
+          OR (ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['email_suppression_autochecked'::VARIANT]) 
+              AND ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['free_customer'::VARIANT]))
+          OR (ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['verification_requested'::VARIANT]) 
+              AND ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['stage-needsorg'::VARIANT])),
+          TRUE, 
+          FALSE) AS is_reduced_effort,
+
+      -- Plan classification using precise array matching
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, [
+              'starter'::VARIANT, 'premium'::VARIANT, 'ultimate'::VARIANT, 
+              'gold'::VARIANT, 'silver'::VARIANT, 'bronze'::VARIANT, 'basic'::VARIANT
+          ]), 
+          TRUE, 
+          FALSE) AS has_plan,
+
+      -- Resolution information with business logic applied
+      ticket_resolution_time.solved_at,
+      ticket_resolution_time.time_to_resolve_minutes_raw,
+      ticket_resolution_time.time_to_resolve_minutes,
+      -- Also provide the adjusted time in hours for compatibility
+      ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 0) AS time_to_resolve_hours_adjusted,
 
       IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE) AS is_closed,
 
@@ -184,8 +268,8 @@ ticket_enriched AS (
     FROM ticket_source
     LEFT JOIN ticket_tags
       ON ticket_source.ticket_id = ticket_tags.dim_support_ticket_id
-    LEFT JOIN solved_tickets
-      ON ticket_source.ticket_id = solved_tickets.dim_support_ticket_id
+    LEFT JOIN ticket_resolution_time
+      ON ticket_source.ticket_id = ticket_resolution_time.dim_support_ticket_id
     LEFT JOIN first_reply_time
       ON ticket_source.ticket_id = first_reply_time.dim_support_ticket_id
 

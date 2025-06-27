@@ -24,7 +24,7 @@
 
     SELECT
         person_base.dim_crm_person_id,
-        LOWER(person_base.title) AS lower_title,
+        person_base.lower_title,
         person_base.has_sales_exclusion,
         persona_mapping_rules.persona_category,
         persona_mapping_rules.priority_order,

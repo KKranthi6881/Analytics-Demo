@@ -21,6 +21,14 @@ models:
       data_tests:
       - not_null
       - unique
+    - name: ticket_subject
+      description: Note this is RED data. This is a high level topic for the support ticket, like the subject of an email support ticket.  
+      meta: 
+        sensitive: true
+    - name: ticket_description
+      description: Note this is RED data. This is an end user-created description of what the support ticket is about. This gets populated via a free-form text field where users elaborate on their issue. 
+      meta: 
+        sensitive: true
 
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'
@@ -57,3 +65,7 @@ models:
     - name: ticket_id
       data_tests:
       - not_null
+    - name: ticket_comment_body_text
+      description: Note this is RED data. This is the text contained in a given comment and may contain sensitive data.   
+      meta: 
+        sensitive: true

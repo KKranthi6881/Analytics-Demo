@@ -13,7 +13,6 @@ WITH source AS (
         group_url::VARCHAR AS group_url,
         is_active::BOOLEAN AS is_active,
         is_banned::BOOLEAN AS is_banned,
-        password::VARCHAR AS password,
         redemption_code::VARCHAR AS redemption_code,
         redemption_short_id::VARCHAR AS redemption_short_id,
         username::VARCHAR AS username,

@@ -15,9 +15,9 @@ renamed AS (
         user_id                                             AS user_id,
 
         --fields
-        body                                                AS ticket_comment_body_text,
+        body                                                AS ticket_comment_body_text, 
         public                                              AS is_public,
-
+        via_channel                                         AS via_channel,
         --dates
         created                                             AS created_at,
 

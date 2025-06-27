@@ -31,6 +31,8 @@ final AS (
 
     --fields
     is_public,
+    via_channel,
+    ticket_comment_body_text,
 
     --dates
     created_at

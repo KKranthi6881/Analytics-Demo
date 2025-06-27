@@ -72,7 +72,7 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @pempey @lisvinueza
 /transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @snalamaru @lisvinueza @annapiaseczna
 /transform/snowflake-dbt/models/common_mart_marketing/  @chrissharp @snalamaru @dantenel @j_kim
-/transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @mdrussell @pempey
+/transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @pempey
 /transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @snalamaru @lisvinueza @j_kim @dantenel
 
 /transform/snowflake-dbt/models/legacy/smau_events/ @chrissharp @snalamaru
@@ -127,11 +127,11 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/sources/snowflake/          @jjstark @paul_armstrong @pempey
 /transform/snowflake-dbt/models/legacy/snowflake/           @pempey
 
-/transform/snowflake-dbt/models/sources/version/            @jjstark @paul_armstrong @chrissharp @snalamaru @mdrussell
+/transform/snowflake-dbt/models/sources/version/            @jjstark @paul_armstrong @chrissharp @snalamaru
 /transform/snowflake-dbt/models/legacy/version/             @chrissharp @snalamaru
 
 /transform/snowflake-dbt/models/sources/zendesk             @rigerta @vedprakash2021
-/transform/snowflake-dbt/models/legacy/zendesk              @mdrussell @snalamaru
+/transform/snowflake-dbt/models/legacy/zendesk              @snalamaru
 
 /transform/snowflake-dbt/models/sources/zuora               @rigerta @vedprakash2021 @michellecooper @snalamaru
 /transform/snowflake-dbt/models/legacy/zuora                @snalamaru

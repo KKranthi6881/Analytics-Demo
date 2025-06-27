@@ -287,8 +287,9 @@ saas_subscriptions AS (
     gitlab_dotcom_gitlab_subscriptions.seats_in_use                         AS billable_users
   FROM prod.legacy.gitlab_dotcom_gitlab_subscriptions
   INNER JOIN prod.common_prep.prep_date
-    ON gitlab_dotcom_gitlab_subscriptions.valid_from >= prep_date.date_actual
-      AND gitlab_dotcom_gitlab_subscriptions.valid_to < prep_date.date_actual
+    ON prep_date.date_actual >= gitlab_dotcom_gitlab_subscriptions.valid_from
+    AND (prep_date.date_actual < DATE(gitlab_dotcom_gitlab_subscriptions.valid_to) 
+      OR gitlab_dotcom_gitlab_subscriptions.valid_to IS NULL)
   LEFT JOIN map_subscription_namespace_product_gitlab
     ON prep_date.date_actual = map_subscription_namespace_product_gitlab.date_actual
       AND gitlab_dotcom_gitlab_subscriptions.namespace_id = map_subscription_namespace_product_gitlab.dim_namespace_id

@@ -142,6 +142,16 @@ context_flattening AS (
 
       renaming.*,
 
+      /*
+      This will eventually be replaced with a new macro that automatically pulls all columns 
+      from the contexts and flattens them.
+
+      For now, we will maintain the current macro logic where new columns must be identified and added manually.
+
+      This will require a backfill each time a new column is added to this CTE until it is replaced.
+
+      */
+
       -- GitLab Standard Context Columns
       {{
         snowplow_schema_field_aliasing(

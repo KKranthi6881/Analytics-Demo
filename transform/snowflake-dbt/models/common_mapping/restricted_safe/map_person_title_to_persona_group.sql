@@ -17,6 +17,7 @@
     FROM prep_crm_person
     LEFT JOIN sheetload_persona_mapping_keywords_source
         ON CONTAINS(prep_crm_person.title,sheetload_persona_mapping_keywords_source.title_keyword)
+    GROUP BY 1,2,3
 
 )
 

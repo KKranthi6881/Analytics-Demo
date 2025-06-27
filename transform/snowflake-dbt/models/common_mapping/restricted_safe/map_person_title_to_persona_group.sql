@@ -43,7 +43,6 @@
     INNER JOIN persona_mapping_rules
       ON person_base.title_group = persona_mapping_rules.title_group
         AND persona_mapping_rules.is_active = TRUE
-    GROUP BY 1,2
 
 )
 

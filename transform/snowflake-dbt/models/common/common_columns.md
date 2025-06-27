@@ -3035,15 +3035,9 @@ HTTP status code of GitLab API.
 
 {% enddocs %}
 
-{% docs code_suggestions_duo_namespace_ids %}
-
-List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
-
-{% enddocs %}
-
 {% docs code_suggestions_saas_namespace_ids %}
 
-List of the namespace IDs that the user has a Code Suggestions subscription in SaaS for.
+List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
 
 {% enddocs %}
 
@@ -9472,9 +9466,15 @@ Flag indicating the Snowplow record meets our criteria for inclusion in downstre
 
 {% enddocs %}
 
-{% docs google_analytics_client_id %}
+{% docs google_analytics_id %}
 
 Google Analytics ID from the marketing site
+
+{% enddocs %}
+
+{% docs google_analytics_client_id %}
+
+Google Analytics Client ID calculated from the Google Analytics ID from the marketing site
 
 {% enddocs %}
 
@@ -9868,6 +9868,156 @@ Source taken from page url
 
 {% enddocs %}
 
+{% enddocs %}
 
+{% docs prefix_length %}
+
+Length of the prefix in characters.
+
+{% enddocs %}
+
+{% docs suffix_length %}
+
+Length of the suffix in characters.
+
+{% enddocs %}
+
+{% docs language %}
+
+Programming language of the completions request.
+
+{% enddocs %}
+
+{% docs user_agent %}
+
+User-agent string of the request (holds information about the origin of the request).
+
+{% enddocs %}
+
+{% docs api_status_code %}
+
+HTTP status code of GitLab API.
+
+{% enddocs %}
+
+{% docs code_suggestions_duo_namespace_ids %}
+
+List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
+
+{% enddocs %}
+
+{% docs namespace_ids %}
+
+Coalesced list of namespace ids from `duo_namespace_ids` and `saas_namespace_ids` to create a complete list of namespaces that provide access to Code Suggestions/Duo Pro.
+
+{% enddocs %}
+
+{% docs is_streaming %}
+
+Code suggestions can be returned to the user in a single response or as a stream (in chunks). This boolean field distinguishes between the streamed and non-streamed responses.
+
+{% enddocs %}
+
+{% docs is_invoked %}
+
+Flag to indicate whether the request for a suggestion was triggered automatically while the user was typing or invoked by the user hovering over the suggestion to get more options.
+
+{% enddocs %}
+
+{% docs options_count %}
+
+The total number of options provided for the current suggestion. A user can select from one of these options.
+
+{% enddocs %}
+
+{% docs accepted_option %}
+
+When the suggestion is accepted, this field indicates the option number which was chosen by the user out of the possible options provided. This is a 1-based index.
+
+{% enddocs %}
+
+{% docs has_advanced_context %}
+
+Flag indicating whether the suggestion was requested with additional context. NULL means that the feature flags for the advanced context feature are not enabled
+
+{% enddocs %}
+
+{% docs is_direct_connection %}
+
+Flag indicating whether the suggestion request was sent to monolith or directly to AI gateway.
+
+{% enddocs %}
+
+{% docs suggestion_source %}
+
+Source where the suggestion is retrieved from. This can be either the cache or network.
+
+{% enddocs %}
+
+{% docs total_context_size_bytes %}
+
+Total byte size of all context items in request
+
+{% enddocs %}
+
+{% docs content_above_cursor_size_bytes %}
+
+Total byte size of text above cursor
+
+{% enddocs %}
+
+{% docs content_below_cursor_size_bytes %}
+
+Total byte size of text below cursor
+
+{% enddocs %}
+
+{% docs context_items %}
+
+Set of final context items sent to AI Gateway
+
+{% enddocs %}
+
+{% docs resolution_strategies %}
+
+Strategies used to resolve the context item
+
+{% enddocs %}
+
+{% docs context_tokens_sent %}
+
+Total tokens sent as context to AI Gateway
+
+{% enddocs %}
+
+{% docs context_tokens_used %}
+
+Total context tokens used in request to model provider
+
+{% enddocs %}
+
+{% docs debounce_interval%}
+
+Number of milliseconds we wait between last keystroke and API request for Code Suggestions
+
+{% enddocs %}
+
+{% docs region%}
+
+GCP location where the code suggestions request was processed
+
+{% enddocs %}
+
+{% docs context_items_resolution_strategies_summary %}
+
+Strategies used to resolve the context item
+
+{% enddocs %}
+
+{% docs key_path %}
+
+`key_path` attribute from metrics YAML definition. This is a legacy field and is combined with `data_source` to get full coverage on metrics.
+
+{% enddocs %}
 
 

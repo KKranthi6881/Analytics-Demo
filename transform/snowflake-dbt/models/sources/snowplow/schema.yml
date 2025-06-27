@@ -200,43 +200,43 @@ models:
         description: ' {{ doc("etl_version") }} '
       - name: tracker_version
         description: ' {{ doc("tracker_version") }} '
-      - name: link_click_element_classes
+      - name: link_click_elementclasses
         description: ' {{ doc("link_click_element_classes") }} '
       - name: link_click_element_content
         description: ' {{ doc("link_click_element_content") }} '
-      - name: link_click_element_id
+      - name: link_click_elementid
         description: ' {{ doc("link_click_element_id") }} '
-      - name: link_click_element_target
+      - name: link_click_elementtarget
         description: ' {{ doc("link_click_element_target") }} '
-      - name: link_click_target_url
+      - name: link_click_targeturl
         description: ' {{ doc("link_click_target_url") }} '
-      - name: submit_form_elements
+      - name: ssubmit_form_elements
         description: ' {{ doc("submit_form_elements") }} '
-      - name: submit_form_classes
+      - name: submit_form_formclasses
         description: ' {{ doc("submit_form_classes") }} '
-      - name: submit_form_id
+      - name: submit_form_formid
         description: ' {{ doc("submit_form_id") }} '
-      - name: change_form_id
+      - name: change_form_formid
         description: ' {{ doc("change_form_id") }} '
       - name: change_form_type
         description: ' {{ doc("change_form_type") }} '
-      - name: change_form_element_id
+      - name: change_form_elementid
         description: ' {{ doc("change_form_element_id") }} '
-      - name: change_form_element_classes
+      - name: change_form_elementclasses
         description: ' {{ doc("change_form_element_classes") }} '
-      - name: change_form_node_name
+      - name: change_form_nodename
         description: ' {{ doc("change_form_node_name") }} '
       - name: change_form_value
         description: ' {{ doc("change_form_value") }} '
-      - name: focus_form_element_id
+      - name: focus_form_elementid
         description: ' {{ doc("focus_form_element_id") }} '
-      - name: focus_form_node_name
+      - name: focus_form_nodename
         description: ' {{ doc("focus_form_node_name") }} '
-      - name: focus_form_element_classes
+      - name: focus_form_elementclasses
         description: ' {{ doc("focus_form_element_classes") }} '
-      - name: focus_form_element_type
+      - name: focus_form_elementtype
         description: ' {{ doc("focus_form_element_type") }} '
-      - name: focus_form_form_id
+      - name: focus_form_formid
         description: ' {{ doc("focus_form_form_id") }} '
       - name: focus_form_value
         description: ' {{ doc("focus_form_value") }} '

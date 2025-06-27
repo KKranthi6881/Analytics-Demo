@@ -6,7 +6,7 @@
           THEN 'masked'
         WHEN event_name = '{{ match_text }}'
           THEN
-            try_parse_json(unstruct_event)['data']['data']['{{ column }}']
+            try_parse_json(unstructured_event)['data']['data']['{{ column }}']
           ELSE
             NULL
         END         AS {{ field_prefix }}_{{ column }}

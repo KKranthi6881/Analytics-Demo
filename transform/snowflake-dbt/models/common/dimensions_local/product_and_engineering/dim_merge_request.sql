@@ -73,6 +73,15 @@ WITH prep_merge_request AS (
       diff_size,
       commits_count,
       hours_to_merged_status,
+      merge_commit_sha,
+      rebase_commit_sha,
+      sprint_id,
+      is_draft,
+      prepared_at,
+      imported_from,
+      is_retargeted,
+      is_override_requested_changes,
+
       is_deleted,
       is_deleted_updated_at
 

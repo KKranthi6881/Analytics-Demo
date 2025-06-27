@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('demo_architecture_portal', 'ilt_users') }}
+    FROM {{ source('demo_architecture_portal', 'redemptions') }}
     
 ), renamed AS (
     SELECT

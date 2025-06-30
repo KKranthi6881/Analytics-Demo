@@ -1,3 +1,7 @@
+{{ config(
+    tags=["mnpi_exception"]
+) }}
+
 {{ simple_cte([
     ('prep_crm_person', 'prep_crm_person'),
     ('persona_mapping_rules', 'persona_mapping_rules'),

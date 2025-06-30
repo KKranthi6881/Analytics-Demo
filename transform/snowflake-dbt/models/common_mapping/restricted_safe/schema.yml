@@ -51,15 +51,3 @@ models:
       data_tests:
         - not_null
       tags: ["tdf"]
-  - name: map_person_title_to_persona_group
-    description: This table maps a person's title to one of the predefined title/persona groups, to be used in persona categorization and outreach. 
-    columns:
-    - name: dim_crm_person_id
-      data_tests:
-        - not_null
-        - unique
-    - name: lower_title
-    - name: persona_category
-    - name: priority_score
-    - name: description
-    - name: is_management

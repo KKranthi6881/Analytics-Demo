@@ -1637,6 +1637,10 @@ models:
           - not_null
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
+      - name: email
+        description: User's email address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: role
         description: User role in company selected during registration
       - name: last_activity_date

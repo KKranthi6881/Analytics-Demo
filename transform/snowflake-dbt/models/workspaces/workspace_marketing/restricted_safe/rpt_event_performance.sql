@@ -193,6 +193,9 @@ account_summary AS (
       END) AS attended_leads
   FROM
     campaign_members
+  LEFT JOIN
+    account_open_pipeline_live
+    ON campaign_members.person_account_id = account_open_pipeline_live.dim_crm_account_id
   {{dbt_utils.group_by(n=9)}}
 ),
 

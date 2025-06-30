@@ -134,7 +134,7 @@ campaign_members AS (
     map_person_territory.report_geo                               AS report_person_geo,
     map_person_territory.report_region                            AS report_person_region,
     map_person_territory.report_area                              AS report_person_area,
-    map_person_territory.report_segment                           AS report_person_segment, 
+    map_person_territory.report_sales_segment                     AS report_person_segment, 
 
     -- partner from the campaign
     campaign_partner_account.crm_account_name                     AS campaign_partner_crm_account_name,

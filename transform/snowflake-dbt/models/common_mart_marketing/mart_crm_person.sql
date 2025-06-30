@@ -407,7 +407,7 @@
     LEFT JOIN dim_crm_user_hierarchy
       ON dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk = fct_crm_person.dim_account_demographics_hierarchy_sk
     LEFT JOIN map_person_title_to_persona_group
-      ON fct_crm_person.dim_crm_person_id=map_person_title_to_persona_group.dim_crm_person_id
+      ON fct_crm_person.dim_crm_person_id = map_person_title_to_persona_group.dim_crm_person_id
 
 )
 

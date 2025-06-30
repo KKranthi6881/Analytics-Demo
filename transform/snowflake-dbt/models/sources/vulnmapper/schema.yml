@@ -1,6 +1,9 @@
 version: 2
 
 models:
+  - name: vulnmapper_advisories_source
+    description: Advisory information from VulnMapper
+
   - name: vulnmapper_container_fix_statuses_source
     description: Container fix status information from VulnMapper
 
@@ -48,3 +51,6 @@ models:
     
   - name: vulnmapper_vulnerabilities_servers_mapping_source
     description: Mapping between vulnerabilities and servers from VulnMapper
+
+  - name: vulnmapper_vulnerabilities_advisories_mapping_source
+    description: Mapping between vulnerabilities and advisories from VulnMapper

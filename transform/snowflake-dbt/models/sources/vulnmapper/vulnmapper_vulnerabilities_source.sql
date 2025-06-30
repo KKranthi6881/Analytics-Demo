@@ -12,7 +12,6 @@ renamed AS (
         --ids
         uuid                                                AS vulnerability_id,
         projectuuid                                         AS project_id,
-        advisoryuuid                                        AS advisory_id,
         osuuid                                              AS operating_system_id,
         provideruuid                                        AS provider_id,
 

@@ -16,6 +16,7 @@ renamed AS (
 
         --fields
         image_spec                                          AS image_specification,
+        owner                                               AS image_owner,
         url                                                 AS image_url,
 
         --dates

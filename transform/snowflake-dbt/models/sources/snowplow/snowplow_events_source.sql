@@ -319,11 +319,11 @@ context_flattening AS (
             ]
         )
       }},
-      {{ unpack_unstructured_event(unstructured_event, change_form, 'change_form', 'change_form') }},
-      {{ unpack_unstructured_event(unstructured_event, submit_form, 'submit_form', 'submit_form') }},
-      {{ unpack_unstructured_event(unstructured_event, focus_form, 'focus_form', 'focus_form') }},
-      {{ unpack_unstructured_event(unstructured_event, link_click, 'link_click', 'link_click') }},
-      {{ unpack_unstructured_event(unstructured_event, track_timing, 'track_timing', 'track_timing') }}
+      {{ unpack_unstructured_event('unstructured_event', change_form, 'change_form', 'change_form') }},
+      {{ unpack_unstructured_event('unstructured_event', submit_form, 'submit_form', 'submit_form') }},
+      {{ unpack_unstructured_event('unstructured_event', focus_form, 'focus_form', 'focus_form') }},
+      {{ unpack_unstructured_event('unstructured_event', link_click, 'link_click', 'link_click') }},
+      {{ unpack_unstructured_event('unstructured_event', track_timing, 'track_timing', 'track_timing') }}
 
     FROM renaming
 

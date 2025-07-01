@@ -406,11 +406,11 @@ filtered_source as (
       WHEN LENGTH(unstruct_event) > 0 AND TRY_PARSE_JSON(unstruct_event) IS NULL
         THEN TRUE
       ELSE FALSE END AS is_bad_unstruct_event,
-    {{ unpack_unstructured_event(unstruct_event, change_form, 'change_form', 'cf') }},
-    {{ unpack_unstructured_event(unstruct_event, submit_form, 'submit_form', 'sf') }},
-    {{ unpack_unstructured_event(unstruct_event, focus_form, 'focus_form', 'ff') }},
-    {{ unpack_unstructured_event(unstruct_event, link_click, 'link_click', 'lc') }},
-    {{ unpack_unstructured_event(unstruct_event, track_timing, 'track_timing', 'tt') }}
+    {{ unpack_unstructured_event('unstruct_event', change_form, 'change_form', 'cf') }},
+    {{ unpack_unstructured_event('unstruct_event', submit_form, 'submit_form', 'sf') }},
+    {{ unpack_unstructured_event('unstruct_event', focus_form, 'focus_form', 'ff') }},
+    {{ unpack_unstructured_event('unstruct_event', link_click, 'link_click', 'lc') }},
+    {{ unpack_unstructured_event('unstruct_event', track_timing, 'track_timing', 'tt') }}
     FROM base_with_sorted_columns
 
 

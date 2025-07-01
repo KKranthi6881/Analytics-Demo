@@ -29,6 +29,8 @@ renamed AS (
         type                                                AS ticket_type,
         priority                                            AS ticket_priority,
         status                                              AS ticket_status,
+        subject                                             AS ticket_subject,
+        description                                         AS ticket_description,
         recipient                                           AS recipient_email,
         has_incidents                                       AS has_incidents,
         is_public                                           AS is_public,

@@ -61,7 +61,7 @@ base AS (
     sfdc_account_snapshot.dim_parent_crm_account_id,
     CASE
       WHEN sfdc_opportunity.user_segment_stamped IS NULL
-        OR is_open = 1
+        OR is_open = TRUE
         THEN sfdc_account_snapshot.crm_account_owner_sales_segment
       ELSE sfdc_opportunity.user_segment_stamped
     END                                          AS opportunity_owner_user_segment,
@@ -673,7 +673,7 @@ final AS (
     IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_1_plus = TRUE, calculated_deal_count, 0)   AS open_1plus_deal_count,
     IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_3_plus = TRUE, calculated_deal_count, 0)   AS open_3plus_deal_count,
     IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_4_plus = TRUE, calculated_deal_count, 0)   AS open_4plus_deal_count,
-    IFF(is_booked_net_arr = 1, calculated_deal_count, 0)                                              AS booked_deal_count,
+    IFF(is_booked_net_arr = TRUE, calculated_deal_count, 0)                                           AS booked_deal_count,
     IFF(is_eligible_churn_contraction = TRUE, calculated_deal_count, 0)                               AS churned_contraction_deal_count,
     CASE 
       WHEN (
@@ -697,7 +697,7 @@ final AS (
     IFF(is_eligible_open_pipeline = TRUE, net_arr, 0)                                                 AS open_1plus_net_arr,
     IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_3_plus = TRUE, net_arr, 0)                 AS open_3plus_net_arr,
     IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_4_plus = TRUE, net_arr, 0)                 AS open_4plus_net_arr,
-    IFF(is_booked_net_arr = 1, net_arr, 0)                                                            AS booked_net_arr,
+    IFF(is_booked_net_arr = TRUE, net_arr, 0)                                                         AS booked_net_arr,
     CASE
       WHEN base.deal_path_live = 'Partner'
         THEN REPLACE(COALESCE(partner_track, partner_account_partner_track, fulfillment_partner_partner_track, 'Open'), 'select', 'Select')

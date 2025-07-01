@@ -485,12 +485,11 @@ class SnowflakeManager:
         stages = query_executor(self.engine, stages_query)
 
         for stage in stages:
-            output_stage_name = (
-                f""" "{create_db}"."{stage['stage_schema']}"."{stage['stage_name']}" """
-            )
-            from_stage_name = f""" "{database.upper()}"."{stage['stage_schema']}"."{stage['stage_name']}" """
+            output_stage_name = f""" "{create_db}"."{stage[0]}"."{stage[1]}" """
+            logging.info("Executing Query: {}".format(output_stage_name))
+            from_stage_name = f""" "{database.upper()}"."{stage[0]}"."{stage[1]}" """
 
-            if stage["stage_type"] == "External Named":
+            if stage[3] == "External Named":
                 clone_stage_query = f"""
                     CREATE OR REPLACE STAGE {output_stage_name} LIKE
                     {from_stage_name}
@@ -548,6 +547,8 @@ class SnowflakeManager:
         database: str,
         include_stages: bool = False,
     ):
+        logging.info("Cloning database...")
+        logging.info(f"Database: {database}")
         databases = {
             "prep": self.prep_database,
             "prod": self.prod_database,
@@ -555,18 +556,23 @@ class SnowflakeManager:
         }
 
         create_db = databases[database]
-
         db_exists = self.check_if_db_exists(
             database=create_db,
             force=False,
         )
 
-        schema_query = f"""
+        if db_exists:
+            schema_query = f"""
                         SELECT DISTINCT table_schema AS table_schema
                         FROM {database}.INFORMATION_SCHEMA.TABLES
                         WHERE TABLE_SCHEMA NOT IN ('INFORMATION_SCHEMA', 'PUBLIC')
-                        {' AND TABLE_SCHEMA NOT IN ( SELECT DISTINCT table_schema FROM "{create_db}".INFORMATION_SCHEMA.TABLES)'
-                        if db_exists else ''}
+                        AND TABLE_SCHEMA NOT IN ( SELECT DISTINCT table_schema FROM "{create_db}".INFORMATION_SCHEMA.TABLES)
+                        """
+        else:
+            schema_query = f"""
+                        SELECT DISTINCT table_schema AS table_schema
+                        FROM {database}.INFORMATION_SCHEMA.TABLES
+                        WHERE TABLE_SCHEMA NOT IN ('INFORMATION_SCHEMA', 'PUBLIC')
                         """
 
         try:
@@ -583,11 +589,11 @@ class SnowflakeManager:
                 self.manage_clones(
                     database=database,
                     force=True,
-                    schema=r["table_schema"],
+                    schema=r[0],
                     include_stages=include_stages,
                 )
             except Exception as exc:
-                logging.info(f"{r['schema']} didn't work")
+                logging.info(f"{r[0]} didn't work")
                 logging.info(exc)
 
 

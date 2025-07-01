@@ -175,7 +175,7 @@ sao_base AS (
     --Opp Data  
 
     base.sales_accepted_date,
-    IFF(base.is_edu_oss = 0 AND base.stage_name != '10-Duplicate' AND sales_accepted_date BETWEEN valid_from AND valid_to, TRUE, FALSE) AS is_abm_tier_sao
+    IFF(base.is_edu_oss = FALSE AND base.stage_name != '10-Duplicate' AND sales_accepted_date BETWEEN valid_from AND valid_to, TRUE, FALSE) AS is_abm_tier_sao
   FROM base
   LEFT JOIN account_history_final
     ON base.dim_crm_account_id = account_history_final.dim_crm_account_id

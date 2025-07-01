@@ -222,6 +222,7 @@ namespaces_with_duo_core_enabled AS (
   INNER JOIN dim_date
     ON dim_date.date_day >= valid_from
     AND (dim_date.date_day < valid_to OR valid_to IS NULL)
+    AND dim_date.date_day <= CURRENT_DATE  -- Limit to current date
   WHERE is_duo_core_features_enabled = TRUE  -- Only get records where the flag is TRUE
 ),
 
@@ -278,7 +279,8 @@ joined AS (
       zuora_base.reporting_date,
       dotcom_assignment_base.reporting_date,
       seat_link_base.report_date,
-      service_ping_base.reporting_date
+      service_ping_base.reporting_date,
+      namespaces_with_duo_core_enabled.date_day
     )::DATE                                                                    AS reporting_date,
 
     COALESCE(
@@ -289,7 +291,8 @@ joined AS (
 
     COALESCE(
       zuora_base.dim_namespace_id,
-      dotcom_assignment_base.dim_namespace_id
+      dotcom_assignment_base.dim_namespace_id,
+      namespaces_with_duo_core_enabled.dim_namespace_id
     )::INT                                                                     AS dim_namespace_id,
 
     COALESCE(
@@ -387,9 +390,9 @@ joined AS (
   FULL OUTER JOIN dotcom_assignment_base
     ON zuora_base.reporting_date = dotcom_assignment_base.reporting_date
       AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
-  LEFT JOIN namespaces_with_duo_core_enabled
-    ON zuora_base.reporting_date = namespaces_with_duo_core_enabled.date_day 
-    AND zuora_base.dim_namespace_id = namespaces_with_duo_core_enabled.dim_namespace_id
+  FULL OUTER JOIN namespaces_with_duo_core_enabled
+    ON COALESCE(zuora_base.reporting_date, dotcom_assignment_base.reporting_date) = namespaces_with_duo_core_enabled.date_day 
+      AND COALESCE(zuora_base.dim_namespace_id, dotcom_assignment_base.dim_namespace_id) = namespaces_with_duo_core_enabled.dim_namespace_id
 
 )
 

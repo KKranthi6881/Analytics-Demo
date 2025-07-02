@@ -36,7 +36,7 @@
         -- Field selections
         dim_crm_opportunity_id,
         {%- if use_snapshot %}
-        snapshot_date,
+        snapshot_id,
         {%- endif %}
         {% for mapping in date_mappings %}
             {% if mapping is string %}

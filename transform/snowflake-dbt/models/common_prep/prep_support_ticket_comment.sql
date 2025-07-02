@@ -35,7 +35,7 @@ final AS (
     ticket_comment_body_text,
 
     --dates
-    created_at
+    created_at                           
   FROM source
 )
 

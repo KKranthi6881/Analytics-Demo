@@ -27,7 +27,7 @@ solved_tickets AS (
         MAX(updated_at) AS solved_at  -- Use MAX instead of MIN to get the latest solved timestamp
     FROM ticket_field_history
     WHERE field_name = 'status' 
-        AND field_value = 'solved'
+      AND field_value = 'solved'
     GROUP BY 1
 ),
 
@@ -49,56 +49,54 @@ ticket_status_transitions AS (
 ),
 
 status_durations AS (
-    -- Calculate time spent in each status
-    SELECT 
-        tst.dim_support_ticket_id,
-        tst.status,
-        tst.status_start_time,
-        -- Use solved_at as end time if no next status change (for final status)
-        COALESCE(
-            tst.status_end_time, 
-            st.solved_at,
-            CURRENT_TIMESTAMP() -- For tickets still open
-        ) AS status_end_time,
-        -- Calculate duration in minutes
-        DATEDIFF('minute', 
-            tst.status_start_time, 
-            COALESCE(
-                tst.status_end_time, 
-                st.solved_at,
-                CURRENT_TIMESTAMP()
-            )
-        ) AS status_duration_minutes
-    FROM ticket_status_transitions tst
-    LEFT JOIN solved_tickets st 
-        ON tst.dim_support_ticket_id = st.dim_support_ticket_id
+  -- Calculate time spent in each status
+  SELECT 
+      ticket_status_transitions.dim_support_ticket_id,
+      ticket_status_transitions.status,
+      -- Use solved_at as end time if no next status change (for final status)
+      COALESCE(
+        ticket_status_transitions.status_end_time, 
+        solved_tickets.solved_at, 
+        CURRENT_TIMESTAMP() -- For tickets still open
+      ) AS status_end_time,
+
+      -- Calculate duration in minutes
+      DATEDIFF('minute', 
+          ticket_status_transitions.status_start_time, 
+          status_end_time
+      ) AS status_duration_minutes
+  FROM ticket_status_transitions 
+  LEFT JOIN solved_tickets 
+    ON ticket_status_transitions.dim_support_ticket_id = solved_tickets.dim_support_ticket_id
 ),
 
 ticket_wait_times AS (
-    -- Calculate RWT and CWT for each ticket
-    SELECT 
-        dim_support_ticket_id,
-        
-        -- Requester Wait Time (RWT)
-        SUM(CASE 
-            WHEN LOWER(status) IN ('new', 'open', 'hold') 
-            THEN status_duration_minutes 
-            ELSE 0 
-        END) AS requester_wait_time_minutes,
-        
-        -- Customer Wait Time (CWT): Time in New and Open statuses only
-        SUM(CASE 
-            WHEN LOWER(status) IN ('new', 'open') 
-            THEN status_duration_minutes 
-            ELSE 0 
-        END) AS customer_wait_time_minutes
-        
-    FROM status_durations
-    GROUP BY dim_support_ticket_id
+  -- Calculate RWT and CWT for each ticket
+  SELECT 
+      dim_support_ticket_id,
+      
+      -- Requester Wait Time (RWT)
+      SUM(CASE 
+          WHEN LOWER(status) IN ('new', 'open', 'hold') 
+          THEN status_duration_minutes 
+          ELSE 0 
+      END) AS requester_wait_time_minutes,
+      
+      -- Customer Wait Time (CWT): Time in New and Open statuses only
+      SUM(CASE 
+          WHEN LOWER(status) IN ('new', 'open') 
+          THEN status_duration_minutes 
+          ELSE 0 
+      END) AS customer_wait_time_minutes
+      
+  FROM status_durations
+  GROUP BY dim_support_ticket_id
+
 ),
 
 -- Calculate time to resolve with business logic adjustments
 ticket_resolution_time AS (
+
     SELECT 
         ticket_source.ticket_id AS dim_support_ticket_id,
         ticket_source.created_at AS ticket_created_at,
@@ -126,7 +124,6 @@ ticket_resolution_time AS (
             -- No adjustment
             ELSE DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at)
         END AS time_to_resolve_minutes
-        
     FROM ticket_source
     INNER JOIN solved_tickets 
         ON ticket_source.ticket_id = solved_tickets.dim_support_ticket_id
@@ -137,20 +134,11 @@ ticket_resolution_time AS (
 -- Improved First Reply Time Calculation
 ticket_comments_with_roles AS (
     SELECT 
-        ticket_comments.dim_support_ticket_comment_id AS comment_id,
-        ticket_comments.dim_support_ticket_id AS ticket_id,
-        ticket_comments.dim_support_user_id AS comment_user_id,
-        ticket_comments.created_at AS comment_created_at,
-        ticket_comments.is_public AS is_public,
-        ticket_comments.via_channel,
-        ticket_comments.ticket_comment_body_text,
-        ticket_source.created_at AS ticket_created_at,
-        ticket_source.assignee_id,
-        ticket_source.requester_id,
-        ticket_source.submitter_id,
-        user_source.organization_id AS comment_user_org_id,
-        user_source.custom_role_id AS comment_user_role_id,
-        user_source.default_group_id AS comment_user_group_id,
+        ticket_comments.dim_support_ticket_comment_id     AS comment_id,
+        ticket_comments.dim_support_ticket_id             AS ticket_id,
+        ticket_source.created_at                          AS ticket_created_at,
+        ticket_comments.created_at                        AS comment_created_at,
+        ticket_comments.is_public,
         
         -- Improved agent classification logic
         CASE 
@@ -184,23 +172,28 @@ ticket_comments_with_roles AS (
 
 -- Filter for legitimate agent responses for first reply time calculation
 filtered_agent_comments AS (
+
     SELECT *
     FROM ticket_comments_with_roles 
     WHERE commenter_type IN ('gitlab_agent', 'assigned_agent')  -- Include all potential agents
         AND commenter_type != 'bot'  -- Exclude automated comments
         AND comment_created_at > ticket_created_at  -- Response must be after ticket creation
+
 ),
 
 -- Calculate first reply time based on first legitimate agent response
 first_reply_time AS (
+
     SELECT 
         ticket_id AS dim_support_ticket_id,
         MIN(comment_created_at) AS first_agent_response_at
     FROM filtered_agent_comments
     GROUP BY ticket_id
+
 ),
 
 ticket_enriched AS (
+
     SELECT 
       -- Primary identifiers
       ticket_source.ticket_id           AS dim_support_ticket_id,

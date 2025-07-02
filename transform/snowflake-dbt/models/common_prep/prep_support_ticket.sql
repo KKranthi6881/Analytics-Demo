@@ -103,8 +103,6 @@ ticket_resolution_time AS (
         ticket_source.ticket_id AS dim_support_ticket_id,
         ticket_source.created_at AS ticket_created_at,
         solved_tickets.solved_at,
-        -- Calculate raw resolution time in minutes from creation to solved
-        DATEDIFF('minute', ticket_source.created_at, solved_tickets.solved_at) AS time_to_resolve_minutes_raw,
         
         -- Apply GitLab business rules for MTTR calculation (based on autosolve tags)
         CASE 
@@ -321,31 +319,27 @@ ticket_enriched AS (
 
       -- Resolution information with business logic applied
       ticket_resolution_time.solved_at,
-      ticket_resolution_time.time_to_resolve_minutes_raw,
       ticket_resolution_time.time_to_resolve_minutes,
-      -- Also provide the adjusted time in hours for compatibility
-      ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 0) AS time_to_resolve_hours_adjusted,
+      ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 2) AS time_to_resolve_hours,
 
       IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE) AS is_closed,
 
       -- Improved First Reply Time calculation
-      ROUND(DATEDIFF('second', ticket_source.created_at, first_reply_time.first_agent_response_at) / 60.0, 0) AS first_reply_time_minutes,
+      ROUND(DATEDIFF('second', ticket_source.created_at, first_reply_time.first_agent_response_at) / 60.0, 2) AS first_reply_time_minutes,
+      ROUND(first_reply_time_minutes / 60.0, 2) AS first_reply_time_hours,
 
-      -- NEW: Wait time calculations
+      -- Wait time calculations
       COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) AS requester_wait_time_minutes,
+      ROUND(requester_wait_time_minutes / 60.0, 2) AS requester_wait_time_hours,
       COALESCE(ticket_wait_times.customer_wait_time_minutes, 0) AS customer_wait_time_minutes,
-      
-      -- Also provide in hours for convenience
-      ROUND(COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) / 60.0, 2) AS requester_wait_time_hours,
-      ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0) / 60.0, 2) AS customer_wait_time_hours,
+      ROUND(customer_wait_time_minutes / 60.0, 2) AS customer_wait_time_hours,
 
       -- Customer Wait Time Ratio: CWT as percentage of TTR (time customer waits vs total resolution time)
       -- Formula: customer_wait_time_minutes / time_to_resolve_minutes  
-      -- Range: 0.0 to 1.0 where 1.0 = all resolution time was customer waiting (theoretical max)
       -- Example: 0.50 means 50% of total resolution time was spent with customer waiting for response
       IFF(
           COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
-          ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 6),
+          ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 2),
           NULL
       ) AS customer_wait_time_ratio
 

@@ -147,6 +147,8 @@ historical_opportunities AS (
     mart_crm_opportunity.close_date,
     mart_crm_opportunity_daily_snapshot.new_logo_count                                                                                   AS new_logo_count_snapshot,
     mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity_daily_snapshot.calculated_deal_count                                                                                  AS calculated_deal_count_snapshot,
+    mart_crm_opportunity.calculated_deal_count  ,
     mart_crm_opportunity_daily_snapshot.opportunity_category                                                                             AS opportunity_category_snapshot,
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity_daily_snapshot.stage_name                                                                                       AS stage_name_snapshot,
@@ -248,6 +250,8 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.new_logo_count                                                                                                  AS new_logo_count_snapshot,
     mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity.calculated_deal_count                                                                                           AS calculated_deal_count_snapshot,
+    mart_crm_opportunity.calculated_deal_count,
     mart_crm_opportunity.opportunity_category                                                                                            AS opportunity_category_snapshot,
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.stage_name                                                                                                      AS stage_name_snapshot,
@@ -340,6 +344,8 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.new_logo_count                                                                                                  AS new_logo_count_snapshot,
     mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity.calculated_deal_count                                                                                           AS calculated_deal_count_snapshot,
+    mart_crm_opportunity.calculated_deal_count,
     mart_crm_opportunity.opportunity_category                                                                                            AS opportunity_category_snapshot,
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.stage_name                                                                                                      AS stage_name_snapshot,
@@ -483,6 +489,22 @@ SELECT
       THEN combined_opportunities.new_logo_count
     ELSE 0 
   END                                                                                                                                     AS new_logo_count,
+  combined_opportunities.calculated_deal_count_snapshot,
+  CASE 
+    WHEN opp_row_num = 1 
+      THEN combined_opportunities.calculated_deal_count
+    ELSE 0 
+  END                                                                                                                                     AS calculated_deal_count,
+  CASE 
+    WHEN combined_opportunities.order_type = '1. New - First Order'
+      THEN new_logo_count
+    ELSE calculated_deal_count
+  END                                                                                                                                     AS combined_deal_count,
+  CASE 
+    WHEN combined_opportunities.order_type = '1. New - First Order'
+      THEN new_logo_count_snapshot
+    ELSE calculated_deal_count_snapshot
+  END                                                                                                                                     AS combined_deal_count_snapshot,
   combined_opportunities.opportunity_category_snapshot,
   combined_opportunities.opportunity_category,
   combined_opportunities.stage_name_snapshot,

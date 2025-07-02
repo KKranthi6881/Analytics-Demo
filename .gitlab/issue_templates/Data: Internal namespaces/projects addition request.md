@@ -1,0 +1,54 @@
+# Add internal namespaces/projects request
+
+## Prerequisites Checklist
+
+Please ensure the following steps have been completed before submitting this request:
+
+- [ ] **Seed file updated**: I have created an MR to add the namespace(s)/project(s) to the appropriate seed file:
+  - For projects: [internal_gitlab_projects.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_projects.csv)
+  - For namespaces: [internal_gitlab_namespaces.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_namespaces.csv)
+- [ ] **MR link**: <!-- Insert your MR link here -->
+
+### Backfill
+
+- [ ] I understand that backfilling is resource-intensive
+
+**Timeline expectations:**
+<!-- Provide context about which timelines are targeted. **Note:** Part of the data loading process is fully refreshed every first Sunday of the month. We prefer to wait for this process to save on additional resource costs. -->
+
+**Business justification:**  
+<!-- Provide a detailed explanation of why this backfill is needed and the expected business impact -->
+
+### Tables/data areas that require backfill
+
+- [ ] epics
+- [ ] issues
+- [ ] labels
+- [ ] merge_requests
+- [ ] namespaces
+- [ ] projects
+- [ ] routes
+- [ ] milestones
+
+#### These tables we will not backfill because of size
+- ~~notes~~
+- ~~ci_builds~~
+- ~~ci_pipelines~~
+
+## Data Platform Team Tasks
+
+<!-- To be completed by @gitlab-data/engineers -->
+
+- [ ] Review seed file changes and approve MR
+- [ ] Assess backfill feasibility and impact
+- [ ] Execute backfill process following the [internal tables backfill runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
+- [ ] Validate data integrity after backfill
+- [ ] Update issue with completion status and any limitations
+
+## Analytics Engineering Tasks
+
+- [ ] Perform a full refresh on the relevant dedupe+ source tables.
+- [ ] Ensure data is flowing correctly into the final source tables.
+- [ ] Validate data consistency and integrity.
+
+/label ~"internal_only" ~"Platform" ~"workflow::1 - triage" ~"Triage::Platform"

@@ -48,7 +48,7 @@ dim_crm_opportunity AS (
 
 dates_fields_for_opportunities AS (
 
-  {{ get_opportunity_date_fields() }}
+  {{ get_opportunity_date_fields(use_snapshot=TRUE) }}
 
 ),
 

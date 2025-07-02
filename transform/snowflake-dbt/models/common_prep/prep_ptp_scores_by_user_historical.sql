@@ -103,7 +103,10 @@
         THEN 'Trial'
       WHEN prep_ptpf_scores_by_user.dim_marketing_contact_id IS NOT NULL
         THEN 'Free'
-      ELSE  'Lead'
+      WHEN prep_ptpl_scores_by_user.dim_marketing_contact_id IS NOT NULL AND latest_ptpl_submodel = 'no_oppty_model'
+        THEN 'Lead - No Opps'
+      WHEN prep_ptpl_scores_by_user.dim_marketing_contact_id IS NOT NULL AND latest_ptpl_submodel = 'oppty_model'
+        THEN 'Lead - Open Opps'
     END AS ptp_source,
 
     --Create logic for pulling in the appropriate score
@@ -112,7 +115,7 @@
         THEN latest_ptpt
       WHEN ptp_source = 'Free'
         THEN latest_ptpf
-      WHEN ptp_source = 'Lead'
+      WHEN ptp_source LIKE 'Lead%'
         THEN latest_ptpl
     END AS score_group,
 
@@ -121,7 +124,7 @@
         THEN latest_ptpt_score_date
       WHEN ptp_source = 'Free'
         THEN latest_ptpf_score_date
-      WHEN ptp_source = 'Lead'
+      WHEN ptp_source LIKE 'Lead%'
         THEN latest_ptpl_score_date
     END AS last_score_date,
 
@@ -130,7 +133,7 @@
         THEN 1 -- When trial score is the same as the free or lead score do not collaspe
       WHEN ptp_source = 'Free'
         THEN 2 -- When free or lead score are the same then combine into one
-      WHEN ptp_source = 'Lead'
+      WHEN ptp_source LIKE 'Lead%'
         THEN 2 -- When free or lead score are the same then combine into one
     END AS score_priority
     

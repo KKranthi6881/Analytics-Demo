@@ -31,6 +31,72 @@ solved_tickets AS (
     GROUP BY 1
 ),
 
+-- Calculate wait times: RWT and CWT
+ticket_status_transitions AS (
+    -- Get all status transitions with their timestamps
+    SELECT 
+        dim_support_ticket_id,
+        field_value AS status,
+        updated_at AS status_start_time,
+        -- Get the next status change time using LEAD function
+        LEAD(updated_at) OVER (
+            PARTITION BY dim_support_ticket_id 
+            ORDER BY updated_at
+        ) AS status_end_time
+    FROM ticket_field_history 
+    WHERE field_name = 'status'
+        AND field_value IS NOT NULL
+),
+
+status_durations AS (
+    -- Calculate time spent in each status
+    SELECT 
+        tst.dim_support_ticket_id,
+        tst.status,
+        tst.status_start_time,
+        -- Use solved_at as end time if no next status change (for final status)
+        COALESCE(
+            tst.status_end_time, 
+            st.solved_at,
+            CURRENT_TIMESTAMP() -- For tickets still open
+        ) AS status_end_time,
+        -- Calculate duration in minutes
+        DATEDIFF('minute', 
+            tst.status_start_time, 
+            COALESCE(
+                tst.status_end_time, 
+                st.solved_at,
+                CURRENT_TIMESTAMP()
+            )
+        ) AS status_duration_minutes
+    FROM ticket_status_transitions tst
+    LEFT JOIN solved_tickets st 
+        ON tst.dim_support_ticket_id = st.dim_support_ticket_id
+),
+
+ticket_wait_times AS (
+    -- Calculate RWT and CWT for each ticket
+    SELECT 
+        dim_support_ticket_id,
+        
+        -- Requester Wait Time (RWT)
+        SUM(CASE 
+            WHEN LOWER(status) IN ('new', 'open', 'hold') 
+            THEN status_duration_minutes 
+            ELSE 0 
+        END) AS requester_wait_time_minutes,
+        
+        -- Customer Wait Time (CWT): Time in New and Open statuses only
+        SUM(CASE 
+            WHEN LOWER(status) IN ('new', 'open') 
+            THEN status_duration_minutes 
+            ELSE 0 
+        END) AS customer_wait_time_minutes
+        
+    FROM status_durations
+    GROUP BY dim_support_ticket_id
+),
+
 -- Calculate time to resolve with business logic adjustments
 ticket_resolution_time AS (
     SELECT 
@@ -263,7 +329,25 @@ ticket_enriched AS (
       IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE) AS is_closed,
 
       -- Improved First Reply Time calculation
-      ROUND(DATEDIFF('second', ticket_source.created_at, first_reply_time.first_agent_response_at) / 60.0, 0) AS first_reply_time_minutes
+      ROUND(DATEDIFF('second', ticket_source.created_at, first_reply_time.first_agent_response_at) / 60.0, 0) AS first_reply_time_minutes,
+
+      -- NEW: Wait time calculations
+      COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) AS requester_wait_time_minutes,
+      COALESCE(ticket_wait_times.customer_wait_time_minutes, 0) AS customer_wait_time_minutes,
+      
+      -- Also provide in hours for convenience
+      ROUND(COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) / 60.0, 2) AS requester_wait_time_hours,
+      ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0) / 60.0, 2) AS customer_wait_time_hours,
+
+      -- Customer Wait Time Ratio: CWT as percentage of TTR (time customer waits vs total resolution time)
+      -- Formula: customer_wait_time_minutes / time_to_resolve_minutes  
+      -- Range: 0.0 to 1.0 where 1.0 = all resolution time was customer waiting (theoretical max)
+      -- Example: 0.50 means 50% of total resolution time was spent with customer waiting for response
+      IFF(
+          COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
+          ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 6),
+          NULL
+      ) AS customer_wait_time_ratio
 
     FROM ticket_source
     LEFT JOIN ticket_tags
@@ -272,6 +356,8 @@ ticket_enriched AS (
       ON ticket_source.ticket_id = ticket_resolution_time.dim_support_ticket_id
     LEFT JOIN first_reply_time
       ON ticket_source.ticket_id = first_reply_time.dim_support_ticket_id
+    LEFT JOIN ticket_wait_times
+      ON ticket_source.ticket_id = ticket_wait_times.dim_support_ticket_id
 
 )
 

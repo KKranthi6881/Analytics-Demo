@@ -2,13 +2,13 @@
 
 ## Prerequisites Checklist
 
-Please ensure the following steps have been completed before submitting this request:
-
+Please ensure the following are followed:
 
 - [ ] I have read and understood the [Internal Only Filtering handbook page](https://internal.gitlab.com/handbook/enterprise-data/platform/pipelines/#internal-only-filtering).
 - [ ] Namespace(s)/project(s) are added to the appropriate seed file:
   - For projects: [internal_gitlab_projects.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_projects.csv)
   - For namespaces: [internal_gitlab_namespaces.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_namespaces.csv)
+- [ ] Handover to a Data Platform Team Member
 
 ### Backfill
 

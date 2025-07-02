@@ -49,6 +49,8 @@ final AS (
     issues.milestone_recency,
     issues.author_id,
     issues.is_created_by_bot,
+    issues.author_is_blocked_user,
+    issues.updated_at,
     issues.weight,
 
     IFF(dates.date_actual >= DATE_TRUNC('day', issues.closed_at), 'closed', 'opened')                                                                                                  AS issue_state,

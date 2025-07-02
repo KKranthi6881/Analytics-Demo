@@ -13,3 +13,5 @@ sources:
 
     tables:
       - name: labs
+      - name: ilt_users
+      - name: redemptions

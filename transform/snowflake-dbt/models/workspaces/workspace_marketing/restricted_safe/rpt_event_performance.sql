@@ -14,7 +14,8 @@
     ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
     ('mart_crm_account','mart_crm_account'),
     ('sfdc_bizible_attribution_touchpoint_snapshots_source','sfdc_bizible_attribution_touchpoint_snapshots_source'),
-    ('mart_crm_attribution_touchpoint','mart_crm_attribution_touchpoint')
+    ('mart_crm_attribution_touchpoint','mart_crm_attribution_touchpoint'),
+    ('map_person_territory','map_person_territory')
   ]) 
 }}
 
@@ -130,6 +131,10 @@ campaign_members AS (
     mart_crm_person.account_demographics_geo                      AS person_account_demographics_geo,
     mart_crm_person.account_demographics_region                   AS person_account_demographics_region,
     mart_crm_person.account_demographics_area                     AS person_account_demographics_area,
+    map_person_territory.report_geo                               AS report_person_geo,
+    map_person_territory.report_region                            AS report_person_region,
+    map_person_territory.report_area                              AS report_person_area,
+    map_person_territory.report_sales_segment                     AS report_person_segment, 
 
     -- partner from the campaign
     campaign_partner_account.crm_account_name                     AS campaign_partner_crm_account_name,
@@ -144,6 +149,9 @@ campaign_members AS (
   -- partner from campaigns
   LEFT JOIN mart_crm_account AS campaign_partner_account
     ON campaigns.campaign_partner_crm_id = campaign_partner_account.dim_crm_account_id
+  LEFT JOIN map_person_territory
+    ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
+    AND person_account_id = 'No Account ID'
   WHERE mart_crm_person.email_domain != 'gitlab.com'
 
 ),
@@ -165,6 +173,10 @@ account_summary AS (
   SELECT 
     dim_campaign_id,
     person_account_id                                                                         AS dim_crm_account_id,
+    report_person_geo,
+    report_person_region,
+    report_person_area,
+    report_person_segment,
     true_event_date,
     campaign_name,
     open_pipeline_live,
@@ -184,9 +196,8 @@ account_summary AS (
   LEFT JOIN
     account_open_pipeline_live
     ON campaign_members.person_account_id = account_open_pipeline_live.dim_crm_account_id
-  {{dbt_utils.group_by(n=5)}}
+  {{dbt_utils.group_by(n=9)}}
 ),
-
 
 
 
@@ -649,16 +660,16 @@ final AS (
   --DATES
     account_summary.true_event_date,
     snapshot_dates.event_snapshot_type,
-    snapshot_dates.date_day                 AS snapshot_date,
-    dim_date.fiscal_quarter_name_fy         AS event_fiscal_quarter_fy,
-    dim_date.first_day_of_month             AS event_date_month,
-    dim_date.day_of_month                   AS event_day_of_month,
-    dim_date.month_name                     AS event_month_name,
-    dim_date.month_of_fiscal_year           AS event_month_of_fiscal_year,
-    dim_date.fiscal_month_name_fy           AS event_fiscal_month_name_fy,
-    dim_date.day_of_fiscal_quarter          AS event_day_of_fiscal_quarter,
-    dim_date.day_of_fiscal_year             AS event_day_of_fiscal_year,
-    dim_date.fiscal_quarters_ago            AS event_fiscal_quarters_ago,
+    snapshot_dates.date_day                                                                                      AS snapshot_date,
+    dim_date.fiscal_quarter_name_fy                                                                              AS event_fiscal_quarter_fy,
+    dim_date.first_day_of_month                                                                                  AS event_date_month,
+    dim_date.day_of_month                                                                                        AS event_day_of_month,
+    dim_date.month_name                                                                                          AS event_month_name,
+    dim_date.month_of_fiscal_year                                                                                AS event_month_of_fiscal_year,
+    dim_date.fiscal_month_name_fy                                                                                AS event_fiscal_month_name_fy,
+    dim_date.day_of_fiscal_quarter                                                                               AS event_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_year                                                                                  AS event_day_of_fiscal_year,
+    dim_date.fiscal_quarters_ago                                                                                 AS event_fiscal_quarters_ago,
     dim_date.current_day_of_month,
     dim_date.current_day_of_fiscal_quarter,
     dim_date.current_day_of_fiscal_year,
@@ -672,10 +683,10 @@ final AS (
     mart_crm_account.owner_role,
     mart_crm_account.crm_account_name,
     mart_crm_account.crm_account_focus_account,
-    mart_crm_account.parent_crm_account_geo,
-    mart_crm_account.parent_crm_account_region,
-    mart_crm_account.parent_crm_account_sales_segment,
-    mart_crm_account.parent_crm_account_area,
+    IFNULL(mart_crm_account.parent_crm_account_geo, account_summary.report_person_geo)                          AS parent_crm_account_geo,
+    IFNULL(mart_crm_account.parent_crm_account_region, account_summary.report_person_region)                    AS parent_crm_account_region,
+    IFNULL(mart_crm_account.parent_crm_account_sales_segment, account_summary.report_person_segment)            AS parent_crm_account_sales_segment,
+    IFNULL(mart_crm_account.parent_crm_account_area, account_summary.report_person_area)                        AS parent_crm_account_area,
     mart_crm_account.crm_account_owner_user_segment,
     mart_crm_account.six_sense_account_profile_fit,
     mart_crm_account.six_sense_account_reach_score,

@@ -18,7 +18,6 @@ models:
             description: '{{ doc("date_day_name") }}'
             data_tests:
                - not_null
-               - unique
           - name: month_actual
             description: '{{ doc("date_month_actual") }}'
             data_tests:

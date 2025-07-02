@@ -83,3 +83,5 @@ LEFT JOIN pte_scores
           ON all_accounts.crm_account_id = pte_scores.crm_account_id
 LEFT JOIN ptc_scores
           ON all_accounts.crm_account_id = ptc_scores.crm_account_id
+LEFT JOIN icp_scores
+          ON all_accounts.crm_account_id = icp_scores.crm_account_id

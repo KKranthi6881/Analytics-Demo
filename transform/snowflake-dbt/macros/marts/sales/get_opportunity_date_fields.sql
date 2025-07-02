@@ -1,5 +1,5 @@
-{% macro get_opportunity_date_fields(date_mappings, use_snapshot=false) %}
-    
+{% macro get_opportunity_date_fields(use_snapshot=false) %}
+
       {%- set date_mappings = [
         'created_date_id',
         'sales_accepted_date_id',
@@ -27,7 +27,7 @@
     ] -%}
     
     {%- if use_snapshot -%}
-        {%- set source_table = ref('fct_crm_opportunity_snapshot_v2') -%}
+        {%- set source_table = ref('fct_crm_opportunity_daily_snapshot', v=2) -%}
     {%- else -%}
         {%- set source_table = ref('fct_crm_opportunity', v=2) -%}
     {%- endif -%}

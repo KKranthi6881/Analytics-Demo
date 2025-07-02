@@ -6,10 +6,9 @@ Please ensure the following steps have been completed before submitting this req
 
 
 - [ ] I have read and understood the [Internal Only Filtering handbook page](https://internal.gitlab.com/handbook/enterprise-data/platform/pipelines/#internal-only-filtering).
-- [ ] **Seed file updated**: I have created an MR to add the namespace(s)/project(s) to the appropriate seed file:
+- [ ] Namespace(s)/project(s) are added to the appropriate seed file:
   - For projects: [internal_gitlab_projects.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_projects.csv)
   - For namespaces: [internal_gitlab_namespaces.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_namespaces.csv)
-- [ ] **MR link**: <!-- Insert your MR link here -->
 
 ### Backfill
 

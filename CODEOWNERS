@@ -164,7 +164,7 @@ transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armst
 # ======
 # dbt data file Overwrites
 # ======
-[dbt Seed Data]                                                                         @pempey @gitlab-data/engineers
+[dbt Seed Data]                                                                         @gitlab-data/engineers
 /transform/snowflake-dbt/seeds/ 
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv            @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1

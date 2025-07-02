@@ -35,6 +35,9 @@
     SELECT
         -- Field selections
         dim_crm_opportunity_id,
+        {%- if use_snapshot %}
+        snapshot_date,
+        {%- endif %}
         {% for mapping in date_mappings %}
             {% if mapping is string %}
                 {# Handle simple string case - use default naming #}

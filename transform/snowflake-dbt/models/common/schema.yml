@@ -11250,6 +11250,25 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: first_reply_time_minutes
+        description: Time in minutes from ticket creation to first agent response (FRT).
+      - name: first_reply_time_hours
+        description: Time in hours from ticket creation to first agent response (FRT).
+      - name: time_to_resolve_minutes
+        description: Total time in minutes to resolve the ticket with business logic adjustments for autosolve tags.
+      - name: time_to_resolve_hours
+        description: Total time in hours to resolve the ticket with business logic adjustments for autosolve tags.
+      - name: customer_wait_time_minutes
+        description: Time in minutes spent in New and Open statuses only (CWT).
+      - name: customer_wait_time_hours
+        description: Time in hours spent in New and Open statuses only (CWT).
+      - name: requester_wait_time_minutes
+        description: Time in minutes spent in New, Open, and Hold statuses (RWT).
+      - name: requester_wait_time_hours
+        description: Time in hours spent in New, Open, and Hold statuses (RWT).
+      - name: customer_wait_time_ratio
+        description: Customer Wait Time as a percentage of total resolution time (CWT/TTR ratio). Example - 0.50 means 50% of total resolution time was spent with customer waiting for response.
+
 
   - name: dim_support_ticket
     description: Dimensional model showing relevant fields for support tickets.

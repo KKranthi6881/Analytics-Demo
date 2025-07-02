@@ -44,6 +44,7 @@ Please ensure the following steps have been completed before submitting this req
 - [ ] Execute backfill process following the [internal tables backfill runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
 - [ ] Validate data integrity after backfill
 - [ ] Update issue with completion status and any limitations
+- [ ] Handover this request to an Analytics Engineer if a dbt backfill is required (cannot wait for the first Sunday of the month) 
 
 ## Analytics Engineering Tasks
 

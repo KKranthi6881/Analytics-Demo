@@ -320,6 +320,6 @@ Several columns were nullified or removed entirely from Snowflake, due to work b
 You can find details on those columns in the [Sensitive Data Handbook entry](https://internal.gitlab.com/handbook/enterprise-data/platform/sensitive-data/) and use it as a quick check, whenever some clarification request comes over via Slack, where team members are wondering why some data is suddenly missing.
 
 
-/label ~"workflow::5 - development" ~"Housekeeping" ~"Data Team" ~"Documentation" ~"Triage" ~"Priority::1-Ops"
+/label ~"workflow::5 - development" ~"Housekeeping" ~"Data Team" ~"Documentation" ~"Triage" ~"Work Category::Production Maintenance"
 
 /assign me

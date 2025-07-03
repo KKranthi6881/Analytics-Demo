@@ -54,7 +54,7 @@ After merging this MR, newly added namespaces and or groups are extracted from t
 
 ## Analytics Engineering Tasks
 
-- [ ] Perform a full refresh on the relevant dedupe+ source tables.
+- [ ] Perform a full refresh on the relevant dedupe+ source tables. [dbt full_refresh instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md#backfilling-dbt-downstream-models)
 - [ ] Ensure data is flowing correctly into the final source tables.
 - [ ] Validate data consistency and integrity.
 

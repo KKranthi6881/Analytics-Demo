@@ -8,6 +8,9 @@ Please ensure the following are followed:
 - [ ] Namespace(s)/project(s) are added to the appropriate seed file:
   - For projects: [internal_gitlab_projects.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_projects.csv)
   - For namespaces: [internal_gitlab_namespaces.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_namespaces.csv)
+- [ ] dbt models need to be full_refreshed, which is a costly process. Can you wait until the **first Sunday** of the month for the scheduled dbt monthly full_refresh to be run?
+    - [ ] Yes
+    - [ ] No
 - [ ] Handover to a Data Platform Team Member
 
 ### Backfill

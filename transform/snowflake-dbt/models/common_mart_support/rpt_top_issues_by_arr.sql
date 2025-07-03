@@ -10,7 +10,6 @@ WITH arr_by_customer AS (
     WHERE LOWER(subscription_status) = 'active'
         AND fiscal_year = 2026
     GROUP BY dim_crm_account_id
-    ORDER BY total_arr DESC
     LIMIT {{ top_customers_limit }}  
 
 ),
@@ -246,6 +245,4 @@ SELECT
 
 FROM final_with_issue_details
 WHERE final_with_issue_details.issue_title IS NOT NULL  -- Only include non-masked issues
-ORDER BY 
-  final_with_issue_details.total_mentions DESC,
-  final_with_issue_details.total_customer_arr DESC
+

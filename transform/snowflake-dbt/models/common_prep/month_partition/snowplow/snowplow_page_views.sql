@@ -110,6 +110,7 @@ page_view_aggrigation AS (
             WHEN LEFT(os_timezone, 13) = 'Europe/Zurich' THEN 'Europe/Zurich'
             WHEN os_timezone = 'Asia/Singaporegpad8vnkdm' THEN 'Asia/Singapore'
             WHEN os_timezone = 'Asia/Singaporere6mvs9sb0' THEN 'Asia/Singapore'
+            WHEN os_timezone = 'Australia/Perths2b4qbjguk' THEN 'Australia/Perth'
             WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
           END,

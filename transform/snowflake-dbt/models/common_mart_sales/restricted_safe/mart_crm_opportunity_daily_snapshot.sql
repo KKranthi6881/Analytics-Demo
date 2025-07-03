@@ -48,7 +48,7 @@ dim_crm_opportunity AS (
 
 dates_fields_for_opportunities AS (
 
-  {{ get_opportunity_date_fields() }}
+  {{ get_opportunity_date_fields(use_snapshot=true) }}
 
 ),
 
@@ -658,6 +658,7 @@ final AS (
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities
     ON fct_crm_opportunity.dim_crm_opportunity_id = dates_fields_for_opportunities.dim_crm_opportunity_id
+    AND fct_crm_opportunity.snapshot_id = dates_fields_for_opportunities.snapshot_id
   LEFT JOIN dim_crm_opportunity
     ON fct_crm_opportunity.crm_opportunity_snapshot_id = dim_crm_opportunity.crm_opportunity_snapshot_id
   LEFT JOIN dim_crm_opportunity_flags

@@ -1,9 +1,9 @@
 title_group,persona_category,priority_order,description,requires_not_sales_exclusion,is_management_indicator,is_active
 security_titles,Info Security,1,Security professionals and cybersecurity roles,FALSE,FALSE,TRUE
-upper_management_titles,Management,2,Upper management roles,FALSE,TRUE,TRUE
-c_level_titles,Management,2,C-level roles,FALSE,TRUE,TRUE
-short_c_level_titles,Management,2,Short C-level titles,FALSE,TRUE,TRUE
-exact_c_level_titles,Management,2,Exact C-level titles,FALSE,TRUE,TRUE
+upper_management_titles,C Level,2,Upper management roles,FALSE,TRUE,TRUE
+c_level_titles,C Level,2,C-level roles,FALSE,TRUE,TRUE
+short_c_level_titles,C Level,2,Short C-level titles,FALSE,TRUE,TRUE
+exact_c_level_titles,C Level,2,Exact C-level titles,FALSE,TRUE,TRUE
 release_change_mgmt_titles,Release & Change Mgmt,3,Release managers and change management professionals,FALSE,FALSE,TRUE
 program_mgmt_titles,Program Management,4,Program managers and project coordinators,TRUE,FALSE,TRUE
 platform_ops_titles,Platform / Ops / Infrastructure Engineering,5,"Platform engineers, DevOps, and infrastructure roles",TRUE,FALSE,TRUE

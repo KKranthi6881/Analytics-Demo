@@ -1,3 +1,6 @@
+{% set top_customers_limit = 999999 %}
+{% set ticket_lookback_days = 7 %}
+
 WITH arr_by_customer AS (
     -- Step 1: Get current ARR for each account
     SELECT  
@@ -8,7 +11,7 @@ WITH arr_by_customer AS (
         AND fiscal_year = 2026
     GROUP BY dim_crm_account_id
     ORDER BY total_arr DESC
-    LIMIT 100
+    LIMIT {{ top_customers_limit }}  
 
 ),
 
@@ -43,7 +46,7 @@ customer_tickets AS (
         ON customer_support_orgs.dim_support_organization_id = fct_support_ticket.dim_support_organization_id
     INNER JOIN {{ ref('dim_support_ticket') }} AS dim_support_ticket
         ON fct_support_ticket.dim_support_ticket_id = dim_support_ticket.dim_support_ticket_id
-    WHERE fct_support_ticket.created_at >= CURRENT_DATE - INTERVAL '180 days'  -- Last 6 months
+    WHERE fct_support_ticket.created_at >= CURRENT_DATE - INTERVAL '{{ ticket_lookback_days }} days'  -- Last 7 days as default
         AND dim_support_ticket.ticket_tags_array IS NOT NULL
         AND ARRAY_TO_STRING(dim_support_ticket.ticket_tags_array, ',') LIKE '%gitlab-org%'
 ),
@@ -151,8 +154,8 @@ final_with_issue_details AS (
             WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%feature%' THEN 'Feature'
             WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%enhancement%' THEN 'Enhancement'
             ELSE engineering_issues.issue_type
-        END AS enhanced_issue_type,
-        {# engineering_issues.issue_type, #}
+        END AS issue_type,
+
         engineering_issues.severity_label,
         engineering_issues.priority_label,
         engineering_issues.milestone_title,
@@ -204,32 +207,43 @@ final_with_issue_details AS (
         AND issue_customer_summary.project_path_from_tag = engineering_issues.project_path
 )
 
--- Final output ordered by customer impact
 SELECT 
+    -- primary identifiers
     final_with_issue_details.issue_id,
-    final_with_issue_details.project_path_from_tag AS project_path,
-    final_with_issue_details.reference_type,
-    final_with_issue_details.total_mentions,
+    final_with_issue_details.issue_title,
+
+    -- customer & arr fields
+    final_with_issue_details.total_mentions AS mentions,
     final_with_issue_details.unique_customers,
     final_with_issue_details.total_customer_arr,
     final_with_issue_details.avg_customer_arr,
-    final_with_issue_details.issue_title,
+    final_with_issue_details.mentioning_customers,
+
+    -- issue fields
+
     final_with_issue_details.state,
-    final_with_issue_details.enhanced_issue_type,
+    final_with_issue_details.issue_type,
     final_with_issue_details.severity_clean AS severity,
     final_with_issue_details.priority_clean AS priority,
     final_with_issue_details.milestone_clean AS milestone,
+    final_with_issue_details.weight,
     final_with_issue_details.section_clean AS section,
     final_with_issue_details.group_clean AS group_name,
-    final_with_issue_details.weight,
     final_with_issue_details.days_open,
+    REGEXP_SUBSTR(final_with_issue_details.issue_url_raw, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url,
+
+    -- date fields
     final_with_issue_details.issue_created_at,
     final_with_issue_details.issue_updated_at,
     final_with_issue_details.issue_closed_at,
     final_with_issue_details.first_mentioned_date,
     final_with_issue_details.last_mentioned_date,
-    final_with_issue_details.mentioning_customers,
-    REGEXP_SUBSTR(final_with_issue_details.issue_url_raw, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
+
+    -- other fields not currently on the original report
+    final_with_issue_details.project_path_from_tag AS project_path,
+    final_with_issue_details.reference_type
+
+
 FROM final_with_issue_details
 WHERE final_with_issue_details.issue_title IS NOT NULL  -- Only include non-masked issues
 ORDER BY 

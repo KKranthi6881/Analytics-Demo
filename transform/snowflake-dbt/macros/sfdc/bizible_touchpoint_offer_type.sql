@@ -31,7 +31,8 @@ CASE
         'about.gitlab.com/dedicated',
         'about.gitlab.com/pt-br/sales'
         )
-        OR {{ bizible_form_url_clean }} LIKE 'about.gitlab.com/pricing/smb%' 
+        OR {{ bizible_form_url_clean }} LIKE 'about.gitlab.com/pricing%' 
+        OR {{ bizible_form_url_clean }} LIKE 'about.gitlab.com/partners/technology-partners/aws%' 
         THEN 'Contact Sales Form' 
       WHEN {{ bizible_form_url_clean }} LIKE '%/resources/%' 
         THEN 'Resources'
@@ -39,7 +40,10 @@ CASE
         AND 
           (
             ({{ bizible_form_url_clean }} LIKE '%page.gitlab.com%') 
-            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gartner%%')
+            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gartner%')
+            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/beginners-guide-to-devops%')
+            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/forrester-wave-devops-platform%')
+            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gitlab-duo/workflow%')
           )
         THEN 'Online Content' 
       WHEN {{ bizible_form_url_clean }} LIKE 'learn.gitlab.com%' 
@@ -93,6 +97,9 @@ CASE
         THEN 'Content Syndication'
       WHEN ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/events%')
         THEN 'Event Registration' 
+      WHEN {{ bizible_touchpoint_type }} = 'CRM' 
+            THEN {{ type }}
+          ELSE 'Other'
       ELSE 'Other'
     END AS touchpoint_offer_type_wip,
     CASE 
@@ -106,8 +113,9 @@ CASE
         OR {{ bizible_form_url_clean }} LIKE '%landing-page%')
         OR touchpoint_offer_type_wip = 'Event Registration' 
         THEN 'Event Registration'
-      WHEN touchpoint_offer_type_wip = 'Online Content' 
-        AND {{ bizible_form_url_clean }} LIKE '%ebook%'
+      WHEN {{ bizible_form_url_clean }} LIKE '%ebook%'
+        AND (touchpoint_offer_type_wip = 'Online Content'
+          OR {{ bizible_touchpoint_type }} IN ('Web Form', 'marketotouchpoin') )
         THEN 'eBook'
       WHEN (touchpoint_offer_type_wip = 'Online Content'
         AND {{ bizible_form_url_clean }} LIKE '%webcast%')
@@ -139,6 +147,7 @@ CASE
       WHEN touchpoint_offer_type = 'Sign Up Form' 
         THEN 'Sign Up Form'
       WHEN touchpoint_offer_type IN ('GitLab Dot Com Trial', 'GitLab Self-Managed Trial')
+        OR {{ bizible_form_url_clean }} LIKE '%gitlab.com/-/trial_registrations/new%' 
         THEN 'Trials'
       WHEN touchpoint_offer_type = 'Web Chat' 
         THEN 'Web Chat'

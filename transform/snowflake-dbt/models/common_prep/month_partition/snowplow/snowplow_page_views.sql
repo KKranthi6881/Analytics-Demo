@@ -110,7 +110,6 @@ page_view_aggrigation AS (
             WHEN LEFT(os_timezone, 13) = 'Europe/Zurich' THEN 'Europe/Zurich'
             WHEN os_timezone = 'Asia/Singaporegpad8vnkdm' THEN 'Asia/Singapore'
             WHEN os_timezone = 'Asia/Singaporere6mvs9sb0' THEN 'Asia/Singapore'
-            WHEN os_timezone = 'Australia/Perths2b4qbjguk' THEN 'Australia/Perth'
             WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
           END,
@@ -268,8 +267,8 @@ session_index AS (
     CONVERT_TIMEZONE('UTC', 'America/New_York', min_derived_at)                                                              AS page_view_start,
     CONVERT_TIMEZONE('UTC', 'America/New_York', max_derived_at)                                                              AS page_view_end,
 
-    CONVERT_TIMEZONE('UTC', COALESCE(page_view_data[0]['os_timezone'], 'America/New_York'), min_derived_at)                  AS page_view_start_local,
-    CONVERT_TIMEZONE('UTC', COALESCE(page_view_data[0]['os_timezone'], 'America/New_York'), max_derived_at)                  AS page_view_end_local,
+    COALESCE(page_view_data[0]['os_timezone'], 'America/New_York')                                                           AS page_view_start_local,
+    COALESCE(page_view_data[0]['os_timezone'], 'America/New_York')                                                           AS page_view_end_local,
 
     CASE
       WHEN seconds_engaged BETWEEN 0 AND 9 THEN '0s to 9s'

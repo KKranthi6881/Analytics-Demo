@@ -10,10 +10,10 @@
     {%- set day_check_query %}
         SELECT 
             CASE 
-                WHEN date_part('day', current_date) = {{ var('MODEL_RUN_DAY', 2) }} THEN true  -- run on 2nd of month. Or the date provided to the variable MODEL_RUN_DAY
-                WHEN date_part('day', current_date) > {{ var('MODEL_RUN_DAY', 2) }}  -- If it didn't run in the 2nd of the month, it should run the next time the DAG runs
-                    AND date_part('month', current_date) <> (
-                        SELECT date_part('month', max(processed_date)) 
+                WHEN DAYNAME(CURRENT_DATE) = '{{ var("MODEL_RUN_DAY", "Tue") }}' THEN true  -- run on Tuesday. Or the day provided to the variable MODEL_RUN_DAY
+                WHEN DAYNAME(CURRENT_DATE) IN ('Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon')  -- If it didn't run on Tuesday, run the next time the DAG runs (later in the week)
+                    AND DATE_TRUNC('week', CURRENT_DATE) <> (
+                        SELECT DATE_TRUNC('week', MAX(processed_date)) 
                         FROM {{ this }}
                     ) THEN true
                 ELSE false

@@ -1,4 +1,4 @@
-{% macro unpack_unstructured_event(unstruct_columns_list, match_text, field_prefix) -%}
+{% macro unpack_unstructured_event(column_to_unpack, unstruct_columns_list, match_text, field_prefix) -%}
 
     {%- for column in unstruct_columns_list %}
       CASE
@@ -6,7 +6,7 @@
           THEN 'masked'
         WHEN event_name = '{{ match_text }}'
           THEN
-            try_parse_json(unstruct_event)['data']['data']['{{ column }}']
+            try_parse_json({{column_to_unpack}})['data']['data']['{{ column }}']
           ELSE
             NULL
         END         AS {{ field_prefix }}_{{ column }}

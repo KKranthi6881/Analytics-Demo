@@ -193,7 +193,7 @@ Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/grou
 <tr>
 <td>
 
-Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. **All such incidents should be given the appropriate status and have an open issue on the **[**DE - Triage Errors board**](https://gitlab.com/groups/gitlab-data/-/boards/1917859) end of day.
+Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo (Filter (top left) to the `Data Platform Team` Domain). **All such incidents should be given the appropriate status and have an open issue on the **[**DE - Triage Errors board**](https://gitlab.com/groups/gitlab-data/-/boards/1917859) end of day.
 </td>
 <td>
 
@@ -215,7 +215,10 @@ Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_s
 <tr>
 <td colspan="2">
 
-**Triage unassigned issues** using the [issue backlog list](https://gitlab.com/groups/gitlab-data/-/issues/?sort=updated_desc&state=opened&assignee_id=None&label_name%5B%5D=Team%3A%3AData%20Platform&label_name%5B%5D=workflow%3A%3A1%20-%20triage&first_page_size=100). Follow the [triage instructions](/handbook/enterprise-data/how-we-work/triage.md#new-issue-triaging-for-the-data-platform-team) in the handbook. <br> 
+
+
+
+**Triage unassigned issues** using the [issue backlog list](https://gitlab.com/groups/gitlab-data/-/issues/?sort=updated_desc&state=opened&assignee_id=None&label_name%5B%5D=Team%3A%3AData%20Platform&label_name%5B%5D=workflow%3A%3A1%20-%20triage%20%26%20validation&not%5Blabel_name%5D%5B%5D=Triage&first_page_size=100). Follow the [triage instructions](/handbook/enterprise-data/how-we-work/triage.md#new-issue-triaging-for-the-data-platform-team) in the handbook. <br> 
 </td>
 <td>
 

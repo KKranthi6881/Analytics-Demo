@@ -608,6 +608,8 @@ models:
       - name: first_order_closed_net_arr_in_snapshot_quarter
         description: >
           Total Net ARR value of closed First Order deals within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: booked_ps_value
+        description: '{{ doc("booked_ps_value") }}'
 
 
   - name: prep_crm_opportunity_live
@@ -1758,16 +1760,6 @@ models:
         data_tests:
           - not_null
 
-  - name: prep_mart_available_to_renew_snapshot_base
-    description: Base model for the mart_available_to_renew snapshot data
-    columns:
-      - name: primary_key
-        data_tests:
-          - not_null
-      - name: dbt_valid_from
-        data_tests:
-          - not_null
-
   - name: prep_sfdc_account
     description: '{{ doc("prep_sfdc_account") }}'
     columns:
@@ -2051,7 +2043,8 @@ models:
       - name: sales_dev_rep_user_role_level_3
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_user_role_hierarchy_fiscal_year
-        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used. 
+        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used.          
+
   - name: prep_zendesk_users_masked_source  
     description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.    
     columns:

@@ -6,10 +6,9 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      user_email::VARCHAR       AS user_email,
+      user_id::VARCHAR          AS user_id,
       signup_date::TIMESTAMP    AS signup_date,
       domain::VARCHAR           AS domain,
-      username::VARCHAR         AS username,
       role::VARCHAR             AS role,
       personas::VARCHAR         AS personas,
       groups::VARCHAR           AS groups,
@@ -17,7 +16,6 @@ WITH source AS (
       data_platform::VARCHAR    AS data_platform,
       data_brands::VARCHAR      AS data_brands
       
-
     FROM source
 
 )

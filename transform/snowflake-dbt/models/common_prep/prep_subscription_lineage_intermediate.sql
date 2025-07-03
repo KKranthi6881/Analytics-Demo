@@ -4,7 +4,7 @@ with zuora_subscription as (
         row_number() OVER (
           PARTITION BY subscription_name, version
           ORDER BY updated_date DESC ) AS sub_row
-    FROM {{ref('zuora_subscription')}}
+    FROM {{ref('zuora_subscription_source')}}
 
      /*
       The partition deduplicates the subscriptions when there are
@@ -18,6 +18,9 @@ with zuora_subscription as (
   SELECT *  
   FROM zuora_subscription
   WHERE subscription_status IN ('Active', 'Cancelled')
+  AND is_deleted = FALSE
+  AND exclude_from_analysis IN ('False', '')
+  AND account_id NOT IN ({{ zuora_excluded_accounts() }})
 
 ), zuora_partitioned_filter AS(
 

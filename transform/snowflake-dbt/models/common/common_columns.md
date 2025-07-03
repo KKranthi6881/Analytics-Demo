@@ -2915,6 +2915,18 @@ Flag indicating the Snowplow event includes fields from the [Web Page Context](h
 
 {% enddocs %}
 
+{% docs is_bad_unstructed_event %}
+
+is_bad_unstructed_event
+
+{% enddocs %}
+
+{% docs referrer_url_host_path %}
+
+referrer_url_host_path
+
+{% enddocs %}
+
 {% docs web_page_id %}
 
 Web page id provided by Snowplow event.
@@ -3023,15 +3035,9 @@ HTTP status code of GitLab API.
 
 {% enddocs %}
 
-{% docs code_suggestions_duo_namespace_ids %}
-
-List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
-
-{% enddocs %}
-
 {% docs code_suggestions_saas_namespace_ids %}
 
-List of the namespace IDs that the user has a Code Suggestions subscription in SaaS for.
+List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
 
 {% enddocs %}
 
@@ -9381,4 +9387,655 @@ Checkbox (boolean) field that is checked by ASM when an Opportunity is part of t
 Boolean field indicating if a subscription is a trial.
 
 {% enddocs %}
+
+{% docs duo_core_license_user_count %}
+
+The number of users licensed to use Duo Core features. Calculated as Base License Users minus Add-on Billable Users. This represents users who have a Premium/Ultimate license and are not actively using a paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_billable_user_count %}
+
+The number of users billable to Duo Core based on usage patterns. Calculated as Base Billable Users minus Add-on Billable Users. This represents users who are actively using GitLab features and are not counted as billable users for any paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_utilization_rate %}
+
+The ratio of Duo Core Billable Users to Duo Core Licensed Users. This metric shows what percentage of eligible users are actively using GitLab features with Duo Core capabilities. Unlike traditional license utilization, this metric uses a different calculation methodology specific to Duo Core's implementation.
+
+{% enddocs %}
+
+{% docs booked_ps_value %}
+
+Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). See the `professional_services_value` definition for additional details on the underlying definition. 
+
+{% enddocs %}
+
+{% docs target_branch %}
+
+Branch someone requests to merge changes into.
+
+{% enddocs %}
+
+{% docs focus_form_form_id %}
+
+The id of the focus form the element belongs to
+
+{% enddocs %}
+
+{% docs etl_timestamp %}
+
+Timestamp for when the event was validated and enriched. Note: the name is historical and does not mean that the event is loaded at this point (this is further downstream).
+
+{% enddocs %}
+
+{% docs browser_color_depth %}
+
+Bit depth of the browser color palette
+
+{% enddocs %}
+
+{% docs submit_form_classes %}
+
+An array of the classes on the submit form
+
+{% enddocs %}
+
+{% docs etl_version %}
+
+ETL version in Snowplow
+
+{% enddocs %}
+
+{% docs link_click_element_classes %}
+
+Array of element classes for a link click
+
+{% enddocs %}
+
+{% docs has_browser_features_gears %}
+
+Whether Google Gears is installed
+
+{% enddocs %}
+
+{% docs page_url_port %}
+
+Port if specified, scheme dependent if not (443 for https, 80 for http)
+
+{% enddocs %}
+
+{% docs device_sent_timestamp %}
+
+When the Snowplow event was actually sent by the client device
+
+{% enddocs %}
+
+{% docs device_screen_width %}
+
+Screen width in pixels
+
+{% enddocs %}
+
+{% docs is_good_snowplow_record %}
+
+Flag indicating the Snowplow record meets our criteria for inclusion in downstream models
+
+{% enddocs %}
+
+{% docs google_analytics_id %}
+
+Google Analytics ID from the marketing site
+
+{% enddocs %}
+
+{% docs google_analytics_client_id %}
+
+Google Analytics Client ID calculated from the Google Analytics ID from the marketing site
+
+{% enddocs %}
+
+{% docs focus_form_element_classes %}
+
+An array of the classes on the element in the focus form
+
+{% enddocs %}
+
+{% docs is_gitlab_team_member %}
+
+Boolean flag that aims to distinguish between GitLab team members and non-team members. This is defined using the [gitlab-com namespace members list](https://gitlab.com/groups/gitlab-com/-/group_members), meaning that non-team members like contractors and core team members could trigger `gsc_is_gitlab_team_member = TRUE`. When `gsc_is_gitlab_team_member = TRUE`, the event was triggered by a member of the gitlab-com namespace. When `gsc_is_gitlab_team_member = FALSE`, the event was not triggered by a member of the gitlab-com namespace.
+
+{% enddocs %}
+
+{% docs network_user_id %}
+
+User ID set by Snowplow using server-set cookie, which may be 1st or 3rd party, depending on collector configuration.
+
+{% enddocs %}
+
+{% docs link_click_element_target %}
+
+Where the linked document is opened, such as a new tab or new window
+
+{% enddocs %}
+
+{% docs feature_enabled_by_namespace_ids %}
+
+List of namespaces that allow the user to use the tracked feature. This list does not have to be 1:1 with the event and does not necessarily correspond to where the event took place.
+
+{% enddocs %}
+
+{% docs has_browser_features_silverlight %}
+
+Whether Microsoft Silverlight is installed
+
+{% enddocs %}
+
+{% docs has_browser_features_realplayer %}
+
+Whether RealPlayer is installed
+
+{% enddocs %}
+
+{% docs source %}
+
+Name of the source application/ event tracker, such as gitlab-rails or gitlab-javascript. This field can be used to distinguish front-end events V/S back-end events. When `gsc_source = 'gitlab-rails'` THEN back-end event i.e. event was tracked using Ruby. When `gsc_source = 'gitlab-javascript'` THEN front-end event i.e. event was tracked using Javascript.
+
+{% enddocs %}
+
+{% docs referrer_url_fragment %}
+
+Referrer URL fragment
+
+{% enddocs %}
+
+{% docs track_timing_category %}
+
+Defines the timing category
+
+{% enddocs %}
+
+{% docs browser_view_width %}
+
+Viewport width
+
+{% enddocs %}
+
+{% docs has_browser_features_flash %}
+
+has_browser_features_flash
+
+{% enddocs %}
+
+{% docs track_timing_label %}
+
+An optional string to further identify the timing event
+
+{% enddocs %}
+
+{% docs browser_view_height %}
+
+Viewport height
+
+{% enddocs %}
+
+{% docs collector_timestamp %}
+
+Timestamp for the event recorded by the collector
+
+{% enddocs %}
+
+{% docs device_screen_height %}
+
+Screen height in pixels
+
+{% enddocs %}
+
+{% docs extra %}
+
+Any additional data associated with the event, in the form of key-value pairs.
+
+{% enddocs %}
+
+{% docs change_form_node_name %}
+
+The node type of the element in the change form
+
+{% enddocs %}
+
+{% docs has_browser_features_quicktime %}
+
+Whether QuickTime is installed
+
+{% enddocs %}
+
+{% docs change_form_value %}
+
+The value of the element in the change form when it gained focus
+
+{% enddocs %}
+
+{% docs collector_version %}
+
+Collector version
+
+{% enddocs %}
+
+{% docs track_timing_variable %}
+
+Defines the timing variable measured.
+
+{% enddocs %}
+
+{% docs is_page_view_event %}
+
+Flag to indicate if a Snowplow event is a page view
+
+{% enddocs %}
+
+{% docs submit_form_elements %}
+
+Elements of a submit form including name, value, node name, and type
+
+{% enddocs %}
+
+{% docs track_timing_timing %}
+
+Represents the time tracked
+
+{% enddocs %}
+
+{% docs has_browser_features_java %}
+
+Whether Java is installed
+
+{% enddocs %}
+
+{% docs focus_form_element_type %}
+
+The type of input element in focus form (ex. "button", "checkbox", "color", "date", "datetime", "datetime-local", "email", "file", "hidden", "image")
+
+{% enddocs %}
+
+{% docs browser_type %}
+
+Browser type
+
+{% enddocs %}
+
+{% docs unstructured_event %}
+
+[Unstructured/Self-describing events](https://docs.snowplow.io/docs/fundamentals/canonical-event/#self-describing-events) can contain their own set of fields, defined by their schema. For each type of self-describing event, there will be a dedicated column that holds the event-specific fields.
+
+{% enddocs %}
+
+{% docs change_form_element_classes %}
+
+An array of the classes on the element in a change form
+
+{% enddocs %}
+
+{% docs focus_form_value %}
+
+The value of the element when it gained focus
+
+{% enddocs %}
+
+{% docs pseudonymized_user_id %}
+
+User database record ID attribute. This value undergoes a pseudonymization process at the collector level. Note: This field is only populated after a user successfully registers on GitLab.com i.e. they verify their e-mail and log-in for the first time. This value will be NULL in the following situations:
+
+- The event occurred before `2021-09-29` (when the collection of this data started)
+- A user is not logged in
+- The event occurs on a page outside of the SaaS product (ex. about.gitlab.com, docs.gitlab.com)
+- It is an unstructured event
+- The event is not associated with a user (some backend events)
+
+{% enddocs %}
+
+{% docs referrer_url_port %}
+
+referrer_url_port
+
+{% enddocs %}
+
+{% docs link_click_element_content %}
+
+Link click content
+
+{% enddocs %}
+
+{% docs has_browser_features_pdf %}
+
+Whether the browser recognizes PDFs
+
+{% enddocs %}
+
+{% docs has_browser_features_windowsmedia %}
+
+Whether mplayer2 is installed
+
+{% enddocs %}
+
+{% docs device_created_timestamp %}
+
+Timestamp for the event recorded on the client device
+
+{% enddocs %}
+
+{% docs has_browser_features_director %}
+
+Whether Adobe Shockwave is installed
+
+{% enddocs %}
+
+{% docs has_browser_cookies %}
+
+Whether cookies are enabled
+
+{% enddocs %}
+
+{% docs doc_charset %}
+
+The page’s character encoding
+
+{% enddocs %}
+
+{% docs doc_height %}
+
+The page's height in pixels
+
+{% enddocs %}
+
+{% docs doc_width %}
+
+The page's width in pixels
+
+{% enddocs %}
+
+{% docs event_type %}
+
+The type of event recorded
+
+{% enddocs %}
+
+{% docs event_format %}
+
+Format for event
+
+{% enddocs %}
+
+{% docs event_vendor %}
+
+Who defined the event
+
+{% enddocs %}
+
+{% docs event_version %}
+
+Version of event schema
+
+{% enddocs %}
+
+{% docs name_tracker %}
+
+Tracker namespace
+
+{% enddocs %}
+
+{% docs page_title %}
+
+Web page title
+
+{% enddocs %}
+
+{% docs platform %}
+
+Platform, limited to specific values
+
+{% enddocs %}
+
+{% docs pp_xoffset_max %}
+
+Maximum page x offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs pp_xoffset_min %}
+
+Minimum page x offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs pp_yoffset_max %}
+
+Minimum page y offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs pp_yoffset_min %}
+
+Maximum page y offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs referrer_url_host %}
+
+Referrer host
+
+{% enddocs %}
+
+{% docs referrer_url_path %}
+
+Referrer page path
+
+{% enddocs %}
+
+{% docs referrer_url_query %}
+
+Referrer URL query string
+
+{% enddocs %}
+
+{% docs referrer_url_scheme %}
+
+Referrer scheme
+
+{% enddocs %}
+
+{% docs user_fingerprint %}
+
+A user fingerprint generated by looking at the individual browser features
+
+{% enddocs %}
+
+{% docs useragent %}
+
+Raw useragent
+
+{% enddocs %}
+
+{% docs instance_version %}
+
+Version of the GitLab instance where the event comes from.
+
+{% enddocs %}
+
+{% docs context_items_count %}
+
+The count of context items sent to AI Gateway
+
+{% enddocs %}
+
+{% docs environment %}
+
+Name of the source environment, such as `production` or `staging.
+
+{% enddocs %}
+
+{% docs correlation_id %}
+
+Unique request id for each request in Snowplow.
+
+{% enddocs %}
+
+{% docs glm_source %}
+
+Source taken from page url
+
+{% enddocs %}
+
+{% enddocs %}
+
+{% docs prefix_length %}
+
+Length of the prefix in characters.
+
+{% enddocs %}
+
+{% docs suffix_length %}
+
+Length of the suffix in characters.
+
+{% enddocs %}
+
+{% docs language %}
+
+Programming language of the completions request.
+
+{% enddocs %}
+
+{% docs user_agent %}
+
+User-agent string of the request (holds information about the origin of the request).
+
+{% enddocs %}
+
+{% docs api_status_code %}
+
+HTTP status code of GitLab API.
+
+{% enddocs %}
+
+{% docs code_suggestions_duo_namespace_ids %}
+
+List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
+
+{% enddocs %}
+
+{% docs namespace_ids %}
+
+Coalesced list of namespace ids from `duo_namespace_ids` and `saas_namespace_ids` to create a complete list of namespaces that provide access to Code Suggestions/Duo Pro.
+
+{% enddocs %}
+
+{% docs is_streaming %}
+
+Code suggestions can be returned to the user in a single response or as a stream (in chunks). This boolean field distinguishes between the streamed and non-streamed responses.
+
+{% enddocs %}
+
+{% docs is_invoked %}
+
+Flag to indicate whether the request for a suggestion was triggered automatically while the user was typing or invoked by the user hovering over the suggestion to get more options.
+
+{% enddocs %}
+
+{% docs options_count %}
+
+The total number of options provided for the current suggestion. A user can select from one of these options.
+
+{% enddocs %}
+
+{% docs accepted_option %}
+
+When the suggestion is accepted, this field indicates the option number which was chosen by the user out of the possible options provided. This is a 1-based index.
+
+{% enddocs %}
+
+{% docs has_advanced_context %}
+
+Flag indicating whether the suggestion was requested with additional context. NULL means that the feature flags for the advanced context feature are not enabled
+
+{% enddocs %}
+
+{% docs is_direct_connection %}
+
+Flag indicating whether the suggestion request was sent to monolith or directly to AI gateway.
+
+{% enddocs %}
+
+{% docs suggestion_source %}
+
+Source where the suggestion is retrieved from. This can be either the cache or network.
+
+{% enddocs %}
+
+{% docs total_context_size_bytes %}
+
+Total byte size of all context items in request
+
+{% enddocs %}
+
+{% docs content_above_cursor_size_bytes %}
+
+Total byte size of text above cursor
+
+{% enddocs %}
+
+{% docs content_below_cursor_size_bytes %}
+
+Total byte size of text below cursor
+
+{% enddocs %}
+
+{% docs context_items %}
+
+Set of final context items sent to AI Gateway
+
+{% enddocs %}
+
+{% docs resolution_strategies %}
+
+Strategies used to resolve the context item
+
+{% enddocs %}
+
+{% docs context_tokens_sent %}
+
+Total tokens sent as context to AI Gateway
+
+{% enddocs %}
+
+{% docs context_tokens_used %}
+
+Total context tokens used in request to model provider
+
+{% enddocs %}
+
+{% docs debounce_interval%}
+
+Number of milliseconds we wait between last keystroke and API request for Code Suggestions
+
+{% enddocs %}
+
+{% docs region%}
+
+GCP location where the code suggestions request was processed
+
+{% enddocs %}
+
+{% docs context_items_resolution_strategies_summary %}
+
+Strategies used to resolve the context item
+
+{% enddocs %}
+
+{% docs key_path %}
+
+`key_path` attribute from metrics YAML definition. This is a legacy field and is combined with `data_source` to get full coverage on metrics.
+
+{% enddocs %}
+
 

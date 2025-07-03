@@ -165,8 +165,20 @@ WITH parse_keystone AS (
     SELECT '_thesource-pf_' UNION ALL
     SELECT '_casestudy_' UNION ALL
     SELECT '_solutionbrief_' UNION ALL
-    SELECT '_video_'
+    SELECT '_video_' UNION ALL
 
+    SELECT '_ebook-' UNION ALL
+    SELECT '_report-' UNION ALL 
+    SELECT '_onepager-' UNION ALL
+    SELECT '_comparison-' UNION ALL
+    SELECT '_assessment-' UNION ALL
+    SELECT '_blog-' UNION ALL
+    SELECT '_presentation-' UNION ALL
+    SELECT '_whitepaper-' UNION ALL
+    SELECT '_thesource-pf-' UNION ALL
+    SELECT '_casestudy-' UNION ALL
+    SELECT '_solutionbrief-' UNION ALL
+    SELECT '_video-'
 
 ), content_languages as (
     SELECT '-fr-fr-' as search_language UNION ALL

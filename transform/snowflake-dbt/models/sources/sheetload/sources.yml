@@ -56,6 +56,7 @@ sources:
           override the BambooHR data.
       - name: event_dictionary_simplified
       - name: fmm_kpi_targets
+      - name: fy_mql_targets
       - name: fy23_quota
       - name: fy25_account_geo_map
       - name: fy_mgp_targets
@@ -100,6 +101,7 @@ sources:
       - name: osat
       - name: percent_over_comp_band_historical
       - name: people_budget
+      - name: persona_mapping_keywords
       - name: planned_values
       - name: procurement_cost_savings
       - name: product_maturity_historical

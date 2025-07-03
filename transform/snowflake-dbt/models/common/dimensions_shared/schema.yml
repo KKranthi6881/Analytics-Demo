@@ -224,4 +224,31 @@ models:
         
       - name: lvl_10_team_manager_name
         description: Name of the level 10 team manager
+  - name: dim_job_profiles
+    description: Dimension table containing job profile information from Workday.
+    columns:
+      - name: dim_job_profile_sk
+        description: Surrogate key for the job profile dimension.
+      - name: job_workday_id
+        description: Natural key - unique identifier for the job profile from Workday
+        tests:
+          - not_null
+      - name: job_code
+        description: Standardized code representing the job profile from Workday
+      - name: job_profile
+        description: The job profile as defined in Workday
+      - name: management_level
+        description: Management level associated with the job profile (e.g., Individual Contributor, Manager, Director)
+      - name: job_level
+        description: Masked. Hierarchical level of the job within the organization structure
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: job_family
+        description: Functional area or family that the job belongs to (e.g., Engineering, Sales, Marketing)
+      - name: is_job_profile_active
+        description: Boolean flag indicating whether the job profile is currently active. 
+      - name: valid_from
+        description: Start date when this job profile record became effective. 
+      - name: valid_to
+        description: End date when this job profile record is no longer effective.
 

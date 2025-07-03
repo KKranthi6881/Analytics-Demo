@@ -41,7 +41,6 @@ sources:
       - name: ticket_form_history
       - name: ticket_form_restricted_brand
       - name: ticket_macro_reference
-      - name: ticket_schedule
       - name: ticket_sla_policy
       - name: ticket_tag
       - name: user
@@ -49,3 +48,6 @@ sources:
       - name: user_segment_group
       - name: user_segment_tag
       - name: user_tag
+      - name: schedule
+      - name: schedule_holiday
+      - name: ticket_schedule

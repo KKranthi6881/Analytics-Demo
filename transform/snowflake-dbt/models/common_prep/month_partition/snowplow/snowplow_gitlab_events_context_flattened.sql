@@ -92,7 +92,8 @@ filtered_source as (
             {'field':'model_provider'},
             {'field':'feature_enablement_type'},
             {'field':'unique_instance_id'},
-            {'field':'ultimate_parent_namespace_id'}
+            {'field':'ultimate_parent_namespace_id'},
+            {'field':'user_type'}
             ]
         )
       }},

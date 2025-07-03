@@ -293,3 +293,10 @@ models:
         description: Number of licenses associated with subscription events
       - name: source_type_description
         description: Human-readable description of the source type
+  - name: rpt_crm_opportunity_pipeline_snapshot
+    description: Reporting model that combines live results for current quarter pipeline, with the third business day snapshot following the completed quarter for completed quarter results. This model serves as a baseline for marketing reporting and aligns with Sales Analytics pipeline and bookings methodology.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_crm_opportunity_id
+            - pipeline_created_date

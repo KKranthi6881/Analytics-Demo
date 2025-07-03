@@ -40,8 +40,8 @@ dotcom_add_on_purchases AS (
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.quantity,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.created_at,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.purchase_xid,
-    gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_purchase_date,
-    gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_expires_on_date,
+    gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_valid_from_date,
+    gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_valid_to_date,
     CASE 
       WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 1000002
         THEN 'Duo Pro'
@@ -96,7 +96,7 @@ dotcom_add_on_assignments AS (
   FROM gitlab_dotcom_subscription_user_add_on_assignments
   INNER JOIN dotcom_add_on_purchases
     ON gitlab_dotcom_subscription_user_add_on_assignments.add_on_purchase_id = dotcom_add_on_purchases.id
-     AND gitlab_dotcom_subscription_user_add_on_assignments.created_at::DATE BETWEEN LEAST(dotcom_add_on_purchases.corrected_purchase_date::DATE, dotcom_add_on_purchases.created_at::DATE) AND dotcom_add_on_purchases.corrected_expires_on_date::DATE
+     AND gitlab_dotcom_subscription_user_add_on_assignments.created_at::DATE BETWEEN LEAST(dotcom_add_on_purchases.corrected_valid_from_date::DATE, dotcom_add_on_purchases.created_at::DATE) AND dotcom_add_on_purchases.corrected_valid_to_date::DATE
   INNER JOIN gitlab_dotcom_memberships
     ON gitlab_dotcom_memberships.user_id = gitlab_dotcom_subscription_user_add_on_assignments.user_id
     AND gitlab_dotcom_memberships.namespace_id = dotcom_add_on_purchases.namespace_id
@@ -145,8 +145,8 @@ dotcom_add_on_daily_purchases_assignments AS (
   CROSS JOIN dim_date
   WHERE 
     -- Main date range: from purchase date to expiration date (or current date if no expiration)
-    dim_date.date_actual BETWEEN DATE(dotcom_add_on_purchases.corrected_purchase_date::DATE) 
-                             AND COALESCE(dotcom_add_on_purchases.corrected_expires_on_date::DATE, CURRENT_DATE())
+    dim_date.date_actual BETWEEN DATE(dotcom_add_on_purchases.corrected_valid_from_date::DATE) 
+                             AND COALESCE(dotcom_add_on_purchases.corrected_valid_to_date::DATE, CURRENT_DATE())
   GROUP BY ALL
 
 ),

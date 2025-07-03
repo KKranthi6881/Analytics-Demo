@@ -17,6 +17,7 @@ WITH prep_user AS (
     dim_user_id,
 
     --Other attributes
+    email,
     it_job_title_hierarchy,
     user_name,
     users_name,
@@ -61,6 +62,13 @@ WITH prep_user AS (
     days_from_account_creation_to_last_activity,
     user_state,
     text_editor_type,
+    color_mode,
+    group_view,
+    project_view,
+    dashboard,
+    layout,
+    theme,
+    color_scheme,
 
     -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333
     highest_paid_subscription_plan_id,

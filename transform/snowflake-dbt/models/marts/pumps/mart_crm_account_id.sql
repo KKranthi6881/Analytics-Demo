@@ -74,14 +74,14 @@ SELECT
   ptc_insights AS ptc_insights__c,
   pte_score * 100 AS pte_percent__c,
   ptc_score * 100 AS ptc_percent__c,
-  /*
   icp_name AS icp_profile_name__c,
   icp_meets_success_criteria_flag AS icp_meets_success_criteria_flag__c,
-  icp_score_date AS icp_last_updated__c
-  */
+  icp_score_date AS icp_last_updated__c,
   SYSDATE() as updated_at
 FROM all_accounts
 LEFT JOIN pte_scores
           ON all_accounts.crm_account_id = pte_scores.crm_account_id
 LEFT JOIN ptc_scores
           ON all_accounts.crm_account_id = ptc_scores.crm_account_id
+LEFT JOIN icp_scores
+          ON all_accounts.crm_account_id = icp_scores.crm_account_id

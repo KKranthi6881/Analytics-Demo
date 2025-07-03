@@ -111,7 +111,7 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
-    dim_crm_opportunity.is_net_most_likely_opportunity,
+    dim_crm_opportunity_flags.is_net_most_likely_opportunity,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,
@@ -571,6 +571,7 @@ final as (
     fct_crm_opportunity.first_order_closed_deals,
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
+    fct_crm_opportunity.booked_ps_value
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

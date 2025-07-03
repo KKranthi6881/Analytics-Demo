@@ -28,7 +28,7 @@ SELECT
   ptpl_score_email.score,
   ptpl_score_email.score_group,
   ptpl_score_email.insights,
-  ptpl_score_email.score_date
+  ptpl_score_email.score_date,
   ptpl_score_email.submodel
 
 FROM ptpl_score_email

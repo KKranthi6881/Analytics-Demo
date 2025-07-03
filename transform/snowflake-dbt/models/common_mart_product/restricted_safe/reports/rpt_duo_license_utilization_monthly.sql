@@ -259,9 +259,9 @@ final AS (
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
                               ELSE NULL END)
         END                                                                                                      AS duo_active_users,
-        DIV0(duo_active_users / paid_duo_seats)                                                                  AS pct_usage_seat_utilization,
+        DIV0(duo_active_users, paid_duo_seats)                                                                  AS pct_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                       AS standard_pct_usage_seat_utilization,
-        DIV0(count_seats_assigned / paid_duo_seats)                                                              AS pct_assignment_seat_utilization,
+        DIV0(count_seats_assigned, paid_duo_seats)                                                              AS pct_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                             AS standard_pct_assignment_seat_utilization,
         COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                               AS is_oss_or_edu_rate_plan,
         combined_duo_info.account_owner,

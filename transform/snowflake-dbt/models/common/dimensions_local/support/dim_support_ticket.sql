@@ -17,8 +17,6 @@ final AS (
     allow_channelback,
     allow_attachments,
     ticket_url,
-    ticket_tags,
-    ticket_tags_array,
 
     -- GitLab custom fields 
     area_of_focus,

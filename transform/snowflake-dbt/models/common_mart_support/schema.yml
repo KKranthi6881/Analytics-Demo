@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: rpt_top_issues_by_arr
+    description: This report is at the issue grain and ranks issues in terms of the ARR represented by the accounts that mention those issues in Zendesk tickets.

@@ -91,6 +91,7 @@ ticket_enriched AS (
       
       -- Add ticket tags 
       ticket_tags.ticket_tags,
+      ticket_tags.ticket_tags_array,
       
       -- Columns for downstream filtering
       IFF(CONTAINS(ticket_tags.ticket_tags, 'closed_by_merge'), TRUE, FALSE) AS is_duplicate,

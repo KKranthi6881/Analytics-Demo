@@ -108,7 +108,7 @@
       WHEN prep_ptpl_scores_by_user.dim_marketing_contact_id IS NOT NULL AND latest_ptpl_submodel = 'oppty_model'
         THEN 'Lead - Open Opps'
     END AS ptp_source,
-
+latest_ptpl_submodel,
     --Create logic for pulling in the appropriate score
     CASE
       WHEN ptp_source = 'Trial'

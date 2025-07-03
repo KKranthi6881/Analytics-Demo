@@ -49,13 +49,10 @@ After merging this MR, newly added namespaces and or groups are extracted from t
 - [ ] Assess backfill feasibility and impact
 - [ ] Execute backfill process following the [internal tables backfill runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
 - [ ] Validate data integrity after backfill by checking the newly added project/namespace is listed in the raw Snowflake table
+- [ ] If a dbt backfill is required (cannot wait for the first Sunday of the month) 
+  - [ ] Perform a full refresh on the relevant dedupe+ source tables. [dbt full_refresh instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md#backfilling-dbt-downstream-models)
+  - [ ] Ensure data is flowing correctly into the final tables.
+  - [ ] Validate data consistency and integrity.
 - [ ] Update issue with completion status and any limitations
-- [ ] Handover this request to an Analytics Engineer if a dbt backfill is required (cannot wait for the first Sunday of the month) 
-
-## Analytics Engineering Tasks
-
-- [ ] Perform a full refresh on the relevant dedupe+ source tables. [dbt full_refresh instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md#backfilling-dbt-downstream-models)
-- [ ] Ensure data is flowing correctly into the final source tables.
-- [ ] Validate data consistency and integrity.
 
 /label ~"internal_only" ~"Platform" ~"workflow::1 - triage" ~"Triage::Platform"

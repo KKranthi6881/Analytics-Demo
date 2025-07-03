@@ -240,8 +240,7 @@ SELECT
    last_mentioned_date                                 AS last_mentioned_date,
 
    -- Additional metadata
-   project_path_from_tag                               AS project_path,
-   reference_type                                      AS reference_type
+   project_path_from_tag                               AS project_path
 
 FROM final_with_issue_details
 WHERE issue_title IS NOT NULL  -- Only include non-masked (i.e. non-confidential) issues

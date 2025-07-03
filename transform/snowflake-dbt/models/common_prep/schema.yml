@@ -4377,14 +4377,6 @@ models:
           - not_null
           - unique
 
-  - name: prep_support_ticket_comment
-    description: This model prepares data for the dimension model for support ticket comments.
-    columns:
-      - name: dim_support_ticket_comment_id
-        description: A unique ID for each support ticket
-        data_tests:
-          - not_null
-          - unique
             
   - name: prep_contact_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 

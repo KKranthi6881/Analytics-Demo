@@ -98,8 +98,7 @@ CASE
       WHEN ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/events%')
         THEN 'Event Registration' 
       WHEN {{ bizible_touchpoint_type }} = 'CRM' 
-            THEN {{ type }}
-          ELSE 'Other'
+        THEN {{ type }}
       ELSE 'Other'
     END AS touchpoint_offer_type_wip,
     CASE 

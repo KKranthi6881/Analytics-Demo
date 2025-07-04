@@ -65,6 +65,7 @@ final AS (
     is_duo_features_enabled,
     is_lock_duo_features_enabled,
     duo_availability,
+    experiment_features_enabled,
     is_deleted,
     is_deleted_updated_at
   FROM prep_namespace

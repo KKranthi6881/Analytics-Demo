@@ -77,4 +77,4 @@ Do you have any personal development time planned in the next iteration? Remembe
 Please leave any questions, comments, or concerns in the comments.
 
 /label ~"AE Sub Team::GTM" ~"AE Sub Team::Finance" ~"Iteration Planning"
-/assign @chrissharp @j_kim @dantenel @annapiaseczna @iweeks
+/assign @chrissharp @j_kim @dantenel @annapiaseczna 

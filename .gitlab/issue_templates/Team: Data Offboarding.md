@@ -19,4 +19,4 @@
 - [ ] Unassign from issues
 - [ ] **If the user had access to any shared 1Password vaults** - create a [credential cycling](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=Credential%20Cycling) issue
  
-/label ~Provisioning ~Housekeeping ~"Data Team" ~"engineering::Security" ~"Priority::1-Ops" 
+/label ~Provisioning ~Housekeeping ~"Data Team" ~"engineering::Security" ~"Work Category::Production Maintenance" 

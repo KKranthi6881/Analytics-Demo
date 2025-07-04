@@ -15,7 +15,7 @@ This table unions the sets of all Self-Managed and SaaS **free users**. The data
 
 The grain of this table is namespace || uuid-hostname per month.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 

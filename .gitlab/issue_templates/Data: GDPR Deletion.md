@@ -13,4 +13,4 @@ For each request:
 1. [ ] Check the box for snowflake in the removal request issue description
 
 
-/label ~"Team::Data Platform" ~Legal ~Housekeeping ~Snowflake ~"Priority::1-Ops" ~"workflow::4 - scheduled" 
+/label ~"Team::Data Platform" ~Legal ~Housekeeping ~Snowflake ~"Work Category::Production Maintenance" ~"workflow::1 - triage & validation" 

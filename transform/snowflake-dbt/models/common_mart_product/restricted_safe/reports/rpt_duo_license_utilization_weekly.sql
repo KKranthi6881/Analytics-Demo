@@ -56,21 +56,23 @@ weekly_duo_seats AS (
         mart_arr_all_weekly.dim_crm_account_id,
         mart_arr_all_weekly.dim_parent_crm_account_id,
         mart_arr_all_weekly.product_deployment_type                          AS product_deployment,
+        -- Identifies any Duo subscription indicated by the presence in the mart_arr_all_weekly model
+        IFF(LOWER(mart_arr_all_weekly.product_rate_plan_charge_name) 
+            LIKE '%duo%', TRUE, FALSE)                                       AS is_duo_subscription,
         CASE
-            WHEN LOWER(mart_arr_all_weekly.product_rate_plan_charge_name) LIKE '%duo%' 
+            WHEN is_duo_subscription = TRUE
                 THEN SPLIT_PART(mart_arr_all_weekly.product_rate_plan_category, ' - ', 2)
             -- For base-tier records where Duo Core is enabled, this categorizes the record as Duo Core
             WHEN duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE 
                 THEN 'GitLab Duo Core'
         END AS add_on_name,
-        -- For base-tier records where Duo Core is enabled, there isn't any actual Duo subscription so set the quantity to be 0 and is_duo_subscription_paid to FALSE
-        SUM(CASE WHEN add_on_name != 'GitLab Duo Core'
+        -- For base-tier records where there isn't any actual Duo subscription (indicated by the presence in the mart_arr_all_weekly model), set the quantity to be 0 and is_duo_subscription_paid to FALSE
+        SUM(CASE WHEN is_duo_subscription = TRUE
               THEN mart_arr_all_weekly.quantity
               ELSE 0 END)                                                    AS d_seats,   
         SUM(mart_arr_all_weekly.arr)                                         AS duo_arr,
         IFF((SUM(mart_arr_all_weekly.arr) > 0) 
-            AND (add_on_name != 'GitLab Duo Core'), TRUE, FALSE)             AS is_duo_subscription_paid,
-        IFF(add_on_name != 'GitLab Duo Core', TRUE, FALSE)                   AS is_duo_subscription,
+            AND (is_duo_subscription = TRUE), TRUE, FALSE)                   AS is_duo_subscription_paid,
         mart_arr_all_weekly.turn_on_cloud_licensing,
         CASE 
             WHEN mart_arr_all_weekly.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'

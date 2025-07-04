@@ -452,7 +452,7 @@ models:
         +schema: version_db
 
       vulnmapper:
-        +materialized: table
+        +materialized: view
         +schema: vulnmapper
         
       workday:

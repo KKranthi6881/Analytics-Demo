@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('field_cleanup_suggestions_source') }}
+    FROM {{ ref('alerts_source') }}
 
 )
 

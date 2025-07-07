@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('monte_carlo_prod_insights', 'incident_history') }}
+    FROM {{ source('monte_carlo_prod_data_exports', 'alerts') }}
 
 ), renamed AS (
 

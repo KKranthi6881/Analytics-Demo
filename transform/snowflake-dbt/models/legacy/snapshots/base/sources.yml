@@ -72,6 +72,11 @@ sources:
       - name: rpt_ping_metric_totals_w_estimates_monthly_snapshot
       - name: rpt_event_xmau_metric_monthly_snapshot
       - name: dim_user_snapshot
+        columns:
+          - name: email
+            description: User's email address
+            meta:
+              masking_policy: sensitive_pii_data_viewer
       - name: customers_db_billing_accounts_snapshots
       - name: job_profiles_snapshots
       - name: customers_db_billing_account_contacts_snapshots

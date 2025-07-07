@@ -937,6 +937,82 @@ tables:
       FROM csv_issue_imports
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  custom_fields:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: custom_fields
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , created_at
+      , updated_at
+      , archived_at
+      , field_type
+      , NULL AS name
+      , created_by_id
+      , updated_by_id
+      FROM custom_fields
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  custom_fields_internal_only:
+    additional_filtering: AND namespace_id in {INTERNAL_NAMESPACE_IDS}
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: custom_fields_internal_only
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , created_at
+      , updated_at
+      , name
+      FROM custom_fields
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  custom_field_select_options:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: custom_field_select_options
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , custom_field_id
+      , created_at
+      , updated_at
+      , position
+      , NULL AS value
+      FROM custom_field_select_options
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  custom_field_select_options_internal_only:
+    additional_filtering: AND namespace_id in {INTERNAL_NAMESPACE_IDS}
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: custom_field_select_options_internal_only
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , created_at
+      , updated_at
+      , value
+      FROM custom_field_select_options
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   dast_profiles:
     deletes_exempt: True
     is_incremental: True
@@ -1829,6 +1905,7 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   merge_requests:
+    additional_filtering: AND updated_at NOT IN ('0001-12-31 23:59:58+00 BC')
     dbt_source_model: true
     is_incremental: True
     database_type: main
@@ -1867,6 +1944,14 @@ tables:
       , latest_merge_request_diff_id
       , allow_maintainer_to_push
       , NULL AS description
+      , merge_commit_sha
+      , rebase_commit_sha
+      , sprint_id
+      , draft
+      , prepared_at
+      , imported_from
+      , retargeted
+      , override_requested_changes
       FROM merge_requests
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -3543,6 +3628,80 @@ tables:
       , NULL AS progress
       , reminder_frequency
       FROM work_item_progresses
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  work_item_type_custom_fields:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: work_item_type_custom_fields
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , custom_field_id
+      , work_item_type_id
+      , created_at
+      , updated_at
+      FROM work_item_type_custom_fields
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  work_item_select_field_values:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: work_item_select_field_values
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , work_item_id
+      , custom_field_id
+      , custom_field_select_option_id
+      , created_at
+      , updated_at
+      FROM work_item_select_field_values
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  work_item_text_field_values:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: work_item_text_field_values
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , work_item_id
+      , custom_field_id
+      , created_at
+      , updated_at
+      , value
+      FROM work_item_text_field_values
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  work_item_text_field_values_internal_only:
+    additional_filtering: AND namespace_id in {INTERNAL_NAMESPACE_IDS}
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: work_item_text_field_values_internal_only
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , created_at
+      , updated_at
+      , value
+      FROM work_item_text_field_values
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   workspaces:

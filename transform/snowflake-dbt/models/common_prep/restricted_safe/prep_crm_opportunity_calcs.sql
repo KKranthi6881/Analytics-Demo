@@ -120,7 +120,7 @@ calculations AS (
     -- Opportunity Details
     {{ sfdc_source_buckets('lead_source') }}
     {{ deal_path_cleaning('deal_path') }}                                                                           AS deal_path,
-    {{ sales_qualified_source_cleaning('generated_source') }}                                                       AS sales_qualified_source,
+    {{ sales_qualified_source_cleaning('generated_source', 'opportunity_category') }}                               AS sales_qualified_source,
     {{ sales_qualified_source_grouped('sales_qualified_source') }}                                                  AS sales_qualified_source_grouped,
     {{ sqs_bucket_engagement('sales_qualified_source') }}                                                           AS sqs_bucket_engagement,
 

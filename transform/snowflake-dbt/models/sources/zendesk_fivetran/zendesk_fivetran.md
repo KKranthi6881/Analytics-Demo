@@ -18,6 +18,10 @@ This table contains historical information about SLA policy metrics in Zendesk.
 This table contains information about tickets in Zendesk.
 {% enddocs %}
 
+{% docs zendesk_fivetran_ticket_comment_source %}
+This table contains comments related to each ticket.
+{% enddocs %}
+
 {% docs zendesk_fivetran_ticket_field_history_source %}
 This table contains information about ticket field history for tickets in Zendesk.
 {% enddocs %}

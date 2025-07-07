@@ -98,7 +98,10 @@ renamed AS (
     downgrade_iacv__c                                                                AS downgrade_iacv,
     renewal_acv__c                                                                   AS renewal_acv,
     renewal_amount__c                                                                AS renewal_amount,
-    {{ sales_qualified_source_cleaning('sql_source__c') }}                           AS sales_qualified_source,
+    {{ sales_qualified_source_cleaning(
+        'sql_source__c', 
+        'opportunity_category__c') 
+    }}                                                                               AS sales_qualified_source,
     {{ sales_qualified_source_grouped('sales_qualified_source') }}                   AS sales_qualified_source_grouped,
     {{ sqs_bucket_engagement('sales_qualified_source') }}                            AS sqs_bucket_engagement,
     sdr_pipeline_contribution__c                                                     AS sdr_pipeline_contribution,

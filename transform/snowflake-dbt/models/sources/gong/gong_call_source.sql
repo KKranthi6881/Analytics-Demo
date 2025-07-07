@@ -14,7 +14,7 @@ renamed AS (
     client_unique_id::STRING                AS client_unique_id,
     direction::STRING                       AS direction,
     languages::VARIANT                      AS languages,
-    scope::BOOLEAN                          AS scope,
+    scope::STRING                           AS scope,
     duration::NUMBER                        AS duration_seconds,
     title::STRING                           AS title,
     meeting_url::STRING                     AS meeting_url,

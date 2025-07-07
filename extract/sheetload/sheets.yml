@@ -67,6 +67,10 @@ sheets:
     owner: '@iweeks'
     tabs:
       - days_to_close
+  - name: fy_mql_targets
+    owner: '@rkohnke'
+    tabs:
+      - fy_mql_targets
   - name: fy23_quota
     owner: '@hselim'
     tabs:
@@ -211,6 +215,10 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - percent_over_comp_band_historical
+  - name: persona_mapping_keywords
+    owner: '@rkohnke'
+    tabs:
+      - persona_mapping_keywords
   - name: planned_values
     owner: '@iweeks'
     tabs:

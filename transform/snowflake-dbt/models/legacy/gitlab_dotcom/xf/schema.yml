@@ -1,28 +1,6 @@
 version: 2
   
 models:
-  - name: gitlab_dotcom_user_custom_attributes
-    columns:
-      - name: user_id
-        description: '{{ doc("dim_user_id") }}'
-        data_tests:  
-          - not_null
-      - name: created_at
-        description: '{{ doc("created_at") }}'
-        data_tests:
-          - not_null
-      - name: updated_at
-        description: '{{ doc("updated_at") }}'
-        data_tests:
-          - not_null
-      - name: user_custom_key
-        description: The key or name of the custom attribute defined for the user.
-        data_tests:
-          - not_null
-      - name: user_custom_value
-        description: The value associated with the custom attribute for the user.
-        data_tests:
-          - not_null
 
   - name: gitlab_dotcom_environments_xf
     description: '{{ doc("gitlab_dotcom_environments_xf") }}'
@@ -247,17 +225,6 @@ models:
 
   - name: gitlab_dotcom_users_xf
     description: '{{ doc("gitlab_dotcom_users_xf") }}'
-    columns:
-      - name: user_id
-        data_tests:
-          - not_null
-          - unique
-      - name: days_active
-        description: days between user creation and last activity
-      - name: account_age_cohort
-        description: cohorting of time between last dbt run and user creation date.    
-  - name: gitlab_dotcom_users_blocked_xf
-    description: '{{ doc("gitlab_dotcom_users_blocked_xf") }}'
     columns:
       - name: user_id
         data_tests:

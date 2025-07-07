@@ -116,7 +116,7 @@ tables:
       , vat_code
       , company
       , company_size
-      , salesforce_account_id
+      , NULL as salesforce_account_id
       , NULL AS billable
       , confirmed_at
       , confirmation_sent_at

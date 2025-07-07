@@ -888,3 +888,7 @@ SELECT
         ELSE 'Missing Channel Grouping'
     END AS channel
 FROM {{ ref('google_analytics_4_events_source') }}
+WHERE session_engaged IN ('0','1')
+  AND (ga_session_id REGEXP '^[0-9]+$' OR ga_session_id IS NULL)  
+  AND (ga_session_number REGEXP '^[0-9]+$' OR ga_session_number IS NULL)
+  AND (user_pseudo_id != '40281114.1738746614' OR user_pseudo_id IS NULL)

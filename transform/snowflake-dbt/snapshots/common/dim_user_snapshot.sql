@@ -19,6 +19,7 @@
                       'is_blocked_user',
                       'notification_email_domain',
                       'notification_email_domain_classification',
+                      'email',
                       'email_domain',
                       'email_domain_classification',
                       'is_valuable_signup',

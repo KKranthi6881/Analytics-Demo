@@ -11,8 +11,8 @@
 
   SELECT DISTINCT
     sheetload_fy_mql_targets_source.fiscal_quarter,
-    sheetload_fy_mql_targets_source.region,
     sheetload_fy_mql_targets_source.report_region,
+    sheetload_fy_mql_targets_source.report_geo,
     CASE 
       WHEN fiscal_quarter_name_fy < current_fiscal_quarter_name_fy 
         THEN 1

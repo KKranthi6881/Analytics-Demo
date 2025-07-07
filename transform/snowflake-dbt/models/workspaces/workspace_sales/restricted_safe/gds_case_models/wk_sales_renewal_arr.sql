@@ -39,8 +39,8 @@ output AS (
     previous_data.arr                                                                                                                                    AS total_previous_arr,
     previous_data.quantity                                                                                                                               AS total_previous_quantity,
     current_data.quantity                                                                                                                                AS total_new_quantity,
-    total_previous_arr / total_previous_quantity                                                                                                         AS total_previous_price,
-    total_new_arr / total_new_quantity                                                                                                                   AS total_new_price
+    total_previous_arr / NULLIFZERO(total_previous_quantity)                                                                                                         AS total_previous_price,
+    total_new_arr / NULLIFZERO(total_new_quantity)                                                                                                                   AS total_new_price
     ,
     (total_new_price - total_previous_price) * total_previous_quantity                                                                                   AS price_increase_arr,
     (total_new_quantity - total_previous_quantity) * total_new_price                                                                                     AS quantity_increase_arr
@@ -87,5 +87,5 @@ output AS (
     created_by="@mfleisher",
     updated_by="@mfleisher",
     created_date="2024-07-15",
-    updated_date="2024-07-15"
+    updated_date="2025-07-07"
 ) }}

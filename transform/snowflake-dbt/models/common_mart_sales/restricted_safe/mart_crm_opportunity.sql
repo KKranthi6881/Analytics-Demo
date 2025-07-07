@@ -112,6 +112,8 @@ final as (
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
     dim_crm_opportunity_flags.is_net_most_likely_opportunity,
+    -- want it here
+    dim_crm_opportunity.revenue_play
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,
@@ -153,6 +155,8 @@ final as (
     dim_crm_opportunity_flags.is_eligible_asp_analysis,
     dim_crm_opportunity_flags.is_eligible_age_analysis,
     dim_crm_opportunity_flags.is_eligible_churn_contraction,
+    -- and also here
+    dim_crm_opportunity_flags.is_revenue_play,
     dim_crm_opportunity_flags.competitors_other_flag,
     dim_crm_opportunity_flags.competitors_gitlab_core_flag,
     dim_crm_opportunity_flags.competitors_none_flag,

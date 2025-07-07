@@ -1391,3 +1391,17 @@ models:
           description: The Marketo person's data quality score.
         - name: marketo_lead_score_2
           description: The Marketo person's Lead Score.
+
+    - name: rpt_mgp_fy_targets
+      description: Report model of annual MQL targets by geo, region, and quarter
+      columns: 
+        - name: fiscal_quarter
+          description: The target's fiscal quarter.
+        - name: report_region
+          description: The target's region. 
+        - name: report_geo
+          description: The target's geo.
+        - name: pct_qtr_done
+          description: A percentage of how far into the current quarter the current day is. 
+        - name: mql_target
+          description: The numerical target for MQLs based on quarter, geo, and region. 

@@ -13,3 +13,20 @@ seeds:
       description: ''
     - name: personal_email_domain
       description: ''
+  - name: persona_mapping_rules
+    description: Classification of persona groups as active and sales exclusions, usedc in joining to person titles to derive personas. 
+    columns: 
+    - name: title_group
+      description: The person title grouping, used to determine persona.
+    - name: persona_category
+      description: The persona mapped to the person's title.
+    - name: priority_order
+      description: A numerical ranking of personas, used when a title matches multiple groups.
+    - name: description
+      description: The persona_category's description.
+    - name: requires_not_sales_exclusion
+      description: Boolean field of whether the persona_category is a sales exclusion.
+    - name: is_management_indicator
+      description: Boolean field of whether the persona_category is management.
+    - name: is_active
+      description: Boolean field of whether the persona_category is active.

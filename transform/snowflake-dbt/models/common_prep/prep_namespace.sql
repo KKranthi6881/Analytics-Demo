@@ -138,12 +138,13 @@ joined AS (
     COALESCE(projects.project_count, 0)                                                                  AS namespace_project_count,
     namespace_settings.code_suggestions                                                                  AS has_code_suggestions_enabled,
     namespace_settings.is_duo_features_enabled,
+    namespace_settings.is_duo_core_features_enabled,
     namespace_settings.is_lock_duo_features_enabled,
     namespace_settings.experiment_features_enabled,
     CASE
       WHEN NOT is_duo_features_enabled AND is_lock_duo_features_enabled AND NOT experiment_features_enabled THEN 'always_off'
       WHEN is_duo_features_enabled AND NOT is_lock_duo_features_enabled THEN 'default_on'
-      WHEN NOT is_duo_features_enabled AND is_lock_duo_features_enabled THEN 'default_off'
+      WHEN NOT is_duo_features_enabled AND NOT is_lock_duo_features_enabled THEN 'default_off'
     END                                                                                                  AS duo_availability,
     -- keep as legacy field until code can be refactored
     TRUE                                                                                                 AS is_currently_valid,

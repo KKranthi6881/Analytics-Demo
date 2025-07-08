@@ -39,8 +39,6 @@
         CASE 
             WHEN persona_mapping_rules.requires_not_sales_exclusion AND person_base.has_sales_exclusion 
               THEN FALSE
-            WHEN persona_mapping_rules.is_management_indicator 
-              THEN FALSE  -- Skip management-only rules for persona assignment
             ELSE TRUE
         END AS is_valid_persona_match
     FROM person_base

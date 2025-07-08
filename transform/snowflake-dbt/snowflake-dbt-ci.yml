@@ -338,3 +338,51 @@ run_grants:
     - set +e
     - dbt deps $CI_PROFILE_TARGET
     - make run-grants MODE="CI" UPSTREAM="1+" PROFILE_TARGET="$CI_PROFILE_TARGET" GRANT_TO_ROLE="$GRANT_TO_ROLES"
+
+# ======
+# Notification Stage
+# ======
+
+.skip-bot-authored: &skip-bot-authored
+  if: '$GITLAB_USER_LOGIN =~ /^(project|group)_/'
+  when: never
+
+.merge-request-or-tag: &merge-request-or-tag
+  if: '$CI_MERGE_REQUEST_IID || $CI_COMMIT_TAG'
+
+
+.glab_job:
+  image:
+    name: gitlab/glab
+    entrypoint: [""]
+  before_script:
+    - apk update
+    - apk upgrade
+    - apk add bash git jq sed zsh
+
+.notification_job:
+  extends: .glab_job
+  needs: ["🏗️🏭build_changes"]
+  stage: notify
+  rules:
+    # Skip if MR is authored by a project or group access token
+  - <<: *skip-bot-authored
+    # Otherwise run the job as usual
+  - <<: *merge-request-or-tag
+
+post_report_on_build:
+  extends: .notification_job
+  script:
+    - unset GITLAB_ACCESS_TOKEN
+    - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
+    - transform/snowflake-dbt/post_dbt_report.zsh "$(cat msg.txt)"
+  rules:
+    - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/'
+
+clear_report:
+  extends: .notification_job
+  script:
+    - unset GITLAB_ACCESS_TOKEN
+    - transform/snowflake-dbt/clear_dbt_report.zsh
+  rules:
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'

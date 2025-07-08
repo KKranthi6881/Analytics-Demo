@@ -368,8 +368,9 @@ run_grants:
       optional: true
   stage: notify
   rules:
-  - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  - if: '$CI_COMMIT_BRANCH == "master"'
     when: never
+    allow_failure: true
     # Skip if MR is authored by a project or group access token
   - <<: *skip-bot-authored
     # Otherwise run the job as usual

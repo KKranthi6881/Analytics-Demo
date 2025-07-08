@@ -9,6 +9,8 @@
         'is_sao',
         'is_win_rate_calc',
         'is_net_arr_pipeline_created',
+        'is_sales_dev_qualified_opportunity',
+        'is_sales_dev_pipeline_created',
         'is_net_arr_closed_deal',
         'is_new_logo_first_order',
         'is_closed_won',

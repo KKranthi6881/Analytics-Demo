@@ -246,4 +246,3 @@ SELECT
    project_path_from_tag                               AS project_path
 
 FROM final_with_issue_details
-ORDER BY arr_rank ASC  -- Order by ARR rank (1 = highest ARR)

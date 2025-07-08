@@ -88,6 +88,7 @@
 
 🏗️🏭build_changes:
   <<: *snowflake_dbt_jobs
+  needs:optional
   script:
     - set +e
     - export SNOWFLAKE_TRANSFORM_WAREHOUSE=${WAREHOUSE:-$SNOWFLAKE_MR_XL_WAREHOUSE}
@@ -359,8 +360,6 @@ run_grants:
     - apk update
     - apk upgrade
     - apk add bash git jq sed zsh
-  only:
-    - merge_requests
 
 .notification_job:
   extends: .glab_job

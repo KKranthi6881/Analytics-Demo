@@ -348,7 +348,7 @@ run_grants:
   when: never
 
 .merge-request: &merge-request
-  if: '$CI_MERGE_REQUEST_IID'
+  if: '$CI_PIPELINE_SOURCE = "merge_request_event"'
 
 
 .glab_job:

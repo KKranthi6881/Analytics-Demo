@@ -385,7 +385,7 @@ post_report_on_build:
     - transform/snowflake-dbt/post_dbt_report.zsh "$(cat msg.txt)"
   rules:
     - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/'
-    - if: '$CI_COMMIT_BRANCH == "master"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: never
     - when: on_success
 

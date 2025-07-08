@@ -374,6 +374,8 @@ run_grants:
   - <<: *skip-bot-authored
     # Otherwise run the job as usual
   - <<: *merge-request
+  - if: '$CI_COMMIT_BRANCH == "master"'
+    when: never
 
 post_report_on_build:
   extends: .notification_job

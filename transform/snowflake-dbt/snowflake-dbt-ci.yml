@@ -359,9 +359,7 @@ run_grants:
     - apk update
     - apk upgrade
     - apk add bash git jq sed zsh
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: never
+
 
 .notification_job:
   extends: .glab_job
@@ -374,8 +372,6 @@ run_grants:
   - <<: *skip-bot-authored
     # Otherwise run the job as usual
   - <<: *merge-request
-  - if: '$CI_COMMIT_BRANCH == "master"'
-    when: never
 
 post_report_on_build:
   extends: .notification_job
@@ -387,7 +383,6 @@ post_report_on_build:
     - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: never
-    - when: on_success
 
 clear_report:
   extends: .notification_job

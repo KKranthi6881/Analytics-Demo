@@ -368,6 +368,8 @@ run_grants:
       optional: true
   stage: notify
   rules:
+  - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    when: never
     # Skip if MR is authored by a project or group access token
   - <<: *skip-bot-authored
     # Otherwise run the job as usual
@@ -380,9 +382,7 @@ post_report_on_build:
     - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
     - transform/snowflake-dbt/post_dbt_report.zsh "$(cat msg.txt)"
   rules:
-    - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: never
+    - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/' 
 
 clear_report:
   extends: .notification_job

@@ -1,5 +1,5 @@
-{% set top_customers_limit = 999999 %}
-{% set ticket_lookback_days = 7 %}
+{% set ticket_lookback_days = 60 %}
+{% set fiscal_year = 2026 %}
 
 WITH arr_by_customer AS (
     -- Step 1: Get current ARR for each account
@@ -8,9 +8,8 @@ WITH arr_by_customer AS (
       ROUND(SUM(arr), 0)                       AS total_arr
     FROM {{ ref('mart_arr') }}
     WHERE LOWER(subscription_status) = 'active'
-        AND fiscal_year = 2026
+        AND fiscal_year = {{ fiscal_year }}
     GROUP BY dim_crm_account_id
-    LIMIT {{ top_customers_limit }}  
 ),
 
 customer_support_orgs AS (
@@ -117,7 +116,7 @@ tickets_with_gitlab_issues AS (
 ),
 
 issue_customer_summary AS (
-  -- Step 6: Aggregate by issue - count mentions and sum ARR
+  -- Step 6: Aggregate by issue - count mentions and sum ARR (without ranking yet)
   -- Create lists of support tickets and customers for each issue
   SELECT 
       tickets_with_gitlab_issues.issue_id             AS issue_id,
@@ -128,15 +127,14 @@ issue_customer_summary AS (
       COUNT(DISTINCT tickets_with_gitlab_issues.dim_support_ticket_id) AS total_mentions,
       COUNT(DISTINCT tickets_with_gitlab_issues.dim_crm_account_id)    AS unique_customers,
       
-      -- ARR metrics
+      -- ARR metrics (actual values for ranking)
       SUM(tickets_with_gitlab_issues.total_arr)       AS total_customer_arr,
-      ROUND(AVG(tickets_with_gitlab_issues.total_arr), 0) AS avg_customer_arr,
       
-      -- Lists of related tickets and customers (unordered for performance)
+      -- Lists of related tickets and customers (now showing customer names)
       LISTAGG(DISTINCT tickets_with_gitlab_issues.dim_support_ticket_id::STRING, ', ') 
           WITHIN GROUP (ORDER BY (SELECT NULL))       AS support_ticket_ids,
-      LISTAGG(DISTINCT tickets_with_gitlab_issues.dim_crm_account_id, ', ') 
-          WITHIN GROUP (ORDER BY (SELECT NULL))       AS mentioning_customers,
+      LISTAGG(DISTINCT COALESCE(tickets_with_gitlab_issues.crm_account_name, 'Unknown Customer'), ', ') 
+          WITHIN GROUP (ORDER BY (SELECT NULL))       AS mentioning_customer_names,
           
       -- Date range of mentions
       MIN(tickets_with_gitlab_issues.created_at)      AS first_mentioned_date,
@@ -146,7 +144,7 @@ issue_customer_summary AS (
 ),
 
 final_with_issue_details AS (
-  -- Step 7: Join with engineering issues to get full details
+  -- Step 7: Join with engineering issues to get full details and calculate final ranking
   -- Enrich customer data with GitLab issue metadata and calculated fields
   SELECT 
     issue_customer_summary.issue_id                 AS issue_id,
@@ -154,9 +152,12 @@ final_with_issue_details AS (
     issue_customer_summary.reference_type           AS reference_type,
     issue_customer_summary.total_mentions           AS total_mentions,
     issue_customer_summary.unique_customers         AS unique_customers,
-    issue_customer_summary.total_customer_arr       AS total_customer_arr,
-    issue_customer_summary.avg_customer_arr         AS avg_customer_arr,
-    issue_customer_summary.mentioning_customers     AS mentioning_customers,
+    
+    -- Calculate ARR rank AFTER filtering out confidential issues
+    RANK() OVER (ORDER BY issue_customer_summary.total_customer_arr DESC) AS arr_rank,
+    
+    -- Customer names and ticket details
+    issue_customer_summary.mentioning_customer_names AS mentioning_customer_names,
     issue_customer_summary.support_ticket_ids       AS support_ticket_ids,
     issue_customer_summary.first_mentioned_date     AS first_mentioned_date,
     issue_customer_summary.last_mentioned_date      AS last_mentioned_date,
@@ -201,6 +202,7 @@ final_with_issue_details AS (
   LEFT JOIN {{ ref('engineering_issues') }} AS engineering_issues
       ON issue_customer_summary.issue_id = engineering_issues.issue_iid 
       AND issue_customer_summary.project_path_from_tag = engineering_issues.project_path
+  WHERE engineering_issues.issue_title IS NOT NULL  -- Only include non-masked (i.e. non-confidential) issues
 )
 
 SELECT 
@@ -211,11 +213,12 @@ SELECT
    -- Customer impact metrics
    total_mentions                                      AS mentions,
    unique_customers                                    AS unique_customers,
-   total_customer_arr                                  AS total_customer_arr,
-   avg_customer_arr                                    AS avg_customer_arr,
    
-   -- Related tickets and customers
-   mentioning_customers                                AS mentioning_customers,
+   -- ARR rank (1 = highest ARR among non-confidential issues)
+   arr_rank                                            AS arr_rank,
+   
+   -- Customer names and ticket details
+   mentioning_customer_names                           AS mentioning_customer_names,
    support_ticket_ids                                  AS support_ticket_ids,
 
    -- Issue classification and status
@@ -243,4 +246,4 @@ SELECT
    project_path_from_tag                               AS project_path
 
 FROM final_with_issue_details
-WHERE issue_title IS NOT NULL  -- Only include non-masked (i.e. non-confidential) issues
+ORDER BY arr_rank ASC  -- Order by ARR rank (1 = highest ARR)

@@ -359,6 +359,9 @@ run_grants:
     - apk update
     - apk upgrade
     - apk add bash git jq sed zsh
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: never
 
 .notification_job:
   extends: .glab_job

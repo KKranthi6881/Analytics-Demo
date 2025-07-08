@@ -3,8 +3,8 @@ version: 2
 sources:
   - name: zuora_revenue
     tags: ["tdf","zuora_revenue"]
-    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
-    schema: zuora_revenue
+    database: ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE
+    schema: zuora_inhevie
     loader: Stitch
     loaded_at_field: _sdc_batched_at
 
@@ -15,7 +15,7 @@ sources:
 
     tables:
       - name: zuora_revenue_accounting_type
-        identifier: bi3_acct_type
+        identifier: revenuecontractaccountingtype
         description: '{{ doc("zuora_revenue_accounting_type_source") }}'
       - name: zuora_revenue_approval_detail
         identifier: bi3_appr_dtl

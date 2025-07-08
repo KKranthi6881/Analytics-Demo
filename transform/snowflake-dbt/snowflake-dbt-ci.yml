@@ -364,7 +364,7 @@ run_grants:
   extends: .glab_job
   needs:
     - job: "🏗️🏭build_changes"
-    optional: true
+      optional: true
   stage: notify
   rules:
     # Skip if MR is authored by a project or group access token

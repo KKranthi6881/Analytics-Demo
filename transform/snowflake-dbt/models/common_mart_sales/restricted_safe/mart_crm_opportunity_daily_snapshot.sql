@@ -146,6 +146,7 @@ final AS (
     dim_crm_opportunity.vsa_url,
     dim_crm_opportunity.vsa_status,
     dim_crm_opportunity.intended_product_tier,
+    dim_crm_opportunity.revenue_play,
     dim_crm_opportunity.opportunity_term,
     fct_crm_opportunity.record_type_id,
     dim_crm_opportunity.opportunity_owner_manager,
@@ -218,6 +219,7 @@ final AS (
     dim_crm_opportunity_flags.is_registration_from_portal,
     dim_crm_opportunity_flags.is_sales_dev_qualified_opportunity,
     dim_crm_opportunity_flags.is_sales_dev_pipeline_created,
+    dim_crm_opportunity_flags.is_revenue_play,
 
     -- account fields
     dim_crm_account.crm_account_name,

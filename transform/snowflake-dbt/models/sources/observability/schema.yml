@@ -2,7 +2,7 @@ version: 2
 
 models:
     - name: events_source
-      description: "Monte Carlo exported list of events."
+      description: "Monte Carlo exported list of events from PROD_DATA_EXPORTS schema."
       
     - name: alerts_source
       description: "Monte Carlo alerts including incidents and anomalies from PROD_DATA_EXPORTS schema."

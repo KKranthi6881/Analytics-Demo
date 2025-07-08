@@ -1,7 +1,6 @@
 version: 2
 
 sources:
-  # Updated to use PROD_DATA_EXPORTS schema
   - name: monte_carlo_prod_data_exports
     database: "MONTE_CARLO"
     schema: PROD_DATA_EXPORTS

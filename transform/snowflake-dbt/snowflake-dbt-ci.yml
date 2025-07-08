@@ -366,6 +366,8 @@ run_grants:
     - job: "🏗️🏭build_changes"
       optional: true
   stage: notify
+  only:
+    - merge_requests
   rules:
     # Skip if MR is authored by a project or group access token
   - <<: *skip-bot-authored

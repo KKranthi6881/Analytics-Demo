@@ -348,7 +348,8 @@ run_grants:
   when: never
 
 .merge-request: &merge-request
-  if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
+  when: never
 
 
 .glab_job:
@@ -359,9 +360,7 @@ run_grants:
     - apk update
     - apk upgrade
     - apk add bash git jq sed zsh
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: never
+
 
 .notification_job:
   extends: .glab_job
@@ -369,11 +368,6 @@ run_grants:
     - job: "🏗️🏭build_changes"
       optional: true
   stage: notify
-  rules:
-    # Skip if MR is authored by a project or group access token
-  - <<: *skip-bot-authored
-    # Otherwise run the job as usual
-  - <<: *merge-request
 
 post_report_on_build:
   extends: .notification_job
@@ -382,7 +376,8 @@ post_report_on_build:
     - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
     - transform/snowflake-dbt/post_dbt_report.zsh "$(cat msg.txt)"
   rules:
-    - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/'
+    - <<: *merge-request
+    - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/' 
 
 clear_report:
   extends: .notification_job
@@ -390,4 +385,5 @@ clear_report:
     - unset GITLAB_ACCESS_TOKEN
     - transform/snowflake-dbt/clear_dbt_report.zsh
   rules:
+    - <<: *merge-request
     - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'

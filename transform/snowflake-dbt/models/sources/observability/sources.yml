@@ -1,7 +1,8 @@
 version: 2
 
 sources:
-  - name: monte_carlo_prod_insights
+  # Updated to use PROD_DATA_EXPORTS schema
+  - name: monte_carlo_prod_data_exports
     database: "MONTE_CARLO"
     schema: prod_data_exports
     loader: Snowflake Data Exchange

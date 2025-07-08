@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('monte_carlo_prod_insights', 'events') }}
+    FROM {{ source('monte_carlo_prod_data_exports', 'events') }}
 
 ), renamed AS (
 

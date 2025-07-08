@@ -359,6 +359,8 @@ run_grants:
     - apk update
     - apk upgrade
     - apk add bash git jq sed zsh
+  only:
+    - merge_requests
 
 .notification_job:
   extends: .glab_job

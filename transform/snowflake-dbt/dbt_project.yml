@@ -613,6 +613,9 @@ models:
       +materialized: table
       +schema: common_mart_people
 
+    common_mart_support:
+      +materialized: table
+      +schema: common_mart_support
     # ------------------
     # Legacy (formerly Staging)
     # ------------------

@@ -16,15 +16,28 @@ Next, continue to the backfill checklist below.
 Complete all applicable items below. Refer to the detailed sections that follow for more information.
 
 - [ ] I understand that backfilling is resource-intensive and requires Data Engineering involvement
-- [ ] I need backfilled data (historical data prior to project/namespace addition)
-	- [ ] I have provided timeline expectations and business justification below
-	-  [ ] Large tables (`ci_builds`, `ci_pipelines`):
-	    - [ ] My request does NOT involve these tables
-	    - [ ] My request involves these tables and I've provided justification below
-	-  [ ] dbt refresh timing:
-	    - [ ] I can wait until the first Sunday of the month
-	    - [ ] I need dbt models refreshed ASAP, and I've provided justification below
-	- [ ] Assign Data Engineering Team member who is on triage for backfill execution (see below steps to check which member is on triage)
+- [ ] **Choose one:**
+  - [ ] I do NOT need backfilled data (historical data), please write the following:
+	```md
+	/assign_reviewer @<codeowner> 
+	 Hi @<CODEOWNER>, can you please review/merge the seed file.
+	 A backfill is NOT needed.
+	``` 
+  - [ ] I DO need backfilled data (historical data) - complete the items below:
+    - [ ] I have provided timeline expectations and business justification below
+    - [ ] Large tables (`ci_builds`, `ci_pipelines`):
+      - [ ] My request does NOT involve these tables
+      - [ ] My request involves these tables and I've provided justification below
+    - [ ] dbt refresh timing:
+      - [ ] I can wait until the first Sunday of the month
+      - [ ] I need dbt models refreshed ASAP, and I've provided justification below
+    - [ ] Assign Data Engineering Team member who is on triage for backfill execution (see below steps to check which member is on triage). Please write something like:
+	```md
+	/assign_reviewer @<de_member_on_triage> 
+	 Hi @<de_member_on_triage>, can you please do the following:
+	 - review/merge the seed file
+	 - run the backfill process as mentioned in the Data Platform Team Tasks section
+	````
 
 ---
 

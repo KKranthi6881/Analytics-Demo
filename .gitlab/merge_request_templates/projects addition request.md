@@ -8,7 +8,6 @@ Please ensure the following are followed:
 - [ ] Namespace(s)/project(s) are added to the appropriate seed file:
   - For projects: [internal_gitlab_projects.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_projects.csv)
   - For namespaces: [internal_gitlab_namespaces.csv](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/data/internal_gitlab_namespaces.csv)
-- [ ] The seed file changes have been merged
 
 Next, continue to the backfill checklist below.
 
@@ -69,6 +68,7 @@ You can find the Data Engineering team member on triage by referring to the Data
 <!-- To be completed by @gitlab-data/engineers -->
 
 - [ ] Review requester backfill checklist above
+- [ ] Review changes to the seed file, if approved proceed with merge
 - [ ] Runbook [instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
 	- [ ] pgp backfill
 	- [ ] dbt full_refresh if requested/justified

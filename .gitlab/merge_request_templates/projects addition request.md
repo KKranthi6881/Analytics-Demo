@@ -1,6 +1,6 @@
 # Add internal namespaces/projects request
 
-## Requestor Prerequisites Checklist
+## Requestor Prerequisites Checklist [REQUIRED]
 
 Please ensure the following are followed:
 

@@ -1,15 +1,18 @@
 WITH source AS (
 
-    SELECT *
-    FROM {{ source('monte_carlo_prod_data_exports', 'alerts') }}
+  SELECT *
+  FROM {{ source('monte_carlo_prod_data_exports', 'alerts') }}
 
-), renamed AS (
+),
 
-    SELECT
-     *
-    FROM source
+renamed AS (
+
+  SELECT
+    *
+  FROM source
 
 )
 
-SELECT *
+SELECT
+  *
 FROM renamed

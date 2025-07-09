@@ -63,7 +63,7 @@ dbt models need to be full_refreshed, which is a costly process. We have a sched
 
 You can find the Data Engineering team member on triage by referring to the Data Team triage calendar, or tagging in slack `@dataplatformtriage`
 
-## Data Platform Team Tasks
+## Reviewer [Data Platform Team] Checklist
 
 <!-- To be completed by @gitlab-data/engineers -->
 

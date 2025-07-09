@@ -73,5 +73,5 @@ You can find the Data Engineering team member on triage by referring to the Data
 	- [ ] pgp backfill
 	- [ ] dbt full_refresh if requested/justified
 - [ ] Update issue with completion status and any limitations
-/
-/label ~"internal_only" ~"Platform" ~"workflow::1 - triage & validation" ~"Triage::Platform"
+
+/label ~"internal_only" ~"Team::Data Platform" ~"workflow::1 - triage & validation"

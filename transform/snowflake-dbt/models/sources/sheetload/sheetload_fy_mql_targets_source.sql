@@ -7,7 +7,7 @@ WITH source AS (
 
 SELECT
   fiscal_quarter::VARCHAR    AS fiscal_quarter,
-  region::VARCHAR            AS region,
   report_region::VARCHAR     AS report_region,
+  report_geo::VARCHAR        AS report_geo,
   target::NUMBER             AS target
 FROM source

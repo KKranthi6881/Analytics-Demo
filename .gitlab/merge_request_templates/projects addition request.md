@@ -82,7 +82,7 @@ You can find the Data Engineering team member on triage by referring to the Data
 
 - [ ] Review requester backfill checklist above
 - [ ] Review changes to the seed file, if approved proceed with merge
-- [ ] Runbook [instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
+- [ ] If backfill is needed, refer to [Runbook instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
 	- [ ] pgp backfill
 	- [ ] dbt full_refresh if requested/justified
 - [ ] Update issue with completion status and any limitations

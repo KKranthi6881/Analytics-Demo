@@ -69,14 +69,9 @@ You can find the Data Engineering team member on triage by referring to the Data
 
 <!-- To be completed by @gitlab-data/engineers -->
 
-- [ ] Review seed file changes and approve MR
-- [ ] Assess backfill feasibility and impact
-- [ ] Execute backfill process following the [internal tables backfill runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
-- [ ] Validate data integrity after backfill by checking the newly added project/namespace is listed in the raw Snowflake table
-- [ ] If a dbt backfill is required (cannot wait for the first Sunday of the month) 
-  - [ ] Perform a full refresh on the relevant dedupe+ source tables. [dbt full_refresh instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md#backfilling-dbt-downstream-models)
-  - [ ] Ensure data is flowing correctly into the final tables.
-  - [ ] Validate data consistency and integrity.
+- [ ] Review requester backfill checklist above
+- [ ] Runbook [instructions](https://gitlab.com/gitlab-data/runbooks/-/blob/main/Gitlab_dotcom/backfill_internal_tables.md)
+	- [ ] pgp backfill
+	- [ ] dbt full_refresh if requested/justified
 - [ ] Update issue with completion status and any limitations
-
 /label ~"internal_only" ~"Platform" ~"workflow::1 - triage" ~"Triage::Platform"

@@ -293,10 +293,7 @@ final AS (
     issue_customer_summary.last_mentioned_date                            AS last_mentioned_date,
                                       
     -- Extract clean URL from parentheses in the raw URL field
-    REGEXP_SUBSTR(label_parsing.issue_url, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url,
-    
-    -- Add total ARR for ranking context
-    issue_customer_summary.total_customer_arr                             AS total_customer_arr
+    REGEXP_SUBSTR(label_parsing.issue_url, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
 
   FROM issue_customer_summary
   LEFT JOIN label_parsing

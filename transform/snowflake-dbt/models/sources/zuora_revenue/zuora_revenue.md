@@ -6,7 +6,7 @@ Accounting type for all accounts used in Zuora Revenue.
 
 {% docs zuora_revenue_approval_detail_source %}
 
-Record of approvals required for revenue contracts. Data received from Zuora in YYYYMM format, formatted to YYYYMMDD using the following logic: CONCAT(date_id::VARCHAR,'01')::INT.
+Record of approvals required for revenue contracts. Data is now sourced from the Zuora Revenue Snowflake share table REVENUECONTRACTAPPROVALS. Date fields are transformed using TO_TIMESTAMP for proper date handling.
 
 
 {% enddocs %}

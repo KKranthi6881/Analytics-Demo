@@ -18,7 +18,7 @@ sources:
         identifier: revenuecontractaccountingtype
         description: '{{ doc("zuora_revenue_accounting_type_source") }}'
       - name: zuora_revenue_approval_detail
-        identifier: bi3_appr_dtl
+        identifier: revenuecontractapprovals
         description: '{{ doc("zuora_revenue_approval_detail_source") }}'
       - name: zuora_revenue_book
         identifier: bi3_book

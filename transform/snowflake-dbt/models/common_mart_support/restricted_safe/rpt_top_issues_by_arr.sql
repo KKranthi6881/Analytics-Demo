@@ -144,106 +144,67 @@ issue_customer_summary AS (
   GROUP BY 1,2,3
 ),
 
-final_with_issue_details AS (
+final AS (
   -- Step 7: Join with engineering issues to get full details and calculate final ranking
   -- Enrich customer data with GitLab issue metadata and calculated fields
   SELECT 
-    issue_customer_summary.issue_id                 AS issue_id,
-    issue_customer_summary.project_path_from_tag    AS project_path_from_tag,
-    issue_customer_summary.reference_type           AS reference_type,
-    issue_customer_summary.total_mentions           AS total_mentions,
-    issue_customer_summary.unique_customers         AS unique_customers,
-    
-    -- Calculate ARR rank AFTER filtering out confidential issues
-    RANK() OVER (ORDER BY issue_customer_summary.total_customer_arr DESC) AS arr_rank,
-    
-    -- Customer names and ticket details
-    issue_customer_summary.mentioning_customer_names AS mentioning_customer_names,
-    issue_customer_summary.support_ticket_ids       AS support_ticket_ids,
-    issue_customer_summary.first_mentioned_date     AS first_mentioned_date,
-    issue_customer_summary.last_mentioned_date      AS last_mentioned_date,
-    
-    -- Issue details from engineering table
-    engineering_issues.issue_title                  AS issue_title,
-    engineering_issues.state                        AS state,
-    
-    -- Classify issue type based on labels with fallback to issue_type field
-    CASE 
-      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%bug%' THEN 'Bug'
-      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%feature%' THEN 'Feature'
-      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%enhancement%' THEN 'Enhancement'
-      ELSE engineering_issues.issue_type
-    END                                                           AS issue_type,
+    RANK() OVER (
+      ORDER BY issue_customer_summary.total_customer_arr DESC
+    )                                                                     AS arr_rank,
+    issue_customer_summary.issue_id                                       AS issue_id,
+    engineering_issues.issue_title                                        AS issue_title,
 
-    engineering_issues.severity_label                             AS severity_label,
-    engineering_issues.priority_label                             AS priority_label,
-    engineering_issues.milestone_title                            AS milestone_title,
-    engineering_issues.section_label                              AS section_label,
-    engineering_issues.group_label                                AS group_label,
-    engineering_issues.weight                                     AS weight,
-    engineering_issues.created_at                                 AS issue_created_at,
-    engineering_issues.updated_at                                 AS issue_updated_at,
-    engineering_issues.closed_at                                  AS issue_closed_at,
-    engineering_issues.url                                        AS issue_url_raw,
-    
-    -- Calculate days the issue has been open and cater to tickets that are still open where the closed_at is null
+      -- Customer names and ticket details
+    issue_customer_summary.total_mentions                                 AS total_mentions,
+    issue_customer_summary.unique_customers                               AS unique_customers,
+    issue_customer_summary.mentioning_customer_names                      AS mentioning_customer_names,
+    issue_customer_summary.support_ticket_ids                             AS support_ticket_ids,
+
+    -- Classify issue type based on labels 
+    CASE 
+      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%bug%' 
+        THEN 'Bug'
+      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%feature%' 
+        THEN 'Feature'
+      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%enhancement%' 
+        THEN 'Enhancement'
+      ELSE engineering_issues.issue_type
+    END                                                                   AS issue_type,
+
+    -- issue categorisation
+    engineering_issues.state                                              AS state,
+    engineering_issues.severity_label                                     AS severity,
+    engineering_issues.priority_label                                     AS priority,
+    engineering_issues.milestone_title                                    AS milestone,
+    engineering_issues.section_label                                      AS section,
+    engineering_issues.group_label                                        AS group_label,
+    engineering_issues.weight                                             AS weight,
+    issue_customer_summary.project_path_from_tag                          AS project_path,
+    issue_customer_summary.reference_type                                 AS reference_type,
+
+    -- date fields
+    engineering_issues.created_at                                         AS issue_created_at,
+    engineering_issues.updated_at                                         AS issue_updated_at,
+    engineering_issues.closed_at                                          AS issue_closed_at,
+    -- Calculate days the issue has been open and cater to tickets
+    --  that are still open where the closed_at is null
     COALESCE(
       DATEDIFF('day', engineering_issues.created_at, engineering_issues.closed_at),
       DATEDIFF('day', engineering_issues.created_at, CURRENT_DATE)
-    )                                                             AS days_open,
-    
-    -- Clean up null values for better reporting
-    COALESCE(engineering_issues.severity_label, 'undefined')      AS severity_clean,
-    COALESCE(engineering_issues.priority_label, 'undefined')      AS priority_clean,
-    COALESCE(engineering_issues.milestone_title, 'undefined')     AS milestone_clean,
-    COALESCE(engineering_issues.section_label, 'undefined')       AS section_clean,
-    COALESCE(engineering_issues.group_label, 'undefined')         AS group_clean
-      
+    )                                                                     AS days_open,
+    issue_customer_summary.first_mentioned_date                           AS first_mentioned_date,
+    issue_customer_summary.last_mentioned_date                            AS last_mentioned_date,
+                                      
+    -- Extract clean URL from parentheses in the raw URL field
+    REGEXP_SUBSTR(engineering_issues.url , '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
+
   FROM issue_customer_summary
   LEFT JOIN {{ ref('engineering_issues') }} AS engineering_issues
       ON issue_customer_summary.issue_id = engineering_issues.issue_iid 
       AND issue_customer_summary.project_path_from_tag = engineering_issues.project_path
   WHERE engineering_issues.issue_title IS NOT NULL  -- Only include non-masked (i.e. non-confidential) issues
+
 )
 
-SELECT 
-   -- Primary identifiers
-   issue_id                                            AS issue_id,
-   issue_title                                         AS issue_title,
-
-   -- Customer impact metrics
-   total_mentions                                      AS mentions,
-   unique_customers                                    AS unique_customers,
-   
-   -- ARR rank (1 = highest ARR among non-confidential issues)
-   arr_rank                                            AS arr_rank,
-   
-   -- Customer names and ticket details
-   mentioning_customer_names                           AS mentioning_customer_names,
-   support_ticket_ids                                  AS support_ticket_ids,
-
-   -- Issue classification and status
-   state                                               AS state,
-   issue_type                                          AS issue_type,
-   severity_clean                                      AS severity,
-   priority_clean                                      AS priority,
-   milestone_clean                                     AS milestone,
-   weight                                              AS weight,
-   section_clean                                       AS section,
-   group_clean                                         AS group_name,
-   days_open                                           AS days_open,
-   
-   -- Extract clean URL from parentheses in the raw URL field
-   REGEXP_SUBSTR(issue_url_raw, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url,
-
-   -- Date tracking
-   issue_created_at                                    AS issue_created_at,
-   issue_updated_at                                    AS issue_updated_at,
-   issue_closed_at                                     AS issue_closed_at,
-   first_mentioned_date                                AS first_mentioned_date,
-   last_mentioned_date                                 AS last_mentioned_date,
-
-   -- Additional metadata
-   project_path_from_tag                               AS project_path
-
-FROM final_with_issue_details
+SELECT *
+FROM final

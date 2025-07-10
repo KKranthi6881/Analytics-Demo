@@ -8,7 +8,7 @@ then ranks them by the total ARR of customers who mentioned each issue. Only non
 Key filters applied:
 - Only tickets from last 'ticket_lookback_days', (default 60) days
 - Only tickets with gitlab-org issue tags
-- Only active subscriptions for fiscal year fiscal_year (default 2026)
+- Only active subscriptions for the current fiscal year
 - Excludes confidential engineering issues
 
 {% enddocs %}

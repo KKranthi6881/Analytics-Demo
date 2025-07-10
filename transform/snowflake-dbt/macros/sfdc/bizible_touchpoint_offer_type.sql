@@ -1,4 +1,4 @@
-{% macro bizible_touchpoint_offer_type(bizible_touchpoint_type, bizible_ad_campaign_name, bizible_form_url_clean, bizible_marketing_channel, type, pathfactory_content_type) -%}
+{% macro bizible_touchpoint_offer_type(bizible_touchpoint_type, bizible_ad_campaign_name, bizible_form_url_clean, bizible_marketing_channel, type, pathfactory_content_type, bizible_marketing_channel_path) -%}
 
 CASE   
       WHEN {{ bizible_touchpoint_type }} = 'Web Chat' 
@@ -48,6 +48,8 @@ CASE
         THEN 'Online Content' 
       WHEN {{ bizible_form_url_clean }} LIKE 'learn.gitlab.com%' 
         THEN 'Online Content'
+      WHEN {{ bizible_marketing_channel }} = 'Event' AND {{ type }} IS NULL
+        THEN SPLIT_PART({{ bizible_marketing_channel_path }}, '.',2)
       WHEN {{ bizible_marketing_channel }} = 'Event' 
         THEN {{ type }} 
       WHEN (LOWER({{ bizible_ad_campaign_name }}) LIKE '%lead%' 

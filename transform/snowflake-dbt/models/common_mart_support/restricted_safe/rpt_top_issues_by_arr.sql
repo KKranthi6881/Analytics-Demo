@@ -5,7 +5,7 @@
   ('mart_arr', 'mart_arr'),
   ('dim_support_organization', 'dim_support_organization'),
   ('dim_crm_account', 'dim_crm_account'),
-  ('engineering_issues', 'engineering_issues'),
+  ('dim_issue', 'dim_issue'),
   ('fct_support_ticket', 'fct_support_ticket'),
   ('dim_support_ticket', 'dim_support_ticket')
 ]) }},
@@ -110,7 +110,7 @@ gitlab_issue_extracts AS (
       WHEN tag_name LIKE 'gitlab-org_cli_issues_%' THEN 'cli'
       WHEN tag_name LIKE 'gitlab-org_omnibus-gitlab_issues_%' THEN 'omnibus-gitlab'
       WHEN tag_name LIKE 'gitlab-org_gitlab-runner_issues_%' THEN 'gitlab-runner'
-      -- NEW: For project_id_issue_iid format, we'll get project_path from engineering_issues table
+      -- NEW: For project_id_issue_iid format, we'll get project_path from dim_issue table
       WHEN tag_name LIKE 'issue_%_%' AND tag_name NOT LIKE '%gitlab-org%' THEN 'from_project_id'
       ELSE 'other'
     END                                             AS project_path_from_tag,
@@ -178,19 +178,67 @@ issue_customer_summary AS (
   GROUP BY 1,2,3,4
 ),
 
+label_parsing AS (
+  -- Step 7: Parse labels from dim_issue to extract group and section values
+  SELECT 
+    dim_issue.issue_id,
+    dim_issue.issue_internal_id,
+    dim_issue.dim_project_sk,
+    dim_issue.issue_title,
+    dim_issue.issue_type,
+    dim_issue.severity,
+    dim_issue.priority,
+    dim_issue.milestone_title,
+    dim_issue.weight,
+    dim_issue.labels,
+    dim_issue.created_at,
+    dim_issue.updated_at,
+    dim_issue.issue_closed_at,
+    dim_issue.issue_url,
+    
+    -- Extract group and section from labels
+    MAX(CASE 
+        WHEN label_value.value::STRING LIKE 'group::%' 
+        THEN REGEXP_SUBSTR(label_value.value::STRING, 'group::(.+)', 1, 1, 'i', 1)
+    END) AS group_value,
+    
+    MAX(CASE 
+        WHEN label_value.value::STRING LIKE 'section::%' 
+        THEN REGEXP_SUBSTR(label_value.value::STRING, 'section::(.+)', 1, 1, 'i', 1)
+    END) AS section_value
+    
+  FROM dim_issue,
+  LATERAL FLATTEN(dim_issue.labels) AS label_value
+  GROUP BY 
+    dim_issue.issue_id,
+    dim_issue.issue_internal_id,
+    dim_issue.dim_project_sk,
+    dim_issue.issue_title,
+    dim_issue.issue_type,
+    dim_issue.severity,
+    dim_issue.priority,
+    dim_issue.milestone_title,
+    dim_issue.weight,
+    dim_issue.labels,
+    dim_issue.created_at,
+    dim_issue.updated_at,
+    dim_issue.issue_closed_at,
+    dim_issue.issue_url
+),
+
 final AS (
-  -- Step 7: Join with engineering issues to get full details and calculate final ranking
+  -- Step 8: Join with parsed issue data to get full details and calculate final ranking
   -- Enrich customer data with GitLab issue metadata and calculated fields
   SELECT 
     RANK() OVER (
       ORDER BY issue_customer_summary.total_customer_arr DESC
     )                                                                     AS arr_rank,
     
-    engineering_issues.issue_id                                           AS issue_id,
+    label_parsing.issue_id                                                AS issue_id,
     COALESCE(issue_customer_summary.project_id_from_tag, 
-            engineering_issues.project_id)                                AS project_id,
+            label_parsing.dim_project_sk)                                 AS project_id,
     issue_customer_summary.issue_iid                                      AS issue_iid,
-    engineering_issues.issue_title                                        AS issue_title,
+    label_parsing.issue_title                                             AS issue_title,
 
     -- Customer names and ticket details
     issue_customer_summary.total_mentions                                 AS total_mentions,
@@ -200,54 +248,53 @@ final AS (
 
     -- Classify issue type based on labels 
     CASE 
-      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%bug%' 
+      WHEN ARRAY_TO_STRING(label_parsing.labels, ',') LIKE '%bug%' 
         THEN 'Bug'
-      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%feature%' 
+      WHEN ARRAY_TO_STRING(label_parsing.labels, ',') LIKE '%feature%' 
         THEN 'Feature'
-      WHEN ARRAY_TO_STRING(engineering_issues.labels, ',') LIKE '%enhancement%' 
+      WHEN ARRAY_TO_STRING(label_parsing.labels, ',') LIKE '%enhancement%' 
         THEN 'Enhancement'
-      ELSE engineering_issues.issue_type
+      ELSE label_parsing.issue_type
     END                                                                   AS issue_type,
 
-    -- issue categorisation
-    engineering_issues.state                                              AS state,
-    engineering_issues.severity_label                                     AS severity,
-    engineering_issues.priority_label                                     AS priority,
-    engineering_issues.milestone_title                                    AS milestone,
-    engineering_issues.section_label                                      AS section,
-    engineering_issues.group_label                                        AS group_label,
-    engineering_issues.weight                                             AS weight,
-
+    -- Issue categorisation
+    label_parsing.severity                                                AS severity,
+    label_parsing.priority                                                AS priority,
+    label_parsing.milestone_title                                         AS milestone,
+    label_parsing.section_value                                           AS section,
+    label_parsing.group_value                                             AS group_label,
+    label_parsing.weight                                                  AS weight,
     issue_customer_summary.project_path_from_tag                          AS project_path,
     issue_customer_summary.reference_type                                 AS reference_type,
     
-    engineering_issues.labels                                             AS issue_labels,
+    -- Include labels column from dim_issue
+    label_parsing.labels                                                  AS issue_labels,
 
-    -- date fields
-    engineering_issues.created_at                                         AS issue_created_at,
-    engineering_issues.updated_at                                         AS issue_updated_at,
-    engineering_issues.closed_at                                          AS issue_closed_at,
+    -- Date fields
+    label_parsing.created_at                                              AS issue_created_at,
+    label_parsing.updated_at                                              AS issue_updated_at,
+    label_parsing.issue_closed_at                                         AS issue_closed_at,
     -- Calculate days the issue has been open and cater to tickets
     --  that are still open where the closed_at is null
     COALESCE(
-      DATEDIFF('day', engineering_issues.created_at, engineering_issues.closed_at),
-      DATEDIFF('day', engineering_issues.created_at, CURRENT_DATE)
+      DATEDIFF('day', label_parsing.created_at, label_parsing.issue_closed_at),
+      DATEDIFF('day', label_parsing.created_at, CURRENT_DATE)
     )                                                                     AS days_open,
     issue_customer_summary.first_mentioned_date                           AS first_mentioned_date,
     issue_customer_summary.last_mentioned_date                            AS last_mentioned_date,
                                       
     -- Extract clean URL from parentheses in the raw URL field
-    REGEXP_SUBSTR(engineering_issues.url , '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
+    REGEXP_SUBSTR(label_parsing.issue_url, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
     
+
   FROM issue_customer_summary
-  LEFT JOIN engineering_issues
-      ON issue_customer_summary.issue_iid = engineering_issues.issue_iid 
-         AND issue_customer_summary.project_id_from_tag = engineering_issues.project_id
+  LEFT JOIN label_parsing
+      ON issue_customer_summary.issue_iid = label_parsing.issue_internal_id 
+         AND issue_customer_summary.project_id_from_tag = label_parsing.dim_project_sk
       
-  WHERE engineering_issues.issue_title IS NOT NULL  -- Only include non-masked (i.e. non-confidential) issues
+  WHERE label_parsing.issue_title IS NOT NULL  -- Only include non-masked (i.e. non-confidential) issues
 
 )
 
 SELECT *
 FROM final
-

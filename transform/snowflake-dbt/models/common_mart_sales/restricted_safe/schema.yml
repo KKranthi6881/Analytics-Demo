@@ -1392,9 +1392,7 @@ models:
       - name: booked_ps_value
         description: '{{ doc("booked_ps_value") }}'
       - name: revenue_play
-        description: Opportunity categorization by revenue strategy for pipeline and bookings reporting.
-      - name: is_revenue_play
-        description: Boolean flag set to TRUE if the Opportunity has corresponding `revenue_play` values.  
+        description: Opportunities that are related to a particular revenue play are tagged by the sales rep in this field.
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.

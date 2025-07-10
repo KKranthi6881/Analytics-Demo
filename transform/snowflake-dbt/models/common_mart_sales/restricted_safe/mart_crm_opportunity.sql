@@ -156,7 +156,6 @@ final as (
     dim_crm_opportunity_flags.is_eligible_churn_contraction,
     dim_crm_opportunity_flags.is_sales_dev_qualified_opportunity,
     dim_crm_opportunity_flags.is_sales_dev_pipeline_created,
-    dim_crm_opportunity_flags.is_revenue_play,
     dim_crm_opportunity_flags.competitors_other_flag,
     dim_crm_opportunity_flags.competitors_gitlab_core_flag,
     dim_crm_opportunity_flags.competitors_none_flag,

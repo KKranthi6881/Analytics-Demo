@@ -329,8 +329,6 @@ calculations AS (
       ELSE FALSE
     END                                                                                                             AS is_sales_dev_qualified_opportunity,
 
-    IFF(revenue_play IS NOT NULL, TRUE, FALSE)                                                                      AS is_revenue_play,                                              
-
     --metadata 
     updated_source_with_net_arr_logic.dbt_valid_from,
     updated_source_with_net_arr_logic.dbt_valid_to,

@@ -45,7 +45,6 @@ WITH prep_crm_opportunity AS (
       is_win_rate_calc,
       is_sales_dev_qualified_opportunity,
       is_sales_dev_pipeline_created,
-      is_revenue_play,
 
       -- Deal Quality/Risk Indicators
       is_risky,

@@ -52,7 +52,7 @@ customer_tickets AS (
 
 gitlab_issue_extracts AS (
   -- Step 4: Extract GitLab issue references from ticket tags using array functions
-  -- Parse issue IDs and project paths from various tag formats
+  -- Parse issue IDs, project IDs, and project paths from various tag formats
   SELECT 
     customer_tickets.dim_crm_account_id             AS dim_crm_account_id,
     customer_tickets.total_arr                      AS total_arr,
@@ -64,7 +64,7 @@ gitlab_issue_extracts AS (
     -- Extract individual tags that match GitLab issue patterns from array
     tag_value.value::STRING                         AS tag_name,
     
-    -- Parse the issue ID from different tag formats using regex
+    -- Parse the issue IID from different tag formats using regex
     CASE 
       WHEN tag_name LIKE 'gitlab-org_gitlab_issues_%' 
         THEN REGEXP_SUBSTR(tag_name, 'gitlab-org_gitlab_issues_([0-9]+)', 1, 1, 'i', 1)
@@ -72,16 +72,28 @@ gitlab_issue_extracts AS (
         THEN REGEXP_SUBSTR(tag_name, 'gitlab-org_customers-gitlab-com_issues_([0-9]+)', 1, 1, 'i', 1)
       WHEN tag_name LIKE 'gitlab-org_%_issues_%' 
         THEN REGEXP_SUBSTR(tag_name, '_issues_([0-9]+)', 1, 1, 'i', 1)
+      -- NEW: Handle tags like 'issue_278964_5014' format (project_id_issue_iid)
+      WHEN tag_name LIKE 'issue_%_%' AND tag_name NOT LIKE '%gitlab-org%'
+        THEN REGEXP_SUBSTR(tag_name, 'issue_[0-9]+_([0-9]+)', 1, 1, 'i', 1)
       ELSE NULL
-    END                                             AS issue_id_from_tag,
+    END                                             AS issue_iid_from_tag,
     
-    -- Determine the project path from tag pattern
+    -- NEW: Parse project_id from tags like 'issue_278964_5014' format
+    CASE 
+      WHEN tag_name LIKE 'issue_%_%' AND tag_name NOT LIKE '%gitlab-org%'
+        THEN REGEXP_SUBSTR(tag_name, 'issue_([0-9]+)_[0-9]+', 1, 1, 'i', 1)::NUMBER
+      ELSE NULL
+    END                                             AS project_id_from_tag,
+    
+    -- Determine the project path from tag pattern (keeping existing logic for gitlab-org patterns)
     CASE 
       WHEN tag_name LIKE 'gitlab-org_gitlab_issues_%' THEN 'gitlab'
       WHEN tag_name LIKE 'gitlab-org_customers-gitlab-com_issues_%' THEN 'customers-gitlab-com'
       WHEN tag_name LIKE 'gitlab-org_cli_issues_%' THEN 'cli'
       WHEN tag_name LIKE 'gitlab-org_omnibus-gitlab_issues_%' THEN 'omnibus-gitlab'
       WHEN tag_name LIKE 'gitlab-org_gitlab-runner_issues_%' THEN 'gitlab-runner'
+      -- NEW: For project_id_issue_iid format, we'll get project_path from engineering_issues table
+      WHEN tag_name LIKE 'issue_%_%' AND tag_name NOT LIKE '%gitlab-org%' THEN 'from_project_id'
       ELSE 'other'
     END                                             AS project_path_from_tag,
     
@@ -89,17 +101,19 @@ gitlab_issue_extracts AS (
     CASE 
       WHEN tag_name LIKE '%_issues_%' THEN 'issue'
       WHEN tag_name LIKE '%_mergerequests_%' THEN 'merge_request'
+      WHEN tag_name LIKE 'issue_%_%' AND tag_name NOT LIKE '%gitlab-org%' THEN 'issue'
       ELSE 'other'
     END                                             AS reference_type
   FROM customer_tickets,
   LATERAL FLATTEN(customer_tickets.ticket_tags_array) AS tag_value
   WHERE (tag_name LIKE '%gitlab-org%' 
     AND (tag_name LIKE '%_issues_%' OR tag_name LIKE '%_mergerequests_%'))
+    OR (tag_name LIKE 'issue_%_%' AND tag_name NOT LIKE '%gitlab-org%')
 ),
 
 tickets_with_gitlab_issues AS (
   -- Step 5: Filter and clean the extracted issue references
-  -- Only keep records with valid issue IDs
+  -- Only keep records with valid issue IIDs
   SELECT 
     gitlab_issue_extracts.dim_crm_account_id        AS dim_crm_account_id,
     gitlab_issue_extracts.total_arr                 AS total_arr,
@@ -108,40 +122,42 @@ tickets_with_gitlab_issues AS (
     gitlab_issue_extracts.dim_support_ticket_id     AS dim_support_ticket_id,
     gitlab_issue_extracts.created_at                AS created_at,
     gitlab_issue_extracts.tag_name                  AS gitlab_tag,
-    gitlab_issue_extracts.issue_id_from_tag::NUMBER AS issue_id,
+    gitlab_issue_extracts.issue_iid_from_tag::NUMBER AS issue_iid,
+    gitlab_issue_extracts.project_id_from_tag       AS project_id_from_tag,
     gitlab_issue_extracts.project_path_from_tag     AS project_path_from_tag,
     gitlab_issue_extracts.reference_type            AS reference_type
   FROM gitlab_issue_extracts
-  WHERE gitlab_issue_extracts.issue_id_from_tag IS NOT NULL
-      AND gitlab_issue_extracts.issue_id_from_tag != ''
+  WHERE gitlab_issue_extracts.issue_iid_from_tag IS NOT NULL
+      AND gitlab_issue_extracts.issue_iid_from_tag != ''
 ),
 
 issue_customer_summary AS (
   -- Step 6: Aggregate by issue - count mentions and sum ARR (without ranking yet)
   -- Create lists of support tickets and customers for each issue
   SELECT 
-      tickets_with_gitlab_issues.issue_id             AS issue_id,
-      tickets_with_gitlab_issues.project_path_from_tag AS project_path_from_tag,
-      tickets_with_gitlab_issues.reference_type       AS reference_type,
+      tickets_with_gitlab_issues.issue_iid                                 AS issue_iid,
+      tickets_with_gitlab_issues.project_id_from_tag                       AS project_id_from_tag,
+      tickets_with_gitlab_issues.project_path_from_tag                     AS project_path_from_tag,
+      tickets_with_gitlab_issues.reference_type                            AS reference_type,
       
       -- Count metrics
-      COUNT(DISTINCT tickets_with_gitlab_issues.dim_support_ticket_id) AS total_mentions,
-      COUNT(DISTINCT tickets_with_gitlab_issues.dim_crm_account_id)    AS unique_customers,
+      COUNT(DISTINCT tickets_with_gitlab_issues.dim_support_ticket_id)     AS total_mentions,
+      COUNT(DISTINCT tickets_with_gitlab_issues.dim_crm_account_id)        AS unique_customers,
       
       -- ARR metrics (actual values for ranking)
-      SUM(tickets_with_gitlab_issues.total_arr)       AS total_customer_arr,
+      SUM(tickets_with_gitlab_issues.total_arr)                            AS total_customer_arr,
       
       -- Lists of related tickets and customers (now showing customer names)
       LISTAGG(DISTINCT tickets_with_gitlab_issues.dim_support_ticket_id::STRING, ', ') 
-          WITHIN GROUP (ORDER BY (SELECT NULL))       AS support_ticket_ids,
+          WITHIN GROUP (ORDER BY (SELECT NULL))                            AS support_ticket_ids,
       LISTAGG(DISTINCT COALESCE(tickets_with_gitlab_issues.crm_account_name, 'Unknown Customer'), ', ') 
-          WITHIN GROUP (ORDER BY (SELECT NULL))       AS mentioning_customer_names,
+          WITHIN GROUP (ORDER BY (SELECT NULL))                            AS mentioning_customer_names,
           
       -- Date range of mentions
-      MIN(tickets_with_gitlab_issues.created_at)      AS first_mentioned_date,
-      MAX(tickets_with_gitlab_issues.created_at)      AS last_mentioned_date
+      MIN(tickets_with_gitlab_issues.created_at)                           AS first_mentioned_date,
+      MAX(tickets_with_gitlab_issues.created_at)                           AS last_mentioned_date
   FROM tickets_with_gitlab_issues
-  GROUP BY 1,2,3
+  GROUP BY 1,2,3,4
 ),
 
 final AS (
@@ -151,10 +167,14 @@ final AS (
     RANK() OVER (
       ORDER BY issue_customer_summary.total_customer_arr DESC
     )                                                                     AS arr_rank,
-    issue_customer_summary.issue_id                                       AS issue_id,
+    
+    engineering_issues.issue_id                                           AS issue_id,
+    COALESCE(issue_customer_summary.project_id_from_tag, 
+            engineering_issues.project_id)                                AS project_id,
+    issue_customer_summary.issue_iid                                      AS issue_iid,
     engineering_issues.issue_title                                        AS issue_title,
 
-      -- Customer names and ticket details
+    -- Customer names and ticket details
     issue_customer_summary.total_mentions                                 AS total_mentions,
     issue_customer_summary.unique_customers                               AS unique_customers,
     issue_customer_summary.mentioning_customer_names                      AS mentioning_customer_names,
@@ -179,8 +199,11 @@ final AS (
     engineering_issues.section_label                                      AS section,
     engineering_issues.group_label                                        AS group_label,
     engineering_issues.weight                                             AS weight,
+
     issue_customer_summary.project_path_from_tag                          AS project_path,
     issue_customer_summary.reference_type                                 AS reference_type,
+    
+    engineering_issues.labels                                             AS issue_labels,
 
     -- date fields
     engineering_issues.created_at                                         AS issue_created_at,
@@ -197,14 +220,16 @@ final AS (
                                       
     -- Extract clean URL from parentheses in the raw URL field
     REGEXP_SUBSTR(engineering_issues.url , '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
-
+    
   FROM issue_customer_summary
-  LEFT JOIN {{ ref('engineering_issues') }} AS engineering_issues
-      ON issue_customer_summary.issue_id = engineering_issues.issue_iid 
-      AND issue_customer_summary.project_path_from_tag = engineering_issues.project_path
+  LEFT JOIN DNEL_PROD.WORKSPACE_ENGINEERING.ENGINEERING_ISSUES AS engineering_issues
+      ON issue_customer_summary.issue_iid = engineering_issues.issue_iid 
+         AND issue_customer_summary.project_id_from_tag = engineering_issues.project_id
+      
   WHERE engineering_issues.issue_title IS NOT NULL  -- Only include non-masked (i.e. non-confidential) issues
 
 )
 
 SELECT *
 FROM final
+

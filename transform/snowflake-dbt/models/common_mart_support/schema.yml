@@ -5,10 +5,12 @@ models:
     description: '{{ doc("rpt_top_issues_by_arr") }}'
     columns:
       - name: issue_id
-        description: GitLab issue IID from the engineering issues table
+        description: Unique identifier per issue.
         tests:
           - not_null
           - unique
+      - name: issue_iid
+        description: GitLab issue IID from the engineering issues table. This tends to be what is used in the URL.
       - name: issue_title
         description: Title of the GitLab engineering issue
       - name: mentions

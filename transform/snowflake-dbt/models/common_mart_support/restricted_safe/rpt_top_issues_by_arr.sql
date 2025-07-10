@@ -1,10 +1,19 @@
 {% set ticket_lookback_days = 60 %}
 
-WITH 
+{{ simple_cte([
+  ('dim_date', 'dim_date'),
+  ('mart_arr', 'mart_arr'),
+  ('dim_support_organization', 'dim_support_organization'),
+  ('dim_crm_account', 'dim_crm_account'),
+  ('engineering_issues', 'engineering_issues'),
+  ('fct_support_ticket', 'fct_support_ticket'),
+  ('dim_support_ticket', 'dim_support_ticket')
+]) }},
+
 current_fiscal_year_cte AS (
 
   SELECT  current_fiscal_year
-  FROM {{ ref('dim_date') }} AS dim_date
+  FROM dim_date
   LIMIT 1
 
 ),
@@ -14,7 +23,7 @@ arr_by_customer AS (
     SELECT  
       dim_crm_account_id,
       ROUND(SUM(arr), 0)                       AS total_arr
-    FROM {{ ref('mart_arr') }} AS mart_arr
+    FROM mart_arr
     INNER JOIN current_fiscal_year_cte
       ON mart_arr.fiscal_year = current_fiscal_year_cte.current_fiscal_year 
     WHERE LOWER(subscription_status) = 'active'
@@ -32,9 +41,9 @@ customer_support_orgs AS (
       dim_support_organization.salesforce_account_id        AS salesforce_account_id,
       dim_crm_account.crm_account_name                      AS crm_account_name
     FROM arr_by_customer
-    INNER JOIN {{ ref('dim_support_organization') }} AS dim_support_organization
+    INNER JOIN dim_support_organization
         ON arr_by_customer.dim_crm_account_id = dim_support_organization.salesforce_account_id
-    LEFT JOIN {{ ref('dim_crm_account') }} AS dim_crm_account
+    LEFT JOIN dim_crm_account
         ON arr_by_customer.dim_crm_account_id = dim_crm_account.dim_crm_account_id
 ),
 
@@ -50,9 +59,9 @@ customer_tickets AS (
         dim_support_ticket.ticket_tags_array            AS ticket_tags_array,
         fct_support_ticket.created_at                   AS created_at
     FROM customer_support_orgs
-    INNER JOIN {{ ref('fct_support_ticket') }} AS fct_support_ticket
+    INNER JOIN fct_support_ticket
         ON customer_support_orgs.dim_support_organization_id = fct_support_ticket.dim_support_organization_id
-    INNER JOIN {{ ref('dim_support_ticket') }} AS dim_support_ticket
+    INNER JOIN dim_support_ticket
         ON fct_support_ticket.dim_support_ticket_id = dim_support_ticket.dim_support_ticket_id
     WHERE fct_support_ticket.created_at >= CURRENT_DATE - INTERVAL '{{ ticket_lookback_days }} days'
         AND dim_support_ticket.ticket_tags_array IS NOT NULL
@@ -231,7 +240,7 @@ final AS (
     REGEXP_SUBSTR(engineering_issues.url , '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
     
   FROM issue_customer_summary
-  LEFT JOIN DNEL_PROD.WORKSPACE_ENGINEERING.ENGINEERING_ISSUES AS engineering_issues
+  LEFT JOIN engineering_issues
       ON issue_customer_summary.issue_iid = engineering_issues.issue_iid 
          AND issue_customer_summary.project_id_from_tag = engineering_issues.project_id
       

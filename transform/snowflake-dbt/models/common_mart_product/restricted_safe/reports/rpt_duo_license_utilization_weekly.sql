@@ -233,8 +233,10 @@ final AS (
                 combined_duo_info.dim_subscription_id,
                 combined_duo_info.dim_crm_account_id
             ORDER BY
+                -- Prioritize actual subscriptions first, then Duo Core
+                combined_duo_info.is_duo_subscription DESC,
+                -- Within subscriptions, rank by billable users and ARR (Tiebreaker)
                 MAX(duo_seat_assignments.duo_billable_user_count) DESC NULLS LAST,
-                -- Tiebreaker: Use ARR
                 MAX(combined_duo_info.duo_arr) DESC NULLS LAST
         )                                                                                                     AS addon_priority_rank,
         combined_duo_info.is_duo_subscription,

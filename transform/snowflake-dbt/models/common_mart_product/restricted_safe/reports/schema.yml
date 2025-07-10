@@ -829,6 +829,8 @@ models:
           system based on billable user count and ARR to ensure consistent selection of the 
           most significant add-on.
           A rank of 1 indicates the primary/most important Duo add-on for that month-subscription-account combination.
+          Currently, Duo Core records are explicitly ranked last as they represent feature enablements rather than paid subscriptions.
+          When Duo Core becomes a paid subscription, these records will automatically participate in the standard ranking.
       - name: paired_tier
         description: Tier or tiers associated with the Duo Add On purchase with reported revenue in the same month that Duo revenue is reported within mart_arr.
       - name: is_duo_subscription
@@ -915,6 +917,8 @@ models:
           system based on billable user count and ARR to ensure consistent selection of the 
           most significant add-on.
           A rank of 1 indicates the primary/most important Duo add-on for that week-subscription-account combination.
+          Currently, Duo Core records are explicitly ranked last as they represent feature enablements rather than paid subscriptions.
+          When Duo Core becomes a paid subscription, these records will automatically participate in the standard ranking.
       - name: paired_tier
         description: Tier or tiers associated with the Duo Add On purchase with reported revenue in the same week that Duo revenue is reported within mart_arr.
       - name: is_product_entity_associated_w_subscription

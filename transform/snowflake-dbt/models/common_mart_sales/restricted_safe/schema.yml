@@ -1392,7 +1392,7 @@ models:
       - name: booked_ps_value
         description: '{{ doc("booked_ps_value") }}'
       - name: revenue_play
-        description: Opportunities that are related to a particular revenue play are tagged by the sales rep in this field.
+        description: '{{ doc("revenue_play") }}'
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.

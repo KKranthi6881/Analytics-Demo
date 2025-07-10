@@ -291,9 +291,7 @@ final AS (
     )                                                                     AS days_open,
     issue_customer_summary.first_mentioned_date                           AS first_mentioned_date,
     issue_customer_summary.last_mentioned_date                            AS last_mentioned_date,
-                                      
-    -- Extract clean URL from parentheses in the raw URL field
-    REGEXP_SUBSTR(label_parsing.issue_url, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
+    label_parsing.issue_url                                               AS issue_url
 
   FROM issue_customer_summary
   LEFT JOIN label_parsing

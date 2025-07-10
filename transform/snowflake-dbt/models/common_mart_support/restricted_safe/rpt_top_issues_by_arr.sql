@@ -196,7 +196,7 @@ label_parsing AS (
     dim_issue.issue_closed_at,
     dim_issue.issue_url,
     
-    -- Extract group and section from labels
+    -- Extract group, section, and category from labels
     MAX(CASE 
         WHEN label_value.value::STRING LIKE 'group::%' 
         THEN REGEXP_SUBSTR(label_value.value::STRING, 'group::(.+)', 1, 1, 'i', 1)
@@ -205,11 +205,33 @@ label_parsing AS (
     MAX(CASE 
         WHEN label_value.value::STRING LIKE 'section::%' 
         THEN REGEXP_SUBSTR(label_value.value::STRING, 'section::(.+)', 1, 1, 'i', 1)
-    END) AS section_value
+    END) AS section_value,
+    
+    -- Extract all categories and combine them
+    LISTAGG(
+        CASE 
+            WHEN label_value.value::STRING LIKE 'category:%' 
+            THEN REGEXP_SUBSTR(label_value.value::STRING, 'category:(.+)', 1, 1, 'i', 1)
+        END, ', '
+    ) WITHIN GROUP (ORDER BY label_value.value::STRING) AS category_value
     
   FROM dim_issue,
   LATERAL FLATTEN(dim_issue.labels) AS label_value
-  GROUP BY ALL
+  GROUP BY 
+    dim_issue.issue_id,
+    dim_issue.issue_internal_id,
+    dim_issue.dim_project_sk,
+    dim_issue.issue_title,
+    dim_issue.issue_type,
+    dim_issue.severity,
+    dim_issue.priority,
+    dim_issue.milestone_title,
+    dim_issue.weight,
+    dim_issue.labels,
+    dim_issue.created_at,
+    dim_issue.updated_at,
+    dim_issue.issue_closed_at,
+    dim_issue.issue_url
 ),
 
 final AS (
@@ -249,6 +271,7 @@ final AS (
     label_parsing.milestone_title                                         AS milestone,
     label_parsing.section_value                                           AS section,
     label_parsing.group_value                                             AS group_label,
+    label_parsing.category_value                                          AS category_label,
     label_parsing.weight                                                  AS weight,
     issue_customer_summary.project_path_from_tag                          AS project_path,
     issue_customer_summary.reference_type                                 AS reference_type,
@@ -270,8 +293,10 @@ final AS (
     issue_customer_summary.last_mentioned_date                            AS last_mentioned_date,
                                       
     -- Extract clean URL from parentheses in the raw URL field
-    REGEXP_SUBSTR(label_parsing.issue_url, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url
+    REGEXP_SUBSTR(label_parsing.issue_url, '\\(([^)]+)\\)', 1, 1, 'i', 1) AS issue_url,
     
+    -- Add total ARR for ranking context
+    issue_customer_summary.total_customer_arr                             AS total_customer_arr
 
   FROM issue_customer_summary
   LEFT JOIN label_parsing

@@ -20,9 +20,6 @@ sources:
       - name: zuora_revenue_approval_detail
         identifier: revenuecontractapprovals
         description: '{{ doc("zuora_revenue_approval_detail_source") }}'
-      - name: zuora_revenue_book
-        identifier: bi3_book
-        description: '{{ doc("zuora_revenue_book_source") }}'
       - name: zuora_revenue_calendar
         identifier: bi3_calendar
         description: '{{ doc("zuora_revenue_calendar_source") }}'

@@ -613,6 +613,13 @@ models:
       +materialized: table
       +schema: common_mart_people
 
+    common_mart_support:
+      +materialized: table
+      +schema: common_mart_support
+      restricted_safe:
+        +schema: restricted_safe_common_mart_support
+        +tags: ["safe"]
+        secure: true
     # ------------------
     # Legacy (formerly Staging)
     # ------------------

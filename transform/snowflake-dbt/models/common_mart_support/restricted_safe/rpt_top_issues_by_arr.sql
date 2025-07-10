@@ -1,13 +1,22 @@
 {% set ticket_lookback_days = 60 %}
 
-WITH arr_by_customer AS (
+WITH 
+current_fiscal_year_cte AS (
+
+  SELECT  current_fiscal_year
+  FROM {{ ref('dim_date') }} AS dim_date
+  LIMIT 1
+
+),
+
+arr_by_customer AS (
     -- Step 1: Get current ARR for each account
     SELECT  
       dim_crm_account_id,
       ROUND(SUM(arr), 0)                       AS total_arr
     FROM {{ ref('mart_arr') }} AS mart_arr
-    INNER JOIN {{ ref('dim_date') }} AS  dim_date
-      ON mart_arr.fiscal_year = dim_date.current_fiscal_year 
+    INNER JOIN current_fiscal_year_cte
+      ON mart_arr.fiscal_year = current_fiscal_year_cte.current_fiscal_year 
     WHERE LOWER(subscription_status) = 'active'
     GROUP BY dim_crm_account_id
 

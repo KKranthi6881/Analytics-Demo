@@ -209,21 +209,7 @@ label_parsing AS (
     
   FROM dim_issue,
   LATERAL FLATTEN(dim_issue.labels) AS label_value
-  GROUP BY 
-    dim_issue.issue_id,
-    dim_issue.issue_internal_id,
-    dim_issue.dim_project_sk,
-    dim_issue.issue_title,
-    dim_issue.issue_type,
-    dim_issue.severity,
-    dim_issue.priority,
-    dim_issue.milestone_title,
-    dim_issue.weight,
-    dim_issue.labels,
-    dim_issue.created_at,
-    dim_issue.updated_at,
-    dim_issue.issue_closed_at,
-    dim_issue.issue_url
+  GROUP BY ALL
 ),
 
 final AS (

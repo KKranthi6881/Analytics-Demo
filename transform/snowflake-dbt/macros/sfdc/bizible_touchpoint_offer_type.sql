@@ -73,7 +73,6 @@
     '%2024_ABM%'
 ] -%}
 
-touchpoint_classification AS (
   SELECT 
     -- First pass: Basic touchpoint type classification
     CASE   
@@ -261,12 +260,5 @@ touchpoint_classification AS (
         
       ELSE 'Other'
     END AS touchpoint_offer_type_grouped
-)
-
-SELECT 
-  touchpoint_offer_type_wip,
-  touchpoint_offer_type,
-  touchpoint_offer_type_grouped
-FROM touchpoint_classification
 
 {% endmacro %}

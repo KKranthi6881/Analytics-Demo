@@ -259,3 +259,5 @@
         
       ELSE 'Other'
     END AS touchpoint_offer_type_grouped
+
+  {%- endmacro -%}

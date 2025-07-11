@@ -73,7 +73,7 @@
     '%2024_ABM%'
 ] -%}
 
-, touchpoint_classification AS (
+WITH touchpoint_classification AS (
   SELECT 
     -- First pass: Basic touchpoint type classification
     CASE   

@@ -82,26 +82,35 @@ WITH touchpoint_classification AS (
         OR {{ bizible_ad_campaign_name }} = 'FY24_Qualified.com web conversation'
         THEN 'Web Chat'
         
-      WHEN {{ bizible_touchpoint_type }} IN {{ "(" + form_touchpoint_types | map("surround_by_quotes") | join(", ") + ")" }}
-        AND {{ bizible_form_url_clean }} IN {{ "(" + trial_urls | map("surround_by_quotes") | join(", ") + ")" }}
+      WHEN {{ bizible_touchpoint_type }} IN ({{ "'" + form_touchpoint_types | join("', '") + "'" }})
+        AND {{ bizible_form_url_clean }} IN ({{ "'" + trial_urls | join("', '") + "'" }})
         THEN 'GitLab Dot Com Trial'
         
-      WHEN {{ bizible_touchpoint_type }} IN {{ "(" + form_touchpoint_types | map("surround_by_quotes") | join(", ") + ")" }}
-        AND {{ bizible_form_url_clean }} IN {{ "(" + self_managed_trial_urls | map("surround_by_quotes") | join(", ") + ")" }}
+      WHEN {{ bizible_touchpoint_type }} IN ({{ "'" + form_touchpoint_types | join("', '") + "'" }})
+        AND {{ bizible_form_url_clean }} IN ({{ "'" + self_managed_trial_urls | join("', '") + "'" }})
         THEN 'GitLab Self-Managed Trial'
         
-      WHEN {{ bizible_form_url_clean }} LIKE ANY (ARRAY['%/sign_up%', '%/users%'])
+      WHEN {{ bizible_form_url_clean }} LIKE '%/sign_up%' 
+        OR {{ bizible_form_url_clean }} LIKE '%/users%'
         THEN 'Sign Up Form'
         
-      WHEN {{ bizible_form_url_clean }} IN {{ "(" + contact_sales_urls | map("surround_by_quotes") | join(", ") + ")" }}
-        OR {{ bizible_form_url_clean }} LIKE ANY (ARRAY['about.gitlab.com/pricing%', 'about.gitlab.com/partners/technology-partners/aws%'])
+      WHEN {{ bizible_form_url_clean }} IN ({{ "'" + contact_sales_urls | join("', '") + "'" }})
+        OR {{ bizible_form_url_clean }} LIKE 'about.gitlab.com/pricing%' 
+        OR {{ bizible_form_url_clean }} LIKE 'about.gitlab.com/partners/technology-partners/aws%'
         THEN 'Contact Sales Form' 
         
       WHEN {{ bizible_form_url_clean }} LIKE '%/resources/%' 
         THEN 'Resources'
         
-      WHEN {{ bizible_touchpoint_type }} IN {{ "(" + form_touchpoint_types | map("surround_by_quotes") | join(", ") + ")" }}
-        AND {{ bizible_form_url_clean }} LIKE ANY (ARRAY{{ online_content_patterns | map("surround_by_quotes") | list }})
+      WHEN {{ bizible_touchpoint_type }} IN ({{ "'" + form_touchpoint_types | join("', '") + "'" }})
+        AND (
+          {{ bizible_form_url_clean }} LIKE '%page.gitlab.com%'
+          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gartner%'
+          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/beginners-guide-to-devops%'
+          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/forrester-wave-devops-platform%'
+          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gitlab-duo/workflow%'
+          OR {{ bizible_form_url_clean }} LIKE 'learn.gitlab.com%'
+        )
         THEN 'Online Content'
         
       WHEN {{ bizible_marketing_channel }} = 'Event' AND {{ type }} IS NULL
@@ -116,7 +125,10 @@ WITH touchpoint_classification AS (
         )
         OR (
           {{ type }} = 'Paid Social'
-          AND {{ bizible_ad_campaign_name }} LIKE ANY (ARRAY{{ abm_campaign_patterns | map("surround_by_quotes") | list }})
+          AND (
+            {{ bizible_ad_campaign_name }} LIKE '%2023_ABM%'
+            OR {{ bizible_ad_campaign_name }} LIKE '%2024_ABM%'
+          )
         ) 
         THEN 'Lead Gen Form'
         
@@ -135,7 +147,9 @@ WITH touchpoint_classification AS (
         THEN 'Partner Sourced'
         
       WHEN {{ bizible_form_url_clean }} = 'about.gitlab.com/company/contact/' 
-        OR {{ bizible_form_url_clean }} LIKE ANY (ARRAY{{ newsletter_blog_patterns | map("surround_by_quotes") | list }})
+        OR {{ bizible_form_url_clean }} LIKE '%/releases/%'
+        OR {{ bizible_form_url_clean }} LIKE '%/blog/%'
+        OR {{ bizible_form_url_clean }} LIKE '%/community/%'
         THEN 'Newsletter/Release/Blog Sign-Up'
         
       WHEN {{ type }} = 'Survey' 
@@ -181,7 +195,13 @@ WITH touchpoint_classification AS (
         
       WHEN (
           touchpoint_offer_type_wip = 'Online Content' 
-          AND {{ bizible_form_url_clean }} LIKE ANY (ARRAY{{ event_registration_patterns | map("surround_by_quotes") | list }})
+          AND (
+            {{ bizible_form_url_clean }} LIKE '%registration-page%'
+            OR {{ bizible_form_url_clean }} LIKE '%registrationpage%'
+            OR {{ bizible_form_url_clean }} LIKE '%inperson%'
+            OR {{ bizible_form_url_clean }} LIKE '%in-person%'
+            OR {{ bizible_form_url_clean }} LIKE '%landing-page%'
+          )
         )
         OR touchpoint_offer_type_wip = 'Event Registration' 
         THEN 'Event Registration'
@@ -189,7 +209,7 @@ WITH touchpoint_classification AS (
       WHEN {{ bizible_form_url_clean }} LIKE '%ebook%'
         AND (
           touchpoint_offer_type_wip = 'Online Content'
-          OR {{ bizible_touchpoint_type }} IN {{ "(" + form_touchpoint_types | map("surround_by_quotes") | join(", ") + ")" }}
+          OR {{ bizible_touchpoint_type }} IN ({{ "'" + form_touchpoint_types | join("', '") + "'" }})
         )
         THEN 'eBook'
         
@@ -197,7 +217,7 @@ WITH touchpoint_classification AS (
           touchpoint_offer_type_wip = 'Online Content'
           AND {{ bizible_form_url_clean }} LIKE '%webcast%'
         )
-        OR {{ bizible_form_url_clean }} IN {{ "(" + webcast_urls | map("surround_by_quotes") | join(", ") + ")" }}
+        OR {{ bizible_form_url_clean }} IN ({{ "'" + webcast_urls | join("', '") + "'" }})
         THEN 'Webcast'
         
       WHEN touchpoint_offer_type_wip = 'Online Content' 

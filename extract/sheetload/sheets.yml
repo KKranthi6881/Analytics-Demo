@@ -414,3 +414,8 @@ sheets:
     owner: '@annie'
     tabs:
       - static_targets_web_direct_fy26
+  - name: cocreate_status_pipeline
+    owner: '@mxiao-gitlab'
+    tabs:
+      - cocreate_status_pipeline
+

@@ -37,14 +37,14 @@ CASE
       WHEN {{ bizible_form_url_clean }} LIKE '%/resources/%' 
         THEN 'Resources'
       WHEN {{ bizible_touchpoint_type }} IN ('Web Form', 'marketotouchpoin') 
-        AND 
-          (
-            ({{ bizible_form_url_clean }} LIKE '%page.gitlab.com%') 
-            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gartner%')
-            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/beginners-guide-to-devops%')
-            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/forrester-wave-devops-platform%')
-            OR ({{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gitlab-duo/workflow%')
-          )
+        AND {{ bizible_form_url_clean }} LIKE ANY (
+          '%page.gitlab.com%',
+          '%about.gitlab.com/gartner%%',
+          '%about.gitlab.com/gartner%',
+          '%about.gitlab.com/beginners-guide-to-devops%',
+          '%about.gitlab.com/forrester-wave-devops-platform%',
+          '%about.gitlab.com/gitlab-duo/workflow%'
+      )
         THEN 'Online Content' 
       WHEN {{ bizible_form_url_clean }} LIKE 'learn.gitlab.com%' 
         THEN 'Online Content'
@@ -73,10 +73,10 @@ CASE
         AND (LOWER({{ bizible_ad_campaign_name }}) LIKE '%partner%' 
           OR LOWER(bizible_medium) LIKE '%partner%')
         THEN 'Partner Sourced'  
-      WHEN {{ bizible_form_url_clean }} ='about.gitlab.com/company/contact/' 
-        OR {{ bizible_form_url_clean }} LIKE '%/releases/%' 
-        OR {{ bizible_form_url_clean }} LIKE '%/blog/%' 
-        OR {{ bizible_form_url_clean }} LIKE '%/community/%' 
+      WHEN {{ bizible_form_url_clean }} = 'about.gitlab.com/company/contact/' 
+        OR {{ bizible_form_url_clean }} LIKE ANY ('%/releases/%',
+            '%/blog/%',
+            '%/community/%')
         THEN 'Newsletter/Release/Blog Sign-Up'
       WHEN {{ type }}  = 'Survey' 
         OR {{ bizible_form_url_clean }} LIKE '%survey%' 
@@ -107,11 +107,11 @@ CASE
       WHEN {{ pathfactory_content_type }} IS NOT NULL 
         THEN {{ pathfactory_content_type }}
       WHEN (touchpoint_offer_type_wip = 'Online Content' 
-        AND {{ bizible_form_url_clean }} LIKE '%registration-page%'
-        OR {{ bizible_form_url_clean }} LIKE '%registrationpage%'
-        OR {{ bizible_form_url_clean }} LIKE '%inperson%'
-        OR {{ bizible_form_url_clean }} LIKE '%in-person%'
-        OR {{ bizible_form_url_clean }} LIKE '%landing-page%')
+        AND {{ bizible_form_url_clean }} LIKE ANY ('%registration-page%',
+            '%registrationpage%',
+            '%inperson%',
+            '%in-person%',
+            '%landing-page%')
         OR touchpoint_offer_type_wip = 'Event Registration' 
         THEN 'Event Registration'
       WHEN {{ bizible_form_url_clean }} LIKE '%ebook%'

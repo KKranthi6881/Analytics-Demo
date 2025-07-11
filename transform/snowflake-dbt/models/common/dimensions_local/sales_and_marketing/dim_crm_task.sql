@@ -9,6 +9,10 @@ WITH final AS (
     -- Natural key
     prep_crm_task.task_id,
 
+    -- Other keys
+    prep_crm_task.lead_or_contact_id,
+    prep_crm_task.account_or_opportunity_id,
+
     -- Task infomation
     prep_crm_task.full_comments,
     prep_crm_task.task_subject,
@@ -74,6 +78,10 @@ WITH final AS (
     prep_crm_task.zoom_app_join_before_host,
     prep_crm_task.zoom_app_make_it_zoom_meeting,
     prep_crm_task.chorus_call_id,
+
+    -- Gong-related fields
+    prep_crm_task.gong_associated_accounts,
+    prep_crm_task.gong_associated_opportunities,
 
     -- Flags
     prep_crm_task.is_reminder_task,

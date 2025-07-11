@@ -20,7 +20,7 @@
             OVER (PARTITION BY prep_crm_person.dim_crm_person_id) AS has_sales_exclusion
     FROM prep_crm_person
     LEFT JOIN sheetload_persona_mapping_keywords_source
-        ON CONTAINS(LOWER(prep_crm_person.title),sheetload_persona_mapping_keywords_source.title_keyword)
+        ON CONTAINS(sheetload_persona_mapping_keywords_source.title_keyword,LOWER(prep_crm_person.title))
     GROUP BY 1,2,3
 
 )

@@ -195,7 +195,7 @@ models:
           - not_null
       - name: Number_of_Active_Namespace__c
         description: Core development score (0-100) based on merge requests, CI builds, pipeline configs, and IDE usage per developer
-      - name: Last_Updated_Date_Usage_Data__c
+      - name: "Last_Updated_Date_Usage_Data__c"
         description: Timestamp when PtPF score data was last uploaded
         data_tests:
           - not_null
@@ -215,7 +215,7 @@ models:
         description: Security score (0-100) based on security scan volume, coverage, feature adoption, and user engagement
       - name: CI_Builds_Count_All_Time__c
         description: Total weighted maturity score combining all category scores with respective weights (Core 35%, DevOps 25%, Collaboration 25%, Security 15%)
-      - name: Activity_Level__c
+      - name: "Activity_Level__c"
         description: Maturity level classification - Minimal, Light, Moderate, Active, or Power based on percentile thresholds
         data_tests:
           - accepted_values:
@@ -230,7 +230,7 @@ models:
         description: Dynamic usage pattern analysis describing specific complexity indicators and notable behaviors observed in the instance
       - name: Total_Billable_Users__c
         description: PtPF score group classification from the source scoring system
-      - name: Host_Name__c
+      - name: "Host_Name__c"
         description: Hostname of the GitLab instance from PtPF data
         data_tests:
           - not_null

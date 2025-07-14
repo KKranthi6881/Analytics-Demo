@@ -147,7 +147,7 @@ historical_opportunities AS (
     mart_crm_opportunity.close_date,
     mart_crm_opportunity_daily_snapshot.new_logo_count                                                                                   AS new_logo_count_snapshot,
     mart_crm_opportunity.new_logo_count,
-    mart_crm_opportunity_daily_snapshot.calculated_deal_count                                                                                  AS calculated_deal_count_snapshot,
+    mart_crm_opportunity_daily_snapshot.calculated_deal_count                                                                            AS calculated_deal_count_snapshot,
     mart_crm_opportunity.calculated_deal_count  ,
     mart_crm_opportunity_daily_snapshot.opportunity_category                                                                             AS opportunity_category_snapshot,
     mart_crm_opportunity.opportunity_category,
@@ -165,6 +165,7 @@ historical_opportunities AS (
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.fpa_master_bookings_flag,
     mart_crm_opportunity.is_stage_3_plus,
+    mart_crm_opportunity.is_mid_market_plus,
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
     mart_crm_opportunity.is_jihu_account,
@@ -268,6 +269,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.fpa_master_bookings_flag,
     mart_crm_opportunity.is_stage_3_plus,
+    mart_crm_opportunity.is_mid_market_plus,
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
     mart_crm_opportunity.is_jihu_account,
@@ -362,6 +364,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.fpa_master_bookings_flag,
     mart_crm_opportunity.is_stage_3_plus,
+    mart_crm_opportunity.is_mid_market_plus,
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
     mart_crm_opportunity.is_jihu_account,
@@ -443,20 +446,12 @@ SELECT
   combined_opportunities.days_in_sao,
   combined_opportunities.days_since_last_activity,
   combined_opportunities.sales_qualified_source_name,
-  CASE
-      WHEN combined_opportunities.sales_qualified_source_name = 'SDR Generated'
-        THEN 'SDR Generated'
-      ELSE 'Non-SDR Generated'
-  END                                                                                                                                     AS sdr_sqs_or_not,
+  IFF(combined_opportunities.sales_qualified_source_name = 'SDR Generated','SDR Generated', 'Non-SDR Generated')                           AS sdr_sqs_or_not,                                                                                                                     
   combined_opportunities.report_segment,
   combined_opportunities.order_type,
   combined_opportunities.order_type_live,
   combined_opportunities.order_type_grouped,
-  CASE
-      WHEN combined_opportunities.order_type = '2. New - Connected'
-        THEN '3. Growth'
-      ELSE combined_opportunities.order_type
-  END                                                                                                                                     AS order_type_target_match,
+  IFF(combined_opportunities.order_type = '2. New - Connected', '3. Growth', combined_opportunities.order_type)                           AS order_type_target_match,
   combined_opportunities.report_geo,
   combined_opportunities.report_region,
   combined_opportunities.report_area,
@@ -484,27 +479,10 @@ SELECT
   current_date_values.current_day_of_fiscal_quarter,
   current_date_values.current_day_of_fiscal_year,
   combined_opportunities.new_logo_count_snapshot,
-  CASE 
-    WHEN opp_row_num = 1 
-      THEN combined_opportunities.new_logo_count
-    ELSE 0 
-  END                                                                                                                                     AS new_logo_count,
+  IFF(opp_row_num = 1, combined_opportunities.new_logo_count, 0)                                                                         AS new_logo_count,
   combined_opportunities.calculated_deal_count_snapshot,
-  CASE 
-    WHEN opp_row_num = 1 
-      THEN combined_opportunities.calculated_deal_count
-    ELSE 0 
-  END                                                                                                                                     AS calculated_deal_count,
-  CASE 
-    WHEN combined_opportunities.order_type = '1. New - First Order'
-      THEN new_logo_count
-    ELSE calculated_deal_count
-  END                                                                                                                                     AS combined_deal_count,
-  CASE 
-    WHEN combined_opportunities.order_type = '1. New - First Order'
-      THEN new_logo_count_snapshot
-    ELSE calculated_deal_count_snapshot
-  END                                                                                                                                     AS combined_deal_count_snapshot,
+  IFF(opp_row_num = 1, combined_opportunities.calculated_deal_count, 0)                                                                  AS calculated_deal_count,
+  IFF(combined_opportunities.order_type = '1. New - First Order', new_logo_count_snapshot, calculated_deal_count_snapshot)               AS combined_deal_count_snapshot,
   combined_opportunities.opportunity_category_snapshot,
   combined_opportunities.opportunity_category,
   combined_opportunities.stage_name_snapshot,
@@ -521,6 +499,7 @@ SELECT
   combined_opportunities.is_eligible_open_pipeline,
   combined_opportunities.fpa_master_bookings_flag,
   combined_opportunities.is_stage_3_plus,
+  combined_opportunities.is_mid_market_plus,
   combined_opportunities.is_closed,
   combined_opportunities.is_won,
   combined_opportunities.is_jihu_account,

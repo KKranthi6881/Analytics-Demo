@@ -1,20 +1,20 @@
 WITH source AS (
 
     SELECT
-        run_id                                          as run_id,
-        model_name                                      as model_name,
-        sub_model                                       as sub_model,
-        model_version                                   as model_version,
-        scoring_date                                    as scoring_date,
-        record_count                                    as record_count,
-        prediction_metrics                              as prediction_metrics,
-        prediction_baseline                             as prediction_baseline,
-        prediction_drift                                as prediction_drift,
-        prediction_drift_status                         as prediction_drift_status,
-        feature_drift_summary                           as feature_drift_summary,
-        feature_drift_status                            as feature_drift_status,
-        model_configuration                             as model_configuration,
-        created_at::TIMESTAMP                           as created_at
+        run_id                                          AS run_id,
+        model_name                                      AS model_name,
+        sub_model                                       AS sub_model,
+        model_version                                   AS model_version,
+        scoring_date                                    AS scoring_date,
+        record_count                                    AS record_count,
+        prediction_metrics                              AS prediction_metrics,
+        prediction_baseline                             AS prediction_baseline,
+        prediction_drift                                AS prediction_drift,
+        prediction_drift_status                         AS prediction_drift_status,
+        feature_drift_summary                           AS feature_drift_summary,
+        feature_drift_status                            AS feature_drift_status,
+        model_configuration                             AS model_configuration,
+        created_at::TIMESTAMP                           AS created_at
         
     FROM {{ source('data_science', 'model_scoring_summary') }}
 )

@@ -94,6 +94,7 @@ final as (
     dim_crm_opportunity.product_details,
     dim_crm_opportunity.products_purchased,
     dim_crm_opportunity.intended_product_tier,
+    dim_crm_opportunity.revenue_play,
     dim_crm_opportunity.opportunity_health,
     dim_crm_opportunity.risk_type,
     dim_crm_opportunity.risk_reasons,

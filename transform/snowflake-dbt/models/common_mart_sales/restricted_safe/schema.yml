@@ -1845,8 +1845,5 @@ models:
         description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
 
 
-  - name: mart_crm_opportunity_snapshot_vs_live
-    description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.
-
   - name: mart_retention_parent_account_snapshot_model
     description: This is an incremental snapshot model of customer retention data, tracking changes over time at the parent account level for each subscription and product per month. It joins a date dimension table with a base retention table to create a historical spine, ensuring each record is valid for specific time periods starting from March 2020.

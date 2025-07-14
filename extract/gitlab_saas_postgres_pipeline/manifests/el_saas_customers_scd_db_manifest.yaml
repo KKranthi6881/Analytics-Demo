@@ -72,7 +72,7 @@ tables:
       SELECT id
       , created_at
       , updated_at
-      , NUKK AS customer_id
+      , NULL AS customer_id
       , activation_code
       , subscription_name
       , super_sonics_aware

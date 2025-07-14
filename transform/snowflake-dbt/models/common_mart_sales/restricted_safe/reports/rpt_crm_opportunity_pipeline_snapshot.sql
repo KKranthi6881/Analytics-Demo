@@ -1,4 +1,7 @@
-{{ config(materialized='table') }}
+{{ config(
+    materialized='table',
+    tags=["six_hourly"]
+) }}
 
 {{ simple_cte([
     ('dim_date', 'dim_date'),

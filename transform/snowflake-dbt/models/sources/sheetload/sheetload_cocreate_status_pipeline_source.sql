@@ -8,7 +8,7 @@ SELECT
     Company::VARCHAR          AS Company,	
     Slack_Channel::VARCHAR          AS Slack_Channel,	
     Tracking_Issue::VARCHAR          AS Tracking_Issue,	
-    Stage::VARCHAR          AS Stage,	
+    Cocreate_Stage::VARCHAR          AS Cocreate_Stage,	
     Contacted_in_function_of_Leading_Organizations::VARCHAR          AS Contacted_in_function_of_Leading_Organizations,	
     DRI_CSM_or_SA::VARCHAR          AS DRI_CSM_or_SA,	
     List_of_Sub_Account_issues_interested::INTEGER          AS List_of_Sub_Account_issues_interested,	

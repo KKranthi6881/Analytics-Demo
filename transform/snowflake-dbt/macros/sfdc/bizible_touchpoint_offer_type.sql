@@ -198,7 +198,7 @@
               '%inperson%',
               '%in-person%',
               '%landing-page%'
-          )
+          ))
         OR touchpoint_offer_type_wip = 'Event Registration' 
         THEN 'Event Registration'
         

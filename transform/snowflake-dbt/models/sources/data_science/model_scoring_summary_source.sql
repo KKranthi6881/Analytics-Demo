@@ -5,7 +5,7 @@ WITH source AS (
         model_name                                      AS model_name,
         sub_model                                       AS sub_model,
         model_version                                   AS model_version,
-        scoring_date                                    AS scoring_date,
+        score_date                                      AS score_date,
         record_count                                    AS record_count,
         prediction_metrics                              AS prediction_metrics,
         prediction_baseline                             AS prediction_baseline,

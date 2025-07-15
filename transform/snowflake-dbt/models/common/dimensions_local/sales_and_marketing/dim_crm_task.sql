@@ -120,7 +120,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@chrissharp",
+    updated_by="@j_kim",
     created_date="2022-12-05",
-    updated_date="2025-01-15"
+    updated_date="2025-07-15"
 ) }}

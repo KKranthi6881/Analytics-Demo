@@ -10,7 +10,7 @@ WITH model_feature_drift AS (
         model_name                                      AS model_name,
         sub_model                                       AS sub_model,
         model_version                                   AS model_version,
-        score_date.                                     AS score_date,
+        score_date                                      AS score_date,
         feature_name                                    AS feature_name,
         psi_value                                       AS psi_value,
         feature_importance                              AS feature_importance,

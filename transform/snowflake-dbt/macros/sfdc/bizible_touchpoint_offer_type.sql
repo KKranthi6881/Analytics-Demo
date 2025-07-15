@@ -88,13 +88,13 @@
         AND {{ bizible_form_url_clean }} IN ({{ "'" + self_managed_trial_urls | join("', '") + "'" }})
         THEN 'GitLab Self-Managed Trial'
         
-      WHEN {{ bizible_form_url_clean }} LIKE '%/sign_up%' 
-        OR {{ bizible_form_url_clean }} LIKE '%/users%'
+      WHEN {{ bizible_form_url_clean }} LIKE ANY('%/sign_up%', 
+          '%/users%')
         THEN 'Sign Up Form'
         
       WHEN {{ bizible_form_url_clean }} IN ({{ "'" + contact_sales_urls | join("', '") + "'" }})
-        OR {{ bizible_form_url_clean }} LIKE 'about.gitlab.com/pricing%' 
-        OR {{ bizible_form_url_clean }} LIKE 'about.gitlab.com/partners/technology-partners/aws%'
+        OR {{ bizible_form_url_clean }} LIKE ANY ('about.gitlab.com/pricing%',
+          'about.gitlab.com/partners/technology-partners/aws%')
         THEN 'Contact Sales Form' 
         
       WHEN {{ bizible_form_url_clean }} LIKE '%/resources/%' 
@@ -110,7 +110,8 @@
         )
         THEN 'Online Content'
         
-      WHEN {{ bizible_marketing_channel }} = 'Event' AND {{ type }} IS NULL
+      WHEN {{ bizible_marketing_channel }} = 'Event' 
+        AND {{ type }} IS NULL
         THEN SPLIT_PART({{ bizible_marketing_channel_path }}, '.', 2)
         
       WHEN {{ bizible_marketing_channel }} = 'Event' 
@@ -192,14 +193,12 @@
         
       WHEN (
           touchpoint_offer_type_wip = 'Online Content' 
-          AND (
-            {{ bizible_form_url_clean }} LIKE ANY( '%registration-page%',
+          AND {{ bizible_form_url_clean }} LIKE ANY( '%registration-page%',
               '%registrationpage%',
               '%inperson%',
               '%in-person%',
               '%landing-page%'
           )
-        )
         OR touchpoint_offer_type_wip = 'Event Registration' 
         THEN 'Event Registration'
         

@@ -101,13 +101,12 @@
         THEN 'Resources'
         
       WHEN {{ bizible_touchpoint_type }} IN ({{ "'" + form_touchpoint_types | join("', '") + "'" }})
-        AND (
-          {{ bizible_form_url_clean }} LIKE '%page.gitlab.com%'
-          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gartner%'
-          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/beginners-guide-to-devops%'
-          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/forrester-wave-devops-platform%'
-          OR {{ bizible_form_url_clean }} LIKE '%about.gitlab.com/gitlab-duo/workflow%'
-          OR {{ bizible_form_url_clean }} LIKE 'learn.gitlab.com%'
+        AND {{ bizible_form_url_clean }} LIKE ANY ('%page.gitlab.com%',
+            '%about.gitlab.com/gartner%',
+            '%about.gitlab.com/beginners-guide-to-devops%',
+            '%about.gitlab.com/forrester-wave-devops-platform%',
+            '%about.gitlab.com/gitlab-duo/workflow%',
+            'learn.gitlab.com%'
         )
         THEN 'Online Content'
         
@@ -145,9 +144,9 @@
         THEN 'Partner Sourced'
         
       WHEN {{ bizible_form_url_clean }} = 'about.gitlab.com/company/contact/' 
-        OR {{ bizible_form_url_clean }} LIKE '%/releases/%'
-        OR {{ bizible_form_url_clean }} LIKE '%/blog/%'
-        OR {{ bizible_form_url_clean }} LIKE '%/community/%'
+        OR {{ bizible_form_url_clean }} LIKE ANY ('%/releases/%',
+          '%/blog/%',
+          '%/community/%')
         THEN 'Newsletter/Release/Blog Sign-Up'
         
       WHEN {{ type }} = 'Survey' 
@@ -194,11 +193,11 @@
       WHEN (
           touchpoint_offer_type_wip = 'Online Content' 
           AND (
-            {{ bizible_form_url_clean }} LIKE '%registration-page%'
-            OR {{ bizible_form_url_clean }} LIKE '%registrationpage%'
-            OR {{ bizible_form_url_clean }} LIKE '%inperson%'
-            OR {{ bizible_form_url_clean }} LIKE '%in-person%'
-            OR {{ bizible_form_url_clean }} LIKE '%landing-page%'
+            {{ bizible_form_url_clean }} LIKE ANY( '%registration-page%',
+              '%registrationpage%',
+              '%inperson%',
+              '%in-person%',
+              '%landing-page%'
           )
         )
         OR touchpoint_offer_type_wip = 'Event Registration' 

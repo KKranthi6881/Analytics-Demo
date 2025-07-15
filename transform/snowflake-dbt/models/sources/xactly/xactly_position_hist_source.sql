@@ -1,40 +1,43 @@
 WITH source AS (
 
-    SELECT *
-    FROM {{ source('xactly', 'xc_position_hist') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'position_history') }}
 
 ), renamed AS (
 
-    SELECT
+	SELECT
 
-      business_group_id::FLOAT                  AS business_group_id,
-      created_by_id::FLOAT                      AS created_by_id,
-      created_by_name::VARCHAR                  AS created_by_name,
-      created_date::VARCHAR                     AS created_date,
-      credit_end_date::VARCHAR                  AS credit_end_date,
-      credit_start_date::VARCHAR                AS credit_start_date,
-      descr::VARCHAR                            AS descr,
-      effective_end_date::VARCHAR               AS effective_end_date,
-      effective_start_date::VARCHAR             AS effective_start_date,
-      incent_end_date::VARCHAR                  AS incent_end_date,
-      incent_st_date::VARCHAR                   AS incent_st_date,
-      is_active::VARCHAR                        AS is_active,
-      is_master::VARCHAR                        AS is_master,
-      master_position_id::FLOAT                 AS master_position_id,
-      modified_by_id::FLOAT                     AS modified_by_id,
-      modified_by_name::VARCHAR                 AS modified_by_name,
-      modified_date::VARCHAR                    AS modified_date,
-      name::VARCHAR                             AS name,
-      object_id::FLOAT                          AS object_id,
-      parent_position_id::FLOAT                 AS parent_position_id,
-      parent_record_id::FLOAT                   AS parent_record_id,
-      participant_id::FLOAT                     AS participant_id,
-      pos_group_id::FLOAT                       AS pos_group_id,
-      position_id::FLOAT                        AS position_id,
-      title_id::FLOAT                           AS title_id
+		id::NUMBER																			AS position_history_id,
+		object_id::NUMBER																AS object_id,
+		name::VARCHAR																		AS name,
+		descr::VARCHAR																	AS description,
+		participant_id::VARCHAR													AS participant_id,
+		business_group_id::NUMBER												AS business_group_id,
+		title_id::VARCHAR																AS title_id,
+		master_position_id::VARCHAR											AS master_position_id,
+		parent_position_id::VARCHAR											AS parent_position_id,
+		parent_record_id::VARCHAR												AS parent_record_id,
+		pos_group_id::VARCHAR														AS pos_group_id,
+		is_active::NUMBER																AS is_active,
+		is_master::NUMBER																AS is_master,
+		version::NUMBER																	AS version,
+		effective_start_date::DATE											AS effective_start_date,
+		effective_end_date::DATE												AS effective_end_date,
+		credit_start_date::VARCHAR											AS credit_start_date,
+		credit_end_date::VARCHAR												AS credit_end_date,
+		incent_st_date::VARCHAR													AS incent_st_date,
+		incent_end_date::VARCHAR												AS incent_end_date,
+		created_date::TIMESTAMP_TZ											AS created_date,
+		created_by_id::NUMBER														AS created_by_id,
+		created_by_name::VARCHAR												AS created_by_name,
+		modified_date::TIMESTAMP_TZ											AS modified_date,
+		modified_by_id::NUMBER													AS modified_by_id,
+		modified_by_name::VARCHAR												AS modified_by_name,
+		_fivetran_synced::TIMESTAMP_NTZ									AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN											AS _fivetran_deleted
 
-    FROM source
-
+	FROM source
+	
 )
 
 SELECT *

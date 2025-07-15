@@ -1,32 +1,27 @@
 WITH source AS (
 
-  SELECT *
-  FROM {{ source('xactly', 'xc_plan_assignment') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'plan_assignment') }}
 
-),
+), renamed AS (
 
-renamed AS (
+	SELECT
 
-  SELECT
+		id::VARCHAR																			AS plan_assignment_id,
+		plan_id::VARCHAR																AS plan_id,
+		assignment_id::VARCHAR													AS participant_id,  -- Changed: using assignment_id, participant_id doesn't exist in Fivetran
+		active_start_date::TIMESTAMP_TZ									AS start_date,  -- Changed: column name is active_start_date
+		active_end_date::TIMESTAMP_TZ										AS end_date,  -- Changed: column name is active_end_date
+		is_active::NUMBER																AS is_active,
+		created_date::TIMESTAMP_TZ											AS created_date,
+		created_by_id::NUMBER														AS created_by_id,
+		modified_date::TIMESTAMP_TZ											AS modified_date,
+		modified_by_id::NUMBER													AS modified_by_id,
+		_fivetran_synced::TIMESTAMP_NTZ									AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN											AS _fivetran_deleted
 
-    plan_assignment_id::FLOAT AS plan_assignment_id,
-    version::FLOAT AS version,
-    assignment_id::FLOAT AS assignment_id,
-    assignment_type::FLOAT AS assignment_type,
-    assignment_name::VARCHAR AS assignment_name,
-    is_active::VARCHAR AS is_active,
-    created_date::VARCHAR AS created_date,
-    created_by_id::FLOAT AS created_by_id,
-    created_by_name::VARCHAR AS created_by_name,
-    modified_date::VARCHAR AS modified_date,
-    modified_by_id::FLOAT AS modified_by_id,
-    modified_by_name::VARCHAR AS modified_by_name,
-    plan_id::FLOAT AS plan_id,
-    active_start_date::VARCHAR AS active_start_date,
-    active_end_date::VARCHAR AS active_end_date
-
-  FROM source
-
+	FROM source
+	
 )
 
 SELECT *

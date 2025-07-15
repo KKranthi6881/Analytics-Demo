@@ -1,27 +1,30 @@
 WITH source AS (
 
-    SELECT *
-    FROM {{ source('xactly', 'xc_pos_relations') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'pos_relation') }}
 
 ), renamed AS (
 
-    SELECT
+	SELECT
 
-      created_by_id::FLOAT                  AS created_by_id,
-      created_by_name::VARCHAR              AS created_by_name,
-      created_date::VARCHAR                 AS created_date,
-      from_pos_id::FLOAT                    AS from_pos_id,
-      from_pos_name::VARCHAR                AS from_pos_name,
-      id::FLOAT                             AS id,
-      modified_by_id::FLOAT                 AS modified_by_id,
-      modified_by_name::VARCHAR             AS modified_by_name,
-      modified_date::VARCHAR                AS modified_date,
-      pos_rel_type_id::FLOAT                AS pos_rel_type_id,
-      to_pos_id::FLOAT                      AS to_pos_id,
-      to_pos_name::VARCHAR                  AS to_pos_name
+		id::NUMBER																			AS pos_relation_id,
+		from_pos_id::NUMBER															AS from_pos_id,
+		from_pos_name::VARCHAR													AS from_pos_name,
+		to_pos_id::NUMBER																AS to_pos_id,
+		to_pos_name::VARCHAR														AS to_pos_name,
+		pos_rel_type_id::NUMBER													AS pos_rel_type_id,
+		version::NUMBER																	AS version,
+		created_date::TIMESTAMP_TZ											AS created_date,
+		created_by_id::NUMBER														AS created_by_id,
+		created_by_name::VARCHAR												AS created_by_name,
+		modified_date::TIMESTAMP_TZ											AS modified_date,
+		modified_by_id::NUMBER													AS modified_by_id,
+		modified_by_name::VARCHAR												AS modified_by_name,
+		_fivetran_synced::TIMESTAMP_NTZ									AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN											AS _fivetran_deleted
 
-    FROM source
-    
+	FROM source
+	
 )
 
 SELECT *

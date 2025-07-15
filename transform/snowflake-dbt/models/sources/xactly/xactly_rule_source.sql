@@ -1,46 +1,48 @@
 WITH source AS (
 
-  SELECT *
-  FROM {{ source('xactly', 'xc_rule') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'rule') }}
 
-),
+), renamed AS (
 
-renamed AS (
+	SELECT
 
-  SELECT
+		id::NUMBER																			AS rule_id,
+		name::VARCHAR																		AS name,
+		description::VARCHAR														AS description,
+		rule_type::NUMBER																AS rule_type,
+		rule_content::VARCHAR														AS rule_content,
+		primary_rule_id::VARCHAR												AS primary_rule_id,
+		attainment_measure_id::VARCHAR									AS attainment_measure_id,
+		pos_relation_id::VARCHAR												AS pos_relation_id,
+		pos_relation_name::VARCHAR											AS pos_relation_name,
+		period_type_name::VARCHAR												AS period_type_name,
+		rate_type::VARCHAR															AS rate_type,
+		hold_type::VARCHAR															AS hold_type,
+		bonus_type::VARCHAR															AS bonus_type,
+		input_type::VARCHAR															AS input_type,
+		multiplier::VARCHAR															AS multiplier,
+		parse_tree::VARCHAR															AS parse_tree,
+		version::NUMBER																	AS version,
+		version_notes::VARCHAR													AS version_notes,
+		is_active::NUMBER																AS is_active,
+		is_master::NUMBER																AS is_master,
+		effective_start_date::DATE											AS effective_start_date,
+		effective_end_date::DATE												AS effective_end_date,
+		active_start_date::VARCHAR											AS active_start_date,
+		active_end_date::VARCHAR												AS active_end_date,
+		rollable_on_reporting::VARCHAR									AS rollable_on_reporting,
+		created_date::TIMESTAMP_TZ											AS created_date,
+		created_by_id::NUMBER														AS created_by_id,
+		created_by_name::VARCHAR												AS created_by_name,
+		modified_date::TIMESTAMP_TZ											AS modified_date,
+		modified_by_id::NUMBER													AS modified_by_id,
+		modified_by_name::VARCHAR												AS modified_by_name,
+		_fivetran_synced::TIMESTAMP_NTZ									AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN											AS _fivetran_deleted
 
-    rule_id::FLOAT AS rule_id,
-    version::FLOAT AS version,
-    name::VARCHAR as name,
-    description::VARCHAR as description,
-    rule_type::FLOAT as rule_type,
-    active_start_date::VARCHAR as active_start_date,
-    active_end_date::VARCHAR as active_end_date,
-    is_active::VARCHAR AS is_active,
-    input_type::FLOAT as input_type,
-    pos_relation_id::FLOAT as pos_relation_id,
-    pos_relation_name::VARCHAR as pos_relation_name,
-    bonus_type::FLOAT as bonus_type,
-    period_type_name::VARCHAR as period_type_name,
-    created_date::VARCHAR AS created_date,
-    created_by_id::FLOAT AS created_by_id,
-    created_by_name::VARCHAR AS created_by_name,
-    modified_date::VARCHAR AS modified_date,
-    modified_by_id::FLOAT AS modified_by_id,
-    modified_by_name::VARCHAR AS modified_by_name,
-    rollable_on_reporting::VARCHAR as rollable_on_reporting,
-    hold_type::FLOAT as hold_type,
-    primary_rule_id::FLOAT as primary_rule_id,
-    rate_type::FLOAT as rate_type,
-    attainment_measure_id::VARCHAR as attainment_measure_id,
-    effective_start_date::VARCHAR as effective_start_date,
-    effective_end_date::VARCHAR as effective_end_date,
-    version_notes::VARCHAR as version_notes,
-    is_master::VARCHAR as is_master,
-    multiplier::VARCHAR as multiplier
-
-  FROM source
-
+	FROM source
+	
 )
 
 SELECT *

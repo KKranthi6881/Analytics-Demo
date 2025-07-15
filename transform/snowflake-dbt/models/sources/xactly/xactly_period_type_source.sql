@@ -1,27 +1,27 @@
 WITH source AS (
 
-  SELECT *
-  FROM {{ source('xactly', 'xc_period_type') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'period_type') }}
 
-),
+), renamed AS (
 
-renamed AS (
+	SELECT
 
-  SELECT
+		id::NUMBER																			AS period_type_id,
+		name::VARCHAR																		AS name,
+		is_active::NUMBER																AS is_active,
+		version::NUMBER																	AS version,
+		created_date::TIMESTAMP_TZ											AS created_date,
+		created_by_id::NUMBER														AS created_by_id,
+		created_by_name::VARCHAR												AS created_by_name,
+		modified_date::TIMESTAMP_TZ											AS modified_date,
+		modified_by_id::NUMBER													AS modified_by_id,
+		modified_by_name::VARCHAR												AS modified_by_name,
+		_fivetran_synced::TIMESTAMP_NTZ									AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN											AS _fivetran_deleted
 
-    period_type_id::FLOAT AS period_type_id,
-    version::FLOAT AS version,
-    name::VARCHAR AS name,
-    is_active::VARCHAR AS is_active,
-    created_date::VARCHAR AS created_date,
-    created_by_id::FLOAT AS created_by_id,
-    created_by_name::VARCHAR AS created_by_name,
-    modified_date::VARCHAR AS modified_date,
-    modified_by_id::FLOAT AS modified_by_id,
-    modified_by_name::VARCHAR AS modified_by_name
-
-  FROM source
-
+	FROM source
+	
 )
 
 SELECT *

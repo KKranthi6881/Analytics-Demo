@@ -50,8 +50,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: dim_date_id
-        description: The identifier of date month in dim_date
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscriptions table
         data_tests:
@@ -66,12 +64,12 @@ models:
         description: account id frm crm
       - name: mrr
         description: Monthly Recurring Revenue value for given month
-      - name: arr
-        description: Annual Recurring Revenue value for given month
       - name: quantity
         description: Total quantity
       - name: extended_list_price
         description: Extended List Price
+      - name: discount_charge_type
+        description: Calculated field which displays the type of discount, if any, applied to the charge
   
   - name: prep_charge_mrr
     description: '{{ doc("prep_charge_mrr") }}'

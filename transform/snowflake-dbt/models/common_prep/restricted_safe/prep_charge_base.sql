@@ -382,7 +382,7 @@ charges_with_discount_identification AS (
       WHEN rate_plan_charge_name ILIKE '%ecosystem%'
         THEN 'Ecosystem discount'
       WHEN rate_plan_charge_name ILIKE '%discount%' AND effective_start_date <= '2023-03-30'
-        THEN 'n/a discount'
+        THEN 'N/A discount'
       WHEN rate_plan_charge_name ILIKE '%discount%' AND effective_start_date > '2023-03-30'
         THEN 'Other discount'
     END  AS discount_charge_type

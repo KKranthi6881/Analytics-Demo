@@ -237,9 +237,38 @@ Creates a base view of recurring charges that are not amortized over the months.
 
 {% docs prep_charge_base %}
 
-Creates a base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+Creates a comprehensive base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
 
-This model includes true-ups and discount charges.
+This model combines both manual (true-ups) and non-manual charges from Zuora subscription billing data:
+
+**Manual Charges (True-ups):**
+- Processes manual journal entries from Zuora Revenue
+- Handles true-up ARR allocation charges that adjust for subscription overages
+- Calculates MRR by distributing adjustments over contract periods
+- Includes manual charges created for subscription reconciliation
+
+**Non-Manual Charges:**
+- Standard recurring charges from Zuora rate plans
+- Processes subscription charges with full billing and financial metadata
+- Includes quantity calculations, delta tracking, and renewal processing
+- Handles subscription lifecycle events (renewals, cancellations, amendments)
+
+**Key Features:**
+- Discount charge identification and categorization (ecosystem, general discounts)
+- True-up charge processing from revenue contract lines
+- Subscription lineage tracking through order actions
+- Financial metrics including MRR, TCV, quantities, and pricing
+- Account mapping between Zuora billing accounts and SFDC CRM accounts
+- Comprehensive date tracking for effective periods and billing cycles
+
+**Business Logic:**
+- Excludes deleted accounts and test accounts (Batch20)
+- Filters to active and cancelled subscriptions for analysis
+- Processes both recurring and one-time charges
+- Handles subscription versioning and amendments
+- Calculates future billing obligations and payment status
+
+This model serves as the foundation for downstream revenue analysis, subscription metrics, and financial reporting.
 
 {% enddocs %}
 
@@ -432,8 +461,8 @@ A recreation of `prep_usage_ping_subscription_mapped_wave_2_3_metrics` for _SaaS
 Column `uploaded_at` (`TIMESTAMP` data type) represent the moment WHEN the record is ingested into Snowflake. 
 The main motivation for introducing this column is for a few reasons:
 1. Be able to track back the exact date and time of data ingesting _(this information wasn't known to us)_
-1. Improving incremental load using `uploaded_at` column 
-1. Support "late_arriving" ping automatically, without the need to full-refresh a full lineage
+2. Improving incremental load using `uploaded_at` column 
+3. Support "late_arriving" ping automatically, without the need to full-refresh a full lineage
 
 {% enddocs %}
 

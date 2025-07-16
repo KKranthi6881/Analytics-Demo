@@ -8,7 +8,6 @@ WITH source AS (
 
     SELECT DISTINCT
       id::NUMBER                                              AS cloud_activation_id,
-      customer_id::NUMBER                                     AS customer_id,
       billing_account_id::NUMBER                              AS billing_account_id,
       activation_code::VARCHAR                                AS cloud_activation_code,
       subscription_name::VARCHAR                              AS subscription_name,

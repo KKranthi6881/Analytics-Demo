@@ -17,7 +17,6 @@
       cloud_activation_id                                                      AS dim_cloud_activation_id,
 
       --Foreign Keys
-      customer_id                                                              AS internal_customer_id, --Specific to Customer Dot Customers and can only be joined to CDot Customers,
       billing_account_id                                                       AS dim_billing_account_id,
       subscription_name,
       cloud_activation_created_at,

@@ -227,7 +227,11 @@
       */
       IFF(duo_amazon_q_purchased_seats IS NOT NULL, license_billable_users, NULL)                                                                     AS duo_amazon_q_assigned_seats,
       IFF(raw_usage_data_payload:settings.duo_core_features_enabled = '-1', NULL,raw_usage_data_payload:settings.duo_core_features_enabled)::BOOLEAN  AS is_duo_core_features_enabled,
-      IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)                                                                        AS is_internal,
+      CASE
+        WHEN internal_installations.dim_installation_id IS NOT NULL THEN TRUE
+        WHEN combined_ping_with_subscription_id.installation_type = 'gitlab-development-kit' THEN TRUE
+        ELSE FALSE
+      END                                                                                                                                             AS is_internal,
       CASE
         WHEN combined_ping_with_subscription_id.hostname ILIKE 'staging.%'
           OR combined_ping_with_subscription_id.hostname = 'dr.gitlab.com' THEN TRUE

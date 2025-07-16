@@ -72,6 +72,7 @@ tables:
       SELECT id
       , created_at
       , updated_at
+      , customer_id
       , activation_code
       , subscription_name
       , super_sonics_aware

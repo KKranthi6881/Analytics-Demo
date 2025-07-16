@@ -4,8 +4,6 @@ FROM {{ source('sheetload', 'cocreate_status_pipeline') }}
 
 ), renamed AS (	
 
-SELECT 	
-
 SELECT 
    company::varchar          as company,  
    slack_channel::varchar          as slack_channel,  

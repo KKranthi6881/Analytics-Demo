@@ -291,14 +291,11 @@ non_manual_charges AS (
     zuora_rate_plan_charge.charge_type,
     zuora_rate_plan.amendement_type                                                                                                      AS rate_plan_charge_amendement_type,
     zuora_rate_plan_charge.unit_of_measure,
-
     COALESCE(DATE_TRUNC('month', zuora_rate_plan_charge.charged_through_date) = zuora_rate_plan_charge.effective_end_month::DATE, FALSE) AS is_paid_in_full,
-
     CASE
       WHEN charged_through_date IS NULL THEN zuora_subscription.current_term
       ELSE DATEDIFF('month', DATE_TRUNC('month', zuora_rate_plan_charge.charged_through_date::DATE), zuora_rate_plan_charge.effective_end_month::DATE)
     END                                                                                                                                  AS months_of_future_billings,
-
     COALESCE(effective_end_month > effective_start_month OR effective_end_month IS NULL, FALSE)                                          AS is_included_in_arr_calc,
 
     --Dates
@@ -366,7 +363,7 @@ non_manual_charges AS (
 
 all_charges AS (
   SELECT * FROM non_manual_charges
-  UNION ALL
+  UNION
   SELECT * FROM manual_charges
 
 ),

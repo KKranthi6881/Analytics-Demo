@@ -50,7 +50,25 @@ final AS (
     is_follow_up,
     is_2fa,
     is_engineering_involved,
-    is_closed
+    is_closed,
+    is_reduced_effort,
+    has_plan,
+
+    -- Resolution information
+    time_to_resolve_minutes,
+    time_to_resolve_hours,
+    
+    -- First Reply Time
+    first_reply_time_minutes,
+    first_reply_time_hours,
+    
+    -- Wait times
+    requester_wait_time_minutes,
+    requester_wait_time_hours,
+    customer_wait_time_minutes,
+    customer_wait_time_hours,
+    customer_wait_time_ratio
+
 
   FROM source
 

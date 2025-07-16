@@ -10,6 +10,10 @@ WITH source AS (
 
     SELECT *
     FROM {{ ref('zendesk_fivetran_ticket_comment_source') }}
+    
+    {% if is_incremental() %}
+      WHERE created_at >= (SELECT MAX(created_at) FROM {{this}})
+    {% endif %}
 
 ),
 
@@ -27,9 +31,11 @@ final AS (
 
     --fields
     is_public,
+    via_channel,
+    ticket_comment_body_text,
 
     --dates
-    created_at
+    created_at                           
   FROM source
 )
 

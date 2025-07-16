@@ -50,7 +50,9 @@ final AS (
     issues.author_id,
     issues.is_created_by_bot,
     issues.author_is_blocked_user,
+    issues.author_is_team_member,
     issues.updated_at,
+    issues.state                                                                                                                                                                       AS recorded_state,
     issues.weight,
 
     IFF(dates.date_actual >= DATE_TRUNC('day', issues.closed_at), 'closed', 'opened')                                                                                                  AS issue_state,

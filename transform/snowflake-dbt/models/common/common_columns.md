@@ -8995,6 +8995,14 @@ Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
 
 {% enddocs %}
 
+{% docs revenue_play %}
+
+Opportunities that are related to a particular revenue play are tagged by the sales rep in this field.
+`revenue_play` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000AxDoH/view)
+
+{% enddocs %}
+
 {% docs assignable_feature_set %}
 
 The product feature set (GitLab, Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.)

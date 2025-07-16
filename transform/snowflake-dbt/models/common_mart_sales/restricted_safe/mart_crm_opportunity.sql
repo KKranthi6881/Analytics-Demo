@@ -94,6 +94,7 @@ final as (
     dim_crm_opportunity.product_details,
     dim_crm_opportunity.products_purchased,
     dim_crm_opportunity.intended_product_tier,
+    dim_crm_opportunity.revenue_play,
     dim_crm_opportunity.opportunity_health,
     dim_crm_opportunity.risk_type,
     dim_crm_opportunity.risk_reasons,
@@ -153,6 +154,8 @@ final as (
     dim_crm_opportunity_flags.is_eligible_asp_analysis,
     dim_crm_opportunity_flags.is_eligible_age_analysis,
     dim_crm_opportunity_flags.is_eligible_churn_contraction,
+    dim_crm_opportunity_flags.is_sales_dev_qualified_opportunity,
+    dim_crm_opportunity_flags.is_sales_dev_pipeline_created,
     dim_crm_opportunity_flags.competitors_other_flag,
     dim_crm_opportunity_flags.competitors_gitlab_core_flag,
     dim_crm_opportunity_flags.competitors_none_flag,
@@ -571,7 +574,8 @@ final as (
     fct_crm_opportunity.first_order_closed_deals,
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
-    fct_crm_opportunity.booked_ps_value
+    fct_crm_opportunity.booked_ps_value,
+    fct_crm_opportunity.sales_dev_first_order_booked_deal_count
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

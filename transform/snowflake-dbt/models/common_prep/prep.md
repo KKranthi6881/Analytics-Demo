@@ -235,6 +235,14 @@ Creates a base view of recurring charges that are not amortized over the months.
 
 {% enddocs %}
 
+{% docs prep_charge_base %}
+
+Creates a base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+
+This model includes true-ups and discount charges.
+
+{% enddocs %}
+
 {% docs prep_sales_segment %}
 
 Creates a base view with generated keys for the sales segment shared dimension and references in facts.

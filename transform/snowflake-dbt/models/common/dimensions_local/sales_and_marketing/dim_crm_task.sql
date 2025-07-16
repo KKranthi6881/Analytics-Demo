@@ -9,10 +9,6 @@ WITH final AS (
     -- Natural key
     prep_crm_task.task_id,
 
-    -- Other keys
-    prep_crm_task.lead_or_contact_id,
-    prep_crm_task.account_or_opportunity_id,
-
     -- Task infomation
     prep_crm_task.full_comments,
     prep_crm_task.task_subject,

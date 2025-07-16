@@ -30,8 +30,8 @@
     fct_crm_task.dim_mapped_opportunity_id,
 
     -- Additional relationship keys
-    dim_crm_task.lead_or_contact_id,
-    dim_crm_task.account_or_opportunity_id,
+    fct_crm_task.lead_or_contact_id,
+    fct_crm_task.account_or_opportunity_id,
 
     -- Task infomation
     fct_crm_task.task_date_id,

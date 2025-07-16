@@ -33,7 +33,7 @@ Complete all applicable items below. Refer to the detailed sections that follow 
       - [ ] I need dbt models refreshed ASAP, and I've provided justification below
     - [ ] Assign Data Engineering Team member who is on triage for backfill execution (see below steps to check which member is on triage). Please write something like:
 	```md
-	/assign_reviewer @<de_member_on_triage> 
+	/assign_reviewer @<de_member_on_triage> (see handover instructions to find the team member on triage)
 	 Hi @<de_member_on_triage>, can you please do the following:
 	 - review/merge the seed file
 	 - run the backfill process as mentioned in the Data Platform Team Tasks section

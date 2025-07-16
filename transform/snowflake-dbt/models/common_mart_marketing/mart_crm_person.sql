@@ -228,7 +228,6 @@
       dim_crm_person.leandata_matched_account_sales_segment,
       dim_crm_person.employee_bucket,
       dim_crm_person.number_of_employees,
-      map_person_title_to_persona_group.priority_score,
       map_person_title_to_persona_group.persona_category,
       map_person_title_to_persona_group.is_management,
       dim_crm_person.company_address_country,

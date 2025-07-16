@@ -102,6 +102,10 @@ WITH source AS (
       whatcount                                 AS account_or_opportunity_count,
       whocount                                  AS lead_or_contact_count,
 
+      -- Gong-related fields
+      gong__associated_accounts__c              AS gong_associated_accounts,
+      gong__associated_opportunities__c         AS gong_associated_opportunities,
+
       -- metadata
       lastmodifiedbyid                          AS last_modified_id,
       lastmodifieddate::TIMESTAMP               AS last_modified_at,

@@ -218,7 +218,7 @@ Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_s
 
 
 
-**Triage unassigned issues** using the [issue backlog list](https://gitlab.com/groups/gitlab-data/-/issues/?sort=updated_desc&state=opened&assignee_id=None&label_name%5B%5D=Team%3A%3AData%20Platform&label_name%5B%5D=workflow%3A%3A1%20-%20triage%20%26%20validation&not%5Blabel_name%5D%5B%5D=Triage&first_page_size=100). Follow the [triage instructions](/handbook/enterprise-data/how-we-work/triage.md#new-issue-triaging-for-the-data-platform-team) in the handbook. <br> 
+**Triage unassigned issues** using the [issue backlog list](https://gitlab.com/groups/gitlab-data/-/issues/?sort=updated_desc&state=opened&assignee_id=None&label_name%5B%5D=Team%3A%3AData%20Platform&label_name%5B%5D=workflow%3A%3A1%20-%20triage%20%26%20validation&not%5Blabel_name%5D%5B%5D=Triage&first_page_size=100). Follow the [triage instructions](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/triage/#how-to-complete-data-triage) in the handbook. <br> 
 </td>
 <td>
 
@@ -320,6 +320,6 @@ Several columns were nullified or removed entirely from Snowflake, due to work b
 You can find details on those columns in the [Sensitive Data Handbook entry](https://internal.gitlab.com/handbook/enterprise-data/platform/sensitive-data/) and use it as a quick check, whenever some clarification request comes over via Slack, where team members are wondering why some data is suddenly missing.
 
 
-/label ~"workflow::5 - development" ~"Housekeeping" ~"Data Team" ~"Documentation" ~"Triage" ~"Priority::1-Ops"
+/label ~"workflow::5 - development" ~"Housekeeping" ~"Data Team" ~"Documentation" ~"Triage" ~"Work Category::Production Maintenance"
 
 /assign me

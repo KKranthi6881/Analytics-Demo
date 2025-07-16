@@ -62,6 +62,11 @@ final AS (
     namespace_member_count  AS current_member_count,
     namespace_project_count AS current_project_count,
     has_code_suggestions_enabled,
+    is_duo_features_enabled,
+    is_lock_duo_features_enabled,
+    duo_availability,
+    experiment_features_enabled,
+    is_duo_core_features_enabled,
     is_deleted,
     is_deleted_updated_at
   FROM prep_namespace

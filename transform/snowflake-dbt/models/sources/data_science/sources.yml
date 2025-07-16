@@ -28,3 +28,5 @@ sources:
     - name: icp_paid_accounts_scores
     - name: icp_lead_accounts_scores
     - name: internal_issues_with_sentiment_scores
+    - name: model_feature_drift
+    - name: model_scoring_summary

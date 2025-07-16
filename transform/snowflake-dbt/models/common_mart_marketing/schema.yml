@@ -1391,3 +1391,44 @@ models:
           description: The Marketo person's data quality score.
         - name: marketo_lead_score_2
           description: The Marketo person's Lead Score.
+
+    - name: rpt_mql_fy_targets
+      description: Report model of annual MQL targets by geo, region, and quarter
+      columns: 
+        - name: fiscal_quarter
+          description: The target's fiscal quarter.
+        - name: report_region
+          description: The target's region. 
+        - name: report_geo
+          description: The target's geo.
+        - name: pct_qtr_done
+          description: A percentage of how far into the current quarter the current day is. 
+        - name: mql_target
+          description: The numerical target for MQLs based on quarter, geo, and region. 
+
+    - name: rpt_mgp_fy_targets
+      description: Report model of the annual MGP targets by role level, geo, region, and quarter.
+      columns:
+        - name: role_level_1
+          description: The target's role level 1, from the SFDC User table.
+        - name: role_level_2
+          description: The target's role level 2, from the SFDC User table.
+        - name: geo
+          description: The target's geo.
+        - name: region
+          description: The target's region. 
+        - name: fiscal_quarter
+          description: The target's fiscal quarter.
+        - name: fiscal_quarter_name_fy
+          description: The target's fiscal quarter with fiscal year prepended.
+        - name: order_type
+          description: The target's Order Type.
+        - name: sales_qualified_source_name
+          description: The target's sales qualified source.
+        - name: include_in_target_attainment
+          description: Boolean flag to indicate whether the target is included in the attainment target for sales.
+        - name: pct_qtr_done
+          description: A percentage of how far into the current quarter the current day is. 
+        - name: marketing_generated_pipeline_target
+          description: The numerical target for MGP based on the columns in the table.
+        

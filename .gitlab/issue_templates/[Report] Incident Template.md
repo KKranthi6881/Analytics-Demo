@@ -36,4 +36,4 @@
 
 ## Lessons Learned
 
-/label ~"Priority::1-Ops" ~incident
+/label ~"Work Category::Production Maintenance" ~incident

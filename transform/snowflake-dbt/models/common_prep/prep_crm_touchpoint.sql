@@ -27,7 +27,7 @@ WITH bizible_person_touchpoint_source AS (
 
   SELECT
     bizible_person_touchpoint_base.*,
-     {{ bizible_touchpoint_offer_type('bizible_touchpoint_type', 'bizible_ad_campaign_name', 'bizible_form_url_clean', 'bizible_marketing_channel', 'type', 'pathfactory_content_type') }}
+     {{ bizible_touchpoint_offer_type('bizible_touchpoint_type', 'bizible_ad_campaign_name', 'bizible_form_url_clean', 'bizible_marketing_channel', 'type', 'pathfactory_content_type', 'bizible_marketing_channel_path') }}
   FROM bizible_person_touchpoint_base
 
 )

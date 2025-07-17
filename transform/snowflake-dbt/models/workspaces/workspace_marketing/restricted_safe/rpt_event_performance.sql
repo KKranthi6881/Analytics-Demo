@@ -108,7 +108,6 @@ campaign_members AS (
 
     -- person
     mart_crm_person.dim_crm_user_id                               AS person_owner_id,
-    COALESCE(mart_crm_person.dim_crm_account_id, 'No Account ID') AS person_account_id,
     mart_crm_person.sfdc_record_id                                AS person_sfdc_record_id,
     mart_crm_person.mql_date_latest,
     mart_crm_person.created_date                                  AS person_created_date,
@@ -135,6 +134,13 @@ campaign_members AS (
     map_person_territory.report_region                            AS report_person_region,
     map_person_territory.report_area                              AS report_person_area,
     map_person_territory.report_sales_segment                     AS report_person_segment, 
+    -- necessary for the fixed calculation in Tableau for Attendance of records with no Account ID.
+    MD5(sfdc_campaign_member.campaign_id   || 
+         map_person_territory.report_geo    || 
+         map_person_territory.report_region ||
+         map_person_territory.report_area   ||
+         map_person_territory.report_sales_segment)               AS pseudo_account_id,
+    IFNULL(mart_crm_person.dim_crm_account_id, pseudo_account_id) AS person_account_id,
 
     -- partner from the campaign
     campaign_partner_account.crm_account_name                     AS campaign_partner_crm_account_name,
@@ -151,7 +157,7 @@ campaign_members AS (
     ON campaigns.campaign_partner_crm_id = campaign_partner_account.dim_crm_account_id
   LEFT JOIN map_person_territory
     ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
-    AND person_account_id = 'No Account ID'
+    AND mart_crm_person.dim_crm_account_id IS NULL 
   WHERE mart_crm_person.email_domain != 'gitlab.com'
 
 ),

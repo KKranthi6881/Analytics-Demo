@@ -47,17 +47,6 @@ active_zuora_subscription AS (
 
 ),
 
-discount_metrics AS (
-  SELECT
-    rate_plan_charge_id,
-    discount_rate_plan_charge_id,
-    mrr AS discount_mrr,
-    tcv AS discount_tcv
-  FROM zuora_discount_applied_metrics
-  WHERE rate_plan_charge_id IS NOT NULL
-
-),
-
 charge_to_order AS (
   SELECT
     zuora_rate_plan_charge.rate_plan_charge_id,
@@ -69,22 +58,7 @@ charge_to_order AS (
     ON zuora_rate_plan.rate_plan_id = zuora_order_action_rate_plan.rate_plan_id
   INNER JOIN zuora_order_action
     ON zuora_order_action_rate_plan.order_action_id = zuora_order_action.order_action_id
-  GROUP BY 1, 2
-
--- MANUAL CHARGES PROCESSING (from original prep_charge logic)
-),
-
-mje AS (
-  SELECT
-    *,
-    CASE
-      WHEN debit_activity_type = 'Revenue' AND credit_activity_type = 'Contract Liability'
-        THEN -amount
-      WHEN credit_activity_type = 'Revenue' AND debit_activity_type = 'Contract Liability'
-        THEN amount
-      ELSE amount
-    END AS adjustment_amount
-  FROM zuora_revenue_manual_journal_entry_source
+  {{ dbt_utils.group_by(n=2) }}
 
 ),
 
@@ -95,7 +69,7 @@ true_up_lines_dates AS (
     MIN(revenue_start_date) AS revenue_start_date,
     MAX(revenue_end_date)   AS revenue_end_date
   FROM revenue_contract_line
-  GROUP BY 1, 2
+  {{ dbt_utils.group_by(n=2) }}
 
 ),
 
@@ -128,14 +102,29 @@ true_up_lines AS (
 
 ),
 
-mje_summed AS (
+manual_journal_entry AS (
   SELECT
-    mje.revenue_contract_line_id,
-    SUM(mje.adjustment_amount) AS adjustment
-  FROM mje
+    revenue_contract_line_id,
+    revenue_contract_id,
+    CASE
+      WHEN debit_activity_type = 'Revenue' AND credit_activity_type = 'Contract Liability'
+        THEN -amount
+      WHEN credit_activity_type = 'Revenue' AND debit_activity_type = 'Contract Liability'
+        THEN amount
+      ELSE amount
+    END AS adjustment_amount
+  FROM zuora_revenue_manual_journal_entry_source
+
+),
+
+manual_journal_entry_summed AS (
+  SELECT
+    manual_journal_entry.revenue_contract_line_id,
+    SUM(manual_journal_entry.adjustment_amount) AS adjustment
+  FROM manual_journal_entry
   INNER JOIN true_up_lines
-    ON mje.revenue_contract_line_id = true_up_lines.revenue_contract_line_id
-      AND mje.revenue_contract_id = true_up_lines.revenue_contract_id
+    ON manual_journal_entry.revenue_contract_line_id = true_up_lines.revenue_contract_line_id
+      AND manual_journal_entry.revenue_contract_id = true_up_lines.revenue_contract_id
   GROUP BY 1
 
 ),
@@ -151,15 +140,15 @@ true_up_lines_subscription_grain AS (
     lns.dim_product_detail_id,
     MIN(lns.revenue_contract_line_created_date) AS revenue_contract_line_created_date,
     MAX(lns.revenue_contract_line_updated_date) AS revenue_contract_line_updated_date,
-    SUM(mje.adjustment)                         AS adjustment,
+    SUM(manual_journal_entry_summed.adjustment) AS adjustment,
     MIN(revenue_start_date)                     AS revenue_start_date,
     MAX(revenue_end_date)                       AS revenue_end_date
   FROM true_up_lines AS lns
-  LEFT JOIN mje_summed AS mje
-    ON lns.revenue_contract_line_id = mje.revenue_contract_line_id
+  LEFT JOIN manual_journal_entry_summed
+    ON lns.revenue_contract_line_id = manual_journal_entry_summed.revenue_contract_line_id
   WHERE adjustment IS NOT NULL
     AND ABS(ROUND(adjustment, 5)) > 0
-  GROUP BY 1, 2, 3, 4, 5, 6, 7
+  {{ dbt_utils.group_by(n=7) }}
 
 ),
 
@@ -209,7 +198,7 @@ manual_charges AS (
     'manual true up allocation'                                                          AS rate_plan_charge_description,
     TRUE                                                                                 AS is_last_segment,
     'Recurring'                                                                          AS charge_type,
-    NULL                                                                                 AS rate_plan_charge_amendement_type,
+    NULL                                                                                 AS rate_plan_charge_amendment_type,
     manual_charges_prep.unit_of_measure,
     TRUE                                                                                 AS is_paid_in_full,
     active_zuora_subscription.current_term                                               AS months_of_future_billings,
@@ -238,7 +227,9 @@ manual_charges AS (
     NULL                                                                                 AS delta_quantity_calc,
     NULL                                                                                 AS delta_quantity,
     NULL                                                                                 AS tcv,
-    1                                                                                    AS is_manual_charge
+    NULL                                                                                 AS delta_mrc,
+    NULL                                                                                 AS delta_tcv,
+    TRUE                                                                                 AS is_manual_charge
   FROM manual_charges_prep
   INNER JOIN active_zuora_subscription
     ON manual_charges_prep.subscription_name = active_zuora_subscription.subscription_name
@@ -287,7 +278,7 @@ non_manual_charges AS (
     zuora_rate_plan_charge.description                                                                                                   AS rate_plan_charge_description,
     zuora_rate_plan_charge.is_last_segment,
     zuora_rate_plan_charge.charge_type,
-    zuora_rate_plan.amendement_type                                                                                                      AS rate_plan_charge_amendement_type,
+    zuora_rate_plan.amendement_type                                                                                                      AS rate_plan_charge_amendment_type,
     zuora_rate_plan_charge.unit_of_measure,
     COALESCE(DATE_TRUNC('month', zuora_rate_plan_charge.charged_through_date) = zuora_rate_plan_charge.effective_end_month::DATE, FALSE) AS is_paid_in_full,
     CASE
@@ -336,8 +327,9 @@ non_manual_charges AS (
       ELSE delta_quantity_calc
     END                                                                                                                                  AS delta_quantity,
     zuora_rate_plan_charge.tcv,
-
-    0                                                                                                                                    AS is_manual_charge
+    zuora_rate_plan_charge.delta_mrc,
+    zuora_rate_plan_charge.delta_tcv,
+    FALSE                                                                                                                                AS is_manual_charge
 
   FROM zuora_rate_plan
   INNER JOIN zuora_rate_plan_charge
@@ -364,30 +356,7 @@ all_charges AS (
   UNION
   SELECT * FROM manual_charges
 
-),
-
-charges_with_discount_identification AS (
-  SELECT
-    all_charges.*,
-    NULL AS otc_discountpercentage__c, --to be filled in when available
-
-    -- Discount charge identification based on rate plan charge name
-    COALESCE(
-      rate_plan_charge_name ILIKE '%ecosystem%'
-      OR rate_plan_charge_name ILIKE '%discount%', FALSE
-    )    AS is_discount_charge,
-    CASE
-      WHEN rate_plan_charge_name ILIKE '%ecosystem%'
-        THEN 'Ecosystem discount'
-      WHEN rate_plan_charge_name ILIKE '%discount%' AND effective_start_date <= '2023-03-30'
-        THEN 'N/A discount'
-      WHEN rate_plan_charge_name ILIKE '%discount%' AND effective_start_date > '2023-03-30'
-        THEN 'Other discount'
-    END  AS discount_charge_type
-  FROM all_charges
-  LEFT JOIN discount_metrics
-    ON all_charges.dim_charge_id = discount_metrics.rate_plan_charge_id
 )
 
 SELECT *
-FROM charges_with_discount_identification
+FROM all_charges

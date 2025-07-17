@@ -107,8 +107,6 @@ models:
         description: Description of the rate plan charge
       - name: is_last_segment
         description: Boolean indicating if this is the last segment of the charge
-      - name: discount_level
-        description: Level of discount applied to the charge
       - name: charge_type
         description: Type of charge (Recurring, One-time, etc.)
       - name: rate_plan_charge_amendement_type

@@ -630,22 +630,14 @@ mailgun_person AS (
         crm_person.cognism_country AS cognism_country_sfdc,
         crm_person.cognism_state AS cognism_state_sfdc,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
-        iterable_person.iterable_user_fivetran_id,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
         IFF(commonroom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_commonroom,
-        gitlab_dotcom_person.dim_user_id,
         IFF(gitlab_dotcom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gitlabdotcom,
-        zuora_person.zuora_account_id,
         IFF(zuora_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zuora,
-        customer_dot_person.customer_dot_person_id,
         IFF(customer_dot_person.email IS NOT NULL, TRUE, FALSE) AS is_in_customerdot,
-        zendesk_person.zendesk_person_id,
-        zendesk_person.zendesk_company_id,
         IFF(zendesk_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zendesk,
-        qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
-        level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,
         IFF(rally_person.email IS NOT NULL, TRUE, FALSE) AS is_in_rally,
         IFF(mailgun_person.email IS NOT NULL, TRUE, FALSE) AS is_in_mailgun,
@@ -689,5 +681,26 @@ FROM coalesce_stage)
 
 SELECT * 
 FROM final
---bridge table add dim_crm_account_id, sfdc_record_id
+--bridge table add dim_crm_account_id, sfdc_record_id, email
+--Layer: Email, person attributes, source systems, enrichment flags
+
+
+-- Phase 2: SCDs 
+-- Phase 2: iterable_person.iterable_user_fivetran_id,
+--         commonroom_person.commonroom_id,
+--         gitlab_dotcom_person.dim_user_id,
+--        zuora_person.zuora_account_id,
+--        customer_dot_person.customer_dot_person_id,
+--        zendesk_person.zendesk_person_id,
+--        zendesk_person.zendesk_company_id,
+--        qualtrics_person.qualtrics_person_id,
+--        level_up_person.levelup_person_id,
+--
+--Removed due to duplicate rows
+--marketo_person.dim_marketo_person_id
+-- COALESCE(is_contact_inactive,is_lead_inactive) AS is_marketo_person_inactive
+--
+
+
+
 

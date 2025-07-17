@@ -193,6 +193,9 @@ models:
       - name: product_deployment_type
         description: '{{ doc("product_deployment_type")}} '
 
+  - name: bdg_contact_email_crm_account
+    description: Bridge table resolving many-to-many relationships between contact emails and CRM accounts across multiple source systems
+
   - name: dim_accounting_event
     description: '{{ doc("dim_accounting_event") }}'
     columns:

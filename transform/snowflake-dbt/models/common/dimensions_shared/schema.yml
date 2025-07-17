@@ -252,3 +252,16 @@ models:
       - name: valid_to
         description: End date when this job profile record is no longer effective.
 
+  - name: dim_contact_email
+    description: Unified contact dimension combining email contacts from all source systems
+    columns:
+      - name: dim_contact_email_id
+        description: Surrogate key for contact email dimension
+        tests:
+          - not_null
+          - unique
+      - name: email
+        description: Email address - natural key
+        tests:
+          - not_null
+          - unique

@@ -4426,3 +4426,7 @@ models:
       - name: email_subject_line
         description: The subject line or name of the email.
 
+  - name: prep_contact_email
+    description: One row per unique email contact. The prep layer for the dimension model dim_contact_email
+    
+

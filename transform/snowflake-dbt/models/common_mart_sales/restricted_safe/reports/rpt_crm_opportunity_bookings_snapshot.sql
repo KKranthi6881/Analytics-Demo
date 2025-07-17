@@ -26,7 +26,7 @@ third_business_days AS (
   FROM dim_date
   WHERE 
     is_third_business_day_of_fiscal_quarter = 1
-    AND fiscal_year >= 2024
+    AND fiscal_year >= 2022
     AND date_day <= CURRENT_DATE() + 90
        
 ),

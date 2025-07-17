@@ -41,6 +41,144 @@ models:
         description: Total quantity
       - name: extended_list_price
         description: Extended List Price
+
+  - name: prep_charge_base
+    description: '{{ doc("prep_charge_base") }}'
+    columns:
+      # Natural Keys
+      - name: subscription_name
+        description: The unique name of the subscription
+        data_tests:
+          - not_null
+      - name: subscription_name_slugify
+        description: URL-friendly version of the subscription name
+      - name: subscription_version
+        description: Version number of the subscription
+      - name: subscription_created_by_id
+        description: ID of the user who created the subscription
+      - name: rate_plan_charge_number
+        description: Unique number identifying the rate plan charge
+      - name: rate_plan_charge_version
+        description: Version number of the rate plan charge
+      - name: rate_plan_charge_segment
+        description: Segment identifier for the rate plan charge
+      
+      # Surrogate Keys
+      - name: dim_charge_id
+        description: The unique identifier of the rate plan charge (MD5 hash for manual charges, rate_plan_charge_id for others)
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_product_detail_id
+        description: The identifier of product details in dim_product_detail
+        data_tests:
+          - not_null
+      - name: dim_amendment_id_charge
+        description: Amendment ID associated with the charge
+      - name: dim_subscription_id
+        description: The identifier of subscription in dim_subscriptions table
+        data_tests:
+          - not_null
+      - name: dim_billing_account_id
+        description: Zuora billing account ID
+        data_tests:
+          - not_null
+      - name: dim_crm_account_id
+        description: CRM account ID from Salesforce
+      - name: dim_parent_crm_account_id
+        description: Ultimate parent CRM account ID from Salesforce
+      - name: dim_order_id
+        description: Order ID associated with the charge
+      - name: effective_start_date_id
+        description: Date ID for the effective start date (YYYYMMDD format)
+      - name: effective_end_date_id
+        description: Date ID for the effective end date (YYYYMMDD format)
+      
+      # Subscription Information
+      - name: subscription_status
+        description: Current status of the subscription (Active, Cancelled, etc.)
+        data_tests:
+          - not_null
+      - name: rate_plan_name
+        description: Name of the rate plan
+      - name: rate_plan_charge_name
+        description: Name of the rate plan charge
+      - name: rate_plan_charge_description
+        description: Description of the rate plan charge
+      - name: is_last_segment
+        description: Boolean indicating if this is the last segment of the charge
+      - name: charge_type
+        description: Type of charge (Recurring, One-time, etc.)
+      - name: rate_plan_charge_amendment_type
+        description: Type of amendment for the rate plan charge
+      - name: unit_of_measure
+        description: Unit of measure for the charge (e.g., 'Seats', 'GB')
+      - name: is_paid_in_full
+        description: Boolean indicating if the charge is paid in full
+      - name: months_of_future_billings
+        description: Number of months of future billings remaining
+      - name: is_included_in_arr_calc
+        description: Boolean indicating if charge is included in ARR calculations
+      
+      # Date Fields
+      - name: subscription_start_date
+        description: Start date of the subscription
+      - name: subscription_end_date
+        description: End date of the subscription
+      - name: effective_start_date
+        description: Effective start date of the charge
+      - name: effective_end_date
+        description: Effective end date of the charge
+      - name: effective_start_month
+        description: Month of the effective start date
+      - name: effective_end_month
+        description: Month of the effective end date
+      - name: charged_through_date
+        description: Date through which the customer has been charged
+      - name: charge_created_date
+        description: Date when the charge was created
+      - name: charge_updated_date
+        description: Date when the charge was last updated
+      - name: charge_term
+        description: Term length of the charge in months
+      - name: billing_period
+        description: Billing period for the charge
+      - name: specific_billing_period
+        description: Specific billing period details
+      
+      # Financial Fields
+      - name: mrr
+        description: Monthly Recurring Revenue value for the charge
+      - name: delta_mrc
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the mrr in the prep_charge as the prep_charge shows the net_mrr. The field delta_mrr should be used instead
+      - name: list_price
+        description: List price per unit for the charge
+      - name: extended_list_price
+        description: Extended list price (list price * quantity)
+      - name: quantity
+        description: Quantity of units for the charge
+      - name: previous_quantity_calc
+        description: Calculated previous quantity (from LAG function)
+      - name: previous_quantity
+        description: Previous quantity (coalesced to 0 if null)
+      - name: delta_quantity_calc
+        description: Calculated change in quantity
+      - name: delta_quantity
+        description: Final delta quantity considering subscription status
+      - name: tcv
+        description: Total Contract Value for the charge
+      - name: delta_tcv
+        descripiton: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
+      - name: is_manual_charge
+        description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
+      
+      # Discount Fields
+      - name: otc_discountpercentage__c
+        description: One-time charge discount percentage (placeholder for future implementation)
+      - name: is_discount_charge
+        description: Boolean indicating if this is a discount charge
+      - name: discount_charge_type
+        description: Type of discount charge (Ecosystem discount, N/A discount, Other discount)
   
   - name: prep_charge_mrr
     description: '{{ doc("prep_charge_mrr") }}'

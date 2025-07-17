@@ -109,7 +109,7 @@ models:
         description: Boolean indicating if this is the last segment of the charge
       - name: charge_type
         description: Type of charge (Recurring, One-time, etc.)
-      - name: rate_plan_charge_amendement_type
+      - name: rate_plan_charge_amendment_type
         description: Type of amendment for the rate plan charge
       - name: unit_of_measure
         description: Unit of measure for the charge (e.g., 'Seats', 'GB')
@@ -149,6 +149,8 @@ models:
       # Financial Fields
       - name: mrr
         description: Monthly Recurring Revenue value for the charge
+      - name: delta_mrc
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the mrr in the prep_charge as the prep_charge shows the net_mrr. The field delta_mrr should be used instead
       - name: list_price
         description: List price per unit for the charge
       - name: extended_list_price
@@ -165,6 +167,8 @@ models:
         description: Final delta quantity considering subscription status
       - name: tcv
         description: Total Contract Value for the charge
+      - name: delta_tcv
+        descripiton: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
       - name: is_manual_charge
         description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
       

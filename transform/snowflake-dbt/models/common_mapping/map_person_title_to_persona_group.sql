@@ -45,6 +45,9 @@
     LEFT JOIN sheetload_persona_mapping_keywords_source keyword_exact_c_level
         ON keyword_exact_c_level.title_group = 'exact_c_level_titles'
         AND lower_title = keyword_exact_c_level.title_keyword
+    WHERE
+        prep_crm_person.created_date >= '2023-01-01'
+        AND LENGTH(title) > 1
     GROUP BY ALL
 
 ), link_to_rankings AS (

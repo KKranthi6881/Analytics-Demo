@@ -146,7 +146,7 @@ WITH prep_crm_person AS (
   SELECT
     bizible_attribution_touchpoint_base.*,
     final_touchpoint_join.dim_crm_buyer_touchpoint_id,
-    {{ bizible_touchpoint_offer_type('bizible_touchpoint_type', 'bizible_ad_campaign_name', 'bizible_form_url_clean', 'bizible_marketing_channel', 'type', 'pathfactory_content_type') }}
+    {{ bizible_touchpoint_offer_type('bizible_touchpoint_type', 'bizible_ad_campaign_name', 'bizible_form_url_clean', 'bizible_marketing_channel', 'type', 'pathfactory_content_type', 'bizible_marketing_channel_path') }}
   FROM bizible_attribution_touchpoint_base
   LEFT JOIN final_touchpoint_join
     ON bizible_attribution_touchpoint_base.touchpoint_id=final_touchpoint_join.dim_crm_attribution_touchpoint_id

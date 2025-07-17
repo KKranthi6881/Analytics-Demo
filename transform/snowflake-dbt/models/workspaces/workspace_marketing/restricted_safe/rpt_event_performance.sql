@@ -141,7 +141,7 @@ campaign_members AS (
     'map_person_territory.report_region',
     'map_person_territory.report_area',
     'map_person_territory.report_sales_segment'
-    ]) }}                                               AS pseudo_account_id,
+    ]) }}                                                         AS pseudo_account_id,
     IFNULL(mart_crm_person.dim_crm_account_id, pseudo_account_id) AS person_account_id,
 
     -- partner from the campaign

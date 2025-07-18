@@ -45,3 +45,5 @@ macros:
     description: '{{ doc("mart_arr_with_zero_dollar_charges_source")}}'
   - name: mart_arr_with_zero_dollar_charges_fields
     description: '{{ doc("mart_arr_with_zero_dollar_charges_fields")}}'
+  - name: parse_sfdc_links
+    description: '{{ doc("parse_sfdc_links")}}'

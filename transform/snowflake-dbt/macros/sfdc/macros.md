@@ -101,3 +101,13 @@ This maps the UTM values from campaign region from urls and to our SFDC campaign
 Online touchpoints are often linked to SFDC campaigns with a type, but that type isn't already correct.
 This mapping perferms the Campaign Region from the URL.
 {% enddocs %}
+
+{% docs parse_sfdc_links %}
+This macro centralizes the SFDC link parsing logic using regexp_to_array. It extracts Salesforce record IDs from text fields by matching both legacy Salesforce URLs (gitlab.my.salesforce.com or na34.salesforce.com) and Lightning URLs (gitlab.lightning.force.com). The macro identifies 15-18 character alphanumeric Salesforce IDs from Account, Contact, Lead, and Opportunity records. This replaces hardcoded regex patterns that were previously duplicated across multiple models.
+
+Parameters:
+- text_field: The text field to parse for SFDC links (e.g., epic_description, issue_description, note)
+
+Usage:
+{{ parse_sfdc_links('epic_description') }} AS sfdc_link_array
+{% enddocs %}

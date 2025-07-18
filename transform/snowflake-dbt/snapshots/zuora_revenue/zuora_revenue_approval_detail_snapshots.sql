@@ -11,7 +11,7 @@
   SELECT
     *,
     revenuecontractid || '-' || rcapproverid || '-' || COALESCE(approvalstatus, '_') AS snapshot_id
-  FROM {{ source('zuora_revenue', 'zuora_revenue_approval_detail') }}
+  FROM {{ source('zuora_revenue_share', 'zuora_revenue_approval_detail') }}
   QUALIFY ROW_NUMBER() OVER (PARTITION BY rcapproverid, approversequence, approvalruleid ORDER BY incrementalrefreshdate DESC) = 1
 
 {% endsnapshot %}

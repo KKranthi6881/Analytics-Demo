@@ -1,7 +1,7 @@
 WITH zuora_revenue_calendar AS (
 
     SELECT *
-    FROM {{source('zuora_revenue','zuora_revenue_calendar')}}
+    FROM {{source('zuora_revenue_share','zuora_revenue_calendar')}}
     QUALIFY ROW_NUMBER() OVER (PARTITION BY accountingperiodid ORDER BY incrementalrefreshdate DESC) = 1
 
 ), renamed AS (

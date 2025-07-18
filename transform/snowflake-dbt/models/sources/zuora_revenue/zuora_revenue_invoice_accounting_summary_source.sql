@@ -1,7 +1,7 @@
 WITH zuora_revenue_invoice_accounting_summary AS (
 
     SELECT *
-    FROM {{source('zuora_revenue','zuora_revenue_invoice_accounting_summary')}}
+    FROM {{source('zuora_revenue_share','zuora_revenue_invoice_accounting_summary')}}
     QUALIFY ROW_NUMBER() OVER (PARTITION BY revenueperiodid, revenuecontractlineid, rootrevenuecontractlineid, revenuecontractid, accountingtypeid, accountingsegment, scheduletype ORDER BY validuntil DESC) = 1
 
 ), renamed AS (

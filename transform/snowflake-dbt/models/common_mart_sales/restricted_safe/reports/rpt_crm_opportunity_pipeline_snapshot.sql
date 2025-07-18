@@ -163,7 +163,8 @@ historical_opportunities AS (
     mart_crm_opportunity_daily_snapshot.is_sao,
     mart_crm_opportunity.is_booked_net_arr,
     mart_crm_opportunity.is_net_arr_closed_deal,
-    mart_crm_opportunity_daily_snapshot.is_net_arr_pipeline_created_snapshot                                                             AS is_net_arr_pipeline_created,
+    mart_crm_opportunity_daily_snapshot.is_net_arr_pipeline_created,
+    mart_crm_opportunity_daily_snapshot.is_sales_dev_pipeline_created,
     mart_crm_opportunity.is_eligible_age_analysis,
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.fpa_master_bookings_flag,
@@ -172,6 +173,7 @@ historical_opportunities AS (
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
     mart_crm_opportunity.is_jihu_account,
+    mart_crm_opportunity.is_sales_dev_qualified_opportunity,
     mgp_opportunities.is_mgp_opportunity,
     mart_crm_opportunity.crm_business_dev_rep_id,
     mart_crm_opportunity.crm_sales_dev_rep_id,
@@ -268,6 +270,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.is_booked_net_arr,
     mart_crm_opportunity.is_net_arr_closed_deal,
     mart_crm_opportunity.is_net_arr_pipeline_created,
+    mart_crm_opportunity.is_sales_dev_pipeline_created,
     mart_crm_opportunity.is_eligible_age_analysis,
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.fpa_master_bookings_flag,
@@ -276,6 +279,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
     mart_crm_opportunity.is_jihu_account,
+    mart_crm_opportunity.is_sales_dev_qualified_opportunity,
     mgp_opportunities.is_mgp_opportunity,
     mart_crm_opportunity.crm_business_dev_rep_id,
     mart_crm_opportunity.crm_sales_dev_rep_id,
@@ -363,6 +367,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.is_booked_net_arr,
     mart_crm_opportunity.is_net_arr_closed_deal,
     0                                                                                                                                    AS is_net_arr_pipeline_created,
+    0                                                                                                                                    AS is_sales_dev_pipeline_created,
     mart_crm_opportunity.is_eligible_age_analysis,
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.fpa_master_bookings_flag,
@@ -371,6 +376,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
     mart_crm_opportunity.is_jihu_account,
+    mart_crm_opportunity.is_sales_dev_qualified_opportunity,
     mgp_opportunities.is_mgp_opportunity,
     mart_crm_opportunity.crm_business_dev_rep_id,
     mart_crm_opportunity.crm_sales_dev_rep_id,
@@ -536,38 +542,20 @@ SELECT
     combined_opportunities.crm_business_dev_rep_id,
     combined_opportunities.crm_sales_dev_rep_id
   )                                                                                                                                       AS sdr_bdr_user_id,
-  CASE
-    WHEN combined_opportunities.opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal')
-      AND combined_opportunities.stage_name NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance')
-      AND combined_opportunities.stage_1_discovery_date IS NOT NULL
-      AND sdr_bdr_user_id IS NOT NULL
-      THEN TRUE
-    ELSE FALSE
-  END                                                                                                                                     AS is_sales_dev_qualified_opportunity,
-  CASE
-    WHEN combined_opportunities.opportunity_category <> 'Credit'
-      AND combined_opportunities.is_net_arr_pipeline_created = 1
-      AND combined_opportunities.sales_qualified_source_name = 'SDR Generated'
-      THEN TRUE
-    ELSE FALSE
-  END                                                                                                                                     AS is_sales_dev_pipeline_created,
-  CASE
-    WHEN is_sales_dev_qualified_opportunity = TRUE
-      THEN combined_opportunities.dim_crm_opportunity_id
-  END                                                                                                                                     AS sales_accepted_opportunity_id,
-  CASE
-    WHEN combined_opportunities.is_net_arr_pipeline_created = 1
-      THEN combined_opportunities.dim_crm_opportunity_id
-  END                                                                                                                                     AS pipeline_opportunity_id,
+  combined_opportunities.is_sales_dev_qualified_opportunity,
+  IFF(combined_opportunities.is_sales_dev_qualified_opportunity = TRUE, 
+      combined_opportunities.dim_crm_opportunity_id, NULL)                                                                                AS sales_accepted_opportunity_id,
+  IFF(combined_opportunities.is_net_arr_pipeline_created = 1,
+      combined_opportunities.dim_crm_opportunity_id, NULL)                                                                                AS pipeline_opportunity_id,
   CASE
     WHEN combined_opportunities.crm_sales_dev_rep_id IS NOT NULL
-      AND is_sales_dev_qualified_opportunity = TRUE
+      AND combined_opportunities.is_sales_dev_qualified_opportunity = TRUE
       THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS sdr_sao_id,
   CASE
     WHEN combined_opportunities.crm_business_dev_rep_id IS NOT NULL
       AND combined_opportunities.new_logo_count = 1
-      AND is_sales_dev_qualified_opportunity = TRUE
+      AND combined_opportunities.is_sales_dev_qualified_opportunity = TRUE
       THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS bdr_first_order_sao_id,
   CASE
@@ -576,12 +564,12 @@ SELECT
   END                                                                                                                                     AS sdr_fo_booked_opportunity_id,
   CASE
     WHEN combined_opportunities.crm_business_dev_rep_id IS NOT NULL
-      AND is_sales_dev_qualified_opportunity = TRUE
+      AND combined_opportunities.is_sales_dev_qualified_opportunity = TRUE
       THEN combined_opportunities.net_arr_stage_1
   END                                                                                                                                     AS bdr_stage_1_net_arr,
   CASE
     WHEN combined_opportunities.crm_business_dev_rep_id IS NOT NULL
-      AND is_sales_dev_qualified_opportunity = TRUE
+      AND combined_opportunities.is_sales_dev_qualified_opportunity = TRUE
       THEN combined_opportunities.xdr_net_arr_stage_3
   END                                                                                                                                     AS bdr_stage_3_net_arr,
   CASE

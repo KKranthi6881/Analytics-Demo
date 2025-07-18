@@ -39,7 +39,7 @@
     SELECT
       issue_id,
       dim_issue_sk,
-      {{ parse_sfdc_links("issue_description") }} AS sfdc_link_array,
+      "{{this.database}}".{{target.schema}}.{{ parse_sfdc_links("issue_description") }}                                                     AS sfdc_link_array,
       "{{this.database}}".{{target.schema}}.regexp_to_array(issue_description, '(?<=gitlab.zendesk.com\/agent\/tickets\/)[0-9]{1,18}')      AS zendesk_link_array,
       SPLIT_PART(REGEXP_SUBSTR(issue_description, '~"customer priority::[0-9]{1,2}'), '::', -1)::NUMBER                                     AS request_priority,
       IFNULL(issue_last_edited_at, created_at)                                                                                              AS issue_last_edited_at

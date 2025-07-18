@@ -140,6 +140,7 @@ historical_opportunities AS (
     mart_crm_opportunity_daily_snapshot.is_closed,
     mart_crm_opportunity_daily_snapshot.is_edu_oss,
     mart_crm_opportunity_daily_snapshot.is_ps_opp,
+    mart_crm_opportunity_daily_snapshot.is_booked_net_arr,
     mart_crm_opportunity_daily_snapshot.fpa_master_bookings_flag,
 
     mart_crm_opportunity_daily_snapshot.opportunity_category,
@@ -254,6 +255,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_edu_oss,
     mart_crm_opportunity.is_ps_opp,
+    mart_crm_opportunity.is_booked_net_arr,
     mart_crm_opportunity.fpa_master_bookings_flag,
 
     mart_crm_opportunity.opportunity_category,

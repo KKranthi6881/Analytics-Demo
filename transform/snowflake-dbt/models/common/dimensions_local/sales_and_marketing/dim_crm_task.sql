@@ -75,6 +75,10 @@ WITH final AS (
     prep_crm_task.zoom_app_make_it_zoom_meeting,
     prep_crm_task.chorus_call_id,
 
+    -- Gong-related fields
+    prep_crm_task.gong_associated_accounts,
+    prep_crm_task.gong_associated_opportunities,
+
     -- Flags
     prep_crm_task.is_reminder_task,
     prep_crm_task.is_completed_task,
@@ -112,7 +116,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@chrissharp",
+    updated_by="@j_kim",
     created_date="2022-12-05",
-    updated_date="2025-01-15"
+    updated_date="2025-07-15"
 ) }}

@@ -81,6 +81,10 @@ WHERE prep_crm_task.sa_activity_type IS NOT NULL
     {{ get_keyed_nulls('prep_crm_task.sfdc_record_type_id') }}    AS sfdc_record_type_id,
     {{ get_keyed_nulls('prep_crm_person.dim_crm_person_id') }}    AS dim_crm_person_id,
     {{ get_keyed_nulls('prep_crm_task.dim_crm_opportunity_id') }} AS dim_crm_opportunity_id,
+
+    {{ get_keyed_nulls('prep_crm_task.lead_or_contact_id') }}        AS lead_or_contact_id,
+    {{ get_keyed_nulls('prep_crm_task.account_or_opportunity_id') }} AS account_or_opportunity_id,
+
     opps_ranked.dim_mapped_opportunity_id,
 
     COALESCE(converted_leads.sfdc_record_id,prep_crm_task.sfdc_record_id) 

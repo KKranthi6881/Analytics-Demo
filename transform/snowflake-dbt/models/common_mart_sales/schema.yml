@@ -33,6 +33,11 @@ models:
         description: A multi-select field for SA Activity Capture purposes
       - name: is_created_by_groove
         description: A boolean field indicating whether a task was created by the Groove integration.
+      - name: gong_associated_accounts
+        description: List of associated Salesforce accounts from Gong activities. 
+      - name: gong_associated_opportunities
+        description: List of associated Salesforce opportunities from Gong activities.
+
 
   - name: mart_crm_event
     description: Record of all Salesforce Events related to leads, contact, accounts, and opportunities. 

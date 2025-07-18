@@ -235,6 +235,43 @@ Creates a base view of recurring charges that are not amortized over the months.
 
 {% enddocs %}
 
+{% docs prep_charge_base %}
+
+Creates a comprehensive base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+
+This model combines both manual (true-ups) and non-manual charges from Zuora subscription billing data:
+
+**Manual Charges (True-ups):**
+- Processes manual journal entries from Zuora Revenue
+- Handles true-up ARR allocation charges that adjust for subscription overages
+- Calculates MRR by distributing adjustments over contract periods
+- Includes manual charges created for subscription reconciliation
+
+**Non-Manual Charges:**
+- Standard recurring charges from Zuora rate plans
+- Processes subscription charges with full billing and financial metadata
+- Includes quantity calculations, delta tracking, and renewal processing
+- Handles subscription lifecycle events (renewals, cancellations, amendments)
+
+**Key Features:**
+- Discount charge identification and categorization (ecosystem, general discounts)
+- True-up charge processing from revenue contract lines
+- Subscription lineage tracking through order actions
+- Financial metrics including MRR, TCV, quantities, and pricing
+- Account mapping between Zuora billing accounts and SFDC CRM accounts
+- Comprehensive date tracking for effective periods and billing cycles
+
+**Business Logic:**
+- Excludes deleted accounts and test accounts (Batch20)
+- Filters to active and cancelled subscriptions for analysis
+- Processes both recurring and one-time charges
+- Handles subscription versioning and amendments
+- Calculates future billing obligations and payment status
+
+This model serves as the foundation for downstream revenue analysis, subscription metrics, and financial reporting.
+
+{% enddocs %}
+
 {% docs prep_sales_segment %}
 
 Creates a base view with generated keys for the sales segment shared dimension and references in facts.

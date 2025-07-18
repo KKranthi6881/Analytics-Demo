@@ -21,7 +21,7 @@ sources:
         identifier: revenuecontractapprovals
         description: '{{ doc("zuora_revenue_approval_detail_source") }}'
       - name: zuora_revenue_calendar
-        identifier: bi3_calendar
+        identifier: revenuecalendar
         description: '{{ doc("zuora_revenue_calendar_source") }}'
       - name: zuora_revenue_manual_journal_entry
         identifier: bi3_mje

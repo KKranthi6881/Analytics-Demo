@@ -339,6 +339,8 @@
     mart_crm_person.sdr_sales_segment,
     mart_crm_person.sdr_region,
     mart_crm_person.person_score,
+    mart_crm_person.persona_category,
+    mart_crm_person.is_management as persona_is_management, 
 
     -- Inquiry Date
     inq_date.fiscal_quarter_name_fy                               AS inq_fiscal_quarter_name,

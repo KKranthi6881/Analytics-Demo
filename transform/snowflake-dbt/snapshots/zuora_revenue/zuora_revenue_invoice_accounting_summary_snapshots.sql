@@ -4,14 +4,14 @@
         config(
           strategy='timestamp',
           unique_key='revenue_snapshot_id',
-          updated_at='incr_updt_dt',
+          updated_at='validuntil',
         )
     }}
     
     SELECT
-        prd_id || '-' || line_id || '-' || root_line_id || '-' || rc_id || '-' || acct_type_id || '-' || acctg_segs|| '-' || schd_type AS revenue_snapshot_id,
+        revenueperiodid || '-' || revenuecontractlineid || '-' || rootrevenuecontractlineid || '-' || revenuecontractid || '-' || accountingtypeid || '-' || accountingsegment || '-' || scheduletype AS revenue_snapshot_id,
         *
     FROM {{ source('zuora_revenue','zuora_revenue_invoice_accounting_summary') }}
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY revenue_snapshot_id ORDER BY updt_dt DESC) = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY revenue_snapshot_id ORDER BY validuntil DESC) = 1
 
 {% endsnapshot %}

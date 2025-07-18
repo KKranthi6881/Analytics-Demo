@@ -1,5 +1,6 @@
 {{ config(
-    materialized="table"
+    materialized="table",
+    tags=["mnpi_exception"]
 ) }}
 
 {{ simple_cte([
@@ -438,7 +439,6 @@ mailgun_person AS (
 ), coalesce_stage AS (
 
     SELECT DISTINCT
-        {{ dbt_utils.generate_surrogate_key(['email_unioned.email']) }}                                AS dim_marketing_contact_id,
         email_unioned.email,
         email_unioned.domain_name,
         CASE 
@@ -616,8 +616,16 @@ mailgun_person AS (
           WHEN rally_person.is_opted_out IS NOT NULL
             THEN rally_person.is_opted_out
         END AS is_opted_out,
+        iterable_person.iterable_user_fivetran_id,
+        commonroom_person.commonroom_id,
+        gitlab_dotcom_person.dim_user_id,
+        zuora_person.zuora_account_id,
+        customer_dot_person.customer_dot_person_id,
+        zendesk_person.zendesk_person_id,
+        zendesk_person.zendesk_company_id,
+        qualtrics_person.qualtrics_person_id,
+        level_up_person.levelup_person_id,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
-        IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
         crm_person.is_zoominfo_enriched AS is_zoominfo_enriched_sfdc,
         crm_person.is_cognism_enriched AS is_cognism_enriched_sfdc,
         crm_person.zoominfo_contact_id AS zoominfo_contact_id_sfdc,
@@ -631,6 +639,7 @@ mailgun_person AS (
         crm_person.cognism_state AS cognism_state_sfdc,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
+        IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
         IFF(commonroom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_commonroom,
         IFF(gitlab_dotcom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gitlabdotcom,
         IFF(zuora_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zuora,

@@ -262,6 +262,8 @@ models:
           - unique
       - name: email
         description: Email address - natural key
+        meta:
+           masking_policy: sensitive_pii_data_viewer
         tests:
           - not_null
           - unique

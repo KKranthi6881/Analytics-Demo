@@ -195,7 +195,20 @@ models:
 
   - name: bdg_contact_email_crm_account
     description: Bridge table resolving many-to-many relationships between contact emails and CRM accounts across multiple source systems
-
+    columns:
+      - name: dim_contact_email_id
+        description: Surrogate key for contact email dimension
+        tests:
+          - not_null
+          - unique
+      - name: email
+        description: Email address - natural key
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+        tests:
+          - not_null
+          - unique
+          
   - name: dim_accounting_event
     description: '{{ doc("dim_accounting_event") }}'
     columns:

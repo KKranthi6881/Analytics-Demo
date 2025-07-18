@@ -4428,5 +4428,11 @@ models:
 
   - name: prep_contact_email
     description: One row per unique email contact. The prep layer for the dimension model dim_contact_email
+    columns:
+      - name: email
+        description: Email address - natural key
+        meta:
+           masking_policy: sensitive_pii_data_viewer
     
+
 

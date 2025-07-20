@@ -7,7 +7,6 @@
     ('zuora_order_action', 'zuora_order_action_source'),
     ('charge_contractual_value', 'zuora_query_api_charge_contractual_value_source'),
     ('booking_transaction', 'zuora_booking_transaction_source'),
-    ('zuora_discount_applied_metrics', 'zuora_discount_applied_metrics_source'),
     ('sfdc_account_source', 'sfdc_account_source'),
     ('zuora_account_source', 'zuora_account_source'),
     ('zuora_subscription_source', 'zuora_subscription_source'),
@@ -380,8 +379,6 @@ charges_with_discount_identification AS (
       ELSE NULL
     END                                                                                                                                 AS discount_charge_type
   FROM all_charges
-  LEFT JOIN discount_metrics 
-    ON all_charges.dim_charge_id = discount_metrics.rate_plan_charge_id
         
 )
 

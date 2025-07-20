@@ -60,7 +60,7 @@ mrr_replacement_non_discount_charges AS (
     otc_discountpercentage__c,
     is_discount_charge,
     discount_charge_type
-  FROM charges_with_discount_identification
+  FROM prep_charge_base
   WHERE is_discount_charge = FALSE
 
 ),

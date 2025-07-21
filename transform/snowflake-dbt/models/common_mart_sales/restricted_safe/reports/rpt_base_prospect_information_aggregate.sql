@@ -8,7 +8,7 @@ SELECT
 FROM {{ ref('rpt_base_prospects') }} AS bp -- prod.RESTRICTED_SAFE_COMMON_MART_SALES.RPT_BASE_PROSPECTS AS bp 
 LEFT JOIN {{ ref('fct_crm_opportunity') }} AS fact --prod.RESTRICTED_SAFE_COMMON.fct_CRM_OPPORTUNITY AS fact 
 ON bp.dim_crm_opportunity_id = fact.dim_crm_opportunity_id
-LEFT JOIN {{ ref('fct_crm_opportunity') }} AS mart --prod.RESTRICTED_SAFE_COMMON_mart_sales.mart_CRM_OPPORTUNITY AS mart 
+LEFT JOIN {{ ref('mart_crm_opportunity') }} AS mart --prod.RESTRICTED_SAFE_COMMON_mart_sales.mart_CRM_OPPORTUNITY AS mart 
 ON bp.dim_crm_opportunity_id = mart.dim_crm_opportunity_id
 WHERE bp.is_mid_market_plus = TRUE
 AND mart.fpa_master_bookings_flag = TRUE

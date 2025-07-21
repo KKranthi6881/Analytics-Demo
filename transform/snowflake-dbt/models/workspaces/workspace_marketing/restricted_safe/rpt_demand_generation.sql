@@ -576,6 +576,9 @@
     person_touchpoint_combined.is_mgp_opportunity,
     person_touchpoint_combined.time_decay_model_weight,
     person_touchpoint_combined.touchpoint_sales_stage,
+    person_touchpoint_combined.persona_category,
+    person_touchpoint_combined.persona_is_management, 
+
 
     -- INQ date
     person_touchpoint_combined.inq_fiscal_quarter_name,

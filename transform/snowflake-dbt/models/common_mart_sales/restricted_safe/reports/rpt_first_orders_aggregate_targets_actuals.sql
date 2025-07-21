@@ -68,6 +68,7 @@ SELECT
   scaffold.fiscal_quarter_name_fy,
   scaffold.fiscal_year,
   scaffold.fiscal_month_name,
+  scaffold.first_day_of_year,
   scaffold.crm_user_role_level_1,
   scaffold.crm_user_role_level_2,
   scaffold.crm_user_role_level_3,

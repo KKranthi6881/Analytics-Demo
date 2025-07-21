@@ -9,5 +9,5 @@ FROM {{ ref('rpt_base_prospects') }} AS bp -- prod.RESTRICTED_SAFE_COMMON_MART_S
 LEFT JOIN {{ ref('fct_crm_opportunity') }} AS fact --prod.RESTRICTED_SAFE_COMMON.fct_CRM_OPPORTUNITY AS fact 
 ON bp.dim_crm_opportunity_id = fact.dim_crm_opportunity_id
 WHERE bp.is_mid_market_plus = TRUE
-AND opp.fpa_master_bookings_flag = TRUE
+AND fact.fpa_master_bookings_flag = TRUE
 GROUP BY 1,2,3,4

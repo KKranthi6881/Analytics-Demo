@@ -34,6 +34,11 @@ created_actuals AS (
     IFF(fct_crm_opportunity.new_logo_count != 0, new_logo_count, NULL)      AS pipegen_new_logos,
     NULL                                                                    AS open_new_logos,
     NULL                                                                    AS first_order_open_1plus_saos,
+    NULL                                                                    AS first_order_open_3plus_saos
+    NULL                                                                    AS open_1plus_net_arr,
+    NULL                                                                    AS open_3plus_net_arr,
+    NULL                                                                    AS first_order_open_1plus_pipeline,
+    NULL                                                                    AS first_order_open_3plus_pipeline,
     NULL                                                                    AS net_arr_closed, --to be deprecated
     NULL                                                                    AS booked_net_arr,
     NULL                                                                    AS new_logo_count_closed, -- to be deprecated
@@ -62,8 +67,13 @@ closed_actuals AS (
       WHEN fct_crm_opportunity.new_logo_count != 0
         AND dim_crm_opportunity_flags.is_eligible_open_pipeline = TRUE
         THEN new_logo_count
-    END                                                              AS open_new_logos, -- we categorize open deals by when they are projected to close, so open logos belongs in this CTE/ to be deprecated
-    fct_crm_opportunity.first_order_open_1plus_saos,
+    END                                                              AS open_new_logos, -- to be deprecated
+    fct_crm_opportunity.first_order_open_1plus_saos,  -- we categorize open deals by when they are projected to close, so open logos belongs in this CTE/
+    fct_crm_opportunity.first_order_open_3plus_saos
+    fct_crm_opportunity.open_1plus_net_arr,
+    fct_crm_opportunity.open_3plus_net_arr,
+    fct_crm_opportunity.first_order_open_1plus_pipeline,
+    fct_crm_opportunity.first_order_open_3plus_pipeline,
     CASE
       WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN fct_crm_opportunity.booked_net_arr

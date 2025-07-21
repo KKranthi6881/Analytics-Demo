@@ -14,7 +14,7 @@ with actuals AS (
     SUM(first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
   FROM {{ ref('rpt_gtm_crm_actuals') }}
   WHERE new_logo_count != 0
-  GROUP BY 1,2,3,4,5,6,7
+  GROUP BY 1,2,3,4
 
 )
 
@@ -47,6 +47,7 @@ with actuals AS (
     SUM(net_arr_pipeline_created_year_to_date_allocated_target) AS net_arr_pipeline_created_year_to_date_allocated_target
   FROM {{ ref('fct_sales_funnel_target_pivoted') }}
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
+  GROUP BY 1,2,3,4
 
 )
 

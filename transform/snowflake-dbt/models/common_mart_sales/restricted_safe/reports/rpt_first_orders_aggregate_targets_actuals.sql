@@ -57,6 +57,9 @@ with actuals AS (
 
 )
 
+-- both CTEs are at the same grain, so if we bring them onto the scaffold together
+-- and add some scaffold dimensional columns that do not change the grain
+-- we effectively have a date/ dimension scaffold and a set of actuals and targets that can be combined without aggregation
 SELECT 
   scaffold.date_actual,
   scaffold.dim_crm_current_account_set_hierarchy_sk,

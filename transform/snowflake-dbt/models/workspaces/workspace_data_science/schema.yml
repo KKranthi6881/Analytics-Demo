@@ -193,46 +193,46 @@ models:
         description: CRM account identifier mapped to the GitLab instance
         data_tests:
           - not_null
-      - name: Number_of_Active_Namespace__c
+      - name: core_score
         description: Core development score (0-100) based on merge requests, CI builds, pipeline configs, and IDE usage per developer
-      - name: "Last_Updated_Date_Usage_Data__c"
+      - name: uploaded_at
         description: Timestamp when PtPF score data was last uploaded
         data_tests:
           - not_null
-      - name: First_Ping__c
+      - name: first_ping
         description: Date of first usage ping received from the instance
-      - name: Last_Ping__c
+      - name: latest_ping
         description: Date of most recent usage ping received from the instance
-      - name: Number_of_Active_Stages_in_Company__c
+      - name: gitlab_version
         description: Major.Minor version of GitLab running on the instance
-      - name: Number_of_Active_Users_in_Company__c
+      - name: monthly_active_users
         description: Maximum monthly active users recorded across the 3-month period
-      - name: Num_active_namespace_exceeding_storage__c
+      - name: devops_score
         description: DevOps score (0-100) based on deployments, environments, releases, and Kubernetes usage per developer
-      - name: GIT_Operation_Users__c
+      - name: collab_score
         description: Collaboration score (0-100) based on code review participation, comments per MR, and project management tool usage
-      - name: Account_Count__c
+      - name: security_score
         description: Security score (0-100) based on security scan volume, coverage, feature adoption, and user engagement
-      - name: CI_Builds_Count_All_Time__c
+      - name: total_score
         description: Total weighted maturity score combining all category scores with respective weights (Core 35%, DevOps 25%, Collaboration 25%, Security 15%)
-      - name: "Activity_Level__c"
+      - name: maturity_level
         description: Maturity level classification - Minimal, Light, Moderate, Active, or Power based on percentile thresholds
         data_tests:
           - accepted_values:
               values: ['Minimal', 'Light', 'Moderate', 'Active', 'Power']
-      - name: Match_Confidence__c
+      - name: match_quality
         description: Quality of the match between GitLab instance and CRM account (High, Medium, Low)
-      - name: Gitlab_Edition__c
+      - name: gitlab_edition
         description: GitLab product tier and edition (typically 'Free' for this dataset)
-      - name: List_of_Shared_Accounts__c
+      - name: scoring_details
         description: Detailed breakdown of all raw metrics and scores used in maturity calculation, formatted as multi-line summary
-      - name: List_of_Namespaces__c
+      - name: notable_product_usage_detail
         description: Dynamic usage pattern analysis describing specific complexity indicators and notable behaviors observed in the instance
-      - name: Total_Billable_Users__c
+      - name: score_group
         description: PtPF score group classification from the source scoring system
-      - name: "Host_Name__c"
+      - name: ptpf_host_name
         description: Hostname of the GitLab instance from PtPF data
         data_tests:
           - not_null
-      - name: PTP_Insight__c
+      - name: insights
         description: Additional insights and analysis from the PtPF scoring system

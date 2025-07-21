@@ -1272,7 +1272,7 @@ SELECT
         END,
         
         'No significant usage patterns detected.'
-    ) as "Notable Product Usage Detail"
+    ) as notable_product_usage_detail
 
 FROM security_output_for_use_summary a
 LEFT JOIN pipeline_output_for_use_summary b
@@ -1425,7 +1425,7 @@ joined_data AS (
     c.maturity_level,
     c.gitlab_edition,
     c.scoring_details,
-    c."Notable Product Usage Detail",
+    c.notable_product_usage_detail,
     p.insights,
     p.score,
     -- Add other fields from p table as needed
@@ -1458,24 +1458,24 @@ ranked_installations AS (
 SELECT
   -- Using the SFDC mappings
   dim_crm_account_id,
-  core_score AS "Number_of_Active_Namespace__c",
-  uploaded_at AS "Last_Updated_Date_Usage_Data__c",
-  first_ping AS "First_Ping__c",
-  latest_ping AS "Last_Ping__c",
-  gitlab_version AS "Number_of_Active_Stages_in_Company__c",
-  monthly_active_users AS "Number_of_Active_Users_in_Company__c",
-  devops_score AS "Num_active_namespace_exceeding_storage__c",
-  collab_score AS "GIT_Operation_Users__c",
-  security_score AS "Account_Count__c",
-  total_score AS "CI_Builds_Count_All_Time__c",
-  maturity_level AS "Activity_Level__c",
-  match_quality AS "Match_Confidence__c",
-  gitlab_edition AS "Gitlab_Edition__c",
-  scoring_details AS "List_of_Shared_Accounts__c",
-  "Notable Product Usage Detail" AS "List_of_Namespaces__c",
-  score_group AS "Total_Billable_Users__c",
-  ptpf_host_name AS "Host_Name__c",  -- Using the renamed column
-  insights AS "PTP_Insight__c"
+  core_score,
+  uploaded_at,
+  first_ping,
+  latest_ping,
+  gitlab_version,
+  monthly_active_users,
+  devops_score,
+  collab_score,
+  security_score,
+  total_score,
+  maturity_level,
+  match_quality,
+  gitlab_edition,
+  scoring_details,
+  notable_product_usage_detail,
+  score_group,
+  ptpf_host_name,
+  insights
 
 FROM ranked_installations
 WHERE account_rank = 1

@@ -76,6 +76,7 @@
     SELECT
         'SFDC' AS source_system,
         contact_email AS email,
+        account_id AS dim_crm_account_id,
         CASE 
           WHEN zoominfo_contact_id IS NOT NULL
             THEN TRUE
@@ -117,6 +118,7 @@
     SELECT
         'SFDC' AS source_system,
         lead_email AS email,
+        lean_data_matched_account AS dim_crm_account_id,
         CASE 
           WHEN zoominfo_company_id IS NOT NULL
             THEN TRUE

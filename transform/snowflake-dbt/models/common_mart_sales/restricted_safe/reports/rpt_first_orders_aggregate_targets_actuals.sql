@@ -1,22 +1,22 @@
 with actuals AS (
 
   SELECT 
-    DIM_ORDER_TYPE_ID,
-    DIM_SALES_QUALIFIED_SOURCE_ID,
-    DIM_CRM_CURRENT_ACCOUNT_SET_HIERARCHY_SK,
-    ACTUAL_DATE_ID,
-    SUM(NET_ARR_PIPELINE_CREATED)                                       AS net_arr_pipeline_created,
-    SUM(BOOKED_NET_ARR)                                                 AS booked_net_arr,
-    SUM(FIRST_ORDER_BOOKED_DEALS)                                       AS booked_new_logo_count,
-    SUM(SAO_COUNT)                                                      AS sao_count,
-    SUM(FIRST_ORDER_OPEN_1PLUS_SAOS)                                    AS open_1plus_sao_count,
-    SUM(FIRST_ORDER_OPEN_1PLUS_SAOS_CLOSING_CURRENT_FISCAL_QUARTER)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
-    SUM(first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
+    actuals.DIM_ORDER_TYPE_ID,
+    actuals.DIM_SALES_QUALIFIED_SOURCE_ID,
+    actuals.DIM_CRM_CURRENT_ACCOUNT_SET_HIERARCHY_SK,
+    actuals.ACTUAL_DATE_ID,
+    SUM(actuals.NET_ARR_PIPELINE_CREATED)                                       AS net_arr_pipeline_created,
+    SUM(actuals.BOOKED_NET_ARR)                                                 AS booked_net_arr,
+    SUM(actuals.FIRST_ORDER_BOOKED_DEALS)                                       AS booked_new_logo_count,
+    SUM(actuals.SAO_COUNT)                                                      AS sao_count,
+    SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS)                                    AS open_1plus_sao_count,
+    SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS_CLOSING_CURRENT_FISCAL_QUARTER)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
+    SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
   FROM {{ ref('rpt_gtm_crm_actuals') }} AS actuals
   LEFT JOIN {{ ref('mart_crm_opportunity') }} AS opp
   ON actuals.dim_crm_opportunity_id = opp.dim_crm_opportunity_id
-  WHERE new_logo_count != 0
-  AND mart_crm_opportunity.is_mid_market_plus = TRUE
+  WHERE actuals.new_logo_count != 0
+  AND opp.is_mid_market_plus = TRUE
   GROUP BY 1,2,3,4
 
 )
@@ -26,7 +26,7 @@ with actuals AS (
   SELECT 
     dim_order_type_id,
     dim_sales_qualified_source_id,
-    dim_crm_user_hierarchy_sk,
+    target.dim_crm_user_hierarchy_sk,
     target_date_id,
     SUM(new_logos_daily_allocated_target) AS new_logos_daily_allocated_target,
     SUM(new_logos_quarterly_allocated_target) AS new_logos_quarterly_allocated_target,

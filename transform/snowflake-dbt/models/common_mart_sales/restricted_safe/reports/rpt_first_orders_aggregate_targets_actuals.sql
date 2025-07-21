@@ -73,7 +73,7 @@ SELECT
   scaffold.crm_user_role_level_2,
   scaffold.crm_user_role_level_3,
   scaffold.sales_qualified_source_name,
-  scaffold.dim_order_type,
+  scaffold.order_type_name,
   actuals.net_arr_pipeline_created,
   actuals.booked_net_arr,
   actuals.booked_new_logo_count,

@@ -34,7 +34,7 @@ created_actuals AS (
     IFF(fct_crm_opportunity.new_logo_count != 0, new_logo_count, NULL)      AS pipegen_new_logos,
     NULL                                                                    AS open_new_logos,
     NULL                                                                    AS first_order_open_1plus_saos,
-    NULL                                                                    AS first_order_open_3plus_saos
+    NULL                                                                    AS first_order_open_3plus_saos,
     NULL                                                                    AS open_1plus_net_arr,
     NULL                                                                    AS open_3plus_net_arr,
     NULL                                                                    AS first_order_open_1plus_pipeline,
@@ -69,7 +69,7 @@ closed_actuals AS (
         THEN new_logo_count
     END                                                              AS open_new_logos, -- to be deprecated
     fct_crm_opportunity.first_order_open_1plus_saos,  -- we categorize open deals by when they are projected to close, so open logos belongs in this CTE/
-    fct_crm_opportunity.first_order_open_3plus_saos
+    fct_crm_opportunity.first_order_open_3plus_saos,
     fct_crm_opportunity.open_1plus_net_arr,
     fct_crm_opportunity.open_3plus_net_arr,
     fct_crm_opportunity.first_order_open_1plus_pipeline,

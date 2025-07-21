@@ -99,4 +99,4 @@ LEFT JOIN fo_targets AS targets
 ON scaffold.date_id = targets.target_date_id
   AND scaffold.dim_order_type_id = targets.dim_order_type_id
   AND scaffold.dim_sales_qualified_source_id = targets.dim_sales_qualified_source_id
-  AND scaffold.dim_crm_current_account_set_hierarchy_sk = targets.dim_crm_current_account_set_hierarchy_sk
+  AND scaffold.dim_crm_current_account_set_hierarchy_sk = targets.dim_crm_user_hierarchy_sk

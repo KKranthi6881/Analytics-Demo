@@ -75,9 +75,7 @@
 
     SELECT
         'SFDC' AS source_system,
-        contact_id AS sfdc_record_id,
         contact_email AS email,
-        account_id AS dim_crm_account_id,
         CASE 
           WHEN zoominfo_contact_id IS NOT NULL
             THEN TRUE
@@ -118,9 +116,7 @@
     
     SELECT
         'SFDC' AS source_system,
-        lead_id AS sfdc_record_id,
         lead_email AS email,
-        lean_data_matched_account AS dim_crm_account_id,
         CASE 
           WHEN zoominfo_company_id IS NOT NULL
             THEN TRUE
@@ -690,25 +686,6 @@ FROM coalesce_stage)
 
 SELECT * 
 FROM final
---bridge table add dim_crm_account_id, sfdc_record_id, email
---Layer: Email, person attributes, source systems, enrichment flags
-
-
--- Phase 2: SCDs 
--- Phase 2: iterable_person.iterable_user_fivetran_id,
---         commonroom_person.commonroom_id,
---         gitlab_dotcom_person.dim_user_id,
---        zuora_person.zuora_account_id,
---        customer_dot_person.customer_dot_person_id,
---        zendesk_person.zendesk_person_id,
---        zendesk_person.zendesk_company_id,
---        qualtrics_person.qualtrics_person_id,
---        level_up_person.levelup_person_id,
---
---Removed due to duplicate rows
---marketo_person.dim_marketo_person_id
--- COALESCE(is_contact_inactive,is_lead_inactive) AS is_marketo_person_inactive
---
 
 
 

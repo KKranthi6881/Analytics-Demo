@@ -19,8 +19,7 @@
     WHERE is_in_sfdc = TRUE
       AND email IS NOT NULL
 
-),
-
+)
 
 , sfdc_accounts AS (
 -- Get SFDC Contact account relationships
@@ -46,7 +45,7 @@
       AND lead_email IS NOT NULL
       AND lean_data_matched_account IS NOT NULL
 
-),
+)
 
 -- Join prep emails with SFDC account relationships
 , email_account_relationships AS (

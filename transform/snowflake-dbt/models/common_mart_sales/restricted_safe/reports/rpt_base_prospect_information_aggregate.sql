@@ -9,3 +9,4 @@ FROM {{ ref('rpt_base_prospects') }} AS bp
 LEFT JOIN {{ ref('mart_crm_opportunity') }} AS mart
 ON bp.dim_crm_opportunity_id = mart.dim_crm_opportunity_id
 WHERE bp.is_mid_market_plus = TRUE
+GROUP BY 1,2,3,4

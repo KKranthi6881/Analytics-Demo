@@ -11,6 +11,6 @@ WITH source AS (
 )
 
 SELECT
-    *,
+    * EXCLUDE updated_at,
     SYSDATE() as updated_at
 FROM source

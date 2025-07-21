@@ -114,3 +114,6 @@ models:
 
   - name: rpt_arr_snapshot_combined
     description: This snapshot model combines ARR (Annual Recurring Revenue) data from two different snapshot tables, using the 8th calendar day report for months before March 2024 and the 5th calendar day report for March 2024 onward.
+
+  - name: rpt_first_orders_aggregate_targets_actuals
+    description: This model is an aggregated look at First Order Targets and Actuals, filtered to 'Mid-Market Plus' as that is what we are looking at when talking about first orders.

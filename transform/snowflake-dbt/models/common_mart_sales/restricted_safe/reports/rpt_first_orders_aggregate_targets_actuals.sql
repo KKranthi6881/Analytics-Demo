@@ -23,5 +23,17 @@ with actuals AS (
 
 )
 
+, fo_targets AS (
+
+  SELECT *
+  FROM {{ ref('fct_sales_funnel_target_pivoted') }}
+  WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
+
+)
+
 SELECT * 
-FROM actuals
+FROM {{ ref('rpt_gtm_scaffold') }}
+LEFT JOIN actuals
+ON rpt_gtm_scaffold.date_id = actuals.actual_date_id 
+LEFT JOIN fo_targets AS targets
+ON rpt_gtm_scaffold.date_id = targets.target_date_id

@@ -4,36 +4,99 @@ with actuals AS (
     DIM_ORDER_TYPE_ID,
     DIM_SALES_QUALIFIED_SOURCE_ID,
     DIM_CRM_CURRENT_ACCOUNT_SET_HIERARCHY_SK,
-    ACTUAL_DATE,
     ACTUAL_DATE_ID,
-    FISCAL_QUARTER_NAME_FY,
-    FISCAL_YEAR,
-    new_logo_count,
     SUM(NET_ARR_PIPELINE_CREATED)                                       AS net_arr_pipeline_created,
     SUM(BOOKED_NET_ARR)                                                 AS booked_net_arr,
     SUM(FIRST_ORDER_BOOKED_DEALS)                                       AS booked_new_logo_count,
-    SUM(SAO_NET_ARR)                                                    AS sao_net_arr,
     SUM(SAO_COUNT)                                                      AS sao_count,
     SUM(FIRST_ORDER_OPEN_1PLUS_SAOS)                                    AS open_1plus_sao_count,
     SUM(FIRST_ORDER_OPEN_1PLUS_SAOS_CLOSING_CURRENT_FISCAL_QUARTER)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
     SUM(first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
   FROM {{ ref('rpt_gtm_crm_actuals') }}
   WHERE new_logo_count != 0
-  GROUP BY 1,2,3,4,5,6,7,8
+  GROUP BY 1,2,3,4,5,6,7
 
 )
 
 , fo_targets AS (
 
-  SELECT *
+  SELECT 
+    dim_order_type_id,
+    dim_sales_qualified_source_id,
+    dim_crm_user_hierarchy_sk,
+    target_date_id,
+    SUM(new_logos_daily_allocated_target) AS new_logos_daily_allocated_target,
+    SUM(new_logos_quarterly_allocated_target) AS new_logos_quarterly_allocated_target,
+    SUM(new_logos_yearly_allocated_target) AS new_logos_yearly_allocated_target,
+    SUM(new_logos_quarter_to_date_allocated_target) AS new_logos_quarter_to_date_allocated_target,
+    SUM(new_logos_year_to_date_allocated_target) AS new_logos_year_to_date_allocated_target,
+    SUM(saos_daily_allocated_target) AS saos_daily_allocated_target,
+    SUM(saos_quarterly_allocated_target) AS saos_quarterly_allocated_target,
+    SUM(saos_yearly_allocated_target) AS saos_yearly_allocated_target,
+    SUM(saos_quarter_to_date_allocated_target) AS saos_quarter_to_date_allocated_target,
+    SUM(saos_year_to_date_allocated_target) AS saos_year_to_date_allocated_target,
+    SUM(net_arr_daily_allocated_target) AS net_arr_daily_allocated_target,
+    SUM(net_arr_quarterly_allocated_target) AS net_arr_quarterly_allocated_target,
+    SUM(net_arr_yearly_allocated_target) AS net_arr_yearly_allocated_target,
+    SUM(net_arr_quarter_to_date_allocated_target) AS net_arr_quarter_to_date_allocated_target,
+    SUM(net_arr_year_to_date_allocated_target) AS net_arr_year_to_date_allocated_target,
+    SUM(net_arr_pipeline_created_daily_allocated_target) AS net_arr_pipeline_created_daily_allocated_target,
+    SUM(net_arr_pipeline_created_quarterly_allocated_target) AS net_arr_pipeline_created_quarterly_allocated_target,
+    SUM(net_arr_pipeline_created_yearly_allocated_target) AS net_arr_pipeline_created_yearly_allocated_target,
+    SUM(net_arr_pipeline_created_quarter_to_date_allocated_target) AS net_arr_pipeline_created_quarter_to_date_allocated_target,
+    SUM(net_arr_pipeline_created_year_to_date_allocated_target) AS net_arr_pipeline_created_year_to_date_allocated_target
   FROM {{ ref('fct_sales_funnel_target_pivoted') }}
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
 
 )
 
-SELECT * 
-FROM {{ ref('rpt_gtm_scaffold') }}
+SELECT 
+  scaffold.date_actual,
+  scaffold.dim_crm_current_account_set_hierarchy_sk,
+  scaffold.dim_order_type_id,
+  scaffold.dim_sales_qualified_source_id,
+  scaffold.fiscal_quarter_name_fy,
+  scaffold.fiscal_year,
+  scaffold.fiscal_month_name,
+  scaffold.crm_user_role_level_1,
+  scaffold.crm_user_role_level_2,
+  scaffold.crm_user_role_level_3,
+  scaffold.sales_qualified_source_name,
+  actuals.net_arr_pipeline_created,
+  actuals.booked_net_arr,
+  actuals.booked_new_logo_count,
+  actuals.sao_count,
+  actuals.open_1plus_sao_count,
+  actuals.open_1plus_saos_closing_current_fiscal_quarter_count,
+  actuals.open_1plus_saos_closing_current_fiscal_year_count,
+  targets.new_logos_daily_allocated_target,
+  targets.new_logos_quarterly_allocated_target,
+  targets.new_logos_yearly_allocated_target,
+  targets.new_logos_quarter_to_date_allocated_target, 
+  targets.new_logos_year_to_date_allocated_target,
+  targets.saos_daily_allocated_target,
+  targets.saos_quarterly_allocated_target,
+  targets.saos_yearly_allocated_target,
+  targets.saos_quarter_to_date_allocated_target,
+  targets.saos_year_to_date_allocated_target,
+  targets.net_arr_daily_allocated_target,
+  targets.net_arr_quarterly_allocated_target,
+  targets.net_arr_yearly_allocated_target,
+  targets.net_arr_quarter_to_date_allocated_target,
+  targets.net_arr_year_to_date_allocated_target,
+  targets.net_arr_pipeline_created_daily_allocated_target,
+  targets.net_arr_pipeline_created_quarterly_allocated_target,
+  targets.net_arr_pipeline_created_yearly_allocated_target,
+  targets.net_arr_pipeline_created_quarter_to_date_allocated_target,
+  targets.net_arr_pipeline_created_year_to_date_allocated_target
+FROM {{ ref('rpt_gtm_scaffold') }} AS scaffold
 LEFT JOIN actuals
-ON rpt_gtm_scaffold.date_id = actuals.actual_date_id 
+ON scaffold.date_id = actuals.actual_date_id 
+  AND scaffold.dim_order_type_id = actuals.dim_order_type_id
+  AND scaffold.dim_sales_qualified_source_id = actuals.dim_sales_qualified_source_id
+  AND scaffold.dim_crm_current_account_set_hierarchy_sk = actuals.dim_crm_current_account_set_hierarchy_sk
 LEFT JOIN fo_targets AS targets
-ON rpt_gtm_scaffold.date_id = targets.target_date_id
+ON scaffold.date_id = targets.target_date_id
+  AND scaffold.dim_order_type_id = targets.dim_order_type_id
+  AND scaffold.dim_sales_qualified_source_id = targets.dim_sales_qualified_source_id
+  AND scaffold.dim_crm_current_account_set_hierarchy_sk = targets.dim_crm_current_account_set_hierarchy_sk

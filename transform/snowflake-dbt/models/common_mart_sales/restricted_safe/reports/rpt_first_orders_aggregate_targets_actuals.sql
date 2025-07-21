@@ -62,6 +62,8 @@ with actuals AS (
 -- we effectively have a date/ dimension scaffold and a set of actuals and targets that can be combined without aggregation
 SELECT 
   scaffold.date_actual,
+  scaffold.day_of_fiscal_quarter,
+  scaffold.day_of_fiscal_year,
   scaffold.dim_crm_current_account_set_hierarchy_sk,
   scaffold.dim_order_type_id,
   scaffold.dim_sales_qualified_source_id,

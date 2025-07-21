@@ -72,14 +72,16 @@ core_dev AS (
     SELECT 
         DIM_INSTALLATION_ID,
         AVG(CASE WHEN METRICS_PATH = 'counts.source_code_pushes' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as push_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.merge_requests' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as mr_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.ci_builds' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as ci_build_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.ci_pipeline_config_repository' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as pipeline_config_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.ci_triggers' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as pipeline_trigger_count,
+        GREATEST(SUM(CASE WHEN METRICS_PATH = 'counts.merge_requests' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+            SUM(CASE WHEN METRICS_PATH = 'redis_hll_counters.code_review.i_code_review_create_mr_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as mr_count,
+        GREATEST(SUM(CASE WHEN METRICS_PATH = 'counts.ci_builds' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+            SUM(CASE WHEN METRICS_PATH = 'counts.count_total_create_ci_build_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as ci_build_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.ci_pipeline_config_repository' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as pipeline_config_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.ci_triggers' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as pipeline_trigger_count,
         -- User metrics
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.source_code.git_write_action_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_developers,
+        GREATEST(MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.ide_edit.g_edit_by_web_ide_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END), MAX(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.create.action_monthly_active_users_ide_edit' THEN MONTHLY_METRIC_VALUE ELSE 0 END))  as monthly_active_web_ide_users,
+        GREATEST(MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.source_code.git_write_action_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END), MAX(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as monthly_active_developers,
         MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.code_review.i_code_review_user_create_mr_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_mr_creators,
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.ide_edit.g_edit_by_web_ide_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_web_ide_users
     FROM mart_ping_instance_metric_monthly
     GROUP BY DIM_INSTALLATION_ID
 ),
@@ -92,12 +94,13 @@ core_dev AS (
 devops AS (
     SELECT 
         DIM_INSTALLATION_ID,
-        AVG(CASE WHEN METRICS_PATH = 'counts.deployments' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as deployment_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.successful_deployments' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as successful_deployment_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.failed_deployments' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as failed_deployment_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.kubernetes_agent_k8s_api_proxy_request' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as k8s_request_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.releases' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as release_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.environments' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as environment_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.deployments' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as deployment_count,
+        GREATEST(SUM(CASE WHEN METRICS_PATH = 'counts.successful_deployments' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+            SUM(CASE WHEN METRICS_PATH = 'counts_monthly.successful_deployments' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as successful_deployment_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.failed_deployments' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as failed_deployment_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.kubernetes_agent_k8s_api_proxy_request' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as k8s_request_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.releases' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as release_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.environments' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as environment_count,
         -- User metrics
         MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.ci_users.ci_users_executing_deployment_job_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_deployers,
         MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.environments.users_visiting_environments_pages_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_environment_users
@@ -113,19 +116,25 @@ devops AS (
 security AS (
     SELECT 
         DIM_INSTALLATION_ID,
-        AVG(CASE WHEN METRICS_PATH = 'counts.sast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as sast_scan_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.dast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as dast_scan_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.container_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as container_scan_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.dependency_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as dependency_scan_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.secret_detection_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as secret_scan_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.license_management_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as license_scan_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts_monthly.code_quality_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as code_quality_scan_count,
+        GREATEST(SUM(CASE WHEN METRICS_PATH = 'counts.sast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+            SUM(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.sast_scans' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as sast_scan_count, 
+        GREATEST(SUM(CASE WHEN METRICS_PATH = 'counts.dast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+           SUM(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.dast_scans' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as dast_scan_count,
+        GREATEST(SUM(CASE WHEN METRICS_PATH = 'counts.container_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END), SUM(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.container_scanning_scans' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as container_scan_count,
+        
+        GREATEST(SUM(CASE WHEN METRICS_PATH = 'counts.dependency_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+            SUM(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.dependency_scanning_scans' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as dependency_scan_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.secret_detection_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as secret_scan_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.license_management_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as license_scan_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts_monthly.code_quality_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as code_quality_scan_count,
         -- User metrics
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_sast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_sast_users,
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_dast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_dast_users,
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_dependency_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_dependency_scan_users,
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_container_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_container_scan_users,
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_secret_detection_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_secret_scan_users
+        GREATEST(MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_sast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+            MAX(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.user_sast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as monthly_active_sast_users,
+        GREATEST(MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_dast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END),
+            MAX(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.user_dast_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END))as monthly_active_dast_users,
+        GREATEST(MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_dependency_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END), MAX(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.user_dependency_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END))  as monthly_active_dependency_scan_users,
+        GREATEST(MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_container_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END), MAX(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.user_container_scanning_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END)) as monthly_active_container_scan_users,
+        GREATEST(MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.secure.user_secret_detection_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END), MAX(CASE WHEN METRICS_PATH = 'usage_activity_by_stage_monthly.secure.user_secret_detection_jobs' THEN MONTHLY_METRIC_VALUE ELSE 0 END) ) as monthly_active_secret_scan_users
     FROM mart_ping_instance_metric_monthly
     GROUP BY DIM_INSTALLATION_ID
 ),
@@ -138,12 +147,12 @@ security AS (
 collab AS (
     SELECT 
         DIM_INSTALLATION_ID,
-        AVG(CASE WHEN METRICS_PATH = 'counts.issues' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as issue_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.notes' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as comment_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.projects' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as project_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.boards' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as board_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.epics' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as epic_count,
-        AVG(CASE WHEN METRICS_PATH = 'counts.milestones' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as milestone_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.issues' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as issue_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.notes' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as comment_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.projects' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as project_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.boards' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as board_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.epics' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as epic_count,
+        SUM(CASE WHEN METRICS_PATH = 'counts.milestones' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as milestone_count,
         -- User metrics
         MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.issues_edit.g_project_management_issue_created_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_issue_creators,
         MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.code_review.i_code_review_user_review_requested_monthly' THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_reviewers,

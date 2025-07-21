@@ -12,8 +12,11 @@ with actuals AS (
     SUM(FIRST_ORDER_OPEN_1PLUS_SAOS)                                    AS open_1plus_sao_count,
     SUM(FIRST_ORDER_OPEN_1PLUS_SAOS_CLOSING_CURRENT_FISCAL_QUARTER)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
     SUM(first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
-  FROM {{ ref('rpt_gtm_crm_actuals') }}
+  FROM {{ ref('rpt_gtm_crm_actuals') }} AS actuals
+  LEFT JOIN {{ ref('mart_crm_opportunity') }} AS opp
+  ON actuals.dim_crm_opportunity_id = opp.dim_crm_opportunity_id
   WHERE new_logo_count != 0
+  AND mart_crm_opportunity.is_mid_market_plus = TRUE
   GROUP BY 1,2,3,4
 
 )
@@ -45,8 +48,11 @@ with actuals AS (
     SUM(net_arr_pipeline_created_yearly_allocated_target) AS net_arr_pipeline_created_yearly_allocated_target,
     SUM(net_arr_pipeline_created_quarter_to_date_allocated_target) AS net_arr_pipeline_created_quarter_to_date_allocated_target,
     SUM(net_arr_pipeline_created_year_to_date_allocated_target) AS net_arr_pipeline_created_year_to_date_allocated_target
-  FROM {{ ref('fct_sales_funnel_target_pivoted') }}
+  FROM {{ ref('fct_sales_funnel_target_pivoted') }} AS target
+  LEFT JOIN {{ ref('dim_crm_user_hierarchy') }} AS user
+  ON target.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
+  AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
   GROUP BY 1,2,3,4
 
 )

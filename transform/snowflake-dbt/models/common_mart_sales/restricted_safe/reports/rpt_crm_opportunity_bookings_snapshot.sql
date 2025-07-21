@@ -172,6 +172,7 @@ historical_opportunities AS (
     mart_crm_opportunity.report_role_level_1,
     mart_crm_opportunity.report_role_level_2,
     mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.is_mid_market_plus,
 
     mart_crm_opportunity_daily_snapshot.partner_account,
     mart_crm_opportunity_daily_snapshot.partner_account_name,
@@ -287,6 +288,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.report_role_level_1,
     mart_crm_opportunity.report_role_level_2,
     mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.is_mid_market_plus,
 
     mart_crm_opportunity.partner_account,
     mart_crm_opportunity.partner_account_name,

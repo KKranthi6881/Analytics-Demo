@@ -104,7 +104,7 @@ SELECT
   actuals.first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
   actuals.first_order_open_3plus_pipeline_closing_current_fiscal_quarter,
   actuals.first_order_open_1plus_pipeline_closing_current_fiscal_year,
-  actuals.first_order_open_3plus_pipeline_closing_current_fiscal_year
+  actuals.first_order_open_3plus_pipeline_closing_current_fiscal_year,
   targets.new_logos_daily_allocated_target,
   targets.new_logos_quarterly_allocated_target,
   targets.new_logos_yearly_allocated_target,

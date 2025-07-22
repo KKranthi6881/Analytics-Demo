@@ -185,11 +185,28 @@ filtered_agent_comments AS (
 first_reply_time AS (
 
     SELECT 
-        ticket_id AS dim_support_ticket_id,
+        ticket_id               AS dim_support_ticket_id,
         MIN(comment_created_at) AS first_agent_response_at
     FROM filtered_agent_comments
     GROUP BY ticket_id
 
+),
+
+priority_at_first_reply AS (
+  SELECT 
+    first_reply_time.dim_support_ticket_id,
+    ticket_field_history.field_value          AS ticket_priority_at_first_reply
+  FROM first_reply_time 
+  LEFT JOIN ticket_source 
+    ON first_reply_time.dim_support_ticket_id = ticket_source.ticket_id
+  LEFT JOIN ticket_field_history 
+    ON ticket_field_history.dim_support_ticket_id = first_reply_time.dim_support_ticket_id
+    AND ticket_field_history.field_name = 'priority'
+    AND ticket_field_history.updated_at <= first_reply_time.first_agent_response_at -- only get updates prior to or at the first reply time
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY first_reply_time.dim_support_ticket_id 
+    ORDER BY ticket_field_history.updated_at DESC NULLS LAST
+  ) = 1
 ),
 
 ticket_enriched AS (
@@ -246,6 +263,8 @@ ticket_enriched AS (
       ticket_source.gitlab_issue,
       ticket_source.gitlab_project_path,
       ticket_source.gitlab_namespace,
+
+      priority_at_first_reply.ticket_priority_at_first_reply,
       
       -- Relationship arrays
       ticket_source.merged_ticket_ids,
@@ -255,6 +274,7 @@ ticket_enriched AS (
       ticket_source.created_at,
       ticket_source.updated_at,
       ticket_source.due_at,
+      first_reply_time.first_agent_response_at,
       
       -- Add ticket tags (both formats for compatibility)
       ticket_tags.ticket_tags,
@@ -317,7 +337,6 @@ ticket_enriched AS (
 
       IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE) AS is_closed,
 
-      -- Improved First Reply Time calculation
       ROUND(DATEDIFF('second', ticket_source.created_at, first_reply_time.first_agent_response_at) / 60.0, 2) AS first_reply_time_minutes,
       ROUND(first_reply_time_minutes / 60.0, 2) AS first_reply_time_hours,
 
@@ -345,6 +364,8 @@ ticket_enriched AS (
       ON ticket_source.ticket_id = first_reply_time.dim_support_ticket_id
     LEFT JOIN ticket_wait_times
       ON ticket_source.ticket_id = ticket_wait_times.dim_support_ticket_id
+    LEFT JOIN priority_at_first_reply 
+      ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
 
 )
 

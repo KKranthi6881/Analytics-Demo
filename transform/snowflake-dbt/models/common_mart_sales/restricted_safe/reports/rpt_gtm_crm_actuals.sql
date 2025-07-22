@@ -119,6 +119,13 @@ main_actuals AS (
     unioned_actuals.dim_sales_qualified_source_id,
     unioned_actuals.dim_crm_current_account_set_hierarchy_sk,
     unioned_actuals.actual_date,
+    dim_date.date_id                         AS actual_date_id,
+    mart_crm_opportunity.product_category,
+    mart_crm_opportunity.deal_size,
+    mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity.is_new_logo_first_order,
+    dim_date.fiscal_quarter_name_fy,
+    dim_date.fiscal_year,
     unioned_actuals.net_arr_pipeline_created,
     unioned_actuals.net_arr_closed, --to be deprecated
     unioned_actuals.booked_net_arr,
@@ -131,21 +138,32 @@ main_actuals AS (
     unioned_actuals.pipegen_new_logos,
     unioned_actuals.open_new_logos,
     unioned_actuals.first_order_open_1plus_saos,
+    -- closing this quarter
     IFF(
       dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
       unioned_actuals.first_order_open_1plus_saos, NULL
     )                                        AS first_order_open_1plus_saos_closing_current_fiscal_quarter,
     IFF(
+      dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
+      unioned_actuals.first_order_open_1plus_pipeline, NULL
+    )                                        AS first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
+    IFF(
+      dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
+      unioned_actuals.first_order_open_3plus_pipeline, NULL
+    )                                        AS first_order_open_3plus_pipeline_closing_current_fiscal_quarter,
+    -- closing this year
+    IFF(
       dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
       unioned_actuals.first_order_open_1plus_saos, NULL
     )                                        AS first_order_open_1plus_saos_closing_current_fiscal_year,
-    dim_date.date_id                         AS actual_date_id,
-    mart_crm_opportunity.product_category,
-    mart_crm_opportunity.deal_size,
-    mart_crm_opportunity.new_logo_count,
-    mart_crm_opportunity.is_new_logo_first_order,
-    dim_date.fiscal_quarter_name_fy,
-    dim_date.fiscal_year
+    IFF(
+      dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
+      unioned_actuals.first_order_open_1plus_pipeline, NULL
+    )                                        AS first_order_open_1plus_pipeline_closing_current_fiscal_year,
+      IFF(
+      dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
+      unioned_actuals.first_order_open_3plus_pipeline, NULL
+    )                                        AS first_order_open_3plus_pipeline_closing_current_fiscal_year
   FROM unioned_actuals
   LEFT JOIN dim_date
     ON unioned_actuals.actual_date = dim_date.date_actual

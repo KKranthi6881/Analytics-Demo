@@ -13,13 +13,15 @@ actuals AS (
     actuals.dim_sales_qualified_source_id,
     actuals.dim_crm_current_account_set_hierarchy_sk,
     actuals.actual_date_id,
-    sum(actuals.net_arr_pipeline_created)                                       AS net_arr_pipeline_created,
-    sum(actuals.booked_net_arr)                                                 AS booked_net_arr,
-    sum(actuals.first_order_booked_deals)                                       AS booked_new_logo_count,
-    sum(actuals.sao_count)                                                      AS sao_count,
-    sum(actuals.first_order_open_1plus_saos)                                    AS open_1plus_sao_count,
-    sum(actuals.first_order_open_1plus_saos_closing_current_fiscal_quarter)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
-    sum(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
+    SUM(actuals.net_arr_pipeline_created)                                       AS net_arr_pipeline_created,
+    SUM(actuals.booked_net_arr)                                                 AS booked_net_arr,
+    SUM(actuals.first_order_booked_deals)                                       AS booked_new_logo_count,
+    SUM(actuals.sao_count)                                                      AS sao_count,
+    SUM(actuals.first_order_open_1plus_saos)                                    AS open_1plus_sao_count,
+    SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_quarter)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
+    SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count,
+    SUM(actuals.first_order_open_1plus_pipeline)                                AS first_order_open_1plus_pipeline
+    SUM(actuals.first_order_open_3plus_pipeline)                                AS first_order_open_3plus_pipeline
   FROM rpt_actuals AS actuals
   LEFT JOIN opportunity as opp
   ON actuals.dim_crm_opportunity_id = opp.dim_crm_opportunity_id

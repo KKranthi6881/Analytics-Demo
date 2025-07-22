@@ -270,7 +270,7 @@ final AS (
     product_details,
     products_purchased,
     intended_product_tier,
-    revenue_play,
+    revenue_play, 
 
     -- Risk, loss and downgrades
     opportunity_health,

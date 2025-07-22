@@ -291,7 +291,7 @@ final AS (
     account_rollup_calculations.account_level_security_color,
     account_rollup_calculations.account_level_duo_pro_license_utilization_color,
     account_rollup_calculations.account_level_duo_enterprise_license_utilization_color,
-    account_rollup_calculations.account_level_duo_amazon_q_license_utilization_color
+    account_rollup_calculations.account_level_duo_amazon_q_license_utilization_color,
     account_rollup_calculations.account_level_duo_total_license_utilization_color,
     account_rollup_calculations.max_ping_created_at,
     {{ dbt_utils.generate_surrogate_key(

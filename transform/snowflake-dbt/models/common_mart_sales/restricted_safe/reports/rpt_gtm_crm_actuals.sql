@@ -147,6 +147,10 @@ main_actuals AS (
     )                                        AS first_order_open_1plus_saos_closing_current_fiscal_quarter,
     IFF(
       dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
+      unioned_actuals.first_order_open_3plus_saos, NULL
+    )                                        AS first_order_open_3plus_saos_closing_current_fiscal_quarter,
+    IFF(
+      dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
       unioned_actuals.first_order_open_1plus_pipeline, NULL
     )                                        AS first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
     IFF(
@@ -158,6 +162,10 @@ main_actuals AS (
       dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
       unioned_actuals.first_order_open_1plus_saos, NULL
     )                                        AS first_order_open_1plus_saos_closing_current_fiscal_year,
+    IFF(
+      dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
+      unioned_actuals.first_order_open_3plus_saos, NULL
+    )                                        AS first_order_open_3plus_saos_closing_current_fiscal_year,
     IFF(
       dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
       unioned_actuals.first_order_open_1plus_pipeline, NULL

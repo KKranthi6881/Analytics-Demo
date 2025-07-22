@@ -36,10 +36,10 @@
 {{ simple_cte([
     ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
     ('rpt_actuals','rpt_gtm_crm_actuals'),
-    ('mart_crm_opportunity','mart_crm_opportunity'),
-    ('fct_sales_funnel_target_pivoted','fct_sales_funnel_target_pivoted'),
+    ('opportunity','mart_crm_opportunity'),
+    ('targets','fct_sales_funnel_target_pivoted'),
     ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
-    ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
+    ('user','dim_crm_user_hierarchy')
 ]) }},
 
 actuals AS (
@@ -92,7 +92,7 @@ actuals AS (
     SUM(net_arr_pipeline_created_yearly_allocated_target) AS net_arr_pipeline_created_yearly_allocated_target,
     SUM(net_arr_pipeline_created_quarter_to_date_allocated_target) AS net_arr_pipeline_created_quarter_to_date_allocated_target,
     SUM(net_arr_pipeline_created_year_to_date_allocated_target) AS net_arr_pipeline_created_year_to_date_allocated_target
-  FROM target
+  FROM targets as target
   LEFT JOIN user
   ON target.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order

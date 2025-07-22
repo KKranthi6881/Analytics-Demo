@@ -3,7 +3,7 @@
     ('rpt_actuals','rpt_gtm_crm_actuals'),
     ('opportunity','mart_crm_opportunity'),
     ('targets','fct_sales_funnel_target_pivoted'),
-    ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
+    ('scaffold','rpt_gtm_scaffold'),
     ('user','dim_crm_user_hierarchy')
 ]) }},
 

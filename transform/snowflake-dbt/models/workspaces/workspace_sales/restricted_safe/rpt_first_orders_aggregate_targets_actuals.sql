@@ -1,12 +1,3 @@
--- {{ simple_cte([
---     ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
---     ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals')
---     ('mart_crm_opportunity','mart_crm_opportunity'),
---     ('fct_sales_funnel_target_pivoted','fct_sales_funnel_target_pivoted')
---     ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
---     ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
--- ]) }},
-
 with scaffold AS (
 
   SELECT *

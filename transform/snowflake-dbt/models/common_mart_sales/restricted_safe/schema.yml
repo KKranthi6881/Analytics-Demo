@@ -971,12 +971,18 @@ models:
         description: '{{ doc("is_compensation_target_account") }}'
       - name: is_base_prospect_account
         description: '{{ doc("is_base_prospect_account") }}'
-      - name: is_mid_market_plus
-        description: '{{ doc("is_mid_market_plus") }}'
       - name: pipe_council_grouping
         description: '{{ doc("pipe_council_grouping") }}'
       - name: base_account_report_segment
         description: '{{ doc("base_account_report_segment") }}'
+      - name: base_prospect_report_segment
+        description: '{{ doc("base_prospect_report_segment") }}'
+      - name: calculated_base_prospect_region
+        description: '{{ doc("calculated_base_prospect_region") }}'
+      - name: is_mid_market_plus
+        description: '{{ doc("is_mid_market_plus") }}'
+      - name: is_mid_market_plus_calculated
+        description: '{{ doc("is_mid_market_plus_calculated") }}'
       - name: report_segment
         description: '{{ doc("report_segment") }}'
       - name: report_geo

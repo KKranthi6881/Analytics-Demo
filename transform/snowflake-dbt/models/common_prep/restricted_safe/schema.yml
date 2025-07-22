@@ -4,11 +4,13 @@ models:
   - name: prep_base_prospect_fy25
     description: '{{ doc("prep_base_prospect_fy25") }}'
     columns:
-      - name: dim_crm_account_id
-        description: The unique identifier of the accounts in this model.
+      - name: dim_crm_opportunity_id
+        description: The unique identifier and grain in this model.
         data_tests:
           - not_null
           - unique
+      - name: is_base_prospect_opportunity_fy25
+        description: '{{ doc("is_base_prospect_opportunity_fy25") }}'
 
 
   - name: prep_charge

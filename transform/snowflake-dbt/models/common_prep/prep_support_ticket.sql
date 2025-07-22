@@ -4,6 +4,7 @@
     ('ticket_field_history', 'prep_support_ticket_field_history'),
     ('ticket_comments', 'prep_support_ticket_comment'),
     ('user_source', 'zendesk_fivetran_user_source'),
+    ('satisfaction_rating_source', 'zendesk_fivetran_satisfaction_rating_source'),
 ]) }},
 
 ticket_tags AS (
@@ -227,6 +228,7 @@ ticket_enriched AS (
       ticket_source.custom_status_id,
       ticket_source.problem_id,
       ticket_source.ticket_form_id      AS dim_support_ticket_form_id,
+      satisfaction_rating_source.satisfaction_rating_id,
       
       -- Ticket attributes
       ticket_source.ticket_type,
@@ -275,6 +277,9 @@ ticket_enriched AS (
       ticket_source.updated_at,
       ticket_source.due_at,
       first_reply_time.first_agent_response_at,
+      satisfaction_rating_source.created_at AS satisfaction_rating_created_at,
+
+
       
       -- Add ticket tags (both formats for compatibility)
       ticket_tags.ticket_tags,
@@ -353,7 +358,9 @@ ticket_enriched AS (
           COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
           ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 2),
           NULL
-      ) AS customer_wait_time_ratio
+      ) AS customer_wait_time_ratio,
+
+      satisfaction_rating_source.satisfaction_score AS satisfaction_rating_score
 
     FROM ticket_source
     LEFT JOIN ticket_tags
@@ -366,6 +373,8 @@ ticket_enriched AS (
       ON ticket_source.ticket_id = ticket_wait_times.dim_support_ticket_id
     LEFT JOIN priority_at_first_reply 
       ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
+    LEFT JOIN satisfaction_rating_source
+      ON ticket_source.ticket_id = satisfaction_rating_source.ticket_id
 
 )
 

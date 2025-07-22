@@ -212,7 +212,7 @@ final AS (
         dim.ticket_status                        AS ticket_status,
         dim.ticket_priority                      AS ticket_priority,
         NULL                                     AS ticket_subject,
-        dim.recipient_email                      AS ticket_recipient,
+        MD5(dim.recipient_email)                 AS ticket_recipient,
         dim.ticket_url                           AS ticket_url,
         dim.ticket_tags                          AS ticket_tags,
         NULL                                     AS ticket_description,
@@ -227,8 +227,8 @@ final AS (
         NULL                                     AS ticket_custom_field_values,
 
         -- Timestamps
-        fct.updated_at                           AS date_updated,
-        fct.created_at                           AS ticket_created_at,
+        fct.updated_at::DATE                           AS date_updated,
+        fct.created_at::DATE                           AS ticket_created_at,
 
         -- Custom GitLab fields 
         NULL                                     AS ticket_lr_transaction_issue_type,

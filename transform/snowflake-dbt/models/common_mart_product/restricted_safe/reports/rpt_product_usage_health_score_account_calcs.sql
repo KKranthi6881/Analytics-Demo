@@ -112,7 +112,7 @@ subscription_level_calculations AS (
     (production_usage_data.user_engagement) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                     AS subscription_user_engagement_dollars,
     (production_usage_data.git_operation_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                           AS subscription_scm_utilization_dollars,
     (production_usage_data.ci_pipeline_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                             AS subscription_ci_utilization_dollars,
-    (production_usage_data.ci_builds_per_billable_user) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)																							AS subscription_ci_builds_per_billable_user_dollars,
+    (production_usage_data.ci_builds_per_billable_user) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)																							                                            AS subscription_ci_builds_per_billable_user_dollars,
     (production_usage_data.cd_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                            AS subscription_cd_utilization_dollars,
     IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars,
     production_usage_data.duo_pro_license_user_count,
@@ -169,6 +169,10 @@ account_rollup_calculations AS (
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_ci_builds_per_billable_user_dollars), account_arr_reporting_usage_data))            AS account_weighted_ci_builds_per_billable_user,
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_cd_utilization_dollars), account_arr_reporting_usage_data))                         AS account_weighted_cd_utilization,
     IFF(pct_of_account_ultimate_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_security_utilization_dollars), account_ultimate_arr_reporting_usage_data)) AS account_weighted_security_utilization,
+    DIV0(SUM(duo_pro_billable_user_count), SUM(duo_pro_license_user_count))                                                                                          AS account_weighted_duo_pro_license_utilization,
+    DIV0(SUM(duo_enterprise_billable_user_count), SUM(duo_enterprise_license_user_count))                                                                            AS account_weighted_duo_enterprise_license_utilization,
+    DIV0(SUM(duo_amazon_q_billable_user_count), SUM(duo_amazon_q_license_user_count))                                                                                AS account_weighted_duo_amazon_q_license_utilization,
+    DIV0(SUM(duo_total_billable_user_count), SUM(duo_total_license_user_count))                                                                                      AS account_weighted_duo_total_license_utilization,
     (CASE WHEN account_age_months < 3 THEN NULL
       WHEN account_age_months >= 3 AND account_age_months < 7
         THEN (CASE WHEN account_weighted_license_utilization <= 0.10 THEN 25
@@ -220,6 +224,26 @@ account_rollup_calculations AS (
       WHEN account_weighted_security_utilization <= 50 THEN 'Red'
       ELSE 'No Data'
     END                                                                                                                                                              AS account_level_security_color,
+    CASE WHEN account_weighted_duo_pro_license_utilization IS NULL THEN NULL
+      WHEN account_weighted_duo_pro_license_utilization > 0.65 THEN 'Green'
+      WHEN account_weighted_duo_pro_license_utilization >= 0.25 AND account_weighted_duo_pro_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_pro_license_utilization < 0.25 THEN 'Red'
+    END                                                                                                                                                              AS account_level_duo_pro_license_utilization_color,
+    CASE WHEN account_weighted_duo_enterprise_license_utilization IS NULL THEN NULL
+      WHEN account_weighted_duo_enterprise_license_utilization > 0.65 THEN 'Green'
+      WHEN account_weighted_duo_enterprise_license_utilization >= 0.25 AND account_weighted_duo_enterprise_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_enterprise_license_utilization < 0.25 THEN 'Red'
+    END                                                                                                                                                              AS account_level_duo_enterprise_license_utilization_color,
+    CASE WHEN account_weighted_duo_amazon_q_license_utilization IS NULL THEN NULL
+      WHEN account_weighted_duo_amazon_q_license_utilization > 0.65 THEN 'Green'
+      WHEN account_weighted_duo_amazon_q_license_utilization >= 0.25 AND account_weighted_duo_amazon_q_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_amazon_q_license_utilization < 0.25 THEN 'Red'
+    END                                                                                                                                                              AS account_level_duo_amazon_q_license_utilization_color,
+    CASE WHEN account_weighted_duo_total_license_utilization IS NULL THEN NULL
+      WHEN account_weighted_duo_total_license_utilization > 0.65 THEN 'Green'
+      WHEN account_weighted_duo_total_license_utilization >= 0.25 AND account_weighted_duo_total_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_total_license_utilization < 0.25 THEN 'Red'
+    END                                                                                                                                                              AS account_level_duo_total_license_utilization_color,
     MAX(ping_created_at)                                                                                                                                             AS max_ping_created_at
   FROM subscription_level_calculations
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
@@ -255,12 +279,20 @@ final AS (
     account_rollup_calculations.account_weighted_ci_builds_per_billable_user,
     account_rollup_calculations.account_weighted_cd_utilization,
     account_rollup_calculations.account_weighted_security_utilization,
+    account_rollup_calculations.account_weighted_duo_pro_license_utilization,
+    account_rollup_calculations.account_weighted_duo_enterprise_license_utilization,
+    account_rollup_calculations.account_weighted_duo_amazon_q_license_utilization,
+    account_rollup_calculations.account_weighted_duo_total_license_utilization,
     account_rollup_calculations.account_level_license_utilization_color,
     account_rollup_calculations.account_level_user_engagement_color,
     account_rollup_calculations.account_level_scm_color,
     account_rollup_calculations.account_level_ci_color,
     account_rollup_calculations.account_level_cd_color,
     account_rollup_calculations.account_level_security_color,
+    account_rollup_calculations.account_level_duo_pro_license_utilization_color,
+    account_rollup_calculations.account_level_duo_enterprise_license_utilization_color,
+    account_rollup_calculations.account_level_duo_amazon_q_license_utilization_color
+    account_rollup_calculations.account_level_duo_total_license_utilization_color,
     account_rollup_calculations.max_ping_created_at,
     {{ dbt_utils.generate_surrogate_key(
         [

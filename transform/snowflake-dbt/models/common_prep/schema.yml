@@ -4373,6 +4373,17 @@ models:
           - not_null
           - unique
 
+  - name: prep_support_ticket_sla
+    description: This model adds service level agreement information to the ticket grain. This includes whether a SLA was met or breached as well as the target hours for a SLA.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket
+        data_tests:
+          - not_null
+          - unique
+
+
+
   - name: prep_support_ticket_comment
     description: This model prepares data for the dimension model for support ticket comments.
     columns:

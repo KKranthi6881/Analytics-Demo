@@ -1,38 +1,3 @@
--- with scaffold AS (
-
---   SELECT *
---   FROM {{ ref('rpt_gtm_scaffold') }} 
-
--- )
-
--- , rpt_actuals AS (
-
---   SELECT *
---   FROM {{ ref('rpt_gtm_crm_actuals') }}   
-
--- )
-
--- , opportunity AS (
-
---   SELECT *
---   FROM {{ ref('mart_crm_opportunity') }} 
-
--- )
-
--- , target AS (
-
---   SELECT *
---   FROM {{ ref('fct_sales_funnel_target_pivoted') }} 
-
--- )
-
--- , user AS (
-
---   SELECT *
---   FROM {{ ref('dim_crm_user_hierarchy') }} 
-
--- )
-
 {{ simple_cte([
     ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
     ('rpt_actuals','rpt_gtm_crm_actuals'),

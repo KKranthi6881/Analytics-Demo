@@ -1,4 +1,39 @@
-with actuals AS (
+with scaffold AS (
+
+  SELECT *
+  FROM {{ ref('rpt_gtm_scaffold') }} 
+
+)
+
+, rpt_actuals AS (
+
+  SELECT *
+  FROM {{ ref('rpt_gtm_crm_actuals') }}   
+
+)
+
+, opportunity AS (
+
+  SELECT *
+  FROM {{ ref('rpt_gtm_crm_actuals') }} 
+
+)
+
+, target AS (
+
+  SELECT *
+  FROM {{ ref('fct_sales_funnel_target_pivoted') }} 
+
+)
+
+, user AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_user_hierarchy') }} 
+
+)
+
+, actuals AS (
 
   SELECT 
     actuals.DIM_ORDER_TYPE_ID,
@@ -12,8 +47,8 @@ with actuals AS (
     SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS)                                    AS open_1plus_sao_count,
     SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS_CLOSING_CURRENT_FISCAL_QUARTER)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
     SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
-  FROM {{ ref('rpt_gtm_crm_actuals') }} AS actuals
-  LEFT JOIN {{ ref('mart_crm_opportunity') }} AS opp
+  FROM rpt_actuals
+  LEFT JOIN opportunity as opp
   ON actuals.dim_crm_opportunity_id = opp.dim_crm_opportunity_id
   WHERE actuals.new_logo_count != 0
   AND opp.is_mid_market_plus = TRUE
@@ -48,8 +83,8 @@ with actuals AS (
     SUM(net_arr_pipeline_created_yearly_allocated_target) AS net_arr_pipeline_created_yearly_allocated_target,
     SUM(net_arr_pipeline_created_quarter_to_date_allocated_target) AS net_arr_pipeline_created_quarter_to_date_allocated_target,
     SUM(net_arr_pipeline_created_year_to_date_allocated_target) AS net_arr_pipeline_created_year_to_date_allocated_target
-  FROM {{ ref('fct_sales_funnel_target_pivoted') }} AS target
-  LEFT JOIN {{ ref('dim_crm_user_hierarchy') }} AS user
+  FROM target
+  LEFT JOIN user
   ON target.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
   AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
@@ -105,7 +140,7 @@ SELECT
   targets.net_arr_pipeline_created_yearly_allocated_target,
   targets.net_arr_pipeline_created_quarter_to_date_allocated_target,
   targets.net_arr_pipeline_created_year_to_date_allocated_target
-FROM {{ ref('rpt_gtm_scaffold') }} AS scaffold
+FROM scaffold
 LEFT JOIN actuals
 ON scaffold.date_id = actuals.actual_date_id 
   AND scaffold.dim_order_type_id = actuals.dim_order_type_id

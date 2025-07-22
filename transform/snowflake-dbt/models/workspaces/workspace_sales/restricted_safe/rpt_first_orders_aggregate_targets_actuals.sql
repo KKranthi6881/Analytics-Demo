@@ -20,8 +20,12 @@ actuals AS (
     SUM(actuals.first_order_open_1plus_saos)                                    AS open_1plus_sao_count,
     SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_quarter)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
     SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count,
-    SUM(actuals.first_order_open_1plus_pipeline)                                AS first_order_open_1plus_pipeline
-    SUM(actuals.first_order_open_3plus_pipeline)                                AS first_order_open_3plus_pipeline
+    SUM(actuals.first_order_open_1plus_pipeline)                                AS first_order_open_1plus_pipeline,
+    SUM(actuals.first_order_open_3plus_pipeline)                                AS first_order_open_3plus_pipeline,
+    SUM(actuals.first_order_open_1plus_pipeline_closing_current_fiscal_quarter) AS first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
+    SUM(actuals.first_order_open_3plus_pipeline_closing_current_fiscal_quarter) AS first_order_open_3plus_pipeline_closing_current_fiscal_quarter,
+    SUM(actuals.first_order_open_1plus_pipeline_closing_current_fiscal_year)    AS first_order_open_1plus_pipeline_closing_current_fiscal_year,
+    SUM(actuals.first_order_open_3plus_pipeline_closing_current_fiscal_year)    AS first_order_open_3plus_pipeline_closing_current_fiscal_year
   FROM rpt_actuals AS actuals
   LEFT JOIN opportunity as opp
   ON actuals.dim_crm_opportunity_id = opp.dim_crm_opportunity_id

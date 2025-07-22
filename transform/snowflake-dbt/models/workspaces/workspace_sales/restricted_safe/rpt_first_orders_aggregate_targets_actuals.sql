@@ -20,7 +20,7 @@ actuals AS (
     SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS)                                    AS open_1plus_sao_count,
     SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS_CLOSING_CURRENT_FISCAL_QUARTER)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
     SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
-  FROM rpt_actuals
+  FROM rpt_actuals AS actuals
   LEFT JOIN opportunity as opp
   ON actuals.dim_crm_opportunity_id = opp.dim_crm_opportunity_id
   WHERE actuals.new_logo_count != 0

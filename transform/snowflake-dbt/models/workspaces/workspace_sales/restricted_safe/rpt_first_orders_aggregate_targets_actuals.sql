@@ -1,39 +1,48 @@
-with scaffold AS (
+{{ simple_cte([
+    ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
+    ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals')
+    ('mart_crm_opportunity','mart_crm_opportunity'),
+    ('fct_sales_funnel_target_pivoted','fct_sales_funnel_target_pivoted')
+    ('rpt_gtm_scaffold','rpt_gtm_scaffold'),
+    ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
+]) }},
 
-  SELECT *
-  FROM {{ ref('rpt_gtm_scaffold') }} 
+-- with scaffold AS (
 
-)
+--   SELECT *
+--   FROM {{ ref('rpt_gtm_scaffold') }} 
 
-, rpt_actuals AS (
+-- )
 
-  SELECT *
-  FROM {{ ref('rpt_gtm_crm_actuals') }}   
+-- , rpt_actuals AS (
 
-)
+--   SELECT *
+--   FROM {{ ref('rpt_gtm_crm_actuals') }}   
 
-, opportunity AS (
+-- )
 
-  SELECT *
-  FROM {{ ref('rpt_gtm_crm_actuals') }} 
+-- , opportunity AS (
 
-)
+--   SELECT *
+--   FROM {{ ref('mart_crm_opportunity') }} 
 
-, target AS (
+-- )
 
-  SELECT *
-  FROM {{ ref('fct_sales_funnel_target_pivoted') }} 
+-- , target AS (
 
-)
+--   SELECT *
+--   FROM {{ ref('fct_sales_funnel_target_pivoted') }} 
 
-, user AS (
+-- )
 
-  SELECT *
-  FROM {{ ref('dim_crm_user_hierarchy') }} 
+-- , user AS (
 
-)
+--   SELECT *
+--   FROM {{ ref('dim_crm_user_hierarchy') }} 
 
-, actuals AS (
+-- )
+
+actuals AS (
 
   SELECT 
     actuals.DIM_ORDER_TYPE_ID,

@@ -152,7 +152,7 @@ final AS (
     duo_aggregates.account_level_duo_amazon_q_billable_user_count,
     duo_aggregates.account_level_duo_pro_license_utilization_old,
     duo_aggregates.account_level_duo_enterprise_license_utilization_old,
-    duo_aggregates.account_level_duo_amazon_q_license_utilization_old,
+    duo_aggregates.account_level_duo_amazon_q_license_utilization_old
   FROM rpt_product_usage_health_score_account_calcs
   LEFT JOIN duo_aggregates
     ON rpt_product_usage_health_score_account_calcs.reporting_month = duo_aggregates.reporting_month

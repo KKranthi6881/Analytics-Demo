@@ -403,7 +403,7 @@ joined AS (
       IFF(cd_adopted = 1, 'CD', NULL),
       IFF(security_adopted = 1, 'Security', NULL)
     )                                                                                                                                                                                                                                   AS adopted_use_case_names_array,
-    ARRAY_TO_STRING(adopted_use_case_names_array, ', ')                                                                                                                                                                                 AS adopted_use_case_names_string,
+    ARRAY_TO_STRING(adopted_use_case_names_array, ', ')                                                                                                                                                                                 AS adopted_use_case_names_string
 
   -- -- overall duo adoption score --
   -- IFF(duo_pro_license_utilization_score IS NULL, 0, 0.333)                                                                                                                                                                              AS duo_pro_license_utilization_weight,
@@ -420,7 +420,7 @@ joined AS (
   -- CASE WHEN overall_duo_adoption_score <= 50 THEN 'Red'
   --   WHEN overall_duo_adoption_score > 50 AND overall_duo_adoption_score <= 75 THEN 'Yellow'
   --   WHEN overall_duo_adoption_score > 75 THEN 'Green'
-  -- END                                                                                                                                                                                                                                   AS overall_duo_adoption_color,
+  -- END                                                                                                                                                                                                                                   AS overall_duo_adoption_color
   FROM paid_user_metrics
   LEFT JOIN dim_crm_account
     ON paid_user_metrics.dim_crm_account_id = dim_crm_account.dim_crm_account_id

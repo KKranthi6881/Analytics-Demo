@@ -196,7 +196,7 @@ first_reply_time AS (
 priority_at_first_reply AS (
   SELECT 
     first_reply_time.dim_support_ticket_id,
-    ticket_field_history.field_value          AS ticket_priority_at_first_reply
+    COALESCE(ticket_field_history.field_value, ticket_source.ticket_priority) AS ticket_priority_at_first_reply
   FROM first_reply_time 
   LEFT JOIN ticket_source 
     ON first_reply_time.dim_support_ticket_id = ticket_source.ticket_id

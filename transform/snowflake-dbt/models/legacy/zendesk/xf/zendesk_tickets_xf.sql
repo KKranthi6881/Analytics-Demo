@@ -240,11 +240,11 @@ final AS (
         org.sales_segmentation                   AS organization_market_segment,
         {# organization_tags.organization_tags      AS organization_tags, #}
         dim.ticket_priority_at_first_reply       AS ticket_priority_at_first_reply,
-        -- sla_policies.sla_policy_title            AS ticket_sla_policy_at_first_reply,  -- TO BE ADDED IN FUTURE
-        fct.first_reply_time_sla_hours           AS first_reply_time_sla,
+        dim.ticket_sla_policy_at_first_reply     AS ticket_sla_policy_at_first_reply,  
+        (fct.first_reply_time_sla_target_hours/60)  AS first_reply_time_sla,
         fct.first_reply_at                       AS first_reply_at,
         fct.solved_at                            AS solved_at,
-        -- sla_policies.policy_metrics_target       AS policy_metrics_target,  -- TO BE ADDED IN FUTURE
+        (fct.first_reply_time_sla_target_hours/60)  AS policy_metrics_target,  
         fct.was_first_reply_sla_achieved         AS was_support_sla_met,
         -- NULL                                     AS is_part_of_sla,  -- TO BE ADDED IN FUTURE
         fct.was_first_reply_sla_achieved         AS was_sla_achieved,

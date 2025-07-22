@@ -65,7 +65,7 @@ final AS (
     -- First Reply Time
     first_reply_time_minutes,
     first_reply_time_hours,
-    first_reply_time_sla_hours,
+    first_reply_time_sla_target_hours,
     
     -- Wait times
     requester_wait_time_minutes,

@@ -15,6 +15,12 @@ renamed AS (
         default_group_id                                    AS default_group_id,
         organization_id                                     AS organization_id,
 
+        -- fields
+
+        IFF(lower(email) LIKE '%gitlab.com', 
+          email, 
+          md5(email))                                       AS email, --masking folks who are submitting tickets
+
         --metadata
         _fivetran_synced                                    AS synced_at
 

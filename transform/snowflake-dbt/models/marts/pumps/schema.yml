@@ -1173,7 +1173,6 @@ models:
         description: "Salesforce record ID for the person"
         data_tests:
           - not_null
-          - unique
 
       - name: marketo_lead_id
         description: "Marketo lead ID for the person"

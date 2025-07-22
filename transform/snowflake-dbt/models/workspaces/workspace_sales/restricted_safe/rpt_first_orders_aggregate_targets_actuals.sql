@@ -8,18 +8,18 @@
 
 actuals AS (
 
-  SELECT 
-    actuals.DIM_ORDER_TYPE_ID,
-    actuals.DIM_SALES_QUALIFIED_SOURCE_ID,
-    actuals.DIM_CRM_CURRENT_ACCOUNT_SET_HIERARCHY_SK,
-    actuals.ACTUAL_DATE_ID,
-    SUM(actuals.NET_ARR_PIPELINE_CREATED)                                       AS net_arr_pipeline_created,
-    SUM(actuals.BOOKED_NET_ARR)                                                 AS booked_net_arr,
-    SUM(actuals.FIRST_ORDER_BOOKED_DEALS)                                       AS booked_new_logo_count,
-    SUM(actuals.SAO_COUNT)                                                      AS sao_count,
-    SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS)                                    AS open_1plus_sao_count,
-    SUM(actuals.FIRST_ORDER_OPEN_1PLUS_SAOS_CLOSING_CURRENT_FISCAL_QUARTER)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
-    SUM(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
+  SELECT
+    actuals.dim_order_type_id,
+    actuals.dim_sales_qualified_source_id,
+    actuals.dim_crm_current_account_set_hierarchy_sk,
+    actuals.actual_date_id,
+    sum(actuals.net_arr_pipeline_created)                                       AS net_arr_pipeline_created,
+    sum(actuals.booked_net_arr)                                                 AS booked_net_arr,
+    sum(actuals.first_order_booked_deals)                                       AS booked_new_logo_count,
+    sum(actuals.sao_count)                                                      AS sao_count,
+    sum(actuals.first_order_open_1plus_saos)                                    AS open_1plus_sao_count,
+    sum(actuals.first_order_open_1plus_saos_closing_current_fiscal_quarter)     AS open_1plus_saos_closing_current_fiscal_quarter_count,
+    sum(actuals.first_order_open_1plus_saos_closing_current_fiscal_year)        AS open_1plus_saos_closing_current_fiscal_year_count
   FROM rpt_actuals AS actuals
   LEFT JOIN opportunity as opp
   ON actuals.dim_crm_opportunity_id = opp.dim_crm_opportunity_id
@@ -31,7 +31,7 @@ actuals AS (
 
 , fo_targets AS (
 
-  SELECT 
+  SELECT
     dim_order_type_id,
     dim_sales_qualified_source_id,
     target.dim_crm_user_hierarchy_sk,

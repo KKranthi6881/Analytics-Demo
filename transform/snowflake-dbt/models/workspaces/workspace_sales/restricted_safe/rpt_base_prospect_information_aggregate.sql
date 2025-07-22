@@ -1,6 +1,6 @@
 SELECT 
   fact.dim_crm_current_account_set_hierarchy_sk,
-  fact.DIM_ORDER_TYPE_ID,
+  fact.dim_order_type_id,
   fact.dim_sales_qualified_source_id,
   fact.close_date,
   SUM(fact.new_logo_count) AS new_logo_count,

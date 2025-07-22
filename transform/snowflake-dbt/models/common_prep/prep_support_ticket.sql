@@ -239,6 +239,7 @@ ticket_enriched AS (
       ticket_source.is_public,
       ticket_source.allow_channelback,
       ticket_source.allow_attachments,
+      ticket_source.submission_channel,
       ticket_source.is_from_messaging_channel,
       ticket_source.ticket_url,
       
@@ -276,8 +277,8 @@ ticket_enriched AS (
       ticket_source.created_at,
       ticket_source.updated_at,
       ticket_source.due_at,
-      first_reply_time.first_agent_response_at,
-      satisfaction_rating_source.created_at AS satisfaction_rating_created_at,
+      first_reply_time.first_agent_response_at  AS first_reply_at,
+      satisfaction_rating_source.created_at     AS satisfaction_rating_created_at,
 
 
       

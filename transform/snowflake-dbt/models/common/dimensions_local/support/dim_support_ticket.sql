@@ -11,6 +11,7 @@ final AS (
     -- Ticket attributes
     ticket_type,
     ticket_priority,
+    ticket_priority_at_first_reply,
     ticket_status,
     recipient_email,
     has_incidents,
@@ -19,6 +20,7 @@ final AS (
     ticket_url,
     ticket_tags,
     ticket_tags_array,
+    submission_channel,
 
     -- GitLab custom fields 
     area_of_focus,

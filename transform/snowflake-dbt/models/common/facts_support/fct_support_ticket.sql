@@ -1,5 +1,5 @@
 {{ simple_cte([
-    ('source', 'prep_support_ticket')
+    ('source', 'prep_support_ticket_sla')
 ]) }},
 
 final AS (
@@ -26,6 +26,7 @@ final AS (
     dim_support_ticket_form_id,
     merged_ticket_ids,
     followup_ids,
+    satisfaction_rating_id,
 
     -- Ticket attributes
     has_incidents,
@@ -42,6 +43,8 @@ final AS (
     updated_at,
     due_at,
     solved_at,
+    first_reply_at,
+    satisfaction_rating_created_at,
 
     -- Flags
     is_public,
@@ -53,6 +56,7 @@ final AS (
     is_closed,
     is_reduced_effort,
     has_plan,
+    was_first_reply_sla_achieved,
 
     -- Resolution information
     time_to_resolve_minutes,
@@ -61,13 +65,16 @@ final AS (
     -- First Reply Time
     first_reply_time_minutes,
     first_reply_time_hours,
+    first_reply_time_sla_hours,
     
     -- Wait times
     requester_wait_time_minutes,
     requester_wait_time_hours,
     customer_wait_time_minutes,
     customer_wait_time_hours,
-    customer_wait_time_ratio
+    customer_wait_time_ratio,
+
+    satisfaction_rating_score
 
 
   FROM source

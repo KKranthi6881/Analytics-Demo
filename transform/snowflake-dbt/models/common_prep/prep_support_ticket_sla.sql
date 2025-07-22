@@ -33,65 +33,7 @@ ticket_sla_targets AS (
 final AS (
 
   SELECT 
-    -- Primary identifiers
-    source.dim_support_ticket_id,
-    source.external_id,
-
-    -- Foreign keys
-    source.assignee_id,
-    source.brand_id,
-    source.forum_topic_id,
-    source.dim_support_organization_id,
-    source.requester_id,
-    source.submitter_id,
-    source.group_id,
-    source.custom_status_id,
-    source.problem_id,
-    source.dim_support_ticket_form_id,
-    source.merged_ticket_ids,
-    source.followup_ids,
-
-    -- Ticket attributes
-    source.has_incidents,
-    source.allow_channelback,
-    source.allow_attachments,
-    source.ticket_url,
-
-    -- GitLab custom fields 
-    source.ticket_weight,
-    source.ces_score,
-
-    -- Timestamps
-    source.created_at,
-    source.updated_at,
-    source.due_at,
-    source.solved_at,
-
-    -- Flags
-    source.is_public,
-    source.is_assignee_ooo,
-    source.is_duplicate,
-    source.is_follow_up,
-    source.is_2fa,
-    source.is_engineering_involved,
-    source.is_closed,
-    source.is_reduced_effort,
-    source.has_plan,
-
-    -- Resolution information
-    source.time_to_resolve_minutes,
-    source.time_to_resolve_hours,
-    
-    -- First Reply Time
-    source.first_reply_time_minutes,
-    source.first_reply_time_hours,
-    
-    -- Wait times
-    source.requester_wait_time_minutes,
-    source.requester_wait_time_hours,
-    source.customer_wait_time_minutes,
-    source.customer_wait_time_hours,
-    source.customer_wait_time_ratio,
+    source.*,
 
     COALESCE(ticket_sla_targets.first_reply_time_sla_hours, NULL) AS first_reply_time_sla_hours,
     

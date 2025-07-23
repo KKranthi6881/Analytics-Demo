@@ -9,10 +9,10 @@
 
 SELECT *
 FROM {{ source('gitlab_dotcom', 'notes') }}
+WHERE updated_at < CURRENT_TIMESTAMP
 {% if is_incremental() %}
 
-WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
-AND updated_at < CURRENT_TIMESTAMP
+AND updated_at >= (SELECT MAX(updated_at) FROM {{this}})
 
 {% endif %}
 QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1

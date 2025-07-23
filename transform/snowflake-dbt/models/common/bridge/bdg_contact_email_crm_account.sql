@@ -14,7 +14,7 @@
 
     SELECT DISTINCT
         email,
-        source_system
+        source_system_array
     FROM prep_contact_email
     WHERE is_in_sfdc = TRUE
       AND email IS NOT NULL

@@ -16,7 +16,7 @@ renamed AS (
         organization_id                                     AS organization_id,
 
         -- fields
-
+        role                                                AS user_role,
         IFF(lower(email) LIKE '%gitlab.com', 
           email, 
           md5(email))                                       AS email, --masking folks who are submitting tickets

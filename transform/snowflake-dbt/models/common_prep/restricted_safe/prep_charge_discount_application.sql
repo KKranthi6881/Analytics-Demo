@@ -7,9 +7,9 @@
 charge_net_amounts_prep AS (
 
   SELECT
-    charges_with_discount_identification.dim_charge_id,
-    charges_with_discount_identification.rate_plan_charge_number,
-    charges_with_discount_identification.rate_plan_charge_segment,
+    prep_charge_base.dim_charge_id,
+    prep_charge_base.rate_plan_charge_number,
+    prep_charge_base.rate_plan_charge_segment,
 
     MAX(charge_metrics.mrr_net_amount)  AS charge_metrics_net_mrr,
 
@@ -17,33 +17,33 @@ charge_net_amounts_prep AS (
 
     MAX(order_delta_mrr.mrr_net_amount) AS order_delta_mrr_net_amount
 
-  FROM charges_with_discount_identification
+  FROM prep_charge_base
   LEFT JOIN charge_metrics
-    ON charges_with_discount_identification.dim_charge_id = charge_metrics.rate_plan_charge_id
+    ON prep_charge_base.dim_charge_id = charge_metrics.rate_plan_charge_id
   LEFT JOIN order_delta_mrr
-    ON charges_with_discount_identification.dim_charge_id = order_delta_mrr.rate_plan_charge_id
-  GROUP BY charges_with_discount_identification.dim_charge_id, charges_with_discount_identification.rate_plan_charge_number, charges_with_discount_identification.rate_plan_charge_segment
+    ON prep_charge_base.dim_charge_id = order_delta_mrr.rate_plan_charge_id
+  GROUP BY prep_charge_base.dim_charge_id, prep_charge_base.rate_plan_charge_number, prep_charge_base.rate_plan_charge_segment
 
 ),
 
 mrr_order_delta_and_charge_metrics AS (
 
   SELECT
-    charges_with_discount_identification.*,
+    prep_charge_base.*,
     -- ADD: Net amount calculations using the hierarchy logic (orderdeltamrr -> chargemetrics -> mrr)
     ABS(COALESCE(
       charge_net_amounts_prep.order_delta_mrr_net_amount,
       charge_net_amounts_prep.charge_metrics_net_mrr,
-      charges_with_discount_identification.mrr  -- fallback to original mrr
+      prep_charge_base.mrr  -- fallback to original mrr
     )) AS net_mrr,
 
     ABS(COALESCE(
       charge_net_amounts_prep.charge_metrics_net_tcv,
-      charges_with_discount_identification.tcv  -- fallback to original tcv
+      prep_charge_base.tcv  -- fallback to original tcv
     )) AS net_tcv
-  FROM charges_with_discount_identification
+  FROM prep_charge_base
   LEFT JOIN charge_net_amounts_prep
-    ON charges_with_discount_identification.dim_charge_id = charge_net_amounts_prep.dim_charge_id
+    ON prep_charge_base.dim_charge_id = charge_net_amounts_prep.dim_charge_id
 
 ),
 

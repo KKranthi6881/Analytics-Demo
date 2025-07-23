@@ -51,18 +51,19 @@ mrr_replacement AS (
 
   SELECT
     *,
-    -- Replace mrr with net_mrr only when mrr > net_mrr (indicating a discount exists)
-    CASE
-      WHEN mrr > net_mrr THEN net_mrr
+
+    -- Replace mrr with net_mrr only when mrr > net_mrr (indicating a discount exists) and after 2024-04-23 as before no order_delta_mrr or charge_metrics available
+    CASE 
+      WHEN mrr > net_mrr AND effective_start_date > '2024-04-23' THEN net_mrr
       ELSE mrr
     END AS final_mrr,
-
-    -- Replace tcv with net_tcv only when mrr > net_mrr (indicating a discount exists)
-    CASE
-      WHEN mrr > net_mrr THEN net_tcv
+    
+    -- Replace tcv with net_tcv only when mrr > net_mrr (indicating a discount exists) and after 2024-04-23 as before no order_delta_mrr or charge_metrics available
+    CASE 
+      WHEN mrr > net_mrr AND effective_start_date > '2024-04-23' THEN net_tcv
       ELSE tcv
     END AS final_tcv
-  FROM mrr_order_delta_and_charge_metrics
+FROM mrr_order_delta_and_charge_metrics
 
 ),
 

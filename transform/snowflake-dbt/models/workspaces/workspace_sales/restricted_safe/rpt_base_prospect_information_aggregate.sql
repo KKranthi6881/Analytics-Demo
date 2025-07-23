@@ -1,5 +1,5 @@
 {{ simple_cte([
-    ('dim_date','dim_date'),
+    ('rpt_base_prospects','rpt_base_prospects'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('fct_crm_opportunity', 'fct_crm_opportunity'),
 ]) }},

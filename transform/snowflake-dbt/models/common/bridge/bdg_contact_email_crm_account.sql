@@ -67,7 +67,7 @@ final AS (
 
     SELECT
         -- Bridge table surrogate key
-        {{ dbt_utils.generate_surrogate_key(['email', 'dim_crm_account_id']) }} AS bdg_contact_email_crm_account_id,
+        {{ dbt_utils.generate_surrogate_key(['email', 'dim_crm_account_id',sfdc_record_id]) }} AS bdg_contact_email_crm_account_id,
         
         -- Foreign keys to dimension tables
         {{ dbt_utils.generate_surrogate_key(['email']) }} AS dim_contact_email_id,

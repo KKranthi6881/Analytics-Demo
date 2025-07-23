@@ -5,7 +5,7 @@
     - You can find the Data Engineering team member on triage by referring to the Data Team triage calendar, or tagging in slack `@dataplatformtriage`
     - Leave this comment for the DE:
         ```
-        @<DE_username>, as the DE on triage, can you please help complete this MR by following the 'Reviewer Checklist' below?
+        @<DE_username>, as the DE on triage, can you please help complete this MR by following the 'Reviewer Checklist' in the MR description?
         ```
 
 ## Reviewer Checklist

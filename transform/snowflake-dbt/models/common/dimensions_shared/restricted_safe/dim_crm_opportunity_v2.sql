@@ -195,6 +195,8 @@ base_segmentation AS (
       ELSE FALSE
     END                                                                        AS is_mid_market_plus_calculated,
 
+    -- base_prospect_report_segment will be deprecated once downstream dependencies are resolved.
+    -- We acknowledge that the calculation below is erroneous (result of removing IT spend and other firmographics from the calculation).
     CASE
       -- Base prospect accounts may have old closed lost opps, or old churned customers 
       -- with associated opps. Those are not base.

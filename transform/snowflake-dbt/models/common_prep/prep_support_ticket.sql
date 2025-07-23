@@ -7,16 +7,32 @@
     ('satisfaction_rating_source', 'zendesk_fivetran_satisfaction_rating_source'),
 ]) }},
 
+satisfaction_ratings AS (
+
+  SELECT 
+    satisfaction_rating_id,
+    ticket_id               AS dim_support_ticket_id,
+    created_at              AS satisfaction_rating_created_at,
+    satisfaction_score      AS satisfaction_rating_score
+  FROM satisfaction_rating_source
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY ticket_id 
+    ORDER BY created_at DESC NULLS LAST
+  ) = 1
+
+),
+
 ticket_tags AS (
     SELECT 
-        ticket_id AS dim_support_ticket_id,
+        ticket_id                             AS dim_support_ticket_id,
         -- Create a list of the tags associated with a given ticket
         COALESCE(
-            LISTAGG(lower(tag_name), ', ') WITHIN GROUP (ORDER BY tag_name), 
+            LISTAGG(lower(tag_name), ', ') 
+            WITHIN GROUP (ORDER BY tag_name), 
             ''
         ) AS ticket_tags,
         -- Also create array for precise tag matching
-        ARRAY_AGG(tag_name) AS ticket_tags_array
+        ARRAY_AGG(tag_name)                   AS ticket_tags_array
     FROM ticket_tags_source
     GROUP BY 1
 ),
@@ -214,21 +230,21 @@ ticket_enriched AS (
 
     SELECT 
       -- Primary identifiers
-      ticket_source.ticket_id           AS dim_support_ticket_id,
+      ticket_source.ticket_id                                                   AS dim_support_ticket_id,
       ticket_source.external_id,
       
       -- Foreign keys
       ticket_source.assignee_id,
       ticket_source.brand_id,
       ticket_source.forum_topic_id,
-      ticket_source.organization_id     AS dim_support_organization_id,
+      ticket_source.organization_id                                             AS dim_support_organization_id,
       ticket_source.requester_id,
       ticket_source.submitter_id,
       ticket_source.group_id,
       ticket_source.custom_status_id,
       ticket_source.problem_id,
-      ticket_source.ticket_form_id      AS dim_support_ticket_form_id,
-      satisfaction_rating_source.satisfaction_rating_id,
+      ticket_source.ticket_form_id                                              AS dim_support_ticket_form_id,
+      satisfaction_ratings.satisfaction_rating_id,
       
       -- Ticket attributes
       ticket_source.ticket_type,
@@ -277,8 +293,8 @@ ticket_enriched AS (
       ticket_source.created_at,
       ticket_source.updated_at,
       ticket_source.due_at,
-      first_reply_time.first_agent_response_at  AS first_reply_at,
-      satisfaction_rating_source.created_at     AS satisfaction_rating_created_at,
+      first_reply_time.first_agent_response_at                                          AS first_reply_at,
+      satisfaction_ratings.satisfaction_rating_created_at,
 
 
       
@@ -287,11 +303,13 @@ ticket_enriched AS (
       ticket_tags.ticket_tags_array,
       
       -- Columns for downstream filtering with enhanced reduced effort logic
-      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['closed_by_merge'::VARIANT]), TRUE, FALSE) AS is_duplicate,
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['closed_by_merge'::VARIANT]), 
+        TRUE, FALSE)                                                                    AS is_duplicate,
       
-      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['followup_ticket'::VARIANT]), TRUE, FALSE) AS is_follow_up,
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['followup_ticket'::VARIANT]), 
+        TRUE, FALSE)                                                                    AS is_follow_up,
       
-      IFF(CONTAINS(ticket_tags.ticket_tags, 'autoresponder_'), TRUE, FALSE) AS is_2fa,
+      IFF(CONTAINS(ticket_tags.ticket_tags, 'autoresponder_'), TRUE, FALSE)             AS is_2fa,
       
       IFF(
           CONTAINS(ticket_tags.ticket_tags, 'gitlab_issue_link')
@@ -326,7 +344,7 @@ ticket_enriched AS (
           OR (ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['verification_requested'::VARIANT]) 
               AND ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['stage-needsorg'::VARIANT])),
           TRUE, 
-          FALSE) AS is_reduced_effort,
+          FALSE)                                                      AS is_reduced_effort,
 
       -- Plan classification using precise array matching
       IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, [
@@ -334,34 +352,36 @@ ticket_enriched AS (
               'gold'::VARIANT, 'silver'::VARIANT, 'bronze'::VARIANT, 'basic'::VARIANT
           ]), 
           TRUE, 
-          FALSE) AS has_plan,
+          FALSE)                                                      AS has_plan,
 
       -- Resolution information with business logic applied
       ticket_resolution_time.solved_at,
       ticket_resolution_time.time_to_resolve_minutes,
       ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 2) AS time_to_resolve_hours,
 
-      IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE) AS is_closed,
+      IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE)         AS is_closed,
 
-      ROUND(DATEDIFF('second', ticket_source.created_at, first_reply_time.first_agent_response_at) / 60.0, 2) AS first_reply_time_minutes,
-      ROUND(first_reply_time_minutes / 60.0, 2) AS first_reply_time_hours,
+      ROUND(DATEDIFF('second', 
+            ticket_source.created_at, 
+            first_reply_time.first_agent_response_at) / 60.0, 2)      AS first_reply_time_minutes,
+      ROUND(first_reply_time_minutes / 60.0, 2)                       AS first_reply_time_hours,
 
       -- Wait time calculations
-      COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) AS requester_wait_time_minutes,
-      ROUND(requester_wait_time_minutes / 60.0, 2) AS requester_wait_time_hours,
-      COALESCE(ticket_wait_times.customer_wait_time_minutes, 0) AS customer_wait_time_minutes,
-      ROUND(customer_wait_time_minutes / 60.0, 2) AS customer_wait_time_hours,
+      COALESCE(ticket_wait_times.requester_wait_time_minutes, 0)      AS requester_wait_time_minutes,
+      ROUND(requester_wait_time_minutes / 60.0, 2)                    AS requester_wait_time_hours,
+      COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)       AS customer_wait_time_minutes,
+      ROUND(customer_wait_time_minutes / 60.0, 2)                     AS customer_wait_time_hours,
 
       -- Customer Wait Time Ratio: CWT as percentage of TTR (time customer waits vs total resolution time)
       -- Formula: customer_wait_time_minutes / time_to_resolve_minutes  
       -- Example: 0.50 means 50% of total resolution time was spent with customer waiting for response
       IFF(
-          COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
-          ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 2),
-          NULL
+        COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
+        ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 2),
+        NULL
       ) AS customer_wait_time_ratio,
 
-      satisfaction_rating_source.satisfaction_score AS satisfaction_rating_score
+      satisfaction_ratings.satisfaction_rating_score
 
     FROM ticket_source
     LEFT JOIN ticket_tags
@@ -374,8 +394,8 @@ ticket_enriched AS (
       ON ticket_source.ticket_id = ticket_wait_times.dim_support_ticket_id
     LEFT JOIN priority_at_first_reply 
       ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
-    LEFT JOIN satisfaction_rating_source
-      ON ticket_source.ticket_id = satisfaction_rating_source.ticket_id
+    LEFT JOIN satisfaction_ratings
+      ON ticket_source.ticket_id = satisfaction_ratings.dim_support_ticket_id
 
 )
 

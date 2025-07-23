@@ -156,6 +156,7 @@ ticket_comments_with_roles AS (
         ticket_source.created_at                          AS ticket_created_at,
         ticket_comments.created_at                        AS comment_created_at,
         ticket_comments.is_public,
+        ticket_comments.comment_submission_channel,
         
         -- Improved agent classification logic
         CASE 
@@ -169,14 +170,14 @@ ticket_comments_with_roles AS (
             WHEN ticket_comments.dim_support_user_id = ticket_source.submitter_id THEN 'submitter'
             
             -- Filter out known automated/bot comments
-            WHEN ticket_comments.via_channel = 'api' AND ticket_comments.dim_support_user_id IN (371478771020) THEN 'bot' -- Known automation user
+            WHEN ticket_comments.comment_submission_channel = 'api' AND ticket_comments.dim_support_user_id IN (371478771020) THEN 'bot' -- Known automation user
             WHEN ticket_comments.ticket_comment_body_text LIKE '%This organization has an Assigned Support Engineer%' THEN 'bot'
             WHEN ticket_comments.ticket_comment_body_text LIKE '%Organization Notes%' THEN 'bot'
             WHEN ticket_comments.ticket_comment_body_text LIKE '%## This organization has%' THEN 'bot'
             
             -- Fallback classification for other users
-            WHEN ticket_comments.via_channel = 'web' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
-            WHEN ticket_comments.via_channel = 'api' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
+            WHEN ticket_comments.comment_submission_channel = 'web' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
+            WHEN ticket_comments.comment_submission_channel = 'api' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
             
             ELSE 'other'
         END AS commenter_type
@@ -189,13 +190,17 @@ ticket_comments_with_roles AS (
 
 -- Filter for legitimate agent responses for first reply time calculation
 filtered_agent_comments AS (
-
     SELECT *
     FROM ticket_comments_with_roles 
-    WHERE commenter_type IN ('gitlab_agent', 'assigned_agent')  -- Include all potential agents
+    WHERE (
+        commenter_type IN ('gitlab_agent', 'assigned_agent')         
+        -- Include likely agents who respond via 'web' channel
+        OR (commenter_type = 'likely_agent' AND comment_submission_channel = 'web')
+      )
         AND commenter_type != 'bot'  -- Exclude automated comments
         AND comment_created_at > ticket_created_at  -- Response must be after ticket creation
-
+        
+        
 ),
 
 -- Calculate first reply time based on first legitimate agent response
@@ -296,8 +301,6 @@ ticket_enriched AS (
       first_reply_time.first_agent_response_at                                          AS first_reply_at,
       satisfaction_ratings.satisfaction_rating_created_at,
 
-
-      
       -- Add ticket tags (both formats for compatibility)
       ticket_tags.ticket_tags,
       ticket_tags.ticket_tags_array,

@@ -70,8 +70,8 @@ models:
       meta: 
         sensitive: true
 
-  - name: zendesk_fivetran_organization_tag
-    description: '{{ doc("zendesk_fivetran_organization_tag") }}'
+  - name: zendesk_fivetran_organization_tag_source
+    description: '{{ doc("zendesk_fivetran_organization_tag_source") }}'
 
-  - name: zendesk_fivetran_user_tag
-    description: '{{ doc("zendesk_fivetran_user_tag") }}'
+  - name: zendesk_fivetran_user_tag_source
+    description: '{{ doc("zendesk_fivetran_user_tag_source") }}'

@@ -79,7 +79,8 @@ final AS (
 
     -- Satisfaction rating
     fct_support_ticket.satisfaction_rating_id                   AS satisfaction_rating_id,
-    fct_support_ticket.satisfaction_rating_score                AS satisfaction_rating_score,
+    COALESCE(fct_support_ticket.satisfaction_rating_score , 
+      'unoffered')                                              AS satisfaction_rating_score,
 
     -- Channel and custom fields
     dim_support_ticket.submission_channel                       AS submission_channel,  
@@ -96,7 +97,8 @@ final AS (
     -- SLA and timing metrics
     fct_support_ticket.first_reply_time_minutes                 AS first_reply_time,
     dim_support_organization.salesforce_account_id              AS sfdc_account_id,
-    dim_support_organization.sales_segmentation                 AS organization_market_segment,
+    COALESCE(dim_support_organization.sales_segmentation,
+      'unknown')                                                AS organization_market_segment,
     organization_tags.organization_tags                         AS organization_tags,
     dim_support_ticket.ticket_priority_at_first_reply           AS ticket_priority_at_first_reply,
     dim_support_ticket.ticket_sla_policy_at_first_reply         AS ticket_sla_policy_at_first_reply,  

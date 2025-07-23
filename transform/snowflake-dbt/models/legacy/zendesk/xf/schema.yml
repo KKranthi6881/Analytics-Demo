@@ -8,15 +8,15 @@ models:
             description: This is the ticket id.
             data_tests:
               - not_null
-              # - unique  https://gitlab.com/gitlab-data/analytics/-/issues/8771#note_570395334
+              - unique
           - name: ticket_created_at
             data_tests:
               - not_null
           - name: organization_id
-            data_tests:
-              - relationships:
-                  to: ref('zendesk_organizations_source')
-                  field: organization_id
+            # data_tests: -- In the new Fivetran data source we receive more ticket volume but many tickets do not have a matching organisation (e.g. where organization deleted in Zendesk)
+            #  - relationships:
+            #      to: ref('zendesk_organizations_source') 
+            #      field: organization_id
           - name: brand_id
           - name: group_id
           - name: requester_id
@@ -68,7 +68,7 @@ models:
           - name: organization_market_segment
             data_tests:
               - accepted_values:
-                  values: ['unknown', 'strategic', 'smb', 'mid-market', 'large']
+                  values: ['unknown', 'strategic', 'smb', 'mid-market', 'large', 'pubsec']
           - name: was_support_sla_met
             description: '{{ doc("zendesk_ticket_sla") }}'
     - name: zendesk_tickets_sla_xf

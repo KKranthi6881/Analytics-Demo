@@ -93,6 +93,9 @@ if __name__ == "__main__":
         "manifest" and "manifest_reduce" are separated
         to prevent shrink of manifest.json we are using for production documentation.
         """
+        logging.info(
+            f"manifest file {file_name} size is {get_file_size(file_to_measure=file_name)} MB"
+        )
         if (config_name == "manifest_reduce") and get_file_size(
             file_to_measure=file_name
         ) >= COLUMN_LIMIT_SIZE_SNOWFLAKE_MB:
@@ -102,10 +105,13 @@ if __name__ == "__main__":
                 f"{COLUMN_LIMIT_SIZE_SNOWFLAKE_MB}, "
                 f"should be reduced."
             )
-
+            # Create separate reduced file instead of overwriting as we need to share the original manifest content to Atlan's GCP bucket
+            reduced_file_name = "target/manifest_reduced.json"
             raw_json = load_json_file(source_file=file_name)
             reduced_json = reduce_manifest_file(raw_json=raw_json)
-            save_json_file(reduced_json=reduced_json, target_file=file_name)
+            save_json_file(reduced_json=reduced_json, target_file=reduced_file_name)
+
+            file_name = reduced_file_name
 
             logging.info(f"manifest file {file_name} reduced successfully.")
 

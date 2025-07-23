@@ -69,3 +69,9 @@ models:
       description: Note this is RED data. This is the text contained in a given comment and may contain sensitive data.   
       meta: 
         sensitive: true
+
+  - name: zendesk_fivetran_organization_tag_source
+    description: '{{ doc("zendesk_fivetran_organization_tag_source") }}'
+
+  - name: zendesk_fivetran_user_tag_source
+    description: '{{ doc("zendesk_fivetran_user_tag_source") }}'

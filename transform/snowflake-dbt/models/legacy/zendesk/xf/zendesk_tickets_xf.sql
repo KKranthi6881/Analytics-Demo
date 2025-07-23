@@ -102,10 +102,10 @@ final AS (
     organization_tags.organization_tags                         AS organization_tags,
     dim_support_ticket.ticket_priority_at_first_reply           AS ticket_priority_at_first_reply,
     dim_support_ticket.ticket_sla_policy_at_first_reply         AS ticket_sla_policy_at_first_reply,  
-    (fct_support_ticket.first_reply_time_sla_target_hours/60)   AS first_reply_time_sla,
+    (fct_support_ticket.first_reply_time_sla_target_hours*60)   AS first_reply_time_sla,
     REPLACE(fct_support_ticket.first_reply_at, ' Z', '')        AS first_reply_at,
     REPLACE(fct_support_ticket.solved_at, ' Z', '')             AS solved_at,
-    (fct_support_ticket.first_reply_time_sla_target_hours/60)   AS policy_metrics_target,  
+    (fct_support_ticket.first_reply_time_sla_target_hours*60)   AS policy_metrics_target,  
     COALESCE(fct_support_ticket.was_first_reply_sla_achieved,
       FALSE)                                                    AS was_support_sla_met,
 

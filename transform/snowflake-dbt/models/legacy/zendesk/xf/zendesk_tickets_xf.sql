@@ -70,7 +70,7 @@ final AS (
     NULL                                                        AS ticket_subject, 
     MD5(dim_support_ticket.recipient_email)                     AS ticket_recipient,
     dim_support_ticket.ticket_url                               AS ticket_url,
-    dim_support_ticket.ticket_tags                              AS ticket_tags,
+    dim_support_ticket.ticket_tags_array                        AS ticket_tags,
 
     -- All fields null in PROD for ticket_description and this table 
     -- is exposed to Tableau so we don't want to show actual text here
@@ -88,7 +88,7 @@ final AS (
 
     -- Timestamps
     fct_support_ticket.updated_at::DATE                         AS date_updated,
-    fct_support_ticket.created_at                               AS ticket_created_at,
+    REPLACE(fct_support_ticket.created_at, ' Z', '')            AS ticket_created_at,
 
     -- Custom GitLab fields 
     NULL                                                        AS ticket_lr_transaction_issue_type, -- not available with Fivetran
@@ -103,20 +103,19 @@ final AS (
     dim_support_ticket.ticket_priority_at_first_reply           AS ticket_priority_at_first_reply,
     dim_support_ticket.ticket_sla_policy_at_first_reply         AS ticket_sla_policy_at_first_reply,  
     (fct_support_ticket.first_reply_time_sla_target_hours/60)   AS first_reply_time_sla,
-    fct_support_ticket.first_reply_at                           AS first_reply_at,
-    fct_support_ticket.solved_at                                AS solved_at,
+    REPLACE(fct_support_ticket.first_reply_at, ' Z', '')        AS first_reply_at,
+    REPLACE(fct_support_ticket.solved_at, ' Z', '')             AS solved_at,
     (fct_support_ticket.first_reply_time_sla_target_hours/60)   AS policy_metrics_target,  
-    fct_support_ticket.was_first_reply_sla_achieved             AS was_support_sla_met,
+    COALESCE(fct_support_ticket.was_first_reply_sla_achieved,
+      FALSE)                                                    AS was_support_sla_met,
 
     -- For is_part_of_sla we used to evaluate zendesk_ticket_audit_first_comment 
     -- being public but this table is no longer available
     IFF(submitter_users.submitter_role = 'end_user', 
       TRUE, 
       FALSE)                                                      AS is_part_of_sla,  
-    fct_support_ticket.was_first_reply_sla_achieved               AS was_sla_achieved,
-    IFF(fct_support_ticket.was_first_reply_sla_achieved = FALSE, 
-      TRUE, 
-      FALSE)                                                      AS was_sla_breached,
+    IFF(was_support_sla_met = TRUE, TRUE, FALSE)                  AS was_sla_achieved,
+    IFF(was_support_sla_met = FALSE, TRUE, FALSE)                 AS was_sla_breached,
 
     -- User regions and tags
     assignee_users.assignee_region                                AS assignee_region,

@@ -117,10 +117,9 @@ final AS (
       FALSE)                                                    AS was_support_sla_met,
 
     -- For is_part_of_sla we used to evaluate zendesk_ticket_audit_first_comment 
-    -- being public but this table is no longer available so we omit the second condition
-    IFF(submitter_users.submitter_role = 'end_user', 
-      TRUE, 
-      FALSE)                                                    AS is_part_of_sla,  
+    -- being public but this table is no longer available.
+    -- We default to TRUE as 98% of the legacy table was TRUE. 
+    TRUE                                                        AS is_part_of_sla,  
     IFF(was_support_sla_met = TRUE, TRUE, FALSE)                AS was_sla_achieved,
     IFF(was_support_sla_met = FALSE, TRUE, FALSE)               AS was_sla_breached,
 

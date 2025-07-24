@@ -40,34 +40,42 @@ priority_support_defaults AS (
 ),
 
 -- Get the first reply time SLA target for each ticket
+-- ONLY consider FRT policies, ignore NRT policies completely
 ticket_first_reply_sla_targets AS (
 
   SELECT
     source.dim_support_ticket_id,
     source.ticket_priority,
     
-    -- Use explicit SLA if available, otherwise use appropriate default based on ticket priority
+    -- Use explicit FRT SLA policy if available, otherwise use defaults based on priority
     CASE 
+      -- Only use explicit SLA if it's specifically an FRT policy
       WHEN sla_policy_metrics.sla_target_minutes IS NOT NULL 
+        AND sla_policy_names.sla_policy_title LIKE '%FRT%'
         THEN (sla_policy_metrics.sla_target_minutes / 60)
+      -- For high/urgent priority tickets, use Priority Support defaults
       WHEN source.ticket_priority IN ('high', 'urgent') 
         THEN priority_support_defaults.sla_target_hours
+      -- For low/normal priority tickets, use Standard Support defaults
       WHEN source.ticket_priority IN ('low', 'normal') 
         THEN standard_support_defaults.sla_target_hours
-      ELSE standard_support_defaults.sla_target_hours  -- fallback
+      -- Fallback to standard support
+      ELSE standard_support_defaults.sla_target_hours
     END AS first_reply_time_sla_target_hours
     
   FROM source
   LEFT JOIN ticket_sla_policy
     ON source.dim_support_ticket_id = ticket_sla_policy.ticket_id
+  LEFT JOIN sla_policy_names
+    ON ticket_sla_policy.sla_policy_id = sla_policy_names.sla_policy_id
   LEFT JOIN sla_policy_metrics
     ON ticket_sla_policy.sla_policy_id = sla_policy_metrics.sla_policy_id
     AND sla_policy_metrics.metric_type = 'first_reply_time'
     AND source.ticket_priority = sla_policy_metrics.metric_priority
-  -- Join Priority Support defaults (for high/urgent priority tickets)
+    AND sla_policy_names.sla_policy_title LIKE '%FRT%'  -- Only join FRT policies
+  -- Join defaults based on priority
   LEFT JOIN priority_support_defaults
     ON source.ticket_priority = priority_support_defaults.metric_priority
-  -- Join Standard Support defaults (for low/normal priority tickets)
   LEFT JOIN standard_support_defaults
     ON source.ticket_priority = standard_support_defaults.metric_priority
   QUALIFY ROW_NUMBER() OVER (
@@ -79,19 +87,20 @@ ticket_first_reply_sla_targets AS (
 
 ),
 
--- Get the SLA policy title for each ticket
+-- Get the SLA policy title - only show FRT policies for first reply calculations
 ticket_sla_policy_at_first_reply AS (
 
   SELECT
     source.dim_support_ticket_id,
     CASE 
+      -- Use FRT policy name if available
       WHEN sla_policy_names.sla_policy_title IS NOT NULL 
+        AND sla_policy_names.sla_policy_title LIKE '%FRT%'
         THEN sla_policy_names.sla_policy_title
+      -- Otherwise use appropriate default based on priority
       WHEN source.ticket_priority IN ('high', 'urgent') 
         THEN priority_support_defaults.sla_policy_title
-      WHEN source.ticket_priority IN ('low', 'normal') 
-        THEN standard_support_defaults.sla_policy_title
-      ELSE standard_support_defaults.sla_policy_title  -- fallback
+      ELSE standard_support_defaults.sla_policy_title
     END AS ticket_sla_policy_at_first_reply
     
   FROM source
@@ -100,10 +109,9 @@ ticket_sla_policy_at_first_reply AS (
   LEFT JOIN sla_policy_names
     ON ticket_sla_policy.sla_policy_id = sla_policy_names.sla_policy_id
     AND sla_policy_names.updated_at <= COALESCE(source.first_reply_at, source.created_at)
-  -- Join Priority Support defaults (for high/urgent priority tickets)
+    AND sla_policy_names.sla_policy_title LIKE '%FRT%'  -- Only consider FRT policies
   LEFT JOIN priority_support_defaults
     ON source.ticket_priority = priority_support_defaults.metric_priority
-  -- Join Standard Support defaults (for low/normal priority tickets)
   LEFT JOIN standard_support_defaults
     ON source.ticket_priority = standard_support_defaults.metric_priority
   WHERE source.first_reply_at IS NOT NULL
@@ -128,7 +136,7 @@ final AS (
       ELSE FALSE
     END AS was_first_reply_sla_achieved,
 
-    -- SLA policy title (populated for all tickets with first reply times)
+    -- SLA policy title (only shows FRT policies or defaults)
     ticket_sla_policy_at_first_reply.ticket_sla_policy_at_first_reply
 
   FROM source

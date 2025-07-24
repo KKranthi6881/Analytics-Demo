@@ -68,7 +68,7 @@ models:
           - name: organization_market_segment
             data_tests:
               - accepted_values:
-                  values: ['unknown', 'strategic', 'smb', 'mid-market', 'large', 'pubsec']
+                  values: ['unknown', 'strategic', 'smb', 'mid-market', 'large', 'pubsec', 'emea']
           - name: was_support_sla_met
             description: '{{ doc("zendesk_ticket_sla") }}'
     - name: zendesk_tickets_sla_xf

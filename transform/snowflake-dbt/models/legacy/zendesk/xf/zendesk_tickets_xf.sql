@@ -13,7 +13,7 @@ organization_tags AS (
   SELECT 
       organization_id,
       TO_JSON(ARRAY_AGG(tag_name) WITHIN GROUP 
-        (ORDER BY tag_name))                    AS organization_tags
+        (ORDER BY tag_name))                                    AS organization_tags
   FROM organization_tag_source
   GROUP BY organization_id
 ),
@@ -23,7 +23,7 @@ user_tags AS (
   SELECT 
       user_id,
       TO_JSON(ARRAY_AGG(tag_name) WITHIN GROUP 
-        (ORDER BY tag_name))                    AS user_tags
+        (ORDER BY tag_name))                                    AS user_tags
   FROM user_tag_source
   GROUP BY user_id
 ),
@@ -32,7 +32,7 @@ user_tags AS (
 assignee_users AS (
   SELECT 
       dim_support_user.dim_support_user_id,
-      dim_support_organization.region AS assignee_region
+      dim_support_organization.region                           AS assignee_region
   FROM dim_support_user 
   LEFT JOIN dim_support_organization 
       ON dim_support_user.dim_support_organization_id = dim_support_organization.dim_support_organization_id
@@ -42,8 +42,8 @@ assignee_users AS (
 submitter_users AS (
   SELECT 
       dim_support_user.dim_support_user_id,
-      dim_support_organization.region AS submitter_region,
-      dim_support_user.user_role                   AS submitter_role
+      dim_support_organization.region                           AS submitter_region,
+      dim_support_user.user_role                                AS submitter_role
   FROM dim_support_user 
   LEFT JOIN dim_support_organization 
       ON dim_support_user.dim_support_organization_id = dim_support_organization.dim_support_organization_id
@@ -70,10 +70,7 @@ final AS (
     NULL                                                        AS ticket_subject, 
     MD5(dim_support_ticket.recipient_email)                     AS ticket_recipient,
     dim_support_ticket.ticket_url                               AS ticket_url,
-    CASE 
-        WHEN dim_support_ticket.ticket_tags_array IS NULL THEN NULL
-        ELSE ARRAY_TO_STRING(dim_support_ticket.ticket_tags_array, ', ')
-    END                                                         AS ticket_tags,
+    dim_support_ticket.ticket_tags_array                        AS ticket_tags,
 
     -- All fields null in PROD for ticket_description and this table 
     -- is exposed to Tableau so we don't want to show actual text here
@@ -91,41 +88,48 @@ final AS (
 
     -- Timestamps
     fct_support_ticket.updated_at::DATE                         AS date_updated,
-    TRY_CAST(REPLACE(fct_support_ticket.created_at, ' Z', '') AS TIMESTAMP_NTZ) AS ticket_created_at,
+    TRY_CAST(REPLACE(fct_support_ticket.created_at, ' Z', '') 
+      AS TIMESTAMP_NTZ)                                         AS ticket_created_at,
 
     -- Custom GitLab fields 
     NULL                                                        AS ticket_lr_transaction_issue_type, -- not available with Fivetran
     fct_support_ticket.satisfaction_rating_created_at::TIMESTAMP_NTZ AS satisfaction_rating_created_at,
 
     -- SLA and timing metrics 
-    fct_support_ticket.first_reply_time_minutes::FLOAT          AS first_reply_time,
+    ROUND(fct_support_ticket.first_reply_time_minutes::FLOAT, 0) AS first_reply_time,
     dim_support_organization.salesforce_account_id              AS sfdc_account_id,
-    COALESCE(dim_support_organization.sales_segmentation,
+    COALESCE(LOWER(dim_support_organization.sales_segmentation),
       'unknown')                                                AS organization_market_segment,
     PARSE_JSON(organization_tags.organization_tags)             AS organization_tags,
-    TO_VARIANT(OBJECT_CONSTRUCT('priority', dim_support_ticket.ticket_priority_at_first_reply)) AS ticket_priority_at_first_reply,
-    TO_VARIANT(OBJECT_CONSTRUCT('policy', dim_support_ticket.ticket_sla_policy_at_first_reply)) AS ticket_sla_policy_at_first_reply,
-    ROUND((fct_support_ticket.first_reply_time_sla_target_hours*60), 0)::FLOAT AS first_reply_time_sla,
-    TRY_CAST(REPLACE(fct_support_ticket.first_reply_at, ' Z', '') AS TIMESTAMP_NTZ) AS first_reply_at,
-    TRY_CAST(REPLACE(fct_support_ticket.solved_at, ' Z', '') AS TIMESTAMP_NTZ) AS solved_at,
-    ROUND((fct_support_ticket.first_reply_time_sla_target_hours*60), 0)::TEXT AS policy_metrics_target,  
+    dim_support_ticket.ticket_priority_at_first_reply           AS ticket_priority_at_first_reply,
+    dim_support_ticket.ticket_sla_policy_at_first_reply         AS ticket_sla_policy_at_first_reply,
+    ROUND(
+        (fct_support_ticket.first_reply_time_sla_target_hours*60),
+         0)::FLOAT                                              AS first_reply_time_sla,
+    TRY_CAST(REPLACE(fct_support_ticket.first_reply_at, ' Z', '') 
+      AS TIMESTAMP_NTZ)                                         AS first_reply_at,
+    TRY_CAST(REPLACE(fct_support_ticket.solved_at, ' Z', '') 
+      AS TIMESTAMP_NTZ)                                         AS solved_at,
+    ROUND(
+        (fct_support_ticket.first_reply_time_sla_target_hours*60)
+        , 0)::TEXT                                              AS policy_metrics_target,  
     COALESCE(fct_support_ticket.was_first_reply_sla_achieved,
       FALSE)                                                    AS was_support_sla_met,
 
     -- For is_part_of_sla we used to evaluate zendesk_ticket_audit_first_comment 
-    -- being public but this table is no longer available
+    -- being public but this table is no longer available so we omit the second condition
     IFF(submitter_users.submitter_role = 'end_user', 
       TRUE, 
-      FALSE)                                                      AS is_part_of_sla,  
-    IFF(was_support_sla_met = TRUE, TRUE, FALSE)                  AS was_sla_achieved,
-    IFF(was_support_sla_met = FALSE, TRUE, FALSE)                 AS was_sla_breached,
+      FALSE)                                                    AS is_part_of_sla,  
+    IFF(was_support_sla_met = TRUE, TRUE, FALSE)                AS was_sla_achieved,
+    IFF(was_support_sla_met = FALSE, TRUE, FALSE)               AS was_sla_breached,
 
     -- User regions and tags
-    assignee_users.assignee_region                                AS assignee_region,
-    PARSE_JSON(assignee_tags.user_tags)                          AS assignee_tags,
-    submitter_users.submitter_region                              AS submitter_region,  
-    PARSE_JSON(submitter_tags.user_tags)                         AS submitter_tags,
-    dim_support_organization.region                               AS organization_region
+    assignee_users.assignee_region                              AS assignee_region,
+    PARSE_JSON(assignee_tags.user_tags)                         AS assignee_tags,
+    submitter_users.submitter_region                            AS submitter_region,  
+    PARSE_JSON(submitter_tags.user_tags)                        AS submitter_tags,
+    dim_support_organization.region                             AS organization_region
 
   FROM fct_support_ticket 
   LEFT JOIN dim_support_ticket 

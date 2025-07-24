@@ -331,15 +331,15 @@ final AS (
     mart_crm_account.bdr_prospecting_status,
     mart_crm_person.mql_date_latest,
     DATEADD(day, 45, mart_crm_person.mql_date_first_pt)                                                    AS lto_date,
-    dim_lto_date.fiscal_quarter_name_fy                                                                    AS lto_fiscal_quarter_name, // check if         join was done correctly
+    dim_lto_date.fiscal_quarter_name_fy                                                                    AS lto_fiscal_quarter_name,
     dim_lto_date.day_of_fiscal_quarter_normalised                                                          AS lto_day_of_fiscal_quarter,
-    case 
-        when 
+    CASE 
+        WHEN 
         opp_to_lead.stage_1_discovery_date<=DATEADD(day, 45, mart_crm_person.mql_date_first_pt) 
-        and opp_to_lead.stage_1_discovery_date>=mart_crm_person.mql_date_first_pt
-        then
+        AND opp_to_lead.stage_1_discovery_date>=mart_crm_person.mql_date_first_pt
+        THEN
         opp_to_lead.sales_accepted_opportunity_id
-    end as lto_saos,
+    END AS lto_saos,
         
     mql_date_first.day_of_fiscal_quarter_normalised                                                        AS mql_day_of_fiscal_quarter,
     mql_date_first.fiscal_quarter_name_fy                                                                  AS mql_fiscal_quarter_name,
@@ -586,7 +586,7 @@ final AS (
   LEFT JOIN dim_date AS dim_inquiry_date
     ON mart_crm_person.inquiry_date_pt = dim_inquiry_date.date_day
   LEFT JOIN dim_date as dim_lto_date
-    ON lto_date=dim_lto_date.date_day
+    ON lto_date = dim_lto_date.date_day
   LEFT JOIN sixsense_6qa_lead_flag_base
     ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
   LEFT JOIN activity_final

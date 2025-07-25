@@ -727,3 +727,5 @@ models:
     - name: sales_qualified_source_name
     - name: segment
     - name: target
+- name: sheetload_new_prod_adjustmented_opportunites
+  description: This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.

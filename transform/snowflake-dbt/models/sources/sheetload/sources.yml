@@ -148,4 +148,7 @@ sources:
           This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts.
           This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.
       - name: static_targets_web_direct_fy26
+      - name: new_prod_adjustmented_opportunites
+        description: >
+          This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.
 

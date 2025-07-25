@@ -406,3 +406,7 @@ sheets:
     owner: '@annie'
     tabs:
       - static_targets_web_direct_fy26
+  - name: new_prod_adjustmented_opportunites
+    owner: '@adwivedi3'
+    tabs:
+      - new_prod_adjustmented_opportunites

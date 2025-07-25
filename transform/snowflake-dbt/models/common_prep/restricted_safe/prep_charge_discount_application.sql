@@ -68,4 +68,4 @@ FROM mrr_order_delta_and_charge_metrics
 )
 
 SELECT *
-FROM add_type_of_arr_change
+FROM mrr_replacement

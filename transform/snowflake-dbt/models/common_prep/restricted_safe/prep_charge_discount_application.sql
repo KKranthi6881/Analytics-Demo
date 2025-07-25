@@ -63,9 +63,17 @@ mrr_replacement AS (
       WHEN mrr > net_mrr AND effective_start_date > '2024-04-23' THEN net_tcv
       ELSE tcv
     END AS final_tcv
-FROM mrr_order_delta_and_charge_metrics
+  FROM mrr_order_delta_and_charge_metrics
+
+),
+
+non_discount_charges AS (
+
+  SELECT *
+  FROM mrr_replacement
+  WHERE is_discount_charge = FALSE
 
 )
 
 SELECT *
-FROM mrr_replacement
+FROM non_discount_charges

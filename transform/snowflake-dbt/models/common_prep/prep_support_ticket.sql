@@ -23,6 +23,7 @@ satisfaction_ratings AS (
 ),
 
 ticket_tags AS (
+
     SELECT 
         ticket_id                             AS dim_support_ticket_id,
         -- Create a list of the tags associated with a given ticket
@@ -35,10 +36,12 @@ ticket_tags AS (
         ARRAY_AGG(tag_name)                   AS ticket_tags_array
     FROM ticket_tags_source
     GROUP BY 1
+
 ),
 
 -- Enhanced solved_tickets CTE to calculate resolution time
 solved_tickets AS (
+
     SELECT 
         dim_support_ticket_id,
         MAX(updated_at) AS solved_at  -- Use MAX instead of MIN to get the latest solved timestamp
@@ -46,10 +49,12 @@ solved_tickets AS (
     WHERE field_name = 'status' 
       AND field_value = 'solved'
     GROUP BY 1
+
 ),
 
 -- Calculate wait times: RWT and CWT
 ticket_status_transitions AS (
+
     -- Get all status transitions with their timestamps
     SELECT 
         dim_support_ticket_id,
@@ -63,9 +68,11 @@ ticket_status_transitions AS (
     FROM ticket_field_history 
     WHERE field_name = 'status'
         AND field_value IS NOT NULL
+
 ),
 
 status_durations AS (
+
   -- Calculate time spent in each status
   SELECT 
       ticket_status_transitions.dim_support_ticket_id,
@@ -85,9 +92,11 @@ status_durations AS (
   FROM ticket_status_transitions 
   LEFT JOIN solved_tickets 
     ON ticket_status_transitions.dim_support_ticket_id = solved_tickets.dim_support_ticket_id
+
 ),
 
 ticket_wait_times AS (
+
   -- Calculate RWT and CWT for each ticket
   SELECT 
       dim_support_ticket_id,
@@ -146,10 +155,12 @@ ticket_resolution_time AS (
         ON ticket_source.ticket_id = solved_tickets.dim_support_ticket_id
     LEFT JOIN ticket_tags
         ON ticket_source.ticket_id = ticket_tags.dim_support_ticket_id
+
 ),
 
 -- Improved First Reply Time Calculation
 ticket_comments_with_roles AS (
+
     SELECT 
         ticket_comments.dim_support_ticket_comment_id     AS comment_id,
         ticket_comments.dim_support_ticket_id             AS ticket_id,
@@ -186,10 +197,12 @@ ticket_comments_with_roles AS (
     INNER JOIN ticket_source ON ticket_comments.dim_support_ticket_id = ticket_source.ticket_id
     LEFT JOIN user_source ON ticket_comments.dim_support_user_id = user_source.user_id
     WHERE ticket_comments.is_public = TRUE  -- Only public comments count for FRT
+
 ),
 
 -- Filter for legitimate agent responses for first reply time calculation
 filtered_agent_comments AS (
+
     SELECT *
     FROM ticket_comments_with_roles 
     WHERE (
@@ -199,7 +212,6 @@ filtered_agent_comments AS (
       )
         AND commenter_type != 'bot'  -- Exclude automated comments
         AND comment_created_at > ticket_created_at  -- Response must be after ticket creation
-        
         
 ),
 
@@ -215,6 +227,7 @@ first_reply_time AS (
 ),
 
 priority_at_first_reply AS (
+
   SELECT 
     first_reply_time.dim_support_ticket_id,
     COALESCE(ticket_field_history.field_value, ticket_source.ticket_priority) AS ticket_priority_at_first_reply
@@ -229,6 +242,7 @@ priority_at_first_reply AS (
     PARTITION BY first_reply_time.dim_support_ticket_id 
     ORDER BY ticket_field_history.updated_at DESC NULLS LAST
   ) = 1
+  
 ),
 
 ticket_enriched AS (

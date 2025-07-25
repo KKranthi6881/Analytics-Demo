@@ -7,6 +7,7 @@
 
 -- Get default SLA targets for Standard Support first reply time by priority
 standard_support_defaults AS (
+
   SELECT DISTINCT
     sla_policy_metrics.metric_priority,
     (sla_policy_metrics.sla_target_minutes / 60) AS sla_target_hours,
@@ -20,10 +21,12 @@ standard_support_defaults AS (
       PARTITION BY sla_policy_metrics.metric_priority 
       ORDER BY sla_policy_metrics.sla_policy_updated_at DESC
     ) = 1
+
 ),
 
 -- Get default SLA targets for Priority Support first reply time by priority  
 priority_support_defaults AS (
+
   SELECT DISTINCT
     sla_policy_metrics.metric_priority,
     (sla_policy_metrics.sla_target_minutes / 60) AS sla_target_hours,
@@ -37,6 +40,7 @@ priority_support_defaults AS (
       PARTITION BY sla_policy_metrics.metric_priority 
       ORDER BY sla_policy_metrics.sla_policy_updated_at DESC
     ) = 1
+    
 ),
 
 -- Get the first reply time SLA target for each ticket

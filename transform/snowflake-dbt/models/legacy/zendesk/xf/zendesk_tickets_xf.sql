@@ -10,36 +10,43 @@
 
 -- Get organization tags
 organization_tags AS (
+
   SELECT 
       organization_id,
       TO_JSON(ARRAY_AGG(tag_name) WITHIN GROUP 
         (ORDER BY tag_name))                                    AS organization_tags
   FROM organization_tag_source
   GROUP BY organization_id
+
 ),
 
 -- Get user tags for assignees and submitters
 user_tags AS (
+
   SELECT 
       user_id,
       TO_JSON(ARRAY_AGG(tag_name) WITHIN GROUP 
         (ORDER BY tag_name))                                    AS user_tags
   FROM user_tag_source
   GROUP BY user_id
+
 ),
 
 -- Get assignee user info with organization region
 assignee_users AS (
+
   SELECT 
       dim_support_user.dim_support_user_id,
       dim_support_organization.region                           AS assignee_region
   FROM dim_support_user 
   LEFT JOIN dim_support_organization 
       ON dim_support_user.dim_support_organization_id = dim_support_organization.dim_support_organization_id
+
 ),
 
 -- Get submitter user info with organization region
 submitter_users AS (
+
   SELECT 
       dim_support_user.dim_support_user_id,
       dim_support_organization.region                           AS submitter_region,
@@ -47,9 +54,11 @@ submitter_users AS (
   FROM dim_support_user 
   LEFT JOIN dim_support_organization 
       ON dim_support_user.dim_support_organization_id = dim_support_organization.dim_support_organization_id
+
 ),
 
 final AS (
+
   SELECT 
     -- Primary identifiers
     fct_support_ticket.dim_support_ticket_id                    AS ticket_id,
@@ -145,6 +154,7 @@ final AS (
       ON fct_support_ticket.assignee_id = assignee_tags.user_id
   LEFT JOIN user_tags AS submitter_tags 
       ON fct_support_ticket.submitter_id = submitter_tags.user_id
+      
 )
 
 SELECT * 

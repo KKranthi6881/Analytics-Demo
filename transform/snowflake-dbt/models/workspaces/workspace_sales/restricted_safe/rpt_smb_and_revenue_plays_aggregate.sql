@@ -26,9 +26,9 @@ created_actuals AS (
         NULL                                                                                        AS booked_net_arr,
         NULL                                                                                        AS booked_new_logo_count_to_date,
         NULL                                                                                        AS booked_net_arr_to_date
-    FROM opportunity AS mart
-    LEFT JOIN dim_date AS dim
-        ON mart.close_date = dim.date_actual
+    FROM opportunity AS opportunity
+    LEFT JOIN dim_date AS dim_date
+        ON opportunity.close_date = dim_date.date_actual
     GROUP BY 1,2,3,4,5,6,7
 ),
 
@@ -51,9 +51,9 @@ booked AS (
             AND day_of_fiscal_quarter <= current_day_of_fiscal_quarter THEN new_logo_count END)    AS booked_new_logo_count_to_date,
         SUM(CASE WHEN new_logo_count != 0
             AND day_of_fiscal_quarter <= current_day_of_fiscal_quarter THEN booked_net_arr END)    AS booked_net_arr_to_date
-    FROM opportunity AS mart
-    LEFT JOIN dim_date AS dim
-        ON mart.close_date = dim.date_actual
+    FROM opportunity AS opportunity
+    LEFT JOIN dim_date AS dim_date
+        ON opportunity.close_date = dim_date.date_actual
     GROUP BY 1,2,3,4,5,6,7
 )
 

@@ -237,11 +237,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-      
+
       demo_architecture_portal:
         +materialized: view
         +schema: demo_architecture_portal
-                
+
       discourse:
         +materialized: table
         +schema: discourse
@@ -280,6 +280,9 @@ models:
       gainsight_customer_success:
         +schema: gainsight_customer_success
         +tags: ["gainsight"]
+
+      gitlab_availability:
+        +schema: gitlab_availability
 
       gitlab_bigquery:
         +schema: gitlab_bigquery
@@ -454,7 +457,7 @@ models:
       vulnmapper:
         +materialized: view
         +schema: vulnmapper
-        
+
       workday:
         +schema: workday
         +materialized: table
@@ -504,13 +507,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
-  
+
       gong:
         +schema: gong
         sensitive:
           +schema: gong_sensitive
         +materialized: view
-        +tags: ["gong"] 
+        +tags: ["gong"]
 
     # ------------------
     # Common

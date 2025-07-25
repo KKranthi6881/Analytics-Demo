@@ -1,5 +1,5 @@
 {{ config(
-    materialized="table"
+    materialized="ephemeral"
     )
 }}
 
@@ -37,7 +37,7 @@ unioned_renamed AS (
   SELECT
     availability_percentage,
     availability_date,
-    CASE WHEN tenant = 'global' THEN 'gitlab.com' ELSE tenant END AS tenant,
+    CASE WHEN tenant = 'global' THEN 'GitLab.com' ELSE tenant END AS tenant,
     datetime_recorded_s3,
     uploaded_at,
     data_source

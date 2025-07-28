@@ -2,20 +2,20 @@ version: 2
 
 models:
    - name: wk_cornerstone_goal
-    description: "Goal data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_curriculum
-    description: "Curriculum data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_performance_review
-    description: "Performance review data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_recruiting
-    description: "Recruiting data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_training
-    description: "Training data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_training_assignment_user
-    description: "Training assignment user data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_training_curricula
-    description: "Training curricula data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_users
-    description: "User data from Cornerstone Learning Module system for workspace_people"
-  - name: wk_cornerstone_user_customer_field
-    description: "User custom field data from Cornerstone Learning Module system for workspace_people"
+     description: "Goal data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_curriculum
+     description: "Curriculum data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_performance_review
+     description: "Performance review data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_recruiting
+     description: "Recruiting data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_training
+     description: "Training data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_training_assignment_user
+     description: "Training assignment user data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_training_curricula
+     description: "Training curricula data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_users
+     description: "User data from Cornerstone Learning Module system for workspace_people"
+   - name: wk_cornerstone_user_customer_field
+     description: "User custom field data from Cornerstone Learning Module system for workspace_people"

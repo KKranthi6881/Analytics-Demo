@@ -232,9 +232,9 @@ priority_at_first_reply AS (
     first_reply_time.dim_support_ticket_id,
     COALESCE(ticket_field_history.field_value, ticket_source.ticket_priority) AS ticket_priority_at_first_reply
   FROM first_reply_time 
-  LEFT JOIN ticket_source 
+  INNER JOIN ticket_source 
     ON first_reply_time.dim_support_ticket_id = ticket_source.ticket_id
-  LEFT JOIN ticket_field_history 
+  INNER JOIN ticket_field_history 
     ON ticket_field_history.dim_support_ticket_id = first_reply_time.dim_support_ticket_id
     AND ticket_field_history.field_name = 'priority'
     AND ticket_field_history.updated_at <= first_reply_time.first_agent_response_at -- only get updates prior to or at the first reply time
@@ -378,9 +378,9 @@ ticket_enriched AS (
 
       IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE)         AS is_closed,
 
-      ROUND(DATEDIFF('second', 
+      DATEDIFF('minute', 
             ticket_source.created_at, 
-            first_reply_time.first_agent_response_at) / 60.0, 2)      AS first_reply_time_minutes,
+            first_reply_time.first_agent_response_at)                 AS first_reply_time_minutes,
       ROUND(first_reply_time_minutes / 60.0, 2)                       AS first_reply_time_hours,
 
       -- Wait time calculations

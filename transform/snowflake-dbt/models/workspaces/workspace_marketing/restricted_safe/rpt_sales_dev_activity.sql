@@ -18,7 +18,7 @@
   ]) 
 }},
 
- snapshot_dates AS (
+snapshot_dates AS (
 --Snapshot on the 4th day of the current quarter for final previous quarter's numbers.
   SELECT
     date_day,

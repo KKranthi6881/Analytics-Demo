@@ -2,8 +2,9 @@
 
 WITH source AS (
   SELECT *
-  FROM {{ source('cornerstone','performance_review') }}
+  FROM {{ source('cornerstone','performance_review')
   QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id, user_task_id ORDER BY _fivetran_synced DESC) = 1
+  }}
 ),
 
 renamed AS (
@@ -15,4 +16,4 @@ renamed AS (
   FROM source
 )
 
-SELECT * FROM source
+SELECT * FROM renamed

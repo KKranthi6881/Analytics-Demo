@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: wk_cornerstone_goal
+   - name: wk_cornerstone_goal
     description: "Goal data from Cornerstone Learning Module system for workspace_people"
   - name: wk_cornerstone_curriculum
     description: "Curriculum data from Cornerstone Learning Module system for workspace_people"

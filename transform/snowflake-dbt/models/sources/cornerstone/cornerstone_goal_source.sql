@@ -33,4 +33,4 @@ renamed AS (
   FROM source
 )
 
-SELECT * FROM source
+SELECT * FROM renamed

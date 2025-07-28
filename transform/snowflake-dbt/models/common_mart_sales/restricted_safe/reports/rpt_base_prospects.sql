@@ -71,7 +71,10 @@ final AS (
     is_base_prospect_account_fy26,
     is_base_prospect_opportunity_fy25,
     base_prospect_report_segment_combined,
+    -- is_mid_market_plus with no special YoY BASE logic applied
     is_mid_market_plus,
+
+    -- the calculated version of is_mid_market_plus which includes the opportunities which would have been Base in FY25 - for YoY reporting.
     is_mid_market_plus_calculated
   FROM combined_base_prospect_segments 
 

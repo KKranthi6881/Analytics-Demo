@@ -28,8 +28,8 @@ unioned AS (
 unioned_date AS (
   SELECT
     unioned.*,
-    dim_date.month_actual                                                   AS availability_month,
-    dim_date.year_actual                                                    AS availability_year,
+    dim_date.first_day_of_month                                                   AS availability_month,
+    dim_date.first_day_of_year                                                    AS availability_year,
     COALESCE(unioned.availability_date = dim_date.last_day_of_month, FALSE) AS is_last_day_of_month
   FROM unioned
   INNER JOIN {{ ref('dim_date') }} AS dim_date

@@ -272,6 +272,34 @@ This model serves as the foundation for downstream revenue analysis, subscriptio
 
 {% enddocs %}
 
+{% docs prep_charge_discount_application %}
+
+**Overview**
+The prep_charge_discount_application model applies discount logic to subscription charges by calculating net amounts from multiple data sources and determining the final MRR/TCV values based on discount detection. This is the second module of the prep_charge architecture, following the prep_charge_base.
+
+**Data Sources**
+- prep_charge_base: Foundation model with base charge information
+- order_delta_mrr: Net amounts from order-level changes (ecosystem discounts)
+- charge_metrics: Gross and net amounts with discount details
+
+**Model Structure**
+1. charge_net_amounts_prep: Aggregates net amounts from discount sources using MAX() to handle duplicates.
+2. mrr_order_delta_and_charge_metrics: Applies discount hierarchy: order_delta_mrr → charge_metrics → original mrr
+Uses COALESCE and ABS() to select first non-null positive value.
+3. mrr_replacement
+Determines when to apply discounts by comparing mrr > net_mrr.
+Only uses net amounts when discount is explicitly detected.
+4. mrr_calculations
+Performs financial calculations using final discount-adjusted amounts:
+5. add_type_of_arr_change
+Classifies ARR changes: New, Churn, Contraction, Expansion, No Impact
+
+**Discount Detection Logic**
+
+Detection rule for where separate discount charges were used: Discount exists when mrr > net_mrr
+
+{% enddocs %}
+
 {% docs prep_sales_segment %}
 
 Creates a base view with generated keys for the sales segment shared dimension and references in facts.

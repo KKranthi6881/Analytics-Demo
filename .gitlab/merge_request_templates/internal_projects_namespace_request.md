@@ -1,6 +1,6 @@
 # Add internal namespaces/projects request
 
-## Requestor Prerequisites Checklist [REQUIRED]
+## Requester Prerequisites Checklist [REQUIRED]
 
 Please ensure the following are followed:
 
@@ -19,10 +19,10 @@ Complete all applicable items below. Refer to the detailed sections that follow 
 - [ ] **Choose one:**
   - [ ] I do NOT need backfilled data (historical data), please write the following:
 	```md
-	/assign_reviewer @<codeowner> 
+	/assign_reviewer @<codeowner>
 	 Hi @<CODEOWNER>, can you please review/merge the seed file.
 	 A backfill is NOT needed.
-	``` 
+	```
   - [ ] I DO need backfilled data (historical data) - complete the items below:
     - [ ] I have provided timeline expectations and business justification below
     - [ ] Large tables (`ci_builds`, `ci_pipelines`):

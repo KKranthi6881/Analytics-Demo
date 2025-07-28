@@ -65,6 +65,8 @@ models:
   description: All team members that passed the product adoption dashboard viewer certification
 - name: sheetload_cert_sales_funnel_dashboard_user_source
 - name: sheetload_cert_sales_funnel_dashboard_developer_source
+- name: sheetload_cocreate_status_pipeline
+  description: co-create status and pipleline from the community strategy team
 - name: sheetload_days_sales_outstanding_source
   description: Days sales outstanding = Total Ending AR / Total Credit Sales (billing) x Number of Days in the Period
   columns:

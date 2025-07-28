@@ -339,6 +339,8 @@
     mart_crm_person.sdr_sales_segment,
     mart_crm_person.sdr_region,
     mart_crm_person.person_score,
+    mart_crm_person.persona_category,
+    mart_crm_person.is_management as persona_is_management, 
 
     -- Inquiry Date
     inq_date.fiscal_quarter_name_fy                               AS inq_fiscal_quarter_name,
@@ -574,6 +576,9 @@
     person_touchpoint_combined.is_mgp_opportunity,
     person_touchpoint_combined.time_decay_model_weight,
     person_touchpoint_combined.touchpoint_sales_stage,
+    person_touchpoint_combined.persona_category,
+    person_touchpoint_combined.persona_is_management, 
+
 
     -- INQ date
     person_touchpoint_combined.inq_fiscal_quarter_name,

@@ -491,6 +491,14 @@ SELECT
   IFF(opp_row_num = 1, combined_opportunities.new_logo_count, 0)                                                                         AS new_logo_count,
   combined_opportunities.calculated_deal_count_snapshot,
   IFF(opp_row_num = 1, combined_opportunities.calculated_deal_count, 0)                                                                  AS calculated_deal_count,
+  CASE 
+    WHEN opp_row_num = 1 
+      AND combined_opportunities.order_type = '1. New - First Order', 
+      THEN combined_opportunities.new_logo_count
+    WHEN opp_row_num = 1 
+      THEN combined_opportunities.calculated_deal_count
+    ELSE 0
+  END                                                                                                                                    AS combined_deal_count,
   IFF(combined_opportunities.order_type = '1. New - First Order', new_logo_count_snapshot, calculated_deal_count_snapshot)               AS combined_deal_count_snapshot,
   combined_opportunities.opportunity_category_snapshot,
   combined_opportunities.opportunity_category,

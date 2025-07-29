@@ -10,7 +10,7 @@ WITH regular AS (
     tenant,
     datetime_recorded_s3,
     uploaded_at,
-    'S3'          AS data_source
+    'S3' AS data_source
   FROM {{ ref('gitlab_availability_dedicated_source') }}
 ),
 
@@ -19,9 +19,9 @@ static AS (
     availability_percentage,
     availability_date,
     tenant,
-    NULL          AS datetime_recorded_s3,
-    NULL          AS uploaded_at,
-    'static'      AS data_source
+    NULL     AS datetime_recorded_s3,
+    NULL     AS uploaded_at,
+    'static' AS data_source
   FROM {{ ref('static_gitlab_availability_dedicated_source') }}
 ),
 
@@ -37,7 +37,7 @@ unioned_renamed AS (
   SELECT
     availability_percentage,
     availability_date,
-    lower(tenant) as tenant,
+    LOWER(tenant) AS tenant,
     datetime_recorded_s3,
     uploaded_at,
     data_source

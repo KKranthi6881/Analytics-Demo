@@ -15,6 +15,19 @@ sources:
       identifier: false
 
     tables:
+
+      - name: zuora_revenue_accounting_type
+        identifier: bi3_acct_type
+        description: '{{ doc("zuora_revenue_accounting_type_source") }}'
+      - name: zuora_revenue_approval_detail
+        identifier: bi3_appr_dtl
+        description: '{{ doc("zuora_revenue_approval_detail_source") }}'
+      - name: zuora_revenue_book
+        identifier: bi3_book
+        description: '{{ doc("zuora_revenue_book_source") }}'
+      - name: zuora_revenue_calendar
+        identifier: bi3_calendar
+        description: '{{ doc("zuora_revenue_calendar_source") }}'
       - name: zuora_revenue_manual_journal_entry
         identifier: bi3_mje
         description: '{{ doc("zuora_revenue_manual_journal_entry_source") }}'

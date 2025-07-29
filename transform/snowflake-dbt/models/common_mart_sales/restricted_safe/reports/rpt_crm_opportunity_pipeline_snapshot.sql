@@ -493,7 +493,7 @@ SELECT
   IFF(opp_row_num = 1, combined_opportunities.calculated_deal_count, 0)                                                                  AS calculated_deal_count,
   CASE 
     WHEN opp_row_num = 1 
-      AND combined_opportunities.order_type = '1. New - First Order', 
+      AND combined_opportunities.order_type = '1. New - First Order' 
       THEN combined_opportunities.new_logo_count
     WHEN opp_row_num = 1 
       THEN combined_opportunities.calculated_deal_count

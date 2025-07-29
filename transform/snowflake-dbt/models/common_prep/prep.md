@@ -289,10 +289,6 @@ Uses COALESCE and ABS() to select first non-null positive value.
 3. mrr_replacement
 Determines when to apply discounts by comparing mrr > net_mrr.
 Only uses net amounts when discount is explicitly detected.
-4. mrr_calculations
-Performs financial calculations using final discount-adjusted amounts:
-5. add_type_of_arr_change
-Classifies ARR changes: New, Churn, Contraction, Expansion, No Impact
 
 **Discount Detection Logic**
 

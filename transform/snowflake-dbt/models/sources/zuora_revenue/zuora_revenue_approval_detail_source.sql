@@ -1,7 +1,7 @@
 WITH zuora_revenue_approval_detail AS (
 
     SELECT *
-    FROM {{source('zuora_revenue_share','zuora_revenue_approval_detail')}}
+    FROM {{source('zuora_revenue_share','zuora_revenue_share_approval_detail')}}
     QUALIFY ROW_NUMBER() OVER (PARTITION BY rcapproverid, approversequence, approvalruleid ORDER BY incrementalrefreshdate DESC) = 1
 
 ), renamed AS (

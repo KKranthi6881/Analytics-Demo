@@ -1,7 +1,6 @@
 version: 2
 
 sources:
-  # Legacy Zuora Revenue source (Stitch-based)
   - name: zuora_revenue
     tags: ["tdf","zuora_revenue"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
@@ -15,7 +14,6 @@ sources:
       identifier: false
 
     tables:
-
       - name: zuora_revenue_accounting_type
         identifier: bi3_acct_type
         description: '{{ doc("zuora_revenue_accounting_type_source") }}'
@@ -58,6 +56,11 @@ sources:
       - name: zuora_revenue_waterfall_summary
         identifier: bi3_wf_summ
         description: '{{ doc("zuora_revenue_waterfall_source") }}'
+      - name: zuora_revenue_invoice_accounting_summary
+        identifier: bi3_ri_acct_summ
+
+
+
 
   # New Zuora Revenue source (Snowflake Share-based)
   - name: zuora_revenue_share
@@ -73,15 +76,15 @@ sources:
       identifier: false
 
     tables:
-      - name: zuora_revenue_accounting_type
+      - name: zuora_revenue_share_accounting_type
         identifier: revenuecontractaccountingtype
         description: '{{ doc("zuora_revenue_accounting_type_source") }}'
-      - name: zuora_revenue_approval_detail
+      - name: zuora_revenue_share_approval_detail
         identifier: revenuecontractapprovals
         description: '{{ doc("zuora_revenue_approval_detail_source") }}'
-      - name: zuora_revenue_calendar
+      - name: zuora_revenue_share_calendar
         identifier: revenuecalendar
         description: '{{ doc("zuora_revenue_calendar_source") }}'
-      - name: zuora_revenue_invoice_accounting_summary
+      - name: zuora_revenue_share_invoice_accounting_summary
         identifier: revenueaccountingsummary
         description: '{{ doc("zuora_revenue_invoice_accounting_summary_source") }}'

@@ -370,6 +370,9 @@ final as (
     dim_crm_opportunity.vsa_status,
     dim_crm_opportunity.vsa_end_date,
 
+    -- Other dimension fields
+    dim_crm_opportunity.proposed_success_tier,
+
     -- Dates
     dates_fields_for_opportunities.created_date,
     dates_fields_for_opportunities.created_month,
@@ -575,7 +578,8 @@ final as (
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
     fct_crm_opportunity.booked_ps_value,
-    fct_crm_opportunity.sales_dev_first_order_booked_deal_count
+    fct_crm_opportunity.sales_dev_first_order_booked_deal_count,
+    fct_crm_opportunity.success_tier_value
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

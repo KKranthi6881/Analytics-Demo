@@ -2,9 +2,8 @@
 
 WITH source AS (
   SELECT *
-  FROM {{ source('cornerstone','goal') 
+  FROM {{ source('cornerstone','goal') }}
   QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _fivetran_synced DESC) = 1
-  }}
 ),
 
 renamed AS (

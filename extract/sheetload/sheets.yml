@@ -418,4 +418,8 @@ sheets:
     owner: '@mxiao-gitlab'
     tabs:
       - cocreate_status_pipeline
+  - name: all_usat_survey_summary
+    owner: '@mxiao-gitlab'
+    tabs:
+      - all_usat_survey_summary
 

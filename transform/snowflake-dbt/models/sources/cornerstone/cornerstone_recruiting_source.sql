@@ -8,11 +8,11 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    ats_req_id::NUMBER                        AS ats_req_id,
-    _fivetran_deleted::BOOLEAN                AS _fivetran_deleted,
-    ats_req_primary_owner_id::NUMBER          AS ats_req_primary_owner_id,
-    ats_req_request_creator_id::NUMBER        AS ats_req_request_creator_id,
-    _fivetran_synced::TIMESTAMP               AS _fivetran_synced
+    ats_req_id::NUMBER                        AS recruiting_request_id,
+    _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
+    ats_req_primary_owner_id::NUMBER          AS recruiting_primary_owner_id,
+    ats_req_request_creator_id::NUMBER        AS recruiting_request_creator_id,
+    _fivetran_synced::TIMESTAMP               AS fivetran_synced_at
   FROM source
 )
 

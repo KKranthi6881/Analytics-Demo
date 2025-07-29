@@ -9,9 +9,9 @@ WITH source AS (
 renamed AS (
   SELECT
     user_id::NUMBER                           AS user_id,
-    user_task_id::NUMBER                      AS user_task_id,
-    _fivetran_deleted::BOOLEAN                AS _fivetran_deleted,
-    _fivetran_synced::TIMESTAMP               AS _fivetran_synced
+    user_task_id::NUMBER                      AS task_id,
+    _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
+    _fivetran_synced::TIMESTAMP               AS fivetran_synced_at
   FROM source
 )
 

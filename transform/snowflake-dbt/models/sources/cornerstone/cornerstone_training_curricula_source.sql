@@ -8,13 +8,13 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    _fivetran_id::VARCHAR                     AS _fivetran_id,
-    _fivetran_deleted::BOOLEAN                AS _fivetran_deleted,
-    _fivetran_synced::TIMESTAMP               AS _fivetran_synced,
-    section_object_id::VARCHAR                AS section_object_id,
-    child_object_id::VARCHAR                  AS child_object_id,
-    object_id::VARCHAR                        AS object_id,
-    version::FLOAT                            AS version
+    _fivetran_id::VARCHAR                     AS fivetran_id,
+    _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
+    _fivetran_synced::TIMESTAMP               AS fivetran_synced_at,
+    section_object_id::VARCHAR                AS training_curricula_section_object_id,
+    child_object_id::VARCHAR                  AS training_curricula_child_object_id,
+    object_id::VARCHAR                        AS training_curricula_object_id,
+    version::FLOAT                            AS training_curricula_version
   FROM source
 )
 

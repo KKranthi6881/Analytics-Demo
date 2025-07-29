@@ -8,9 +8,9 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    id::VARCHAR                               AS id,
-    _fivetran_deleted::BOOLEAN                AS _fivetran_deleted,
-    _fivetran_synced::TIMESTAMP               AS _fivetran_synced
+    id::VARCHAR                               AS curriculum_id,
+    _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
+    _fivetran_synced::TIMESTAMP               AS fivetran_synced_at
   FROM source
 )
 

@@ -1,7 +1,7 @@
 version: 2
 models:
   - name: wk_gitlab_availability_gitlab_com
-    description: "GitLab.com availability data combining S3 and static sources (ephemeral)"
+    description: "gitlab.com availability data combining S3 and static sources (ephemeral)"
     columns:
       - name: availability_percentage
       - name: availability_date
@@ -19,11 +19,11 @@ models:
       - name: uploaded_at
       - name: data_source
   - name: wk_gitlab_availability_all
-    description: "Combined availability data for both GitLab.com and Dedicated deployments"
+    description: "Combined availability data for both gitlab.com and Dedicated deployments"
     tests:
-      # Custom test 1: Error if GitLab.com deployment_type is NOT last day of month
+      # Custom test 1: Error if gitlab.com deployment_type is NOT last day of month
       - dbt_utils.expression_is_true:
-          expression: "NOT (deployment_type = 'GitLab.com' AND is_last_day_of_month = false)"
+          expression: "NOT (deployment_type = 'gitlab.com' AND is_last_day_of_month = false)"
           config:
             severity: error
       # Custom test 2: Error if availability percentage is higher than 1.0000
@@ -31,9 +31,9 @@ models:
           expression: "NOT (availability_percentage > 1)"
           config:
             severity: error
-      # Custom test 3: Error if tenant is 'Gitlab.com' but deployment_type is NOT 'GitLab.com'
+      # Custom test 3: Error if tenant is 'Gitlab.com' but deployment_type is NOT 'gitlab.com'
       - dbt_utils.expression_is_true:
-          expression: "NOT (tenant = 'Gitlab.com' AND deployment_type != 'GitLab.com')"
+          expression: "NOT (tenant = 'gitlab.com' AND deployment_type != 'gitlab.com')"
           config:
             severity: error
       # Custom test 4: Error if datetime_recorded_s3 is null for non-static data
@@ -70,11 +70,11 @@ models:
           - accepted_values:
               values: ['S3', 'static']
       - name: deployment_type
-        description: "Type of GitLab deployment ('GitLab.com' or 'Dedicated')"
+        description: "Type of GitLab deployment ('gitlab.com' or 'dedicated')"
         tests:
           - not_null
           - accepted_values:
-              values: ['GitLab.com', 'Dedicated']
+              values: ['gitlab.com', 'dedicated']
       - name: availability_month
         description: "Month extracted from availability_date"
       - name: availability_year

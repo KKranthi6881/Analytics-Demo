@@ -6,14 +6,14 @@
 WITH gitlab_com AS (
   SELECT
     *,
-    'GitLab.com' AS deployment_type
+    'gitlab.com' AS deployment_type
   FROM {{ ref('wk_gitlab_availability_gitlab_com') }}
 ),
 
 dedicated AS (
   SELECT
     *,
-    'Dedicated' AS deployment_type
+    'dedicated' AS deployment_type
   FROM {{ ref('wk_gitlab_availability_dedicated') }}
 ),
 

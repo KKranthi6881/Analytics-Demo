@@ -4,19 +4,6 @@ This model collates a variety of product usage data metrics at the subscription_
 
 {% enddocs %}
 
-{% docs mart_product_usage_paid_user_metrics_monthly %}
-This table unions the sets of all Self-Managed and SaaS **paid users**. The data from this table will be used for Customer Product Insights.
-
-The grain of this table is subscription per namespace || uuid-hostname per month.
-
-The join to `dim_subscription_snapshot_bottom_up` uses a datediff of -1 day so that the `subscription_status` reflects the position at the end of the previous month. This avoids the situation where a subscription expires on the last day of the month and new one begins on the 1st of the next month meaning the join produces a NULL.
-
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
-
-Importantly, Gainsight uses the `primary_key` value to know which records to update, so we should not do anything that would change those values without notifying the CS Ops team first.
-
-{% enddocs %}
-
 {% docs pump_gainsight_metrics_monthly_paid %}
 
 **Description:** This table unions together a select set of Service Ping metrics for both Self-Managed and SaaS **paid users**. The data from this table will be used for customer product insights. Most notably, this data is pumped into Gainsight and aggregated into customer health scores for use by TAMs. Importantly, Gainsight uses the `primary_key` value to know which records to update, so we should not do anything that would change those values without notifying the CS Ops team first.

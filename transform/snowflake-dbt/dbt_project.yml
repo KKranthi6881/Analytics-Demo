@@ -588,6 +588,15 @@ models:
         +tags: ["safe", "product"]
         secure: true
 
+    common_mart_customer_success:
+      +materialized: table
+      +schema: common_mart_customer_success
+      +tags: ["product"]
+      restricted_safe:
+        +schema: restricted_safe_common_mart_customer_success
+        +tags: ["safe", "product"]
+        secure: true
+
     common_mart_sales:
       +materialized: table
       +schema: common_mart_sales
@@ -714,6 +723,10 @@ models:
 
       workspace_customer_success:
         +schema: workspace_customer_success
+        restricted_safe:
+          +schema: restricted_safe_workspace_customer_success
+          +tags: ["safe"]
+          secure: true
 
       workspace_data:
         +schema: workspace_data

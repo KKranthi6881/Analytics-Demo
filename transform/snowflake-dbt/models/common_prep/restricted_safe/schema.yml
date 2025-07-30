@@ -14,7 +14,6 @@ models:
 
 
   - name: prep_charge
-    latest_version: 1
     description: '{{ doc("prep_charge") }}'
     columns:
       - name: dim_charge_id
@@ -44,13 +43,6 @@ models:
         description: Total quantity
       - name: extended_list_price
         description: Extended List Price
-
-    versions:
-       - v: 1
-
-       - v: 2
-         columns:
-         - include all
 
   - name: prep_charge_base
     description: '{{ doc("prep_charge_base") }}'

@@ -1,57 +1,119 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'dim_crm_account_id',
+    unique_key = 'dim_crm_opportunity_id',
     on_schema_change = 'sync_all_columns'
   )
 }}
 
 {% if is_incremental() %}
 
-  -- This section runs on subsequent runs, but returns no rows
-  -- effectively making this a static table after the first run
-  -- evenutually we can consider converting this into a seed once 
-  -- stakeholders are satisfied with the way base accounts are classified
+  /*
+  This section runs on subsequent runs, but returns no rows effectively making this a static table after the first run.
+  Evenutually we can consider converting this into a seed once stakeholders are satisfied with the way base accounts are classified.
+  */
   SELECT *
   FROM {{this}}  
   WHERE 1 = 0  -- This ensures no rows are returned
 
 {% else %}
 
-WITH prep_crm_account_daily_snapshot AS (
+{{ simple_cte([
+    ('accounts', 'prep_crm_account_daily_snapshot'),
+    ('opportunities', 'prep_crm_opportunity_live'),
+    ('users','prep_crm_user')
+]) }},
 
-  SELECT *
-  FROM {{ ref('prep_crm_account_daily_snapshot') }}
-  WHERE snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
+source AS (
+
+  SELECT 
+    -- IDs
+    opportunities.dim_crm_opportunity_id,
+    accounts.dim_crm_account_id,
+
+    -- Account fields used in segmentation of Base accounts
+    accounts.crm_account_created_date,
+    accounts.crm_account_type,
+    accounts.parent_crm_account_max_family_employee,
+    accounts.pubsec_type,
+    accounts.parent_crm_account_geo,
+    accounts.parent_crm_account_region,
+    accounts.parent_crm_account_upa_country_name,
+    accounts.parent_crm_account_industry,
+    accounts.it_spend,
+    accounts.parent_crm_account_lam_dev_count,
+
+    -- User Fields
+    users.user_role_name                 AS opportunity_owner_role,
+    users.crm_user_region                AS report_region
+
+  FROM accounts   
+  LEFT JOIN opportunities
+    ON accounts.dim_crm_account_id = opportunities.dim_crm_account_id 
+  LEFT JOIN users
+    ON opportunities.dim_crm_user_id = users.dim_crm_user_id
+  WHERE accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
+      OR (
+      -- The purpose of this section is to also include Web Direct accounts created within the specified timeframe
+      -- the business wants to include WD-created accounts that were created during Fiscal Quarters 2-4, but not ones created in Q1.
+      accounts.snapshot_date = '2025-01-31' 
+      AND opportunities.sales_qualified_source = 'Web Direct' 
+      AND accounts.crm_account_created_date between '2024-05-01' and '2025-01-31'
+      )
 
 ),
 
-segmenting_accounts AS (
 
-  -- This section runs only on the first run
+deduplicated AS (
+
   SELECT 
+      -- IDs
+      dim_crm_opportunity_id,
+      dim_crm_account_id,
+      
+      -- Account fields used in segmentation of Base accounts
+      crm_account_created_date,
+      crm_account_type,
+      parent_crm_account_max_family_employee,
+      pubsec_type,
+      parent_crm_account_geo,
+      parent_crm_account_region,
+      parent_crm_account_upa_country_name,
+      parent_crm_account_industry,
+      it_spend,
+      parent_crm_account_lam_dev_count,
+      
+      -- User Fields
+      opportunity_owner_role,
+      report_region
+  FROM source
+  QUALIFY ROW_NUMBER() OVER (
+      PARTITION BY dim_crm_opportunity_id -- partitioning by the grain of the table
+      ORDER BY crm_account_created_date
+  ) = 1
+
+),
+
+segmentation AS (
+
+  SELECT 
+    dim_crm_opportunity_id,
     dim_crm_account_id,
+    opportunity_owner_role,
+    report_region,
     parent_crm_account_max_family_employee,
     it_spend,
     CASE
-      -- Don't consider accounts created in FY25
-      WHEN crm_account_created_date = '2024-02-01' 
+      WHEN crm_account_created_date = '2024-02-01' -- Don't consider accounts created on day 1 of FY25
         THEN 'Not Base Prospect - account new in FY25'
-
-      -- First check: Less than 250 employees
-      WHEN parent_crm_account_max_family_employee < 250 
+      WHEN parent_crm_account_max_family_employee < 250 -- Less than 250 employees
           THEN 'Not Base Prospect - <250 Employees'
-      
-      -- Check for exclusions - customer status
-      WHEN crm_account_type = 'Customer' 
+      WHEN crm_account_type = 'Customer' -- Check for exclusions - customer status
           THEN 'Not Base Prospect - Existing Customer'
-      
-      -- Check for exclusions - public sector
-      WHEN pubsec_type IS NOT NULL 
+      WHEN pubsec_type IS NOT NULL -- Check for exclusions - public sector
           THEN 'Not Base Prospect - PubSec'
       
-      -- Check for regional exclusions
-      WHEN parent_crm_account_geo = 'APJ' 
+      WHEN parent_crm_account_geo = 'APJ' -- Check for regional exclusions
           THEN 'Not Base Prospect - APJ'
       WHEN parent_crm_account_upa_country_name IN ('RUS', 'EGC', 'META', 'LATAM') 
           THEN 'Not Base Prospect - Excluded Region'
@@ -84,22 +146,29 @@ segmenting_accounts AS (
         AND parent_crm_account_lam_dev_count >= 80
           THEN 'Not Base Prospect - High LAM Dev Count'
       
-      -- Catch all, to be determined what we call this
       ELSE 'Excluded' 
       END AS base_prospect_type_fy25
-  FROM prep_crm_account_daily_snapshot
+  FROM deduplicated
+  WHERE dim_crm_opportunity_id IS NOT NULL
 
 ),
 
 final AS (
 
   SELECT
+    dim_crm_opportunity_id,
     dim_crm_account_id,
+    opportunity_owner_role,
+    report_region,
     parent_crm_account_max_family_employee,
     it_spend,
-    base_prospect_type_fy25,
-    IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
-  FROM segmenting_accounts
+    IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
+      TRUE, 
+      FALSE)                                                              AS is_base_prospect_opportunity_fy25, 
+    IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'),
+      'BASE',
+      report_region)                                                      AS calculated_base_prospect_region_fy25
+  FROM segmentation
 
 )
 SELECT *

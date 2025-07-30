@@ -1,0 +1,221 @@
+version: 2
+
+models:
+  - name: cornerstone_goal_source
+    description: Goal data from Cornerstone Learning Module system
+    columns:
+      - name: goal_id
+        description: Unique identifier for goal records
+        data_tests:
+          - unique
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: goal_user_id
+        description: ID of the user who owns the goal
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+      - name: goal_description
+        description: Detailed description of the goal
+      - name: is_visible_to_others
+        description: Flag indicating if the goal is visible to other users
+      - name: goal_perspective_id
+        description: ID of the perspective associated with the goal
+      - name: goal_created_by_name
+        description: Name of the user who created the goal
+      - name: goal_title
+        description: Title or name of the goal
+      - name: goal_difficulty_to_achieve
+        description: Numeric rating of how difficult the goal is to achieve
+      - name: goal_status_id
+        description: ID representing the current status of the goal
+      - name: is_deleted
+        description: Flag indicating if the goal has been deleted
+      - name: goal_attachment_count
+        description: Number of attachments associated with the goal
+      - name: goal_start_date
+        description: Start date of the goal
+      - name: goal_aligned_with
+        description: What the goal is aligned with (e.g., company objectives)
+      - name: goal_target_date
+        description: Target completion date for the goal
+      - name: goal_weight
+        description: Weight or importance of the goal
+      - name: goal_progress
+        description: Current progress percentage of the goal
+      - name: goal_created_date
+        description: Date when the goal was created
+      - name: goal_created_by_id
+        description: ID of the user who created the goal
+      - name: goal_difficulty_to_achieve_title
+        description: Text description of the difficulty level
+
+  - name: cornerstone_curriculum_source
+    description: Curriculum data from Cornerstone Learning Module system
+    columns:
+      - name: curriculum_id
+        description: Unique identifier for curriculum records
+        data_tests:
+          - unique
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: cornerstone_performance_review_source
+    description: Performance review data from Cornerstone Learning Module system
+    columns:
+      - name: user_id
+        description: ID of the user being reviewed
+        data_tests:
+          - not_null
+      - name: task_id
+        description: ID of the user task associated with the review
+        data_tests:
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: cornerstone_recruiting_source
+    description: Recruiting data from Cornerstone Learning Module system
+    columns:
+      - name: recruiting_request_id
+        description: Unique identifier for recruiting request records
+        data_tests:
+          - unique
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: recruiting_primary_owner_id
+        description: ID of the primary owner of the recruiting request
+      - name: recruiting_request_creator_id
+        description: ID of the user who created the recruiting request
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: cornerstone_training_source
+    description: Training data from Cornerstone Learning Module system
+    columns:
+      - name: training_id
+        description: Unique identifier for training records
+        data_tests:
+          - unique
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+      - name: training_title
+        description: Title of the learning object/training
+      - name: training_type
+        description: Type of learning object
+      - name: training_status
+        description: Status of the learning object
+      - name: training_active_status
+        description: Whether the learning object is active
+
+  - name: cornerstone_training_assignment_user_source
+    description: Training assignment user data from Cornerstone Learning Module system
+    columns:
+      - name: training_assignment_proxy_id
+        description: Proxy ID for the training assignment
+        data_tests:
+          - not_null
+      - name: training_assignment_user_id
+        description: User ID for the training assignment
+        data_tests:
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: training_assignment_object_id
+        description: Object ID associated with the assignment
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+      - name: training_assignment_is_dynamic_remove
+        description: Flag indicating if the assignment can be dynamically removed
+
+  - name: cornerstone_training_curricula_source
+    description: Training curricula data from Cornerstone Learning Module system
+    columns:
+      - name: fivetran_id
+        description: Unique Fivetran identifier for curricula records
+        data_tests:
+          - unique
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+      - name: training_curricula_section_object_id
+        description: ID of the section object
+      - name: training_curricula_child_object_id
+        description: ID of the child object
+      - name: training_curricula_object_id
+        description: ID of the main object
+      - name: training_curricula_version
+        description: Version of the curricula
+
+  - name: cornerstone_users_source
+    description: User data from Cornerstone Learning Module system
+    columns:
+      - name: user_id
+        description: Unique identifier for user records
+        data_tests:
+          - unique
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+      - name: user_first_name
+        description: First name of the user
+      - name: user_last_name
+        description: Last name of the user
+      - name: user_login
+        description: Login username
+      - name: manager_id
+        description: Manager ID
+      - name: manager_first_name
+        description: Manager first name
+      - name: manager_last_name
+        description: Manager last name
+      - name: manager_email
+        description: Manager email address
+      - name: user_employment_status_id
+        description: Employment status ID
+      - name: user_original_hire_date
+        description: Original hire date
+      - name: user_last_hire_date
+        description: Last hire date
+
+  - name: cornerstone_user_customer_field_source
+    description: User custom field data from Cornerstone Learning Module system
+    columns:
+      - name: user_id
+        description: Unique identifier for user custom field records
+        data_tests:
+          - unique
+          - not_null
+      - name: is_fivetran_deleted
+        description: Fivetran deletion flag
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+      - name: warehouse_user_custom_field_user_id
+        description: Warehouse user custom field user ID
+      - name: user_region
+        description: User region (custom field 00058)
+      - name: user_leader_level_2
+        description: User leader level 2 (custom field 00059)
+      - name: user_leader_level_1
+        description: User leader level 1 (custom field 00056)
+      - name: user_job_role
+        description: User job role (custom field 00057)
+      - name: user_job_title
+        description: User job title (custom field 00055)
+      - name: user_division
+        description: User division (custom field 00060)
+      - name: last_touched_at
+        description: Last touched timestamp

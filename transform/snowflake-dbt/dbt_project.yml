@@ -207,6 +207,9 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      cornerstone:
+        +schema: cornerstone
+
       coupa:
         +schema: coupa
 

@@ -710,6 +710,7 @@ final AS (
     mart_crm_account.pte_score_group,
     mart_crm_account.is_sdr_target_account,
     mart_crm_account.is_first_order_available,
+    mart_crm_account.is_base_prospect_account,
     mart_crm_account.crm_account_type,
     mart_crm_account.crm_account_industry,
     mart_crm_account.crm_account_sub_industry,

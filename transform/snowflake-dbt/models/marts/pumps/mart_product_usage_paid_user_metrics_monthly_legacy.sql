@@ -10,5 +10,5 @@
   )
 }}
 
-SELECT * 
-FROM {{ref('mart_product_usage_paid_user_metrics_monthly')}}
+SELECT *
+FROM {{ ref('mart_product_usage_paid_user_metrics_monthly') }}

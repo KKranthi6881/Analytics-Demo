@@ -16,12 +16,16 @@ renamed AS (
         organization_id                                     AS organization_id,
 
         -- fields
+        IFF(lower(email) LIKE '%gitlab.com',
+          name,
+          md5(name))                                        AS user_name, -- mask names of users unless part of GitLab
         role                                                AS user_role,
         IFF(lower(email) LIKE '%gitlab.com', 
           email, 
-          md5(email))                                       AS email, --masking folks who are submitting tickets
-
-        --metadata
+          md5(email))                                       AS email, -- mask emails of users unless part of GitLab 
+        phone,
+        -- dates
+        created_at,
         _fivetran_synced                                    AS synced_at
 
     FROM source

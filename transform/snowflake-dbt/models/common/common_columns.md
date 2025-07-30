@@ -2214,6 +2214,20 @@ The date the Value Stream Assessment readout is presented to the prospect/custom
 
 {% enddocs %}
 
+{% docs proposed_success_tier %}
+
+The Success Tier being proposed for the opportunity. Before a quote is generated, CSA Leadership manually selects this value. Once a quote is created, the system automatically updates this field to show the highest Success Tier that was quoted, and the field becomes read-only.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000BL2i1/view)
+
+{% enddocs %}
+
+{% docs success_tier_value %}
+
+The monetary value associated with the Success Tier(s). Before quoting, CSA Leadership manually enters this amount. After quoting, the system automatically displays the total value from all quoted Success Tiers combined. The field becomes read-only once a quote is generated.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000BL2i2/view)
+
+{% enddocs %}
+
 {% docs installation_creation_date %}
 
 Based off of the [`installation_creation_date`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/license/20230228110448_installation_creation_date.yml)
@@ -8058,7 +8072,31 @@ Indicates the reporting segment for base accounts (e.g. 'Base -Large') determine
 
 {% docs is_mid_market_plus %}
 
-Boolean flag indicating if the account is classified as Mid-Market or higher segment.
+Boolean flag indicating if the opportunity is classified as Mid-Market or higher segment.
+
+{% enddocs %}
+
+{% docs is_mid_market_plus_calculated %}
+
+Boolean flag aligned with company objectives that indicates if the opportunity is either not a part of SMB, or is part of SMB but belongs to the BASE team. This flag enables easy YoY reporting (pre-FY26) on company new logo targets, which are set for mid market plus.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for BASE accounts.
+
+{% enddocs %}
+
+{% docs calculated_base_prospect_region %}
+
+Field used for year on year reporting for BASE opportunity regions.
+
+{% enddocs %}
+
+{% docs is_base_prospect_opportunity_fy25 %}
+
+Boolean field to indicate if the opportunity was linked to a FY25 base account.
 
 {% enddocs %}
 

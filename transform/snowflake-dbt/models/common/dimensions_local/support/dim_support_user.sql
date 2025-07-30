@@ -8,9 +8,13 @@ final AS (
 
       --ids
     user_id           AS dim_support_user_id,
-    custom_role_id,
     default_group_id  AS dim_support_group_id,
-    organization_id   AS dim_support_organization_id
+    organization_id   AS dim_support_organization_id,
+
+    -- fields
+    custom_role_id,
+    user_role,
+    email -- note that this has been hashed        
 
   FROM source
 

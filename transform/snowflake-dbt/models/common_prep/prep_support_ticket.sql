@@ -4,24 +4,44 @@
     ('ticket_field_history', 'prep_support_ticket_field_history'),
     ('ticket_comments', 'prep_support_ticket_comment'),
     ('user_source', 'zendesk_fivetran_user_source'),
+    ('satisfaction_rating_source', 'zendesk_fivetran_satisfaction_rating_source'),
 ]) }},
 
+satisfaction_ratings AS (
+
+  SELECT 
+    satisfaction_rating_id,
+    ticket_id               AS dim_support_ticket_id,
+    created_at              AS satisfaction_rating_created_at,
+    satisfaction_score      AS satisfaction_rating_score
+  FROM satisfaction_rating_source
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY ticket_id 
+    ORDER BY created_at DESC NULLS LAST
+  ) = 1
+
+),
+
 ticket_tags AS (
+
     SELECT 
-        ticket_id AS dim_support_ticket_id,
+        ticket_id                             AS dim_support_ticket_id,
         -- Create a list of the tags associated with a given ticket
         COALESCE(
-            LISTAGG(lower(tag_name), ', ') WITHIN GROUP (ORDER BY tag_name), 
+            LISTAGG(lower(tag_name), ', ') 
+            WITHIN GROUP (ORDER BY tag_name), 
             ''
         ) AS ticket_tags,
         -- Also create array for precise tag matching
-        ARRAY_AGG(tag_name) AS ticket_tags_array
+        ARRAY_AGG(tag_name)                   AS ticket_tags_array
     FROM ticket_tags_source
     GROUP BY 1
+
 ),
 
 -- Enhanced solved_tickets CTE to calculate resolution time
 solved_tickets AS (
+
     SELECT 
         dim_support_ticket_id,
         MAX(updated_at) AS solved_at  -- Use MAX instead of MIN to get the latest solved timestamp
@@ -29,10 +49,12 @@ solved_tickets AS (
     WHERE field_name = 'status' 
       AND field_value = 'solved'
     GROUP BY 1
+
 ),
 
 -- Calculate wait times: RWT and CWT
 ticket_status_transitions AS (
+
     -- Get all status transitions with their timestamps
     SELECT 
         dim_support_ticket_id,
@@ -46,9 +68,11 @@ ticket_status_transitions AS (
     FROM ticket_field_history 
     WHERE field_name = 'status'
         AND field_value IS NOT NULL
+
 ),
 
 status_durations AS (
+
   -- Calculate time spent in each status
   SELECT 
       ticket_status_transitions.dim_support_ticket_id,
@@ -68,9 +92,11 @@ status_durations AS (
   FROM ticket_status_transitions 
   LEFT JOIN solved_tickets 
     ON ticket_status_transitions.dim_support_ticket_id = solved_tickets.dim_support_ticket_id
+
 ),
 
 ticket_wait_times AS (
+
   -- Calculate RWT and CWT for each ticket
   SELECT 
       dim_support_ticket_id,
@@ -129,16 +155,19 @@ ticket_resolution_time AS (
         ON ticket_source.ticket_id = solved_tickets.dim_support_ticket_id
     LEFT JOIN ticket_tags
         ON ticket_source.ticket_id = ticket_tags.dim_support_ticket_id
+
 ),
 
 -- Improved First Reply Time Calculation
 ticket_comments_with_roles AS (
+
     SELECT 
         ticket_comments.dim_support_ticket_comment_id     AS comment_id,
         ticket_comments.dim_support_ticket_id             AS ticket_id,
         ticket_source.created_at                          AS ticket_created_at,
         ticket_comments.created_at                        AS comment_created_at,
         ticket_comments.is_public,
+        ticket_comments.comment_submission_channel,
         
         -- Improved agent classification logic
         CASE 
@@ -152,14 +181,14 @@ ticket_comments_with_roles AS (
             WHEN ticket_comments.dim_support_user_id = ticket_source.submitter_id THEN 'submitter'
             
             -- Filter out known automated/bot comments
-            WHEN ticket_comments.via_channel = 'api' AND ticket_comments.dim_support_user_id IN (371478771020) THEN 'bot' -- Known automation user
+            WHEN ticket_comments.comment_submission_channel = 'api' AND ticket_comments.dim_support_user_id IN (371478771020) THEN 'bot' -- Known automation user
             WHEN ticket_comments.ticket_comment_body_text LIKE '%This organization has an Assigned Support Engineer%' THEN 'bot'
             WHEN ticket_comments.ticket_comment_body_text LIKE '%Organization Notes%' THEN 'bot'
             WHEN ticket_comments.ticket_comment_body_text LIKE '%## This organization has%' THEN 'bot'
             
             -- Fallback classification for other users
-            WHEN ticket_comments.via_channel = 'web' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
-            WHEN ticket_comments.via_channel = 'api' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
+            WHEN ticket_comments.comment_submission_channel = 'web' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
+            WHEN ticket_comments.comment_submission_channel = 'api' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
             
             ELSE 'other'
         END AS commenter_type
@@ -168,6 +197,7 @@ ticket_comments_with_roles AS (
     INNER JOIN ticket_source ON ticket_comments.dim_support_ticket_id = ticket_source.ticket_id
     LEFT JOIN user_source ON ticket_comments.dim_support_user_id = user_source.user_id
     WHERE ticket_comments.is_public = TRUE  -- Only public comments count for FRT
+
 ),
 
 -- Filter for legitimate agent responses for first reply time calculation
@@ -175,41 +205,65 @@ filtered_agent_comments AS (
 
     SELECT *
     FROM ticket_comments_with_roles 
-    WHERE commenter_type IN ('gitlab_agent', 'assigned_agent')  -- Include all potential agents
+    WHERE (
+        commenter_type IN ('gitlab_agent', 'assigned_agent')         
+        -- Include likely agents who respond via 'web' channel
+        OR (commenter_type = 'likely_agent' AND comment_submission_channel = 'web')
+      )
         AND commenter_type != 'bot'  -- Exclude automated comments
         AND comment_created_at > ticket_created_at  -- Response must be after ticket creation
-
+        
 ),
 
 -- Calculate first reply time based on first legitimate agent response
 first_reply_time AS (
 
     SELECT 
-        ticket_id AS dim_support_ticket_id,
+        ticket_id               AS dim_support_ticket_id,
         MIN(comment_created_at) AS first_agent_response_at
     FROM filtered_agent_comments
     GROUP BY ticket_id
 
 ),
 
+priority_at_first_reply AS (
+
+  SELECT 
+    first_reply_time.dim_support_ticket_id,
+    COALESCE(ticket_field_history.field_value, ticket_source.ticket_priority) AS ticket_priority_at_first_reply
+  FROM first_reply_time 
+  INNER JOIN ticket_source 
+    ON first_reply_time.dim_support_ticket_id = ticket_source.ticket_id
+  INNER JOIN ticket_field_history 
+    ON ticket_field_history.dim_support_ticket_id = first_reply_time.dim_support_ticket_id
+    AND ticket_field_history.field_name = 'priority'
+    AND ticket_field_history.updated_at <= first_reply_time.first_agent_response_at -- only get updates prior to or at the first reply time
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY first_reply_time.dim_support_ticket_id 
+    ORDER BY ticket_field_history.updated_at DESC NULLS LAST
+  ) = 1
+  
+),
+
 ticket_enriched AS (
 
     SELECT 
       -- Primary identifiers
-      ticket_source.ticket_id           AS dim_support_ticket_id,
+      ticket_source.ticket_id                                                   AS dim_support_ticket_id,
       ticket_source.external_id,
       
       -- Foreign keys
       ticket_source.assignee_id,
       ticket_source.brand_id,
       ticket_source.forum_topic_id,
-      ticket_source.organization_id     AS dim_support_organization_id,
+      ticket_source.organization_id                                             AS dim_support_organization_id,
       ticket_source.requester_id,
       ticket_source.submitter_id,
       ticket_source.group_id,
       ticket_source.custom_status_id,
       ticket_source.problem_id,
-      ticket_source.ticket_form_id      AS dim_support_ticket_form_id,
+      ticket_source.ticket_form_id                                              AS dim_support_ticket_form_id,
+      satisfaction_ratings.satisfaction_rating_id,
       
       -- Ticket attributes
       ticket_source.ticket_type,
@@ -220,6 +274,7 @@ ticket_enriched AS (
       ticket_source.is_public,
       ticket_source.allow_channelback,
       ticket_source.allow_attachments,
+      ticket_source.submission_channel,
       ticket_source.is_from_messaging_channel,
       ticket_source.ticket_url,
       
@@ -246,6 +301,8 @@ ticket_enriched AS (
       ticket_source.gitlab_issue,
       ticket_source.gitlab_project_path,
       ticket_source.gitlab_namespace,
+
+      priority_at_first_reply.ticket_priority_at_first_reply,
       
       -- Relationship arrays
       ticket_source.merged_ticket_ids,
@@ -255,17 +312,21 @@ ticket_enriched AS (
       ticket_source.created_at,
       ticket_source.updated_at,
       ticket_source.due_at,
-      
+      first_reply_time.first_agent_response_at                                          AS first_reply_at,
+      satisfaction_ratings.satisfaction_rating_created_at,
+
       -- Add ticket tags (both formats for compatibility)
       ticket_tags.ticket_tags,
       ticket_tags.ticket_tags_array,
       
       -- Columns for downstream filtering with enhanced reduced effort logic
-      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['closed_by_merge'::VARIANT]), TRUE, FALSE) AS is_duplicate,
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['closed_by_merge'::VARIANT]), 
+        TRUE, FALSE)                                                                    AS is_duplicate,
       
-      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['followup_ticket'::VARIANT]), TRUE, FALSE) AS is_follow_up,
+      IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['followup_ticket'::VARIANT]), 
+        TRUE, FALSE)                                                                    AS is_follow_up,
       
-      IFF(CONTAINS(ticket_tags.ticket_tags, 'autoresponder_'), TRUE, FALSE) AS is_2fa,
+      IFF(CONTAINS(ticket_tags.ticket_tags, 'autoresponder_'), TRUE, FALSE)             AS is_2fa,
       
       IFF(
           CONTAINS(ticket_tags.ticket_tags, 'gitlab_issue_link')
@@ -300,7 +361,7 @@ ticket_enriched AS (
           OR (ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['verification_requested'::VARIANT]) 
               AND ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['stage-needsorg'::VARIANT])),
           TRUE, 
-          FALSE) AS is_reduced_effort,
+          FALSE)                                                      AS is_reduced_effort,
 
       -- Plan classification using precise array matching
       IFF(ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, [
@@ -308,33 +369,36 @@ ticket_enriched AS (
               'gold'::VARIANT, 'silver'::VARIANT, 'bronze'::VARIANT, 'basic'::VARIANT
           ]), 
           TRUE, 
-          FALSE) AS has_plan,
+          FALSE)                                                      AS has_plan,
 
       -- Resolution information with business logic applied
       ticket_resolution_time.solved_at,
       ticket_resolution_time.time_to_resolve_minutes,
       ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 2) AS time_to_resolve_hours,
 
-      IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE) AS is_closed,
+      IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE)         AS is_closed,
 
-      -- Improved First Reply Time calculation
-      ROUND(DATEDIFF('second', ticket_source.created_at, first_reply_time.first_agent_response_at) / 60.0, 2) AS first_reply_time_minutes,
-      ROUND(first_reply_time_minutes / 60.0, 2) AS first_reply_time_hours,
+      DATEDIFF('minute', 
+            ticket_source.created_at, 
+            first_reply_time.first_agent_response_at)                 AS first_reply_time_minutes,
+      ROUND(first_reply_time_minutes / 60.0, 2)                       AS first_reply_time_hours,
 
       -- Wait time calculations
-      COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) AS requester_wait_time_minutes,
-      ROUND(requester_wait_time_minutes / 60.0, 2) AS requester_wait_time_hours,
-      COALESCE(ticket_wait_times.customer_wait_time_minutes, 0) AS customer_wait_time_minutes,
-      ROUND(customer_wait_time_minutes / 60.0, 2) AS customer_wait_time_hours,
+      COALESCE(ticket_wait_times.requester_wait_time_minutes, 0)      AS requester_wait_time_minutes,
+      ROUND(requester_wait_time_minutes / 60.0, 2)                    AS requester_wait_time_hours,
+      COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)       AS customer_wait_time_minutes,
+      ROUND(customer_wait_time_minutes / 60.0, 2)                     AS customer_wait_time_hours,
 
       -- Customer Wait Time Ratio: CWT as percentage of TTR (time customer waits vs total resolution time)
       -- Formula: customer_wait_time_minutes / time_to_resolve_minutes  
       -- Example: 0.50 means 50% of total resolution time was spent with customer waiting for response
       IFF(
-          COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
-          ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 2),
-          NULL
-      ) AS customer_wait_time_ratio
+        COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
+        ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 2),
+        NULL
+      ) AS customer_wait_time_ratio,
+
+      satisfaction_ratings.satisfaction_rating_score
 
     FROM ticket_source
     LEFT JOIN ticket_tags
@@ -345,6 +409,10 @@ ticket_enriched AS (
       ON ticket_source.ticket_id = first_reply_time.dim_support_ticket_id
     LEFT JOIN ticket_wait_times
       ON ticket_source.ticket_id = ticket_wait_times.dim_support_ticket_id
+    LEFT JOIN priority_at_first_reply 
+      ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
+    LEFT JOIN satisfaction_ratings
+      ON ticket_source.ticket_id = satisfaction_ratings.dim_support_ticket_id
 
 )
 

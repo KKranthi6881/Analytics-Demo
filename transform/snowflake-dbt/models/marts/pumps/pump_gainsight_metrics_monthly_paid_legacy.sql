@@ -6,5 +6,5 @@ config(
 )
 }}
 
-SELECT * 
-FROM {{ref('pump_gainsight_metrics_monthly_paid')}}
+SELECT *
+FROM {{ ref('pump_gainsight_metrics_monthly_paid') }}

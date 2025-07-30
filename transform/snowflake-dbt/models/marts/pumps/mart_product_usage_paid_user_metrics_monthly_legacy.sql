@@ -4,7 +4,6 @@
 {{
   config(
     tags=["product", "mnpi_exception"],
-    snowflake_warehouse=generate_warehouse_name('XL'),
     alias='mart_product_usage_paid_user_metrics_monthly',
     materialized="view"
   )

@@ -39,6 +39,7 @@ renamed AS (
         from_messaging_channel                              AS is_from_messaging_channel,
         merged_ticket_ids                                   AS merged_ticket_ids,
         followup_ids                                        AS followup_ids,
+        via_channel                                         AS submission_channel,
 
         --system fields
         system_location                                     AS system_location,

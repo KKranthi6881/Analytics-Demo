@@ -242,10 +242,10 @@
     SELECT
         'Zendesk' AS source_system,
         email,
-        created_at::DATE AS created_date,
-        user_id AS zendesk_person_id,
-        organization_id AS zendesk_company_id,
-        user_name,
+        created_at::DATE  AS created_date,
+        user_id           AS zendesk_person_id,
+        organization_id   AS zendesk_company_id,
+        user_name         AS name,
         phone
     FROM zendesk_users
     WHERE email IS NOT NULL

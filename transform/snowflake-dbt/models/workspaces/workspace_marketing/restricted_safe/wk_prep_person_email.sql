@@ -12,7 +12,7 @@
     ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
     ('zuora_contact_source','zuora_contact_source'), 
     ('customers_db_customers_source','customers_db_customers_source'), 
-    ('zendesk_users_masked_source','zendesk_fivetran_user_source'), 
+    ('zendesk_users','zendesk_fivetran_user_source'), 
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('company_person','company_person'),
@@ -247,9 +247,8 @@
         organization_id AS zendesk_company_id,
         user_name,
         phone
-    FROM zendesk_users_masked_source
+    FROM zendesk_users
     WHERE email IS NOT NULL
-    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY updated_at DESC) = 1
 
 ), qualtrics_person AS (
 

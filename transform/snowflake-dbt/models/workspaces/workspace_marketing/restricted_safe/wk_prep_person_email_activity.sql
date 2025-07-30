@@ -300,7 +300,7 @@ zendesk_emails AS (
     zendesk_tickets_source.ticket_subject          AS email_subject_line,
     user.email                                     AS from_email,
     requester.email                                AS zendesk_email_address
-  FROM {{ ref('zendesk_fivetran_ticket_source') }}
+  FROM {{ ref('zendesk_fivetran_ticket_source') }} AS zendesk_tickets_source
   LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS user
     ON zendesk_tickets_source.assignee_id = user.user_id
   LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS requester

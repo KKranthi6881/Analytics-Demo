@@ -3,6 +3,7 @@
 WITH source AS (
   SELECT *
   FROM {{ source('cornerstone','training_assignment_user') }}
+  WHERE _fivetran_deleted = FALSE
   QUALIFY ROW_NUMBER() OVER (PARTITION BY pu_proxy_id, pu_user_id ORDER BY _fivetran_synced DESC) = 1
 ),
 

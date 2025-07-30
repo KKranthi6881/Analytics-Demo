@@ -3,6 +3,7 @@
 WITH source AS (
   SELECT *
   FROM {{ source('cornerstone','curriculum') }}
+  WHERE _fivetran_deleted = FALSE
   QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _fivetran_synced DESC) = 1
 ),
 

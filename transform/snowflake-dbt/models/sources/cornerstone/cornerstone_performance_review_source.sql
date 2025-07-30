@@ -3,6 +3,7 @@
 WITH source AS (
   SELECT *
   FROM {{ source('cornerstone','performance_review') }}
+  WHERE _fivetran_deleted = FALSE
   QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id, user_task_id ORDER BY _fivetran_synced DESC) = 1
 ),
 

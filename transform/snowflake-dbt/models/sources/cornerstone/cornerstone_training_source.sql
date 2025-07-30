@@ -3,6 +3,7 @@
 WITH source AS (
   SELECT *
   FROM {{ source('cornerstone','training') }}
+  WHERE _fivetran_deleted = FALSE
   QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _fivetran_synced DESC) = 1
 ),
 
@@ -51,7 +52,7 @@ renamed AS (
     lo_max_score::NUMBER                      AS training_max_score,
     lo_multiple_sessions_allowed::BOOLEAN     AS is_multiple_sessions_allowed,
     lo_contact_user_ref::VARCHAR              AS training_contact_user_reference,
-    lo_modified_date::TIMESTAMP               AS training_modified_date,
+    lo_modified_date::TIMESTAMP               AS training_modified_at,
     lo_provider_active::VARCHAR               AS training_provider_active_status,
     lo_created_by_user_id::NUMBER             AS training_created_by_user_id,
     lo_instructor_id::VARCHAR                 AS training_instructor_id,
@@ -86,7 +87,7 @@ renamed AS (
     lo_root_title::VARCHAR                    AS training_root_title,
     lo_size::FLOAT                            AS training_size,
     lo_test_max_time_allowed::NUMBER          AS training_test_max_time_allowed,
-    lo_start_date::TIMESTAMP                  AS training_start_date,
+    lo_start_date::TIMESTAMP                  AS training_start_at,
     lo_timezone_code::VARCHAR                 AS training_timezone_code,
     lo_is_part_of_curriculum::BOOLEAN         AS is_part_of_curriculum,
     lo_min_parts::NUMBER                      AS training_minimum_parts,

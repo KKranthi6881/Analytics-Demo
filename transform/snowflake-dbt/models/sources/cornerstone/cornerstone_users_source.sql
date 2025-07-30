@@ -3,6 +3,7 @@
 WITH source AS (
   SELECT *
   FROM {{ source('cornerstone','users') }}
+  WHERE _fivetran_deleted = FALSE
   QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _fivetran_synced DESC) = 1
 ),
 
@@ -40,7 +41,7 @@ renamed AS (
     hire_date_last::TIMESTAMP                 AS user_last_hire_date,
     i_mgr_email::VARCHAR                      AS indirect_manager_email,
     applicant_archived_flag::BOOLEAN          AS is_applicant_archived,
-    modify_date::TIMESTAMP                    AS user_modified_date,
+    modify_date::TIMESTAMP                    AS user_modified_at,
     category_id::NUMBER                       AS user_category_id,
     employment_status_id::NUMBER              AS user_employment_status_id,
     mgr_ref::VARCHAR                          AS manager_reference

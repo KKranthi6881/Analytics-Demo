@@ -186,7 +186,7 @@ models:
           - name: tcv
             description: Total Contract Value for the charge
           - name: delta_tcv
-            descripiton: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
+            description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
           - name: is_manual_charge
             description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
           - name: type_of_arr_change
@@ -320,7 +320,7 @@ models:
       - name: tcv
         description: Total Contract Value for the charge
       - name: delta_tcv
-        descripiton: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
       - name: is_manual_charge
         description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
       
@@ -458,7 +458,7 @@ models:
       - name: tcv
         description: Total Contract Value for the charge
       - name: delta_tcv
-        descripiton: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
       - name: is_manual_charge
         description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
   

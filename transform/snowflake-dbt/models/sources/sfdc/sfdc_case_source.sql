@@ -52,7 +52,23 @@ renamed AS (
     case_close_reason__c AS case_close_reason,
     first_case_owner__c AS first_case_owner_name,
     days_since_last_activity__c AS days_since_last_activity,
-    
+    -- add columns for product insight 
+    account_demographics_area__c as account_demographics_area,
+    account_demographics_region__c as account_demographics_region,
+    account_demographics_role_type__c as account_demographics_role_type,
+    account_demographics_upa_country__c as account_demographics_upa_country,
+    case_age__c as case_age,
+    competitor__c as competitor,
+    current_hosting_environment__c as current_hosting_environment,
+    customer_collaboration_project__c as customer_collaboration_project,
+    customer_meeting_notes__c as customer_meeting_notes,
+    escalation_exit_criteria__c as escalation_exit_criteria,
+    general_description_additional_context__c as general_description_additional_context,
+    predicted_risk_impact__c as predicted_risk_impact,
+    product_dri__c as product_dri,
+    severity__c as severity,
+    what_is_the_use_case__c as primary_use_case,
+    who_needs_to_be_involved__c as who_needs_to_be_involved,
     -- metadata
     createdbyid AS created_by_id,
     createddate AS created_date,
@@ -62,7 +78,8 @@ renamed AS (
     systemmodstamp,
     CONVERT_TIMEZONE(
       'America/Los_Angeles', CURRENT_TIMESTAMP()
-    ) AS _last_dbt_run
+    ) AS _last_dbt_run,
+
   FROM source
 
 )

@@ -33,7 +33,7 @@ WITH dim_billing_account AS (
 ), dim_crm_opportunity AS (
 
   SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
+  FROM {{ ref('dim_crm_opportunity') }}
 
 ), fct_mrr AS (
 

@@ -12,7 +12,7 @@
 , fct_crm_opportunity AS (
 
   SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
+  FROM {{ ref('fct_crm_opportunity') }}
 
 )
 

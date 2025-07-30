@@ -24,7 +24,7 @@
 , dim_crm_opportunity AS (
 
   SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
+  FROM {{ ref('dim_crm_opportunity') }}
 
 ), unique_fct_trial_first AS (
     SELECT

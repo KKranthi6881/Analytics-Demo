@@ -242,6 +242,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.first_order_closed_deals,
     prep_crm_opportunity.first_order_closed_opps,
     prep_crm_opportunity.first_order_closed_won_opps,
+    prep_crm_opportunity.sales_dev_first_order_booked_deal_count,
 
     -- Churn AND Contraction Metrics
     prep_crm_opportunity.churned_contraction_deal_count,
@@ -262,7 +263,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.count_campaigns,
     prep_crm_opportunity.count_crm_attribution_touchpoints,
 
-  -- SA Specific Metrics
+    -- SA Specific Metrics
     prep_crm_opportunity.number_of_sa_activity_tasks,
 
     -- XDR Specific Metrics

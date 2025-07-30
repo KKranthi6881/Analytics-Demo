@@ -210,6 +210,7 @@ selectors:
           - config.schema:restricted_safe_common_mart_sales
           - config.schema:restricted_safe_common_mart_marketing
           - config.schema:restricted_safe_common_mart_product
+          - config.schema:restricted_safe_common_mart_support
           - config.schema:restricted_safe_common_prep
           - config.schema:restricted_safe_legacy
           - config.schema:restricted_safe_workspace_finance

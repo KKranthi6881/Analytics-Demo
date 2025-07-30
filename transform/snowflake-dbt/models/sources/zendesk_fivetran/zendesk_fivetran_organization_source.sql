@@ -8,7 +8,6 @@ WITH source AS (
 renamed AS (
 
     SELECT
-
         --ids
         id                                                  AS organization_id,
         group_id                                            AS group_id,

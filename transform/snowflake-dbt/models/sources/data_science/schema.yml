@@ -27,7 +27,10 @@ models:
       description: '{{ doc("icp_lead_accounts_scores_source") }}'
     - name: internal_issues_with_sentiment_scores_source
       description: '{{ doc("internal_issues_with_sentiment_scores_source") }}'
-
+    - name: model_scoring_summary_source
+      description: '{{ doc("model_scoring_summary_source") }}'
+    - name: model_feature_drift_source
+      description: '{{ doc("model_feature_drift_source") }}'
 
 
 

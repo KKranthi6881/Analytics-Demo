@@ -114,3 +114,15 @@ models:
 
   - name: rpt_arr_snapshot_combined
     description: This snapshot model combines ARR (Annual Recurring Revenue) data from two different snapshot tables, using the 8th calendar day report for months before March 2024 and the 5th calendar day report for March 2024 onward.
+
+  - name: rpt_crm_opportunity_bookings_snapshot
+    description: '{{ doc("rpt_crm_opportunity_bookings_snapshot") }}'
+
+  - name: rpt_crm_opportunity_pipeline_snapshot
+    description: Reporting model that combines live results for current quarter pipeline, with the third business day snapshot following the completed quarter for completed quarter results. This model serves as a baseline for marketing reporting and aligns with Sales Analytics pipeline and bookings methodology.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_crm_opportunity_id
+            - pipeline_created_date
+

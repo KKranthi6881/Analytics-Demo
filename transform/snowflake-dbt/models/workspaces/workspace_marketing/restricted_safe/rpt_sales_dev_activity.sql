@@ -330,6 +330,17 @@ final AS (
     COALESCE(opp_to_lead.dim_crm_account_id, mart_crm_person.dim_crm_account_id)                           AS dim_crm_account_id,
     mart_crm_account.bdr_prospecting_status,
     mart_crm_person.mql_date_latest,
+    DATEADD(day, 45, mart_crm_person.mql_date_first_pt)                                                    AS lto_date,
+    dim_lto_date.fiscal_quarter_name_fy                                                                    AS lto_fiscal_quarter_name,
+    dim_lto_date.day_of_fiscal_quarter_normalised                                                          AS lto_day_of_fiscal_quarter,
+    CASE 
+        WHEN 
+        opp_to_lead.stage_1_discovery_date<=DATEADD(day, 45, mart_crm_person.mql_date_first_pt) 
+        AND opp_to_lead.stage_1_discovery_date>=mart_crm_person.mql_date_first_pt
+        THEN
+        opp_to_lead.sales_accepted_opportunity_id
+    END AS lto_saos,
+        
     mql_date_first.day_of_fiscal_quarter_normalised                                                        AS mql_day_of_fiscal_quarter,
     mql_date_first.fiscal_quarter_name_fy                                                                  AS mql_fiscal_quarter_name,
     mql_date_first.fiscal_quarter_name_fy                                                                  AS first_mql_fiscal_quarter_name,
@@ -352,6 +363,8 @@ final AS (
     mart_crm_person.person_first_country,
     mart_crm_person.lead_score_classification,
     mart_crm_person.is_defaulted_trial,
+    mart_crm_person.persona_category,
+    mart_crm_person.is_management                                                                          AS persona_is_management,
     mart_crm_person.lead_source,
     mart_crm_person.status                                                                                 AS lead_status,
     mart_crm_person.bizible_mql_form_url,
@@ -572,6 +585,8 @@ final AS (
     ON mart_crm_person.mql_date_first_pt = mql_date_first.date_day
   LEFT JOIN dim_date AS dim_inquiry_date
     ON mart_crm_person.inquiry_date_pt = dim_inquiry_date.date_day
+  LEFT JOIN dim_date as dim_lto_date
+    ON lto_date = dim_lto_date.date_day
   LEFT JOIN sixsense_6qa_lead_flag_base
     ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
   LEFT JOIN activity_final
@@ -595,6 +610,10 @@ final AS (
     opps_missing_link.dim_crm_account_id,
     mart_crm_account.bdr_prospecting_status,
     NULL                                                           AS mql_date_latest,
+    NULL                                                           AS lto_date,
+    NULL                                                           AS lto_fiscal_quarter_name, 
+    NULL                                                           AS lto_day_of_fiscal_quarter,
+    NULL                                                           AS lto_saos,
     NULL                                                           AS mql_day_of_fiscal_quarter,
     NULL                                                           AS mql_fiscal_quarter_name,
     NULL                                                           AS first_mql_fiscal_quarter_name,
@@ -617,6 +636,8 @@ final AS (
     NULL                                                           AS person_first_country,
     NULL                                                           AS lead_score_classification,
     NULL                                                           AS is_defaulted_trial,
+    NULL                                                           AS persona_category,
+    NULL                                                           AS persona_is_management,
     NULL                                                           AS lead_source,
     NULL                                                           AS lead_status,
     NULL                                                           AS bizible_mql_form_url,

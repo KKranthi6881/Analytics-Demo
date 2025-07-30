@@ -98,8 +98,7 @@ WITH lines_source AS (
       {{ get_date_id('lines_source.contract_modification_date') }}                      AS contract_modification_date_id,
       {{ get_date_id('lines_source.contract_date') }}                                   AS contract_date_id,
       {{ get_date_id('lines_source.fair_value_date') }}                                 AS fair_value_date_id,
-      {{ get_date_id('lines_source.original_fair_value_date') }}                        AS original_fair_value_date_id,
-      {{ get_date_id('lines_source.fair_value_expiration') }}                           AS fair_value_expiration_id,
+      {{ get_date_id('lines_source.original_fair_value_date') }}                        AS original_fair_value_date_id,      
       {{ get_date_id('lines_source.forecast_date') }}                                   AS forecast_date_id,
       {{ get_date_id('lines_source.unbilled_reversal_period') }}                        AS unbilled_reversal_period_date_id,
       {{ get_date_id('lines_source.deferred_period_id') }}                              AS deferred_period_date_id,
@@ -113,6 +112,7 @@ WITH lines_source AS (
       lines_source.product_life_term,
       lines_source.link_identifier,
       lines_source.ramp_identifier,
+      lines_source.fair_value_expiration,
 
       -- price details
       lines_source.unit_sell_price,

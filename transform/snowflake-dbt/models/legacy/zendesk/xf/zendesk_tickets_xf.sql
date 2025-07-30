@@ -1,147 +1,161 @@
-WITH zendesk_tickets AS (
+{{ simple_cte([
+    ('fct_support_ticket', 'fct_support_ticket'),
+    ('dim_support_ticket', 'dim_support_ticket'),
+    ('dim_support_user', 'dim_support_user'),
+    ('dim_support_organization', 'dim_support_organization'),
+    ('organization_tag_source', 'zendesk_fivetran_organization_tag_source'),
+    ('user_tag_source', 'zendesk_fivetran_user_tag_source')
 
-    SELECT {{ dbt_utils.star(from=ref('zendesk_tickets_source')) }}
-    FROM {{ref('zendesk_tickets_source')}}
+]) }},
 
-), zendesk_users_source AS (
+-- Get organization tags
+organization_tags AS (
 
-    SELECT *
-    FROM {{ref('zendesk_users_source')}}
-
-), zendesk_ticket_metrics AS (
-
-    SELECT
-      ticket_id,
-      solved_at,
-      LEAST(sla_reply_time_business_hours, sla_reply_time_calendar_hours) AS first_reply_time
-    FROM {{ref('zendesk_ticket_metrics')}}
-
-), zendesk_sla_policies AS (
-
-    SELECT DISTINCT 
-      zendesk_sla_policy_id,
-      zendesk_sla_title,
-      policy_metrics_business_hours,
-      policy_metrics_priority,
-      policy_metrics_target
-    FROM {{ref('zendesk_sla_policies_source')}}
-    WHERE policy_metrics_metric = 'first_reply_time'
-
-), zendesk_organizations AS (
-
-    SELECT 
+  SELECT 
       organization_id,
-      sfdc_account_id,
-      organization_tags,
-      organization_market_segment,
-      organization_region
-    FROM {{ref('zendesk_organizations_source')}}
+      TO_JSON(ARRAY_AGG(tag_name) WITHIN GROUP 
+        (ORDER BY tag_name))                                    AS organization_tags
+  FROM organization_tag_source
+  GROUP BY organization_id
 
-), zendesk_tickets_sla AS (
+),
 
-    SELECT *
-    FROM {{ref('zendesk_tickets_sla_xf')}}
+-- Get user tags for assignees and submitters
+user_tags AS (
 
-), zendesk_satisfaction_ratings AS (
+  SELECT 
+      user_id,
+      TO_JSON(ARRAY_AGG(tag_name) WITHIN GROUP 
+        (ORDER BY tag_name))                                    AS user_tags
+  FROM user_tag_source
+  GROUP BY user_id
 
-    SELECT *
-    FROM {{ref('zendesk_satisfaction_ratings_source')}}
+),
 
-), zendesk_ticket_custom_field_values_sensitive AS (
-  
-    SELECT *
-    FROM {{ref('zendesk_ticket_custom_field_values_sensitive')}}
-  
-), zendesk_ticket_custom_fields AS (
-  
-    SELECT *
-    FROM {{ref('zendesk_ticket_custom_fields')}}
-  
-), zendesk_ticket_forms AS (
-  
-    SELECT *
-    FROM {{ref('zendesk_ticket_forms_source')}}
-    
-), zendesk_ticket_audit_first_comment AS (
+-- Get assignee user info with organization region
+assignee_users AS (
 
-    SELECT
-      ticket_id,
-      audit_created_at                          AS sla_audit_created_at,
-      IFF(audit_value = '0', FALSE, TRUE)       AS is_first_comment_public
+  SELECT 
+      dim_support_user.dim_support_user_id,
+      dim_support_organization.region                           AS assignee_region
+  FROM dim_support_user 
+  LEFT JOIN dim_support_organization 
+      ON dim_support_user.dim_support_organization_id = dim_support_organization.dim_support_organization_id
 
-    FROM {{ref('zendesk_ticket_audits')}}
-    WHERE audit_field = 'is_public'
-    QUALIFY ROW_NUMBER() OVER(PARTITION BY ticket_id ORDER BY sla_audit_created_at) = 1
+),
 
-), zendesk_ticket_lr_transaction_issue_type AS (
+-- Get submitter user info with organization region
+submitter_users AS (
 
-    SELECT
-      zendesk_ticket_custom_field_values_sensitive.ticket_id,
-      zendesk_ticket_custom_fields.ticket_field_name
-    FROM zendesk_ticket_custom_field_values_sensitive
-    INNER JOIN zendesk_ticket_custom_fields
-      ON zendesk_ticket_custom_fields.ticket_field_value = zendesk_ticket_custom_field_values_sensitive.ticket_custom_field_value
-    INNER JOIN zendesk_tickets
-      ON zendesk_ticket_custom_field_values_sensitive.ticket_id = zendesk_tickets.ticket_id
-    WHERE zendesk_ticket_custom_fields.ticket_field_id = '360020421853'  -- Transaction issue type custom field id
-      AND zendesk_tickets.ticket_form_id IN (
-        SELECT DISTINCT ticket_form_id 
-        FROM zendesk_ticket_forms
-        WHERE display_name = 'Licensing and renewals problems' -- Licensing and Renewal Form
-    ) 
+  SELECT 
+      dim_support_user.dim_support_user_id,
+      dim_support_organization.region                           AS submitter_region,
+      dim_support_user.user_role                                AS submitter_role
+  FROM dim_support_user 
+  LEFT JOIN dim_support_organization 
+      ON dim_support_user.dim_support_organization_id = dim_support_organization.dim_support_organization_id
 
+),
+
+final AS (
+
+  SELECT 
+    -- Primary identifiers
+    fct_support_ticket.dim_support_ticket_id                    AS ticket_id,
+    fct_support_ticket.dim_support_organization_id::FLOAT       AS organization_id,
+    fct_support_ticket.assignee_id::FLOAT                       AS assignee_id,
+    fct_support_ticket.brand_id                                 AS brand_id,
+    fct_support_ticket.group_id::FLOAT                          AS group_id,
+    fct_support_ticket.requester_id                             AS requester_id,
+    fct_support_ticket.submitter_id                             AS submitter_id,
+    fct_support_ticket.dim_support_ticket_form_id               AS ticket_form_id,
+
+    -- Ticket attributes (from dim_support_ticket and raw tables)
+    dim_support_ticket.ticket_status                            AS ticket_status,
+    dim_support_ticket.ticket_priority                          AS ticket_priority,
+
+    -- All fields null in PROD for ticket_subject and this table 
+    -- is exposed to Tableau so we don't want to show actual text here
+    NULL                                                        AS ticket_subject, 
+    MD5(dim_support_ticket.recipient_email)                     AS ticket_recipient,
+    dim_support_ticket.ticket_url                               AS ticket_url,
+    dim_support_ticket.ticket_tags_array                        AS ticket_tags,
+
+    -- All fields null in PROD for ticket_description and this table 
+    -- is exposed to Tableau so we don't want to show actual text here
+    NULL                                                        AS ticket_description,
+    dim_support_ticket.ticket_type                              AS ticket_type,
+
+    -- Satisfaction rating 
+    fct_support_ticket.satisfaction_rating_id::TEXT             AS satisfaction_rating_id,
+    COALESCE(fct_support_ticket.satisfaction_rating_score , 
+      'unoffered')                                              AS satisfaction_rating_score,
+
+    -- Channel and custom fields
+    dim_support_ticket.submission_channel                       AS submission_channel,  
+    NULL                                                        AS ticket_custom_field_values, -- not available with Fivetran
+
+    -- Timestamps
+    fct_support_ticket.updated_at::DATE                         AS date_updated,
+    TRY_CAST(REPLACE(fct_support_ticket.created_at, ' Z', '') 
+      AS TIMESTAMP_NTZ)                                         AS ticket_created_at,
+
+    -- Custom GitLab fields 
+    NULL                                                        AS ticket_lr_transaction_issue_type, -- not available with Fivetran
+    fct_support_ticket.satisfaction_rating_created_at::TIMESTAMP_NTZ AS satisfaction_rating_created_at,
+
+    -- SLA and timing metrics 
+    ROUND(fct_support_ticket.first_reply_time_minutes::FLOAT, 0) AS first_reply_time,
+    dim_support_organization.salesforce_account_id              AS sfdc_account_id,
+    COALESCE(LOWER(dim_support_organization.sales_segmentation),
+      'unknown')                                                AS organization_market_segment,
+    PARSE_JSON(organization_tags.organization_tags)             AS organization_tags,
+    dim_support_ticket.ticket_priority_at_first_reply           AS ticket_priority_at_first_reply,
+    dim_support_ticket.ticket_sla_policy_at_first_reply         AS ticket_sla_policy_at_first_reply,
+    ROUND(
+        (fct_support_ticket.first_reply_time_sla_target_hours*60),
+         0)::FLOAT                                              AS first_reply_time_sla,
+    TRY_CAST(REPLACE(fct_support_ticket.first_reply_at, ' Z', '') 
+      AS TIMESTAMP_NTZ)                                         AS first_reply_at,
+    TRY_CAST(REPLACE(fct_support_ticket.solved_at, ' Z', '') 
+      AS TIMESTAMP_NTZ)                                         AS solved_at,
+    ROUND(
+        (fct_support_ticket.first_reply_time_sla_target_hours*60)
+        , 0)::TEXT                                              AS policy_metrics_target,  
+    COALESCE(fct_support_ticket.was_first_reply_sla_achieved,
+      FALSE)                                                    AS was_support_sla_met,
+
+    -- For is_part_of_sla we used to evaluate zendesk_ticket_audit_first_comment 
+    -- being public but this table is no longer available.
+    -- We default to TRUE as 98% of the legacy table was TRUE. 
+    TRUE                                                        AS is_part_of_sla,  
+    IFF(was_support_sla_met = TRUE, TRUE, FALSE)                AS was_sla_achieved,
+    IFF(was_support_sla_met = FALSE, TRUE, FALSE)               AS was_sla_breached,
+
+    -- User regions and tags
+    assignee_users.assignee_region                              AS assignee_region,
+    PARSE_JSON(assignee_tags.user_tags)                         AS assignee_tags,
+    submitter_users.submitter_region                            AS submitter_region,  
+    PARSE_JSON(submitter_tags.user_tags)                        AS submitter_tags,
+    dim_support_organization.region                             AS organization_region
+
+  FROM fct_support_ticket 
+  LEFT JOIN dim_support_ticket 
+      ON fct_support_ticket.dim_support_ticket_id = dim_support_ticket.dim_support_ticket_id
+  LEFT JOIN dim_support_organization 
+      ON fct_support_ticket.dim_support_organization_id = dim_support_organization.dim_support_organization_id
+  LEFT JOIN assignee_users
+      ON fct_support_ticket.assignee_id = assignee_users.dim_support_user_id
+  LEFT JOIN submitter_users
+      ON fct_support_ticket.submitter_id = submitter_users.dim_support_user_id
+  LEFT JOIN organization_tags
+      ON fct_support_ticket.dim_support_organization_id = organization_tags.organization_id
+  LEFT JOIN user_tags AS assignee_tags
+      ON fct_support_ticket.assignee_id = assignee_tags.user_id
+  LEFT JOIN user_tags AS submitter_tags 
+      ON fct_support_ticket.submitter_id = submitter_tags.user_id
+      
 )
 
-SELECT DISTINCT 
-  zendesk_tickets.*,
-  zendesk_ticket_lr_transaction_issue_type.ticket_field_name  AS ticket_lr_transaction_issue_type,
-  zendesk_satisfaction_ratings.created_at                     AS satisfaction_rating_created_at,
-  zendesk_ticket_metrics.first_reply_time,
-  zendesk_organizations.sfdc_account_id,
-  zendesk_organizations.organization_market_segment,
-  zendesk_organizations.organization_tags,
-  zendesk_tickets_sla.priority                                AS ticket_priority_at_first_reply,
-  zendesk_tickets_sla.sla_policy                              AS ticket_sla_policy_at_first_reply,
-  zendesk_tickets_sla.first_reply_time_sla,
-  zendesk_tickets_sla.first_reply_at,
-  zendesk_ticket_metrics.solved_at,
-  zendesk_sla_policies.policy_metrics_target,
-  IFF(zendesk_tickets_sla.first_reply_time_sla <= zendesk_sla_policies.policy_metrics_target, 
-      True, False)                                            AS was_support_sla_met,
-  IFF(zendesk_users_submitter.role = 'end-user'
-    OR (
-        zendesk_users_submitter.role IN ('agent', 'admin')
-        AND zendesk_ticket_audit_first_comment.is_first_comment_public = FALSE
-        ),
-      TRUE, FALSE
-    )                                                         AS is_part_of_sla,
-  IFF(zendesk_tickets_sla.first_reply_time_sla <= zendesk_sla_policies.policy_metrics_target, 
-      True, False)                                            AS was_sla_achieved,
-  IFF(zendesk_tickets_sla.first_reply_time_sla > zendesk_sla_policies.policy_metrics_target,
-      True, False)                                            AS was_sla_breached,
-  zendesk_agent.user_region                                 AS assignee_region,
-  zendesk_agent.tags                                            AS assignee_tags,
-  zendesk_users_submitter.user_region                         AS submitter_region,
-  zendesk_users_submitter.tags                         AS submitter_tags,
-  zendesk_organizations.organization_region                   AS organization_region
-
-FROM zendesk_tickets
-LEFT JOIN zendesk_ticket_metrics
-  ON zendesk_tickets.ticket_id = zendesk_ticket_metrics.ticket_id
-LEFT JOIN zendesk_organizations
-  ON zendesk_tickets.organization_id = zendesk_organizations.organization_id
-LEFT JOIN zendesk_tickets_sla
-  ON zendesk_tickets.ticket_id = zendesk_tickets_sla.ticket_id
-LEFT JOIN zendesk_sla_policies
-  ON zendesk_tickets_sla.priority = zendesk_sla_policies.policy_metrics_priority
-  AND zendesk_tickets_sla.sla_policy = zendesk_sla_policies.zendesk_sla_title
-LEFT JOIN zendesk_users_source AS zendesk_agent
-  ON zendesk_agent.user_id = zendesk_tickets.assignee_id
-LEFT JOIN zendesk_users_source AS zendesk_users_submitter
-  ON zendesk_users_submitter.user_id = zendesk_tickets.submitter_id
-LEFT JOIN zendesk_satisfaction_ratings
-  ON zendesk_satisfaction_ratings.satisfaction_rating_id = zendesk_tickets.satisfaction_rating_id
-LEFT JOIN zendesk_ticket_audit_first_comment
-  ON zendesk_ticket_audit_first_comment.ticket_id = zendesk_tickets.ticket_id
-LEFT JOIN zendesk_ticket_lr_transaction_issue_type
-  ON zendesk_ticket_lr_transaction_issue_type.ticket_id = zendesk_tickets.ticket_id
+SELECT * 
+FROM final

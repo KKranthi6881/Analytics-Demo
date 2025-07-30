@@ -16,7 +16,7 @@ renamed AS (
         --fields
         priority                                            AS metric_priority,
         metric                                              AS metric_type,
-        target                                              AS target_hours,
+        target                                              AS sla_target_minutes,
         business_hours                                      AS uses_business_hours,
 
         --dates

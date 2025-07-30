@@ -8058,7 +8058,31 @@ Indicates the reporting segment for base accounts (e.g. 'Base -Large') determine
 
 {% docs is_mid_market_plus %}
 
-Boolean flag indicating if the account is classified as Mid-Market or higher segment.
+Boolean flag indicating if the opportunity is classified as Mid-Market or higher segment.
+
+{% enddocs %}
+
+{% docs is_mid_market_plus_calculated %}
+
+Boolean flag aligned with company objectives that indicates if the opportunity is either not a part of SMB, or is part of SMB but belongs to the BASE team. This flag enables easy YoY reporting (pre-FY26) on company new logo targets, which are set for mid market plus.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for BASE accounts.
+
+{% enddocs %}
+
+{% docs calculated_base_prospect_region %}
+
+Field used for year on year reporting for BASE opportunity regions.
+
+{% enddocs %}
+
+{% docs is_base_prospect_opportunity_fy25 %}
+
+Boolean field to indicate if the opportunity was linked to a FY25 base account.
 
 {% enddocs %}
 
@@ -8992,6 +9016,14 @@ Fiscal quarter name of `net_arr_created_date` (e.g., 'FY25-Q4').
 {% docs net_arr_created_fiscal_year %}
 
 Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs revenue_play %}
+
+Opportunities that are related to a particular revenue play are tagged by the sales rep in this field.
+`revenue_play` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000AxDoH/view)
 
 {% enddocs %}
 

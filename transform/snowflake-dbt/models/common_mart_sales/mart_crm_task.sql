@@ -29,6 +29,10 @@
     fct_crm_task.dim_crm_opportunity_id,
     fct_crm_task.dim_mapped_opportunity_id,
 
+    -- Additional relationship keys
+    fct_crm_task.lead_or_contact_id,
+    fct_crm_task.account_or_opportunity_id,
+
     -- Task infomation
     fct_crm_task.task_date_id,
     fct_crm_task.task_date,
@@ -118,6 +122,10 @@
     fct_crm_task.account_or_opportunity_count,
     fct_crm_task.lead_or_contact_count,
 
+    -- Gong-related fields
+    dim_crm_task.gong_associated_accounts,
+    dim_crm_task.gong_associated_opportunities,
+
     -- Flags
     dim_crm_task.is_reminder_task,
     dim_crm_task.is_completed_task,
@@ -171,7 +179,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@chrissharp",
+    updated_by="@j_kim",
     created_date="2022-12-05",
-    updated_date="2025-01-15"
+    updated_date="2025-07-15"
 ) }}

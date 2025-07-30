@@ -246,8 +246,8 @@ discount_prep_step_2 AS (
         THEN 'NE: Contractions'
       WHEN quantity_with_addon_update = 0
         THEN 'NE: Quantity=0'
-      WHEN subscription_name LIKE '%UPLIFT RENEWAL AND TRUEUP'
-        THEN 'Deal in FY24-Q2 99.5% discount'
+      WHEN subscription_name LIKE '%UPLIFT RENEWAL AND TRUEUP' OR subscription_name = 'A-S00110043'
+        THEN 'Deal in FY24-Q2 99.5% discount, deal in FY25-Q3 99.94% discount'
       WHEN discount_on_deal < 0
         THEN 'Negative_discount_data_issue'
       ELSE 'Eligible'

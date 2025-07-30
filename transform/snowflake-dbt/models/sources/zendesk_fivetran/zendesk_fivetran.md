@@ -53,3 +53,12 @@ Table containing holiday information for schedules
 {% docs zendesk_fivetran_ticket_schedule_source %}
 Table containing the relationship between tickets and schedules
 {% enddocs %}
+
+{% docs zendesk_fivetran_user_tag_source %}
+Table containing tags for each Zendesk user
+{% enddocs %}
+
+{% docs zendesk_fivetran_organization_tag_source %}
+Table containing tags for each Zendesk organization
+{% enddocs %}
+

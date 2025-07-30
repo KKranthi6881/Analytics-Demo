@@ -134,3 +134,45 @@ CEI = (Total Beginning AR + Total Billing - Total AR at End of Period) / (Total 
 The model is designed to provide a comprehensive view of potential bad debt, including both current and future (pending/preview/not billed) invoices. The invoice information is linked to the corresponding opportunity information. A 1:1 relation between invoice and opportunity is not always possible hence the column 'possible_opportunity_id' was created to flag possible other opportunities.
 
 {% enddocs %}
+
+{% docs rpt_duo_token_usage %}
+
+This report provides comprehensive analysis of GitLab Duo AI token usage across different models, delivery types, and customer segments. The model aggregates token consumption metrics from behavioral structured events and enriches them with subscription, licensing, and account information to provide insights into AI feature utilization patterns and associated costs.
+
+### Key Features
+
+**Token Aggregation:** Summarizes input tokens, output tokens, and total tokens consumed across different AI models and providers (Anthropic, OpenAI, Vertex AI, etc.)
+
+**User Activity Metrics:** Tracks active users who utilized AI features during each reporting period
+
+**Enrichment Data:** Joins with AI gateway data to provide context on Duo category enablement, paid vs. free usage, and internal usage classification
+
+**Account Context:** Links token usage to CRM accounts and parent account hierarchies for customer-level reporting
+
+**License Integration:** Incorporates Duo licensing data to understand seat utilization in relation to token consumption
+
+**Performance Optimization:** Uses GROUP BY ALL for improved query performance and consistent aggregation patterns
+
+### Data Sources
+
+- `mart_behavior_structured_event`: Core behavioral event data containing token usage metrics
+- `mart_behavior_structured_event_ai_gateway_flattened`: Enrichment data with Duo category and account mappings
+- `rpt_duo_license_utilization_monthly`: Duo licensing and seat information
+- `dim_crm_account`: Account hierarchy and naming information
+
+### Reporting Dimensions
+
+- **Temporal:** Monthly aggregation with consistent date truncation
+- **Product:** Model provider, engine, and name for AI service categorization
+- **Customer:** CRM account ID, parent account name, and tier information
+- **Usage Type:** Event action, delivery type, and Duo category enablement
+- **Commercial:** Paid vs. free usage classification and internal usage identification
+
+### Business Use Cases
+
+- **Cost Analysis:** Understanding token consumption patterns for pricing and cost allocation
+- **Product Insights:** Identifying most used AI models and features across customer segments
+- **License Utilization:** Analyzing relationship between purchased seats and actual token usage
+- **Customer Success:** Monitoring AI feature adoption and engagement at the account level
+
+{% enddocs %}

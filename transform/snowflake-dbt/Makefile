@@ -1,6 +1,6 @@
 
 # General Variables
-DBT_REFERENCE= "curl https://dbt.gitlabdata.com/manifest.json -o reference_state/manifest.json"
+DBT_REFERENCE= "curl http://dbt.gitlabdata.com/manifest.json -o reference_state/manifest.json"
 GIT_BRANCH_BASE = $$(git merge-base --fork-point origin/master)
 DBT_DEV_STATE=--state reference_state
 DEV_LOCAL_CHANGES:=$(shell { git diff --name-only $(GIT_BRANCH_BASE) ; git ls-files --other --exclude-standard ; })
@@ -107,10 +107,10 @@ build-changes:
 
 	@echo "\n***** Cloning Selection *******\n"
 	@echo $(DBT_DEV_BUILD_CHANGES_CLONE_COMMAND)
-	@$(DBT_DEV_BUILD_CHANGES_CLONE_COMMAND) || (echo "Error in Clone"; exit 4)
+	@$(DBT_DEV_BUILD_CHANGES_CLONE_COMMAND) && mv target/run_results.json target/clone_results.json || (mv target/run_results.json target/clone_results.json 2>/dev/null; echo "Error in Clone"; exit 4)
 	@echo "\n***** Building Selection *******\n"
 	@echo $(DBT_DEV_BUILD_CHANGES_BUILD_COMMAND) 
-	@$(DBT_DEV_BUILD_CHANGES_BUILD_COMMAND) || (echo "Error in Build"; exit 5)
+	@$(DBT_DEV_BUILD_CHANGES_BUILD_COMMAND) && mv target/run_results.json target/build_results.json || (mv target/run_results.json target/build_results.json 2>/dev/null; echo "Error in Build"; exit 5)
 
 lint-models:
 	@echo $(SQLFLUFF_COMMAND)

@@ -146,6 +146,7 @@ final AS (
     dim_crm_opportunity.vsa_url,
     dim_crm_opportunity.vsa_status,
     dim_crm_opportunity.intended_product_tier,
+    dim_crm_opportunity.revenue_play,
     dim_crm_opportunity.opportunity_term,
     fct_crm_opportunity.record_type_id,
     dim_crm_opportunity.opportunity_owner_manager,
@@ -216,6 +217,8 @@ final AS (
     dim_crm_opportunity_flags.is_net_most_likely_opportunity,
     dim_crm_opportunity_flags.is_public_sector_opp,
     dim_crm_opportunity_flags.is_registration_from_portal,
+    dim_crm_opportunity_flags.is_sales_dev_qualified_opportunity,
+    dim_crm_opportunity_flags.is_sales_dev_pipeline_created,
 
     -- account fields
     dim_crm_account.crm_account_name,
@@ -568,6 +571,7 @@ final AS (
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
     fct_crm_opportunity.first_order_closed_net_arr,
+    fct_crm_opportunity.sales_dev_first_order_booked_deal_count,
 
     -- First order in snapshot quarter
     fct_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,

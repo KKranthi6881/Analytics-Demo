@@ -136,6 +136,9 @@ distinct_values AS (
     vsa_status,
     vsa_end_date,
 
+    -- Other
+    proposed_success_tier,
+
     -- Base segmentation fields
     close_fiscal_year
 

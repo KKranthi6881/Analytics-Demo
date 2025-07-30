@@ -276,7 +276,8 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.override_arr_basis_clari,  
 
     -- Other
-    prep_crm_opportunity.potential_seat_count
+    prep_crm_opportunity.potential_seat_count,
+    prep_crm_opportunity.success_tier_value
 
   FROM prep_crm_opportunity
   LEFT JOIN prep_crm_account

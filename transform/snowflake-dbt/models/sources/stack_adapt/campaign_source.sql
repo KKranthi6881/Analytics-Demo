@@ -1,69 +1,56 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('rspec', 'overall_time') }}
+    FROM {{ source('stack_adapt', 'campaign') }}
 
 ), renamed AS (
 
     SELECT
-      commit_hash::VARCHAR                  AS commit,
-      commit_time::TIMESTAMP_TZ             AS commit_at_time,
-      total_time::FLOAT                     AS total_time_taken_seconds,
-      number_of_tests::FLOAT                AS number_of_tests,
-      time_per_single_test::FLOAT           AS time_per_single_test_seconds,
-      total_queries::FLOAT                  AS total_queries,
-      total_query_time::FLOAT               AS total_query_time_seconds,
-      total_requests::FLOAT                 AS total_requests,
-      _UPDATED_AT::FLOAT                    AS updated_at
+      id                       AS campaign_id,
+      uk_county_options        AS uk_county_options,
+      weekday_percents         AS weekday_percents,
+      us_state_options         AS us_state_options,
+      custom_segments_ids      AS custom_segments_ids,
+      weekday_budgets          AS weekday_budgets,
+      supply_type_options      AS supply_type_options,
+      country_options          AS country_options,
+      canada_province_options  AS canada_province_options,
+      category_options         AS category_options,
+      device_type_options      AS device_type_options,
+      other_state_options      AS other_state_options,
+      demo_and_interests_ids   AS demo_and_interests_ids,
+      custom_segments_list     AS custom_segments_list,
+      domain_options           AS domain_options,
+      language_options         AS language_options,
+      third_party_segments     AS third_party_segments,
+      demo_and_interests_list  AS demo_and_interests_list,
+      advertiser_id            AS advertiser_id,
+      line_item_id             AS line_item_id,
+      optimize_value           AS optimize_value,
+      bid_type                 AS bid_type,
+      optimize_type            AS optimize_type,
+      state                    AS state,
+      budget                   AS budget,
+      status_description       AS status_description,
+      bid_amount_total         AS bid_amount_total,
+      name                     AS name,
+      freq_cap_time            AS freq_cap_time,
+      weekday_enabled          AS weekday_enabled,
+      start_date               AS start_date,
+      end_date                 AS end_date,
+      status_code              AS status_code,
+      is_deal_id_strict        AS is_deal_id_strict,
+      freq_cap_limit           AS freq_cap_limit,
+      domain_action            AS domain_action,
+      use_dma                  AS use_dma,
+      engagement_tracking_type AS engagement_tracking_type,
+      pace_evenly              AS pace_evenly,
+      day_part_enabled         AS day_part_enabled,
+      _fivetran_deleted        AS fivetran_deleted,
+      _fivetran_synced         AS fivetran_synced
     FROM source
 
 )
 
 SELECT *
 FROM renamed
-
-create or replace TABLE CAMPAIGN (
-	ID NUMBER(38,0) NOT NULL,
-	UK_COUNTY_OPTIONS VARIANT,
-	WEEKDAY_PERCENTS VARIANT,
-	US_STATE_OPTIONS VARIANT,
-	CUSTOM_SEGMENTS_IDS VARIANT,
-	WEEKDAY_BUDGETS VARIANT,
-	SUPPLY_TYPE_OPTIONS VARIANT,
-	COUNTRY_OPTIONS VARIANT,
-	CANADA_PROVINCE_OPTIONS VARIANT,
-	CATEGORY_OPTIONS VARIANT,
-	DEVICE_TYPE_OPTIONS VARIANT,
-	OTHER_STATE_OPTIONS VARIANT,
-	DEMO_AND_INTERESTS_IDS VARIANT,
-	CUSTOM_SEGMENTS_LIST VARIANT,
-	DOMAIN_OPTIONS VARIANT,
-	LANGUAGE_OPTIONS VARIANT,
-	THIRD_PARTY_SEGMENTS VARIANT,
-	DEMO_AND_INTERESTS_LIST VARIANT,
-	_FIVETRAN_DELETED BOOLEAN,
-	ADVERTISER_ID NUMBER(38,0),
-	LINE_ITEM_ID NUMBER(38,0),
-	_FIVETRAN_SYNCED TIMESTAMP_TZ(9),
-	OPTIMIZE_VALUE FLOAT,
-	BID_TYPE VARCHAR(256),
-	OPTIMIZE_TYPE VARCHAR(256),
-	STATE VARCHAR(256),
-	BUDGET FLOAT,
-	STATUS_DESCRIPTION VARCHAR(256),
-	BID_AMOUNT_TOTAL FLOAT,
-	NAME VARCHAR(256),
-	FREQ_CAP_TIME NUMBER(38,0),
-	WEEKDAY_ENABLED BOOLEAN,
-	END_DATE DATE,
-	STATUS_CODE VARCHAR(256),
-	IS_DEAL_ID_STRICT BOOLEAN,
-	FREQ_CAP_LIMIT NUMBER(38,0),
-	DOMAIN_ACTION VARCHAR(256),
-	START_DATE DATE,
-	USE_DMA BOOLEAN,
-	ENGAGEMENT_TRACKING_TYPE NUMBER(38,0),
-	PACE_EVENLY BOOLEAN,
-	DAY_PART_ENABLED BOOLEAN,
-	primary key (ID) rely
-);

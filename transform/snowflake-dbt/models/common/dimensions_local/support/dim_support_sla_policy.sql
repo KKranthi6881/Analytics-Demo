@@ -12,7 +12,8 @@ recent_sla_metrics AS (
     --fields
     metric_priority,
     metric_type,
-    target_hours,
+    sla_target_minutes,
+    ROUND((sla_target_minutes / 60.0), 2) AS sla_target_hours,
     uses_business_hours,
   FROM sla_metrics
   QUALIFY ROW_NUMBER() OVER (
@@ -34,7 +35,8 @@ final AS (
     --fields
     recent_sla_metrics.metric_priority,
     recent_sla_metrics.metric_type,
-    recent_sla_metrics.target_hours,
+    recent_sla_metrics.sla_target_minutes,
+    recent_sla_metrics.sla_target_hours,
     recent_sla_metrics.uses_business_hours
   FROM sla_names
   LEFT JOIN recent_sla_metrics

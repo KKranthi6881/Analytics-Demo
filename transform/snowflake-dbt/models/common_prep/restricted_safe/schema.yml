@@ -4,11 +4,13 @@ models:
   - name: prep_base_prospect_fy25
     description: '{{ doc("prep_base_prospect_fy25") }}'
     columns:
-      - name: dim_crm_account_id
-        description: The unique identifier of the accounts in this model.
+      - name: dim_crm_opportunity_id
+        description: The unique identifier and grain in this model.
         data_tests:
           - not_null
           - unique
+      - name: is_base_prospect_opportunity_fy25
+        description: '{{ doc("is_base_prospect_opportunity_fy25") }}'
 
 
   - name: prep_charge
@@ -287,24 +289,8 @@ models:
       # Financial Fields
       - name: mrr
         description: Monthly Recurring Revenue value for the charge
-      - name: previous_mrr_calc
-        description: Retrieves the MRR value from the previous segment/version for the same subscription and charge number
-      - name: previous_mrr
-        description: Coalesce of previous_mrr_calc with 0 to handle null values when there is no previous segment
-      - name: delta_mrr_calc
-        description: Calculation of current MRR minus previous_mrr to show the change in monthly recurring revenue
-      - name: delta_mrr
-        description: delta_mrr_calc with special churn logic that sets the value to negative previous_mrr for cancelled or expired subscriptions.
       - name: delta_mrc
         description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the mrr in the prep_charge as the prep_charge shows the net_mrr. The field delta_mrr should be used instead
-      - name: arr
-        description: Annual Recurring Revenue calculated as MRR multiplied by 12
-      - name: previous_arr
-        description: Previous MRR multiplied by 12 to get the annual recurring revenue from the prior period
-      - name: delta_arc
-        description: delta_mrc multiplied by 12 to annualize the monthly recurring charge change
-      - name: delta_arr
-        description: delta_mrr multiplied by 12 to annualize the monthly recurring revenue change
       - name: list_price
         description: List price per unit for the charge
       - name: extended_list_price
@@ -325,8 +311,6 @@ models:
         descripiton: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
       - name: is_manual_charge
         description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
-      - name: type_of_arr_change
-        description: Classification field that categorizes subscription changes as 'New', 'Churn', 'Contraction', 'Expansion', or 'No Impact' based on subscription version and ARR comparison logic
   
   - name: prep_charge_mrr
     description: '{{ doc("prep_charge_mrr") }}'

@@ -24,8 +24,13 @@ renamed AS (
           email, 
           md5(email))                                       AS email, -- mask emails of users unless part of GitLab 
         phone,
+        restricted_agent                                    AS is_restricted_agent,
+        suspended                                           AS is_suspended,
+        time_zone                                           AS time_zone,
+
         -- dates
         created_at,
+        updated_at,
         _fivetran_synced                                    AS synced_at
 
     FROM source

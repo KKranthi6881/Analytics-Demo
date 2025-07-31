@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('stack_adapt', 'insight_campaign_stats_delivery_campaign') }}
+    FROM {{ source('stack_adapt', 'stats_delivery_campaign') }}
 
 ), renamed AS (
 

@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('stack_adapt', 'insight_campaign_stats_delivery_native_ad') }}
+    FROM {{ source('stack_adapt', 'stats_delivery_campaign_group') }}
 
 ), renamed AS (
 
@@ -9,16 +9,18 @@ WITH source AS (
       _fivetran_id          AS fivetran_id,
       campaign_custom_fields AS campaign_custom_fields,
       advertiser_id         AS advertiser_id,
-      native_ad_id          AS native_ad_id,
+      line_item_id          AS line_item_id,
       date                  AS date,
+      sconv_click           AS sconv_click,
       uniq_conv             AS uniq_conv,
       conv_click            AS conv_click,
       unique_imp            AS unique_imp,
       ecpv                  AS ecpv,
       revenue               AS revenue,
-      nativead              AS nativead,
+      line_item             AS line_item,
       conv_imp_time_avg     AS conv_imp_time_avg,
       measure_ias           AS measure_ias,
+      page_start            AS page_start,
       conv                  AS conv,
       ctr                   AS ctr,
       ecpa                  AS ecpa,
@@ -33,6 +35,7 @@ WITH source AS (
       tp_cpm_cost           AS tp_cpm_cost,
       sconv_imp             AS sconv_imp,
       ecpm                  AS ecpm,
+      uniq_ecpa             AS uniq_ecpa,
       view_percent          AS view_percent,
       ecpe                  AS ecpe,
       ecpc                  AS ecpc,
@@ -55,6 +58,7 @@ WITH source AS (
       conv_cookie           AS conv_cookie,
       vcomp_95              AS vcomp_95,
       ltr                   AS ltr,
+      engage_rate           AS engage_rate,
       unique_imp_inverse_rate AS unique_imp_inverse_rate,
       tp_cpc_cost           AS tp_cpc_cost,
       stats_50_v_2_s_ias    AS stats_50_v_2_s_ias,

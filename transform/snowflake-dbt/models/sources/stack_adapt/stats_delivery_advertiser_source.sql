@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('stack_adapt', 'insight_campaign_stats_delivery_campaign_group') }}
+    FROM {{ source('stack_adapt', 'stats_delivery_advertiser') }}
 
 ), renamed AS (
 
@@ -9,7 +9,6 @@ WITH source AS (
       _fivetran_id          AS fivetran_id,
       campaign_custom_fields AS campaign_custom_fields,
       advertiser_id         AS advertiser_id,
-      line_item_id          AS line_item_id,
       date                  AS date,
       sconv_click           AS sconv_click,
       uniq_conv             AS uniq_conv,
@@ -17,7 +16,6 @@ WITH source AS (
       unique_imp            AS unique_imp,
       ecpv                  AS ecpv,
       revenue               AS revenue,
-      line_item             AS line_item,
       conv_imp_time_avg     AS conv_imp_time_avg,
       measure_ias           AS measure_ias,
       page_start            AS page_start,
@@ -25,6 +23,7 @@ WITH source AS (
       ctr                   AS ctr,
       ecpa                  AS ecpa,
       atos_units            AS atos_units,
+      sub_advertiser        AS sub_advertiser,
       s_conv                AS s_conv,
       vcomp_0               AS vcomp_0,
       page_time_15_s        AS page_time_15_s,

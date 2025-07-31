@@ -1,58 +1,57 @@
+{{ config(materialized='view') }}
+
 WITH source AS (
+  SELECT *
+  FROM {{ source('stack_adapt', 'campaign') }}
+  WHERE _fivetran_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _fivetran_synced DESC) = 1
+),
 
-    SELECT *
-    FROM {{ source('stack_adapt', 'campaign') }}
-
-), renamed AS (
-
-    SELECT
-      id                       AS campaign_id,
-      uk_county_options        AS uk_county_options,
-      weekday_percents         AS weekday_percents,
-      us_state_options         AS us_state_options,
-      custom_segments_ids      AS custom_segments_ids,
-      weekday_budgets          AS weekday_budgets,
-      supply_type_options      AS supply_type_options,
-      country_options          AS country_options,
-      canada_province_options  AS canada_province_options,
-      category_options         AS category_options,
-      device_type_options      AS device_type_options,
-      other_state_options      AS other_state_options,
-      demo_and_interests_ids   AS demo_and_interests_ids,
-      custom_segments_list     AS custom_segments_list,
-      domain_options           AS domain_options,
-      language_options         AS language_options,
-      third_party_segments     AS third_party_segments,
-      demo_and_interests_list  AS demo_and_interests_list,
-      advertiser_id            AS advertiser_id,
-      line_item_id             AS line_item_id,
-      optimize_value           AS optimize_value,
-      bid_type                 AS bid_type,
-      optimize_type            AS optimize_type,
-      state                    AS state,
-      budget                   AS budget,
-      status_description       AS status_description,
-      bid_amount_total         AS bid_amount_total,
-      name                     AS name,
-      freq_cap_time            AS freq_cap_time,
-      weekday_enabled          AS weekday_enabled,
-      start_date               AS start_date,
-      end_date                 AS end_date,
-      status_code              AS status_code,
-      is_deal_id_strict        AS is_deal_id_strict,
-      freq_cap_limit           AS freq_cap_limit,
-      domain_action            AS domain_action,
-      use_dma                  AS use_dma,
-      engagement_tracking_type AS engagement_tracking_type,
-      pace_evenly              AS pace_evenly,
-      day_part_enabled         AS day_part_enabled,
-      _fivetran_deleted        AS fivetran_deleted,
-      _fivetran_synced         AS fivetran_synced
-    FROM source
-    WHERE _fivetran_deleted = FALSE
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _fivetran_synced DESC) = 1
-
+renamed AS (
+  SELECT
+    id::NUMBER                                AS campaign_id,
+    uk_county_options::VARCHAR                AS campaign_uk_county_options,
+    weekday_percents::VARCHAR                 AS campaign_weekday_percents,
+    us_state_options::VARCHAR                 AS campaign_us_state_options,
+    custom_segments_ids::VARCHAR              AS campaign_custom_segments_ids,
+    weekday_budgets::VARCHAR                  AS campaign_weekday_budgets,
+    supply_type_options::VARCHAR              AS campaign_supply_type_options,
+    country_options::VARCHAR                  AS campaign_country_options,
+    canada_province_options::VARCHAR          AS campaign_canada_province_options,
+    category_options::VARCHAR                 AS campaign_category_options,
+    device_type_options::VARCHAR              AS campaign_device_type_options,
+    other_state_options::VARCHAR              AS campaign_other_state_options,
+    demo_and_interests_ids::VARCHAR           AS campaign_demo_and_interests_ids,
+    custom_segments_list::VARCHAR             AS campaign_custom_segments_list,
+    domain_options::VARCHAR                   AS campaign_domain_options,
+    language_options::VARCHAR                 AS campaign_language_options,
+    third_party_segments::VARCHAR             AS campaign_third_party_segments,
+    demo_and_interests_list::VARCHAR          AS campaign_demo_and_interests_list,
+    advertiser_id::NUMBER                     AS advertiser_id,
+    line_item_id::NUMBER                      AS line_item_id,
+    optimize_value::FLOAT                     AS campaign_optimize_value,
+    bid_type::VARCHAR                         AS campaign_bid_type,
+    optimize_type::VARCHAR                    AS campaign_optimize_type,
+    state::VARCHAR                            AS campaign_state,
+    budget::FLOAT                             AS campaign_budget,
+    status_description::VARCHAR               AS campaign_status_description,
+    bid_amount_total::FLOAT                   AS campaign_bid_amount_total,
+    name::VARCHAR                             AS campaign_name,
+    freq_cap_time::VARCHAR                    AS campaign_freq_cap_time,
+    weekday_enabled::BOOLEAN                  AS is_weekday_enabled,
+    start_date::TIMESTAMP                     AS campaign_start_date,
+    end_date::TIMESTAMP                       AS campaign_end_date,
+    status_code::NUMBER                       AS campaign_status_code,
+    is_deal_id_strict::BOOLEAN                AS is_deal_id_strict,
+    freq_cap_limit::NUMBER                    AS campaign_freq_cap_limit,
+    domain_action::VARCHAR                    AS campaign_domain_action,
+    use_dma::BOOLEAN                          AS is_use_dma,
+    engagement_tracking_type::VARCHAR         AS campaign_engagement_tracking_type,
+    pace_evenly::BOOLEAN                      AS is_pace_evenly,
+    day_part_enabled::BOOLEAN                 AS is_day_part_enabled,
+    _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
+    _fivetran_synced::TIMESTAMP               AS fivetran_synced_at
+  FROM source
 )
 
-SELECT *
-FROM renamed
+SELECT * FROM renamed

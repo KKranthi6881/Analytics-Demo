@@ -1,5 +1,6 @@
+version: 2
+  
 models:
-
 
   - name: pump_gainsight_metrics_monthly_paid
     description: '{{ doc("pump_gainsight_metrics_monthly_paid") }}'

@@ -351,45 +351,63 @@ opportunity_ending_pipeline_snapshot_joined_lfy AS (
 
 ),
 
+targets_base AS (
 
+  SELECT
+    mart_sales_funnel_target.target_month,
+    dim_date.fiscal_quarter_name_fy,
+    dim_date.first_day_of_fiscal_quarter,
+    IFF(dim_date.first_day_of_fiscal_quarter = third_business_days.most_recent_snapshot_first_day_of_fq,
+        'CQ',
+        'NQ'
+    )                                                                     AS time_period,
+    mart_sales_funnel_target.kpi_name,
+    CASE
+      WHEN mart_sales_funnel_target.kpi_name = 'Net ARR' THEN 'Net ARR'
+      WHEN mart_sales_funnel_target.kpi_name = 'Net ARR Pipeline Created' THEN 'Total Pipeline Generation'
+      WHEN mart_sales_funnel_target.kpi_name = 'Stage 1 Opportunities' THEN 'First Order SAO Gen (#)'
+    END                                                                   AS metric,
 
+    mart_sales_funnel_target.crm_user_role_level_1                        AS role_level_1,
+    mart_sales_funnel_target.crm_user_role_level_2                        AS role_level_2,
+    mart_sales_funnel_target.crm_user_role_level_3                        AS role_level_3,
+    IFF(
+      mart_sales_funnel_target.crm_user_role_level_2 = 'AMER_PUBSEC',
+      'AMER-PUBSEC',
+      mart_sales_funnel_target.crm_user_role_level_1
+    )                                                                     AS report_geo_pubsec_segment,
+    mart_sales_funnel_target.order_type_grouped,
+    IFF(
+      sales_qualified_source_name = 'Missing sales_qualified_source_name',
+      'Non-SDR Generated',
+      sales_qualified_source_name
+    )                                                                     AS sales_qualified_source_name,
+    IFF(
+      dim_date.first_day_of_fiscal_quarter != third_business_days.most_recent_snapshot_first_day_of_fq
+        AND kpi_name != 'Net ARR',
+      NULL,
+      allocated_target
+    )                                                                     AS metric_sum_all,
+    IFF(
+      mart_sales_funnel_target.kpi_name = 'Net ARR Pipeline Created'
+      AND mart_sales_funnel_target.order_type_grouped = '2) Growth (Growth / New - Connected / Churn / Contraction)'
+      AND dim_date.first_day_of_fiscal_quarter = third_business_days.most_recent_snapshot_first_day_of_fq,
+      allocated_target,
+      NULL
+    )                                                                     AS metric_sum_growth_pipe_gen
 
+  FROM mart_sales_funnel_target
+  INNER JOIN dim_date
+    ON mart_sales_funnel_target.target_month = dim_date.date_actual 
+  INNER JOIN third_business_days
+    ON (dim_date.first_day_of_fiscal_quarter = third_business_days.most_recent_snapshot_first_day_of_fq
+      OR dim_date.first_day_of_fiscal_quarter = third_business_days.first_day_of_nq)
+  WHERE 
+    mart_sales_funnel_target.kpi_name IN ('Net ARR', 'Net ARR Pipeline Created', 'Stage 1 Opportunities')
+    -- selecting one row from the date spine (third_business_days) CTE to prevent duplicates   
+    AND third_business_days.first_day_of_fiscal_quarter = third_business_days.most_recent_snapshot_first_day_of_fq
 
-
-
-
-
-
-
-
-
-
-
-
-
-
--- target table selecting the correct quarter from the date spine
--- need to select the latest full quarter and then the +1 quarter from that
-
-
-
--- target_base AS (
-
---   SELECT
---   FROM mart_sales_funnel_target
---   INNER JOIN dim_date
---     ON mart_sales_funnel_target.target_month = dim_date.date_actual
---   INNER JOIN third_business_days
---     ON (dim_date.first_day_of_fiscal_quarter = third_business_days.most_recent_snapshot_first_day_of_fq
---       OR dim_date.first_day_of_fiscal_quarter = third_business_days.first_day_of_nq)
---   WHERE 
-  
-
-
-
-
-
--- ),
+),
 
 
 
@@ -665,6 +683,42 @@ ending_pushed_pipe_lfy_summarized_pushed AS (
 
 ),
 
+targets_table_targets_minus_growth AS (
+
+  SELECT
+    'Target'                                             AS column_name,
+    time_period,
+    metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    SUM(metric_sum_all)                                  AS metric_sum
+  FROM targets_base
+  GROUP BY ALL
+
+),
+
+growth_pipe_gen_target AS (
+
+  SELECT
+    'Target'                                             AS column_name,
+    time_period,
+    'Growth Pipeline Generation ($)'                     AS metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    SUM(metric_sum_growth_pipe_gen)                      AS metric_sum
+  FROM targets_base
+  GROUP BY ALL
+
+),
+
 
 
 
@@ -705,7 +759,7 @@ final AS (
 
 
 
-SELECT * FROM final
+SELECT * FROM targets_base
 
 
 

@@ -138,7 +138,9 @@ calculated AS (
       WHEN business_day_of_quarter = 3 
         THEN 1 
       ELSE 0 
-    END                                                                                     AS is_third_business_day_of_fiscal_quarter
+    END                                                                                     AS is_third_business_day_of_fiscal_quarter,
+    IFF(DATE_TRUNC('week', date_actual) = DATE_TRUNC('week',DATEADD('day',-7,CURRENT_DATE)), 
+      TRUE, FALSE)                                                                          AS is_last_week_from_current_date
 
   FROM date_spine
 

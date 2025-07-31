@@ -23,7 +23,6 @@ config(
   ('addon_license_billable_users', 'rpt_license_billable_users_daily')
 ]) }},
 
-
 most_recent_subscription_version AS (
   SELECT
     subscription_name,
@@ -721,7 +720,7 @@ final AS (
 {{ dbt_audit(
   cte_ref="final",
   created_by="@mdrussell",
-  updated_by="@michellecooper",
+  updated_by="@lisvinueza",
   created_date="2022-10-12",
-  updated_date="2025-04-16"
+  updated_date="2025-07-31"
 ) }}

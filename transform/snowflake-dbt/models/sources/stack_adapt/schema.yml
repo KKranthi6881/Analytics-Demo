@@ -34,11 +34,11 @@ models:
     - name: insight_campaign_group_geo_source
     - name: insight_campaign_group_retargeting_segment_source
     - name: insight_campaign_group_supply_source_source
-    - name: insight_campaign_retargeting_audience_source
     - name: insight_campaign_retargeting_segment_source
-    - name: insight_campaign_stats_delivery_advertiser_source
-    - name: insight_campaign_stats_delivery_campaign_group_source
-    - name: insight_campaign_stats_delivery_campaign_source
-    - name: insight_campaign_stats_delivery_conversion_tracker_source
-    - name: insight_campaign_stats_delivery_native_ad_source
-    - name: insight_campaign_supply_source_source
+    - name: retargeting_audience_source
+    - name: stats_delivery_advertiser_source
+    - name: stats_delivery_campaign_group_source
+    - name: stats_delivery_campaign_source
+    - name: stats_delivery_conversion_tracker_source
+    - name: stats_delivery_native_ad_source
+    - name: supply_source_option_source

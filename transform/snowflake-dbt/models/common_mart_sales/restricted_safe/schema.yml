@@ -1399,6 +1399,10 @@ models:
         description: '{{ doc("booked_ps_value") }}'
       - name: revenue_play
         description: '{{ doc("revenue_play") }}'
+      - name: proposed_success_tier
+        description: '{{ doc("proposed_success_tier") }}'
+      - name: success_tier_value
+        description: '{{ doc("success_tier_value") }}'
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.

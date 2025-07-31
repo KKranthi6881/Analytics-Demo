@@ -566,3 +566,11 @@ models:
         description: '{{ doc("installation_creation_date") }}'
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
+
+  - name: pump_sfdc_seat_utilization
+    description: '{{ doc("pump_sfdc_seat_utilization") }}'
+    columns:
+      - name: dim_subscription_id_original
+        data_tests:
+          - not_null
+          - unique

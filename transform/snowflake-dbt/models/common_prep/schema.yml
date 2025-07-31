@@ -4423,12 +4423,153 @@ models:
         description: The subject line or name of the email.
 
   - name: prep_contact_email
-    description: One row per unique email contact. The prep layer for the dimension model dim_contact_email
+    description: >
+      Consolidated contact email data from multiple source systems including Marketo, SFDC, 
+      Iterable, CommonRoom, GitLab.com, Zuora, CustomersDot, Zendesk, Qualtrics, Gainsight, 
+      LevelUp, Rally, and Mailgun. This model creates a unified view of contact information 
+      with source system prioritization and data coalescing logic.
+    
+    config:
+      materialized: table
+      tags: ["mnpi_exception"]
+    
     columns:
       - name: email
-        description: Email address - natural key
+        description: Primary email address (natural key)
         meta:
            masking_policy: sensitive_pii_data_viewer
+        tests:
+          - not_null
+          - unique
+      
+      - name: domain_name
+        description: Email domain extracted from email address
+      - name: job_title
+        description: Contact's job title
+      - name: first_name
+        description: Contact's first name
+      - name: last_name
+        description: Contact's last name
+      - name: full_name
+        description: Contact's full name, either from source systems or concatenated from first/last name
+      - name: created_date
+        description: Contact creation date
+      - name: street
+        description: Street address
+      - name: city
+        description: City
+      - name: state
+        description: State/province
+      - name: country
+        description: Country where contact is located
+      - name: postal_code
+        description: Postal/ZIP code
+      - name: account_name
+        description: Name of the organization or workspace the user belongs to.
+      - name: phone
+        description: Phone number of the contact
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+
+      # Foreign Keys
+      - name: iterable_user_fivetran_id
+        description: The contact's Iterable Person ID
+      - name: commonroom_id
+        description: CommonRoom contact ID
+      - name: dim_user_id
+        description: GitLab.com user ID
+      - name: zuora_account_id
+        description: Zuora account ID
+      - name: customer_dot_person_id
+        description: CustomersDot person ID
+      - name: zendesk_person_id
+        description: Zendesk person ID
+      - name: zendesk_company_id
+        description: Zendesk organization ID
+      - name: qualtrics_person_id
+        description: Qualtrics Person ID
+      - name: levelup_person_id
+        description: LevelUp person ID
+
+      # Opt-in/Opt-out Status
+      - name: is_opted_out
+        description: Flags whether or not contact is opted out of email communication
+        data_type: boolean
+      - name: is_gldc_opted_in
+        description: GitLab.com initial email opt-in value
+        data_type: boolean
+      
+      # SFDC Enrichment Fields
+      - name: is_zoominfo_enriched_sfdc
+        description: Whether contact is enriched with ZoomInfo data in SFDC
+      - name: is_cognism_enriched_sfdc
+        description: Whether contact is enriched with Cognism data in SFDC
+      - name: zoominfo_contact_id_sfdc
+        description: ZoomInfo contact ID from SFDC
+      - name: zoominfo_contact_city_sfdc
+        description: ZoomInfo contact city from SFDC
+      - name: zoominfo_contact_country_sfdc
+        description: ZoomInfo contact country from SFDC
+      - name: zoominfo_contact_state_sfdc
+        description: ZoomInfo contact state from SFDC
+      - name: zoominfo_mobile_phone_number_sfdc
+        description: ZoomInfo mobile phone from SFDC
+      - name: zoominfo_phone_number_sfdc
+        description: ZoomInfo phone number from SFDC
+      - name: cognism_city_sfdc
+        description: Cognism city data from SFDC
+      - name: cognism_country_sfdc
+        description: Cognism country data from SFDC
+      - name: cognism_state_sfdc
+        description: Cognism state data from SFDC
+      # Source System Presence Flags
+      - name: is_in_marketo
+        description: Whether contact exists in Marketo
+        data_type: boolean 
+      - name: is_in_iterable
+        description: Whether contact exists in Iterable
+        data_type: boolean
+      - name: is_in_sfdc
+        description: Whether contact exists in Salesforce
+        data_type: boolean
+      - name: is_in_commonroom
+        description: Whether contact exists in CommonRoom
+        data_type: boolean
+      - name: is_in_gitlabdotcom
+        description: Whether contact exists in GitLab.com
+        data_type: boolean
+      - name: is_in_zuora
+        description: Whether contact exists in Zuora
+        data_type: boolean
+      - name: is_in_customerdot
+        description: Whether contact exists in CustomersDot
+        data_type: boolean
+      - name: is_in_zendesk
+        description: Whether contact exists in Zendesk
+        data_type: boolean
+      - name: is_in_qualtrics
+        description: Whether contact exists in Qualtrics
+        data_type: boolean
+      - name: is_in_gainsight
+        description: Whether contact exists in Gainsight
+        data_type: boolean
+      - name: is_in_levelup
+        description: Whether contact exists in LevelUp
+        data_type: boolean
+      - name: is_in_rally
+        description: Whether contact exists in Rally
+        data_type: boolean
+      - name: is_in_mailgun
+        description: Whether contact exists in Mailgun
+        data_type: boolean
+      # Sources the contact data comes from
+      - name: source_system_array
+        description: Comma-separated list of source systems containing this email, ordered by priority
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - email
+
     
 
 

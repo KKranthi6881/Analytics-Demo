@@ -36,7 +36,7 @@
         is_opted_out,
         is_gldc_opted_in,
         
-        -- -- Flags and indicators
+        -- Flags and indicators
         is_zoominfo_enriched_sfdc,
         is_cognism_enriched_sfdc,
         

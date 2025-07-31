@@ -688,7 +688,3 @@ FROM coalesce_stage)
 
 SELECT * 
 FROM final
-
-
-
-

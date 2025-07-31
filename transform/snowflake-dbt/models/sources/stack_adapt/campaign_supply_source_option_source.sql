@@ -9,7 +9,7 @@ WITH source AS (
       campaign_id              AS campaign_id,
       supply_source_option_id  AS supply_source_option_id,
       _fivetran_deleted        AS fivetran_deleted,
-      _fivetran_synced         AS fivetran_synced,
+      _fivetran_synced         AS fivetran_synced
     FROM source
 
 )

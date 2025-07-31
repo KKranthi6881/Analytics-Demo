@@ -1,70 +1,59 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('rspec', 'overall_time') }}
+    FROM {{ source('stack_adapt', 'insight_campaign_audience_ab') }}
 
 ), renamed AS (
 
     SELECT
-      commit_hash::VARCHAR                  AS commit,
-      commit_time::TIMESTAMP_TZ             AS commit_at_time,
-      total_time::FLOAT                     AS total_time_taken_seconds,
-      number_of_tests::FLOAT                AS number_of_tests,
-      time_per_single_test::FLOAT           AS time_per_single_test_seconds,
-      total_queries::FLOAT                  AS total_queries,
-      total_query_time::FLOAT               AS total_query_time_seconds,
-      total_requests::FLOAT                 AS total_requests,
-      _UPDATED_AT::FLOAT                    AS updated_at
+      _fivetran_id          AS fivetran_id,
+      campaign_custom_fields AS campaign_custom_fields,
+      campaign_id           AS campaign_id,
+      conv_click            AS conv_click,
+      acomp_25              AS acomp_25,
+      line_item             AS line_item,
+      conv_imp_time_avg     AS conv_imp_time_avg,
+      page_start            AS page_start,
+      conv                  AS conv,
+      ctr                   AS ctr,
+      ecpa                  AS ecpa,
+      sub_advertiser        AS sub_advertiser,
+      s_conv                AS s_conv,
+      vcomp_0               AS vcomp_0,
+      page_time_15_s        AS page_time_15_s,
+      vcomp_75              AS vcomp_75,
+      conv_ip               AS conv_ip,
+      time_on_site          AS time_on_site,
+      acomp_95              AS acomp_95,
+      acomp_50              AS acomp_50,
+      ecpm                  AS ecpm,
+      campaign              AS campaign,
+      view_percent          AS view_percent,
+      ecpe                  AS ecpe,
+      ecpc                  AS ecpc,
+      end_date              AS end_date,
+      vcomp_25              AS vcomp_25,
+      imp                   AS imp,
+      conv_rev              AS conv_rev,
+      page_time             AS page_time,
+      acomp_0               AS acomp_0,
+      cvr                   AS cvr,
+      start_date            AS start_date,
+      conv_imp_derived      AS conv_imp_derived,
+      cost                  AS cost,
+      vcomp_50              AS vcomp_50,
+      conv_cookie           AS conv_cookie,
+      vcomp_95              AS vcomp_95,
+      engage_rate           AS engage_rate,
+      acomp_75              AS acomp_75,
+      atos                  AS atos,
+      _fivetran_deleted     AS fivetran_deleted,
+      _fivetran_synced      AS fivetran_synced
     FROM source
+    WHERE _fivetran_deleted = FALSE
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY _fivetran_id ORDER BY _fivetran_synced DESC) = 1
 
 )
 
 SELECT *
 FROM renamed
-
-create or replace TABLE INSIGHT_CAMPAIGN_AUDIENCE_AB (
-	_FIVETRAN_ID VARCHAR(256) NOT NULL,
-	CAMPAIGN_CUSTOM_FIELDS VARIANT,
-	_FIVETRAN_DELETED BOOLEAN,
-	CAMPAIGN_ID NUMBER(38,0),
-	_FIVETRAN_SYNCED TIMESTAMP_TZ(9),
-	CONV_CLICK NUMBER(38,0),
-	ACOMP_25 NUMBER(38,0),
-	LINE_ITEM VARCHAR(256),
-	CONV_IMP_TIME_AVG FLOAT,
-	PAGE_START NUMBER(38,0),
-	CONV NUMBER(38,0),
-	CTR FLOAT,
-	ECPA FLOAT,
-	SUB_ADVERTISER VARCHAR(256),
-	S_CONV NUMBER(38,0),
-	VCOMP_0 NUMBER(38,0),
-	PAGE_TIME_15_S NUMBER(38,0),
-	VCOMP_75 NUMBER(38,0),
-	CONV_IP NUMBER(38,0),
-	TIME_ON_SITE NUMBER(38,0),
-	ACOMP_95 NUMBER(38,0),
-	ACOMP_50 NUMBER(38,0),
-	ECPM FLOAT,
-	CAMPAIGN VARCHAR(256),
-	VIEW_PERCENT FLOAT,
-	ECPE FLOAT,
-	ECPC FLOAT,
-	END_DATE DATE,
-	VCOMP_25 NUMBER(38,0),
-	IMP NUMBER(38,0),
-	CONV_REV FLOAT,
-	PAGE_TIME NUMBER(38,0),
-	ACOMP_0 NUMBER(38,0),
-	CVR FLOAT,
-	START_DATE DATE,
-	CONV_IMP_DERIVED NUMBER(38,0),
-	COST FLOAT,
-	VCOMP_50 NUMBER(38,0),
-	CONV_COOKIE NUMBER(38,0),
-	VCOMP_95 NUMBER(38,0),
-	ENGAGE_RATE FLOAT,
-	ACOMP_75 NUMBER(38,0),
-	ATOS FLOAT,
-	primary key (_FIVETRAN_ID) rely
-);

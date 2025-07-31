@@ -1,56 +1,56 @@
+{{ config(materialized='view') }}
+
 WITH source AS (
+  SELECT *
+  FROM {{ source('stack_adapt', 'stats_delivery_conversion_tracker') }}
+  WHERE _fivetran_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY _fivetran_id ORDER BY _fivetran_synced DESC) = 1
+),
 
-    SELECT *
-    FROM {{ source('stack_adapt', 'stats_delivery_conversion_tracker') }}
-
-), renamed AS (
-
-    SELECT
-      _fivetran_id          AS fivetran_id,
-      campaign_custom_fields AS campaign_custom_fields,
-      conversion_tracker_id AS conversion_tracker_id,
-      date                  AS date,
-      uniq_conv             AS uniq_conv,
-      conv_click            AS conv_click,
-      ecpv                  AS ecpv,
-      revenue               AS revenue,
-      conv_imp_time_avg     AS conv_imp_time_avg,
-      conv                  AS conv,
-      ctr                   AS ctr,
-      ecpa                  AS ecpa,
-      atos_units            AS atos_units,
-      s_conv                AS s_conv,
-      click                 AS click,
-      page_time_units       AS page_time_units,
-      tp_cpm_cost           AS tp_cpm_cost,
-      ecpm                  AS ecpm,
-      ecpe                  AS ecpe,
-      ecpc                  AS ecpc,
-      ecpcl                 AS ecpcl,
-      conv_click_time_avg   AS conv_click_time_avg,
-      imp                   AS imp,
-      rcpc                  AS rcpc,
-      page_time             AS page_time,
-      rcpe                  AS rcpe,
-      rcpa                  AS rcpa,
-      rcpm                  AS rcpm,
-      profit                AS profit,
-      tracker_conv          AS tracker_conv,
-      cvr                   AS cvr,
-      conv_imp_derived      AS conv_imp_derived,
-      cost                  AS cost,
-      conv_cookie           AS conv_cookie,
-      ltr                   AS ltr,
-      tp_cpc_cost           AS tp_cpc_cost,
-      atos                  AS atos,
-      rcpcl                 AS rcpcl,
-      _fivetran_deleted     AS fivetran_deleted,
-      _fivetran_synced      AS fivetran_synced
-    FROM source
-    WHERE _fivetran_deleted = FALSE
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY _fivetran_id ORDER BY _fivetran_synced DESC) = 1
-
+renamed AS (
+  SELECT
+    _fivetran_id::VARCHAR                     AS fivetran_id,
+    conversion_tracker_id::NUMBER             AS conversion_tracker_id,
+    conv_click::NUMBER                        AS stats_conv_click,
+    acomp_25::NUMBER                          AS stats_acomp_25,
+    line_item::VARCHAR                        AS stats_line_item,
+    conv_imp_time_avg::FLOAT                  AS stats_conv_imp_time_avg,
+    page_start::NUMBER                        AS stats_page_start,
+    conv::NUMBER                              AS stats_conv,
+    ctr::FLOAT                                AS stats_ctr,
+    ecpa::FLOAT                               AS stats_ecpa,
+    sub_advertiser::VARCHAR                   AS stats_sub_advertiser,
+    s_conv::NUMBER                            AS stats_s_conv,
+    vcomp_0::NUMBER                           AS stats_vcomp_0,
+    page_time_15_s::NUMBER                    AS stats_page_time_15_s,
+    vcomp_75::NUMBER                          AS stats_vcomp_75,
+    conv_ip::NUMBER                           AS stats_conv_ip,
+    time_on_site::FLOAT                       AS stats_time_on_site,
+    acomp_95::NUMBER                          AS stats_acomp_95,
+    acomp_50::NUMBER                          AS stats_acomp_50,
+    ecpm::FLOAT                               AS stats_ecpm,
+    view_percent::FLOAT                       AS stats_view_percent,
+    ecpe::FLOAT                               AS stats_ecpe,
+    ecpc::FLOAT                               AS stats_ecpc,
+    end_date::DATE                            AS stats_end_date,
+    vcomp_25::NUMBER                          AS stats_vcomp_25,
+    imp::NUMBER                               AS stats_imp,
+    conv_rev::FLOAT                           AS stats_conv_rev,
+    page_time::FLOAT                          AS stats_page_time,
+    acomp_0::NUMBER                           AS stats_acomp_0,
+    cvr::FLOAT                                AS stats_cvr,
+    start_date::DATE                          AS stats_start_date,
+    conv_imp_derived::NUMBER                  AS stats_conv_imp_derived,
+    cost::FLOAT                               AS stats_cost,
+    vcomp_50::NUMBER                          AS stats_vcomp_50,
+    conv_cookie::NUMBER                       AS stats_conv_cookie,
+    vcomp_95::NUMBER                          AS stats_vcomp_95,
+    engage_rate::FLOAT                        AS stats_engage_rate,
+    acomp_75::NUMBER                          AS stats_acomp_75,
+    atos::FLOAT                               AS stats_atos,
+    _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
+    _fivetran_synced::TIMESTAMP               AS fivetran_synced_at
+  FROM source
 )
 
-SELECT *
-FROM renamed
+SELECT * FROM renamed

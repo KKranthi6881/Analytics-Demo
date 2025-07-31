@@ -21,6 +21,13 @@ models:
   - name: wk_gitlab_availability_all
     description: "Combined availability data for both gitlab.com and Dedicated deployments"
     tests:
+      # Deduplication test: Error if there are duplicates for the same availability_date + tenant
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - availability_date
+            - tenant
+          config:
+            severity: error
       # Custom test 1: Error if gitlab.com deployment_type is NOT last day of month
       - dbt_utils.expression_is_true:
           expression: "NOT (deployment_type = 'GitLab.com' AND is_last_day_of_month = false)"

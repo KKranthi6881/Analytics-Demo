@@ -2,10 +2,11 @@ version: 2
 
 sources:
   - name: stack_adapt
-    database: '{{ env_var("snowflake_load_database") }}'
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: stack_adapt
-    loader: fivetran_role
-    loaded_at_field: _updated_at
+    loader: fivetran
+    loaded_at_field: _fivetran_synced
+    description: StackAdapt advertising platform data
 
     quoting:
       database: true

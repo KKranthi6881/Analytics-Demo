@@ -299,3 +299,8 @@ models:
         description: Number of licenses associated with subscription events
       - name: source_type_description
         description: Human-readable description of the source type
+
+  - name: rpt_pipeline_metrics_combined_snapshot
+    description: >
+      Report table for the metrics pack dashboard, used for end-of-quarter reporting. The metrics are based on the third business day of the following quarter, ensuring they reflect post-EoQ processing.
+      The table is formatted by unioning each metric to support a tabular format in Tableau.

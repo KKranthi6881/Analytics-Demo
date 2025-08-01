@@ -24,7 +24,7 @@ snapshot_times AS (
 date_spine AS (
   SELECT 
     date_actual,
-    day_of_week_name_short AS day_of_week
+    day_name AS day_of_week
   FROM dim_date
   WHERE date_actual >= CURRENT_DATE - INTERVAL '90 days'
     AND date_actual <= CURRENT_DATE

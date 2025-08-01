@@ -1,13 +1,9 @@
 {{ config(
-    tags=["product", "mnpi_exception"],
-    snowflake_warehouse=generate_warehouse_name('XL')
+    tags=["product", "mnpi"],
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    materialized="table"
 ) }}
 
-{{
-  config({
-    "materialized": "table"
-  })
-}}
 
 {% set gainsight_wave_metrics = dbt_utils.get_column_values(table=ref ('dim_ping_metric'), where="is_health_score_metric = TRUE", column='metrics_path', max_records=1000, default=['']) %}
 

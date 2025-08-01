@@ -1,13 +1,8 @@
 {{ config(
-    tags=["product", "mnpi_exception"],
-    snowflake_warehouse=generate_warehouse_name('XL')
+    tags=["product", "mnpi"],
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    materialized="table"
 ) }}
-
-{{
-    config({
-        "materialized": "table"
-    })
-}}
 
 {{ simple_cte([
     ('fct_ping_instance', 'fct_ping_instance'),

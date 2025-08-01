@@ -67,6 +67,10 @@ sheets:
     owner: '@iweeks'
     tabs:
       - days_to_close
+  - name: fy_mql_targets
+    owner: '@rkohnke'
+    tabs:
+      - fy_mql_targets
   - name: fy23_quota
     owner: '@hselim'
     tabs:
@@ -211,6 +215,10 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - percent_over_comp_band_historical
+  - name: persona_mapping_keywords
+    owner: '@rkohnke'
+    tabs:
+      - persona_mapping_keywords
   - name: planned_values
     owner: '@iweeks'
     tabs:
@@ -406,7 +414,12 @@ sheets:
     owner: '@annie'
     tabs:
       - static_targets_web_direct_fy26
-  - name: new_prod_adjustmented_opportunites
+  - name: new_prod_adjusted_opportunites
     owner: '@adwivedi3'
     tabs:
-      - new_prod_adjustmented_opportunites
+      - new_prod_adjusted_opportunites
+  - name: cocreate_status_pipeline_source
+    owner: '@mxiao-gitlab'
+    tabs:
+      - cocreate_status_pipeline
+

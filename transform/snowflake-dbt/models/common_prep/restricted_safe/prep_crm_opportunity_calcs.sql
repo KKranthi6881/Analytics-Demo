@@ -120,7 +120,7 @@ calculations AS (
     -- Opportunity Details
     {{ sfdc_source_buckets('lead_source') }}
     {{ deal_path_cleaning('deal_path') }}                                                                           AS deal_path,
-    {{ sales_qualified_source_cleaning('generated_source') }}                                                       AS sales_qualified_source,
+    {{ sales_qualified_source_cleaning('generated_source', 'opportunity_category') }}                               AS sales_qualified_source,
     {{ sales_qualified_source_grouped('sales_qualified_source') }}                                                  AS sales_qualified_source_grouped,
     {{ sqs_bucket_engagement('sales_qualified_source') }}                                                           AS sqs_bucket_engagement,
 
@@ -318,6 +318,16 @@ calculations AS (
       THEN calculated_new_logo_count
       ELSE new_logo_count
     END                                                                                                             AS new_logo_count,
+
+    CASE
+      WHEN 
+        opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal')
+        AND stage_name NOT IN ('0-Pending Acceptance', '9-Unqualified', '10-Duplicate')
+        AND stage_1_discovery_date IS NOT NULL
+        AND (crm_business_dev_rep_id IS NOT NULL OR crm_sales_dev_rep_id IS NOT NULL)
+      THEN TRUE
+      ELSE FALSE
+    END                                                                                                             AS is_sales_dev_qualified_opportunity,
 
     --metadata 
     updated_source_with_net_arr_logic.dbt_valid_from,

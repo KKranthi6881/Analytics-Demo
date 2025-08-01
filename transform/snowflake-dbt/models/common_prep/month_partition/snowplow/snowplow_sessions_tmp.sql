@@ -174,7 +174,6 @@ sessions AS (
 
     select
         -- user
-        a.user_custom_id,
         a.user_snowplow_domain_id,
         a.user_snowplow_crossdomain_id,
 
@@ -235,19 +234,6 @@ sessions AS (
         a.referer_url_query,
         a.referer_url_fragment,
 
-        a.referer_medium,
-        a.referer_source,
-        a.referer_term,
-
-        -- marketing
-        a.marketing_medium,
-        a.marketing_source,
-        a.marketing_term,
-        a.marketing_content,
-        a.marketing_campaign,
-        a.marketing_click_id,
-        a.marketing_network,
-
         -- location
         a.geo_country,
         a.geo_region,
@@ -260,10 +246,6 @@ sessions AS (
 
         -- ip
         a.ip_address,
-        a.ip_isp,
-        a.ip_organization,
-        a.ip_domain,
-        a.ip_net_speed,
 
         -- application
         a.app_id,

@@ -3237,6 +3237,10 @@ models:
           Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers, 
           managers, or individual contributors within IT, information systems, or engineering. Titles 
           outside these areas are assigned NULL.
+      - name: email
+        description: User's email address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
       - name: role
@@ -3475,6 +3479,8 @@ models:
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
         description: '{{ doc("is_deleted_updated_at") }}'
+      - name: target_branch
+        description: '{{ doc("target_branch") }}'
 
   - name: dim_epic
     description: '{{ doc("dim_epic") }}'
@@ -5852,7 +5858,6 @@ models:
     description: '{{ doc("dim_crm_opportunity") }}'
     versions:
       - v: 1
-        defined_in: dim_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             description: primary key for Salesforce Opportunities
@@ -6200,8 +6205,18 @@ models:
           description: '{{ doc("vsa_status") }}'
         - name: vsa_end_date
           description: '{{ doc("vsa_end_date") }}'
-    latest_version: 1
-    
+    latest_version: 2
+
+
+  - name: dim_crm_opportunity_daily_snapshot
+    description: '{{ doc("dim_crm_opportunity_daily_snapshot") }}'
+    columns:
+      - name: crm_opportunity_snapshot_id
+        description: The unique identifier for each row, consisting of dim_crm_opportunity_id and the date in prep_crm_opportunity.
+        data_tests:
+        - not_null
+        - unique  
+          
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'
     columns:
@@ -6558,7 +6573,6 @@ models:
     description: '{{ doc("fct_crm_opportunity") }}'
     versions:
       - v: 1
-        defined_in: fct_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             description: A dbt generated surrogate key combining the sfdc_record_id and the sales_accepted_date.
@@ -7074,6 +7088,8 @@ models:
           description: Total net ARR that has been closed.
         - name: created_and_won_same_quarter_net_arr
           description: Net ARR from opportunities which were created and won in the same fiscal quarter.
+        - name: booked_ps_value
+          description: '{{ doc("booked_ps_value") }}'
         
         # Deal & Logo Counts
         - name: new_logo_count
@@ -7152,7 +7168,7 @@ models:
           description: '{{ doc("arr_basis_for_clari") }}'
         - name: override_arr_basis_clari
           description: '{{ doc("override_arr_basis_clari") }}'
-    latest_version: 1
+    latest_version: 2
 
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
@@ -7174,6 +7190,8 @@ models:
           description: Amount on an opportunity that is from Investment Services only
         - name: aggregate_partner
           description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+        - name: booked_ps_value
+          description: '{{ doc("booked_ps_value") }}'
     - v: 2
       columns:
       - name: crm_opportunity_snapshot_id
@@ -7955,7 +7973,6 @@ models:
         description: '{{ doc("page_type") }}' 
       - name: page_sub_type
         description: '{{ doc("page_sub_type") }}' 
-      - name: referrer_medium
       - name: url_namespace_id
         description: '{{ doc("behavior_url_namespace_id") }}' 
       - name: url_project_id
@@ -8396,6 +8413,8 @@ models:
         description: ' {{ doc("unique_instance_id") }}'
       - name: dim_ultimate_parent_namespace_id
         description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
+      - name: user_type
+        description: ' {{ doc("user_type") }} '
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8697,6 +8716,8 @@ models:
         description: ' {{ doc("unique_instance_id") }}'
       - name: dim_ultimate_parent_namespace_id
         description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
+      - name: user_type
+        description: ' {{ doc("user_type") }} '
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8998,6 +9019,8 @@ models:
         description: ' {{ doc("unique_instance_id") }}'
       - name: dim_ultimate_parent_namespace_id
         description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
+      - name: user_type
+        description: ' {{ doc("user_type") }} '
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -10101,19 +10124,21 @@ models:
         data_tests:
           - not_null
       - name: employment_status
-        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave)
+        meta:
+          masking_policy: analyst_people_sensitive
         data_tests:
           - not_null
       - name: termination_reason
-        description: Categorical variable that indicates the reason why a team member has been terminated
+        description: Masked. The reason why a team member has been terminated
         meta:
           masking_policy: analyst_people_sensitive
       - name: termination_type
-        description: Categorical variable that indicates whether the termination was voluntary or involuntary.
+        description: Masked. Category that indicates whether the termination was voluntary or involuntary.
         meta:
           masking_policy: analyst_people_sensitive
       - name: exit_impact
-        description: Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
+        description: Masked. Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
         meta:
           masking_policy: analyst_people_sensitive
       - name: status_effective_date
@@ -10166,7 +10191,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -10213,7 +10240,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -10221,19 +10250,21 @@ models:
       - name: is_position_active
         description: Whether the team member's job position is active.
       - name: employment_status
-        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        meta:
+          masking_policy: analyst_people_sensitive        
         data_tests:
           - not_null
       - name: termination_reason
-        description: Categorical variable that indicates the reason why a team member has been terminated
+        description: Masked. The reason why a team member has been terminated
         meta:
-          masking_policy: analyst_people_sensitive
+          masking_policy: analyst_people_sensitive      
       - name: termination_type
-        description: Categorical variable that indicates whether the termination was voluntary or involuntary.
+        description: Masked. Category that indicates whether the termination was voluntary or involuntary.
         meta:
           masking_policy: analyst_people_sensitive
       - name: exit_impact
-        description: Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
+        description: Masked. Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
         meta:
           masking_policy: analyst_people_sensitive
       - name: is_current
@@ -10909,7 +10940,7 @@ models:
       - name: job_role
         description: The team member's job role
       - name: job_grade
-        description: The team member's job grade
+        description: Masked. The team member's job grade
         meta:
           masking_policy: analyst_people_sensitive
       - name: job_specialty_single
@@ -11085,6 +11116,28 @@ models:
       - name: uploaded_at
         description: Time the GCP line items were uploaded to Snowflake
 
+  - name: fct_contact_email_activity
+    description: Fact table for email activities across several email sources. This model provides a comprehensive view of all email events with contacts, including sends, opens, clicks, bounces, and unsubscribes. Data is sourced from Marketo, Gainsight, Zuora, Zendesk, Levelup, and Mailgun.
+    columns:
+      - name: email_activity_pk
+        description: Primary key of the model. consisting of source_system, email_activity_type, activity_date, contact_email_address, and email_activity_id
+      - name: contact_email_address
+        description: The email address of the contact
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: source_system
+        description: The system that originated the email activity (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun)
+      - name: email_activity_type
+        description: The type of email activity (Send, Open, Click, Bounce, Soft Bounce, Unsubscribe, Delivered, Failed)
+      - name: activity_date
+        description: The date when the email activity occurred
+      - name: email_activity_id
+        description: Unique identifier for the email activity from the source system.
+      - name: person_id
+        description: Identifier for the person from the source system.
+      - name: email_subject_line
+        description: The subject line or name of the email.
+
   - name: fct_license_utilization
     description: '{{ doc("fct_license_utilization") }}'
     columns:
@@ -11118,3 +11171,137 @@ models:
         description: '{{ doc("billable_user_count") }}'
       - name: utilization_rate
         description: '{{ doc("license_utilization") }}'
+
+  - name: fct_team_member_org_history
+    description: '{{ doc("fct_team_member_org_history") }}'
+    columns:
+      - name: team_member_org_pk
+        description: A unique ID for each team member's record
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Workday Employee Identification
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date        
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid
+      - name: org_combination_id
+        description: A unique ID for each team member and their organization information
+      - name: department_id
+        description: the workday system generated ID for department if available. For legacy data a surrogate key is generated based on department name
+      - name: department_id_type
+        description: denotes whether the department_id is the workday system generated ID or created based on department name for legacy data
+      - name: department
+        description: department name as it was listed on the valid_from date in the source system
+      - name: division
+        description: division name as it was listed on the valid_from date in the source system
+      - name: cost_center
+        description: cost center name as it was listed on the valid_from date in the source system
+      - name: entity
+        description: legal entity assigned to the team member
+      - name: employee_type
+        description: employee type assigned to the team member
+
+
+
+  - name: fct_support_ticket_field_history
+    description: This fact table records changes to ticket fields.
+    columns:
+      - name: fct_support_ticket_field_change_id
+        description: A unique ID for each time a ticket field changes.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_ticket_form
+    description: Contains information related to the forms used to create support tickets.
+    columns:
+      - name: dim_support_ticket_form_id
+        description: A unique ID for each ticket form.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_support_ticket
+    description: Fact table for support tickets as well as surrogate keys linked to a given ticket.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket.
+        data_tests:
+          - not_null
+          - unique
+      - name: fct_support_ticket_sk
+        description: A unique ID for each row in the support ticket fact table.
+        data_tests:
+          - not_null
+          - unique
+      - name: first_reply_time_minutes
+        description: Time in minutes from ticket creation to first agent response (FRT).
+      - name: first_reply_time_hours
+        description: Time in hours from ticket creation to first agent response (FRT).
+      - name: time_to_resolve_minutes
+        description: Total time in minutes to resolve the ticket with business logic adjustments for autosolve tags.
+      - name: time_to_resolve_hours
+        description: Total time in hours to resolve the ticket with business logic adjustments for autosolve tags.
+      - name: customer_wait_time_minutes
+        description: Time in minutes spent in New and Open statuses only (CWT).
+      - name: customer_wait_time_hours
+        description: Time in hours spent in New and Open statuses only (CWT).
+      - name: requester_wait_time_minutes
+        description: Time in minutes spent in New, Open, and Hold statuses (RWT).
+      - name: requester_wait_time_hours
+        description: Time in hours spent in New, Open, and Hold statuses (RWT).
+      - name: customer_wait_time_ratio
+        description: Customer Wait Time as a percentage of total resolution time (CWT/TTR ratio). Example - 0.50 means 50% of total resolution time was spent with customer waiting for response.
+
+
+  - name: dim_support_ticket
+    description: Dimensional model showing relevant fields for support tickets.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_user
+    description: Dimensional model showing support users.
+    columns:
+      - name: dim_support_user_id
+        description: A unique ID for each support user.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_organization
+    description: This model prepares data for the dimension model for organizations in Zendesk.
+    columns:
+      - name: dim_support_organization_id
+        description: A unique ID for each organizations in Zendesk.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_support_sla_policy
+    description: Shows the most recent description and time metrics per support service level agreement.
+    columns:
+      - name: dim_support_sla_policy_id
+        description: A unique ID for each support ticket form
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_support_ticket_sla_policy
+    description: Shows when a service level agreement policy was applied to a support ticket.
+    columns:
+      - name: fct_support_ticket_sla_policy_sk
+        description: A unique ID for each event when a SLA policy was applied to a support ticket.
+        data_tests:
+          - not_null
+          - unique

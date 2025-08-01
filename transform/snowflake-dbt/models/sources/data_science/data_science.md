@@ -41,3 +41,15 @@ Predictions for which paid accounts may become a member of the Successful Custom
 {% docs icp_lead_accounts_scores_source %}
 Lookalike predictions for which non-paid accounts (no ARR) look like members of Successful Customer Clusters (including ICP)
 {% enddocs %}
+
+{% docs internal_issues_with_sentiment_scores_source %}
+Sentiment predictions indicating emotional tone of comments in GitLab project, rolled up to issue level 
+{% enddocs %}
+
+{% docs model_feature_drift_source %}
+Feature-level drift metrics for individual features in machine learning models
+{% enddocs %}
+
+{% docs model_scoring_summary_source %}
+Batch-level metrics for machine learning model scoring runs
+{% enddocs %}

@@ -116,6 +116,8 @@ models:
         description: Team member's management level
       - name: job_grade
         description: Team member's job grade
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: Team member's entity
         meta:
@@ -145,11 +147,11 @@ models:
         data_tests: 
           - not_null
       - name: nationality
-        description: Team member's nationality
+        description: Masked. Team member's nationality
         meta:
           masking_policy: analyst_people_sensitive
       - name: ethnicity
-        description: Team member's ethnicity
+        description: Masked. Team member's ethnicity
         meta:
           masking_policy: analyst_people_sensitive
       - name: first_name
@@ -159,19 +161,19 @@ models:
       - name: full_name
         description: Team member's full name
       - name: gender
-        description: Team member's gender
+        description: Masked. Team member's gender
         meta:
           masking_policy: analyst_people_sensitive
       - name: work_email
         description: Team member's work email
       - name: date_of_birth
-        description: Team member's date of birth
+        description: Masked. Team member's date of birth
         meta:
           masking_policy: analyst_people_sensitive
       - name: gitlab_username
         description: Team member's gitlab username
       - name: country
-        description: Team member's country
+        description: Masked. Team member's country
         meta:
           masking_policy: analyst_people_sensitive
       - name: region
@@ -181,7 +183,7 @@ models:
       - name: region_modified
         description: Region modified for team members from the Americas. Team members are split into LATAM or NORAM
       - name: gender_region
-        description: Team member's gender and region combined
+        description: Masked. Team member's gender and region combined
         meta:
           masking_policy: analyst_people_sensitive
       - name: ethnicity_region
@@ -189,11 +191,11 @@ models:
         meta:
           masking_policy: analyst_people_sensitive
       - name: urg_group
-        description: Team member's URG group
+        description: Masked. Team member's URG group
         meta:
           masking_policy: analyst_people_sensitive
       - name: urg_region
-        description: Team member's URG region
+        description: Masked. Team member's URG region
         meta:
           masking_policy: analyst_people_sensitive
       - name: hire_date
@@ -221,9 +223,11 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
-        description: The team member's entity.
+        description: Masked. The team member's entity.
         meta:
           masking_policy: analyst_people_sensitive
       - name: is_position_active
@@ -241,7 +245,7 @@ models:
         data_tests: 
           - not_null
       - name: is_pto
-        description: If this absence day overlaps with a PTO.
+        description: Masked. If this absence day overlaps with a PTO.
         meta:
           masking_policy: analyst_people_sensitive
       - name: is_holiday
@@ -249,11 +253,11 @@ models:
       - name: pto_uuid
         description: Unique identifier for this pto event
       - name: pto_type_uuid
-        description: The UUID of this OOO Type.
+        description: Masked. The UUID of this OOO Type.
         meta:
           masking_policy: analyst_people_sensitive
       - name: pto_group_type
-        description: The group type of the absence.
+        description: Masked. The group type of the absence.
         meta:
           masking_policy: analyst_people_sensitive
       - name: pto_status
@@ -266,7 +270,7 @@ models:
       - name: recorded_hours
         description: How many hours were recorded as OOO for this event.
       - name: absence_status
-        description: The team member's absence status.
+        description: Masked. The team member's absence status.
         meta:
           masking_policy: analyst_people_sensitive
       - name: employee_day_length

@@ -1,7 +1,7 @@
 WITH source AS (
 
         SELECT * 
-        FROM {{ source('sheetload','new_prod_adjustmented_opportunites') }}
+        FROM {{ source('sheetload','new_prod_adjusted_opportunites') }}
 
         )
         SELECT * 

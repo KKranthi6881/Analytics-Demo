@@ -108,6 +108,7 @@ renamed AS (
     source.user_id                                                                              AS dim_user_id,
 
     --Other attributes
+    source.email,
     user_details.it_job_title_hierarchy,
     source.remember_created_at,
     source.sign_in_count,

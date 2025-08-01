@@ -1340,7 +1340,7 @@ models:
         description: '{{ doc("add_on_type_original") }}'
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q','duo_core']
+              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q', 'duo_core', 'duo_nano']
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
       - name: active_user_count
@@ -1637,6 +1637,10 @@ models:
           - not_null
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
+      - name: email
+        description: User's email address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: role
         description: User role in company selected during registration
       - name: last_activity_date
@@ -1775,6 +1779,8 @@ models:
           - not_null
       - name: first_commit_at
         description: '{{ doc("first_commit_at") }}'
+      - name: target_branch
+        description: '{{ doc("target_branch") }}'
 
   - name: prep_member_accepted_invites
     description: '{{ doc("prep_member_accepted_invites") }}'
@@ -2984,7 +2990,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -3166,10 +3174,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: internal_customer_id
-        description: Membership Customer ID. This is internal to a Customer in CDot and can only be joined back to Customers db data.
-        data_tests:
-          - not_null
       - name: dim_billing_account_id
         description: Membership Account ID. Join key between Customers and billings_accounts.
       - name: subscription_name
@@ -3546,7 +3550,7 @@ models:
       - name: recorded_hours
         description: How many hours were recorded as OOO for this event.
       - name: absence_status
-        description: The team member's absence status.
+        description: Masked. The team member's absence status.
         meta:
           masking_policy: analyst_people_sensitive
       - name: employee_day_length
@@ -3556,7 +3560,6 @@ models:
       - name: pto_type_name
         meta:
           masking_policy: analyst_people_sensitive
-
 
   - name: prep_crm_case_history
     description: '{{ doc("prep_crm_case_history") }}'
@@ -3676,7 +3679,7 @@ models:
       - name: job_role
         description: The team member's job role
       - name: job_grade
-        description: The team member's job grade
+        description: Masked. The team member's job grade
         meta:
           masking_policy: analyst_people_sensitive
       - name: job_specialty_single
@@ -4315,3 +4318,118 @@ models:
 
       - name: lvl_10_team_id
         description: ID of the level 10 team
+
+  - name: prep_team_member_org_history
+    description: '{{ doc("prep_team_member_org_history") }}'
+    columns:
+      - name: team_member_org_pk
+        description: The primary key for the grain of the table (employee_id, hire_rank, valid_from)
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Team member employee ID in Workday
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid  
+      - name: org_combination_id
+        description: A unique ID for each team member and their organization information
+      - name: department_id
+        description: the workday system generated ID for department if available. For legacy data a surrogate key is generated based on department name
+      - name: department_id_type
+        description: denotes whether the department_id is the workday system generated ID or created based on department name for legacy data
+      - name: department
+        description: department name as it was listed on the valid_from date in the source system
+      - name: division
+        description: division name as it was listed on the valid_from date in the source system
+      - name: cost_center
+        description: cost center name as it was listed on the valid_from date in the source system
+      - name: entity
+        description: legal entity assigned to the team member
+      - name: employee_type
+        description: employee type assigned to the team member
+
+  - name: prep_support_ticket_field_history
+    description: This model prepares data for the fact table recording changes to ticket fields.
+    columns:
+      - name: fct_support_ticket_field_change_id
+        description: A unique ID for each time a ticket field changes.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_ticket
+    description: This model prepares data for the dimension model for support tickets.
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket
+        data_tests:
+          - not_null
+          - unique
+
+  - name: prep_support_ticket_sla
+    description: '{{ doc("prep_support_ticket_sla") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: A unique ID for each support ticket
+        data_tests:
+          - not_null
+          - unique
+
+
+
+  - name: prep_support_ticket_comment
+    description: This model prepares data for the dimension model for support ticket comments.
+    columns:
+      - name: dim_support_ticket_comment_id
+        description: A unique ID for each support ticket
+        data_tests:
+          - not_null
+          - unique
+            
+  - name: prep_contact_email_activity
+    description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 
+                Grain is at the individual email activity level, where each record represents a unique email event (identified by 'source_system', 'email_activity_type', 'activity_date', 'contact_email_address','email_activity_id').
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - source_system
+            - email_activity_type
+            - activity_date
+            - contact_email_address
+            - email_activity_id
+    columns:
+      - name: email_activity_pk
+        description: Surrogate key generated from source_system, email_activity_type, activity_date, contact_email_address, and email_activity_id
+        tests:
+          - not_null
+          - unique
+      - name: contact_email_address
+        description: The email address of the contact
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+        tests:
+          - not_null
+      - name: source_system
+        description: The system that originated the email activity (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun)
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Marketo', 'Gainsight', 'Zuora', 'Zendesk', 'Levelup', 'Mailgun']
+      - name: email_activity_type
+        description: The type of email activity (Send, Open, Click, Bounce, Soft Bounce, Unsubscribe, Delivered, Failed)
+      - name: activity_date
+        description: The date when the email activity occurred
+      - name: email_activity_id
+        description: Unique identifier for the email activity from the source system.
+      - name: person_id
+        description: Identifier for the person from the source system.
+      - name: email_subject_line
+        description: The subject line or name of the email.
+

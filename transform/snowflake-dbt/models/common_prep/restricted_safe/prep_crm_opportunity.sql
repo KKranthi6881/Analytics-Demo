@@ -61,7 +61,7 @@ base AS (
     sfdc_account_snapshot.dim_parent_crm_account_id,
     CASE
       WHEN sfdc_opportunity.user_segment_stamped IS NULL
-        OR is_open = 1
+        OR is_open = TRUE
         THEN sfdc_account_snapshot.crm_account_owner_sales_segment
       ELSE sfdc_opportunity.user_segment_stamped
     END                                          AS opportunity_owner_user_segment,
@@ -125,7 +125,7 @@ attribution_touchpoints AS (
 
   SELECT *
   FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
-  WHERE is_deleted = 'FALSE'
+  WHERE is_deleted = FALSE
 
 ),
 
@@ -175,7 +175,7 @@ sao_base AS (
     --Opp Data  
 
     base.sales_accepted_date,
-    IFF(base.is_edu_oss = 0 AND base.stage_name != '10-Duplicate' AND sales_accepted_date BETWEEN valid_from AND valid_to, TRUE, FALSE) AS is_abm_tier_sao
+    IFF(base.is_edu_oss = FALSE AND base.stage_name != '10-Duplicate' AND sales_accepted_date BETWEEN valid_from AND valid_to, TRUE, FALSE) AS is_abm_tier_sao
   FROM base
   LEFT JOIN account_history_final
     ON base.dim_crm_account_id = account_history_final.dim_crm_account_id
@@ -258,7 +258,7 @@ final AS (
 
     -- net arr
     CASE
-      WHEN sfdc_opportunity_stage.is_won = 1 -- only consider won deals
+      WHEN sfdc_opportunity_stage.is_won = TRUE -- only consider won deals
         AND base.opportunity_category_live != 'Contract Reset' -- contract resets have a special way of calculating net iacv
         AND COALESCE(base.raw_net_arr, 0) != 0
         AND COALESCE(base.net_incremental_acv, 0) != 0
@@ -298,10 +298,10 @@ final AS (
     -- flags
     sfdc_opportunity_stage.is_active,
     sfdc_opportunity_stage.is_won,
-    IFF(base.opportunity_category_live = 'Decommission', 1, 0)                                        AS is_decommissioned,
+    IFF(base.opportunity_category_live = 'Decommission', TRUE, FALSE)                                 AS is_decommissioned,
     COALESCE(
       base.sales_accepted_date IS NOT NULL
-      AND base.is_edu_oss_live = 0
+      AND base.is_edu_oss_live = FALSE
       AND base.stage_name != '10-Duplicate', FALSE
     )                                                                                                 AS is_sao,
     COALESCE(
@@ -328,45 +328,28 @@ final AS (
       CASE
         WHEN (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
           AND (
-            sfdc_opportunity_stage.is_won = 1
+            sfdc_opportunity_stage.is_won = TRUE
             OR (
-              base.is_renewal = 1
-              AND is_lost = 1
+              base.is_renewal = TRUE
+              AND is_lost = TRUE
             )
           )
-          THEN 1
-        ELSE 0
+          THEN TRUE
+        ELSE FALSE
       END
     )                                                                                                 AS is_booked_net_arr,
     /*
-        Stop coalescing is_pipeline_created_eligible and is_net_arr_pipeline_created
+      Stop coalescing is_pipeline_created_eligible and is_net_arr_pipeline_created
       Definition changed for is_pipeline_created_eligible and if we coalesce both, the values will be inaccurate for
       snapshots before the definition changed in SFDC: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5331
-      Use is_net_arr_pipeline_created as the SSOT
-      */
-    CASE
-      WHEN base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth')
-        AND base.is_edu_oss_live = 0
-        AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
-        AND base.opportunity_category_live IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
-        AND base.stage_name NOT IN ('00-Pre Opportunity', '10-Duplicate', '9-Unqualified', '0-Pending Acceptance')
-        AND (
-          net_arr > 0
-          OR base.opportunity_category_live = 'Credit'
-        )
-        AND base.sales_qualified_source_live != 'Web Direct Generated'
-        AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
-        AND base.stage_1_discovery_date IS NOT NULL
-        THEN 1
-      ELSE 0
-    END                                                                                               AS is_net_arr_pipeline_created,
-    /*
-    A snapshot version of is_net_arr_pipeline_created to support XDR Comp reporting
-    https://gitlab.com/gitlab-data/analytics/-/issues/23163
+      Use is_net_arr_pipeline_created as the SSOT.
+
+      We are updating is_net_arr_pipeline_created so that only snapshot fields are used for the calculation, instead of mixing snapshot and live fields.
+      https://gitlab.com/gitlab-data/analytics/-/issues/24022
     */
     CASE
       WHEN base.order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth')
-        AND base.is_edu_oss = 0
+        AND base.is_edu_oss = FALSE
         AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
         AND base.opportunity_category IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
         AND base.stage_name NOT IN ('00-Pre Opportunity', '10-Duplicate', '9-Unqualified', '0-Pending Acceptance')
@@ -377,13 +360,35 @@ final AS (
         AND base.sales_qualified_source != 'Web Direct Generated'
         AND (base.is_jihu_account != TRUE OR base.is_jihu_account IS NULL)
         AND base.stage_1_discovery_date IS NOT NULL
-        THEN 1
-      ELSE 0
+        THEN TRUE
+      ELSE FALSE
+    END                                                                                               AS is_net_arr_pipeline_created,
+    /*
+    A snapshot version of is_net_arr_pipeline_created to support XDR Comp reporting
+    https://gitlab.com/gitlab-data/analytics/-/issues/23163
+
+    -- to be deprecated with updating is_net_arr_pipeline_created with snapshot fields instead of using live fields
+    */
+    CASE
+      WHEN base.order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth')
+        AND base.is_edu_oss = FALSE
+        AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
+        AND base.opportunity_category IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
+        AND base.stage_name NOT IN ('00-Pre Opportunity', '10-Duplicate', '9-Unqualified', '0-Pending Acceptance')
+        AND (
+          net_arr > 0
+          OR base.opportunity_category = 'Credit'
+        )
+        AND base.sales_qualified_source != 'Web Direct Generated'
+        AND (base.is_jihu_account != TRUE OR base.is_jihu_account IS NULL)
+        AND base.stage_1_discovery_date IS NOT NULL
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_net_arr_pipeline_created_snapshot,
     COALESCE(
       base.close_date <= CURRENT_DATE()
-      AND base.is_closed = 'TRUE'
-      AND base.is_edu_oss_live = 0
+      AND base.is_closed = TRUE
+      AND base.is_edu_oss_live = FALSE
       AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
       AND (base.reason_for_loss IS NULL OR base.reason_for_loss != 'Merged into another opportunity')
       AND base.sales_qualified_source_live != 'Web Direct Generated'
@@ -391,30 +396,30 @@ final AS (
       AND base.stage_name NOT IN ('10-Duplicate', '9-Unqualified'), FALSE
     )                                                                                                 AS is_win_rate_calc,
     COALESCE(
-      sfdc_opportunity_stage.is_won = 'TRUE'
-      AND base.is_closed = 'TRUE'
-      AND base.is_edu_oss_live = 0, FALSE
+      sfdc_opportunity_stage.is_won = TRUE
+      AND base.is_closed = TRUE
+      AND base.is_edu_oss_live = FALSE, FALSE
     )                                                                                                 AS is_closed_won,
     CASE
       WHEN LOWER(base.order_type_grouped_live) LIKE ANY ('%growth%', '%new%')
-        AND base.is_edu_oss_live = 0
-        AND base.is_stage_1_plus = 1
+        AND base.is_edu_oss_live = FALSE
+        AND base.is_stage_1_plus = TRUE
         AND base.forecast_category_name != 'Omitted'
-        AND base.is_open = 1
+        AND base.is_open = TRUE
         AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
-        THEN 1
-      ELSE 0
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_eligible_open_pipeline,
     CASE
       WHEN base.sales_accepted_date IS NOT NULL
-        AND base.is_edu_oss_live = 0
-        AND base.is_deleted = 0
-        THEN 1
-      ELSE 0
+        AND base.is_edu_oss_live = FALSE
+        AND base.is_deleted = FALSE
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_eligible_sao,
     CASE
-      WHEN base.is_edu_oss_live = 0
-        AND base.is_deleted = 0
+      WHEN base.is_edu_oss_live = FALSE
+        AND base.is_deleted = FALSE
         -- For                                                          ASP we care mainly about add on, new business, excluding contraction / churn
         AND base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth')
         -- Exclude Decomissioned as they are not aligned to the real owner
@@ -422,13 +427,13 @@ final AS (
         AND base.opportunity_category_live IN ('Standard', 'Ramp Deal', 'Internal Correction')
         -- Exclude Deals with nARR < 0
         AND net_arr > 0
-        THEN 1
-      ELSE 0
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_eligible_asp_analysis,
     CASE
       WHEN base.close_date <= CURRENT_DATE()
         AND is_booked_net_arr = TRUE
-        AND base.is_edu_oss_live = 0
+        AND base.is_edu_oss_live = FALSE
         AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
         AND (base.reason_for_loss IS NULL OR base.reason_for_loss != 'Merged into another opportunity')
         AND base.sales_qualified_source_live != 'Web Direct Generated'
@@ -441,29 +446,29 @@ final AS (
           base.opportunity_category_live = 'Ramp Deal'
           AND LEFT(base.dim_crm_opportunity_id, LENGTH(base.ssp_id)) = base.ssp_id
         ))
-        THEN 1
-      ELSE 0
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_eligible_age_analysis,
     CASE
-      WHEN base.is_edu_oss_live = 0
-        AND base.is_deleted = 0
+      WHEN base.is_edu_oss_live = FALSE
+        AND base.is_deleted = FALSE
         AND (
-          sfdc_opportunity_stage.is_won = 1
-          OR (base.is_renewal = 1 AND is_lost = 1)
+          sfdc_opportunity_stage.is_won = TRUE
+          OR (base.is_renewal = TRUE AND is_lost = TRUE)
         )
         AND base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth', '4. Contraction', '6. Churn - Final', '5. Churn - Partial')
-        THEN 1
-      ELSE 0
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_eligible_net_arr,
     CASE
-      WHEN base.is_edu_oss_live = 0
-        AND base.is_deleted = 0
+      WHEN base.is_edu_oss_live = FALSE
+        AND base.is_deleted = FALSE
         AND base.order_type_live IN ('4. Contraction', '6. Churn - Final', '5. Churn - Partial')
-        THEN 1
-      ELSE 0
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_eligible_churn_contraction,
-    IFF(base.opportunity_category_live IN ('Credit'), 1, 0)                                           AS is_credit,
-    IFF(base.opportunity_category_live IN ('Contract Reset'), 1, 0)                                   AS is_contract_reset,
+    IFF(base.opportunity_category_live IN ('Credit'), TRUE, FALSE)                                    AS is_credit,
+    IFF(base.opportunity_category_live IN ('Contract Reset'), TRUE, FALSE)                            AS is_contract_reset,
 
     -- alliance type fields
     {{ alliance_partner_current('base.fulfillment_partner_account_name', 'base.partner_account_account_name', 'base.partner_track', 'base.resale_partner_track', 'base.deal_path', 'base.is_focus_partner') }}
@@ -550,30 +555,30 @@ final AS (
     END                                                                                               AS churned_contraction_net_arr_bucket,
     CASE
       WHEN net_arr > -5000
-        AND is_eligible_churn_contraction = 1
+        AND is_eligible_churn_contraction = TRUE
         THEN '1. < 5k'
       WHEN net_arr > -20000
         AND net_arr <= -5000
-        AND is_eligible_churn_contraction = 1
+        AND is_eligible_churn_contraction = TRUE
         THEN '2. 5k-20k'
       WHEN net_arr > -50000
         AND net_arr <= -20000
-        AND is_eligible_churn_contraction = 1
+        AND is_eligible_churn_contraction = TRUE
         THEN '3. 20k-50k'
       WHEN net_arr > -100000
         AND net_arr <= -50000
-        AND is_eligible_churn_contraction = 1
+        AND is_eligible_churn_contraction = TRUE
         THEN '4. 50k-100k'
       WHEN net_arr < -100000
-        AND is_eligible_churn_contraction = 1
+        AND is_eligible_churn_contraction = TRUE
         THEN '5. 100k+'
     END                                                                                               AS churn_contraction_net_arr_bucket,
     CASE
-      WHEN sfdc_opportunity_stage.is_won = 1
+      WHEN sfdc_opportunity_stage.is_won = TRUE
         THEN '1.Won'
-      WHEN is_lost = 1
+      WHEN is_lost = TRUE
         THEN '2.Lost'
-      WHEN base.is_open = 1
+      WHEN base.is_open = TRUE
         THEN '0. Open'
       ELSE 'N/A'
     END                                                                                               AS stage_category,
@@ -598,28 +603,28 @@ final AS (
     CASE
       WHEN (
         (
-          base.is_renewal = 1
-          AND is_lost = 1
+          base.is_renewal = TRUE
+          AND is_lost = TRUE
         )
-        OR sfdc_opportunity_stage.is_won = 1
+        OR sfdc_opportunity_stage.is_won = TRUE
       )
       AND base.order_type_live IN ('4. Contraction', '5. Churn - Partial')
         THEN 'Contraction'
       WHEN (
         (
-          base.is_renewal = 1
-          AND is_lost = 1
+          base.is_renewal = TRUE
+          AND is_lost = TRUE
         )
-        OR sfdc_opportunity_stage.is_won = 1
+        OR sfdc_opportunity_stage.is_won = TRUE
       )
       AND base.order_type_live = '6. Churn - Final'
         THEN 'Churn'
     END                                                                                               AS churn_contraction_type,
     CASE
-      WHEN base.is_renewal = 1
+      WHEN base.is_renewal = TRUE
         AND subscription_start_date_fiscal_quarter_date >= close_fiscal_quarter_date
         THEN 'On-Time'
-      WHEN base.is_renewal = 1
+      WHEN base.is_renewal = TRUE
         AND subscription_start_date_fiscal_quarter_date < close_fiscal_quarter_date
         THEN 'Late'
     END                                                                                               AS renewal_timing_status,
@@ -658,41 +663,41 @@ final AS (
         THEN new_logo_count
       ELSE
         CASE
-          WHEN is_decommissioned = 1
+          WHEN is_decommissioned = TRUE
             THEN -1
-          WHEN is_credit = 1
+          WHEN is_credit = TRUE
             THEN 0
           ELSE 1
         END
     END                                                                                               AS calculated_deal_count,
-    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_1_plus = 1, calculated_deal_count, 0)         AS open_1plus_deal_count,
-    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, calculated_deal_count, 0)         AS open_3plus_deal_count,
-    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_4_plus = 1, calculated_deal_count, 0)         AS open_4plus_deal_count,
-    IFF(is_booked_net_arr = 1, calculated_deal_count, 0)                                              AS booked_deal_count,
-    IFF(is_eligible_churn_contraction = 1, calculated_deal_count, 0)                                  AS churned_contraction_deal_count,
+    IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_1_plus = TRUE, calculated_deal_count, 0)   AS open_1plus_deal_count,
+    IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_3_plus = TRUE, calculated_deal_count, 0)   AS open_3plus_deal_count,
+    IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_4_plus = TRUE, calculated_deal_count, 0)   AS open_4plus_deal_count,
+    IFF(is_booked_net_arr = TRUE, calculated_deal_count, 0)                                           AS booked_deal_count,
+    IFF(is_eligible_churn_contraction = TRUE, calculated_deal_count, 0)                               AS churned_contraction_deal_count,
     CASE 
       WHEN (
-            (base.is_renewal = 1 AND is_lost = 1)
-            OR sfdc_opportunity_stage.is_won = 1
+            (base.is_renewal = TRUE AND is_lost = TRUE)
+            OR sfdc_opportunity_stage.is_won = TRUE
           )
-          AND is_eligible_churn_contraction = 1 
+          AND is_eligible_churn_contraction = TRUE 
       THEN calculated_deal_count
       ELSE 0 
     END                                                                                               AS booked_churned_contraction_deal_count,
     CASE 
       WHEN (
-            (base.is_renewal = 1 AND is_lost = 1)
-            OR sfdc_opportunity_stage.is_won = 1
+            (base.is_renewal = TRUE AND is_lost = TRUE)
+            OR sfdc_opportunity_stage.is_won = TRUE
           )
-          AND is_eligible_churn_contraction = 1 
+          AND is_eligible_churn_contraction = TRUE 
       THEN net_arr 
       ELSE 0 
     END                                                                                               AS booked_churned_contraction_net_arr,
-    IFF(is_eligible_churn_contraction = 1, net_arr, 0)                                                AS churned_contraction_net_arr,
-    IFF(is_eligible_open_pipeline = 1, net_arr, 0)                                                    AS open_1plus_net_arr,
-    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, net_arr, 0)                       AS open_3plus_net_arr,
-    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_4_plus = 1, net_arr, 0)                       AS open_4plus_net_arr,
-    IFF(is_booked_net_arr = 1, net_arr, 0)                                                            AS booked_net_arr,
+    IFF(is_eligible_churn_contraction = TRUE, net_arr, 0)                                             AS churned_contraction_net_arr,
+    IFF(is_eligible_open_pipeline = TRUE, net_arr, 0)                                                 AS open_1plus_net_arr,
+    IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_3_plus = TRUE, net_arr, 0)                 AS open_3plus_net_arr,
+    IFF(is_eligible_open_pipeline = TRUE AND base.is_stage_4_plus = TRUE, net_arr, 0)                 AS open_4plus_net_arr,
+    IFF(is_booked_net_arr = TRUE, net_arr, 0)                                                         AS booked_net_arr,
     CASE
       WHEN base.deal_path_live = 'Partner'
         THEN REPLACE(COALESCE(partner_track, partner_account_partner_track, fulfillment_partner_partner_track, 'Open'), 'select', 'Select')
@@ -708,65 +713,65 @@ final AS (
           '0016100001b9Jsc'
         )
         AND base.close_date < '2020-08-01'
-        THEN 1
+        THEN TRUE
       -- NF 2021 - Pubsec extreme deals
       WHEN
         base.dim_crm_opportunity_id IN ('0064M00000WtZKUQA3', '0064M00000Xb975QAB')
         AND (base.snapshot_date < '2021-05-01')
-        THEN 1
+        THEN TRUE
       -- exclude vision opps from FY21-Q2
       WHEN arr_created_fiscal_quarter_name = 'FY21-Q2'
         AND base.snapshot_day_of_fiscal_quarter_normalised = 90
         AND base.stage_name IN (
           '00-Pre Opportunity', '0-Pending Acceptance', '0-Qualifying'
         )
-        THEN 1
+        THEN TRUE
       -- NF 20220415 PubSec duplicated deals on Pipe Gen -- Lockheed Martin GV - 40000 Ultimate Renewal
       WHEN
         base.dim_crm_opportunity_id IN (
           '0064M00000ZGpfQQAT', '0064M00000ZGpfVQAT', '0064M00000ZGpfGQAT'
         )
-        THEN 1
+        THEN TRUE
       -- remove test accounts
       WHEN
         base.dim_crm_account_id = '0014M00001kGcORQA0'
-        THEN 1
+        THEN TRUE
       --remove test accounts
       WHEN (
         base.dim_parent_crm_account_id = ('0016100001YUkWVAA1')
         OR base.dim_crm_account_id IS NULL
       )
-        THEN 1
+        THEN TRUE
       -- remove jihu accounts
-      WHEN base.is_jihu_account_live = 1
-        THEN 1
+      WHEN base.is_jihu_account_live = TRUE
+        THEN TRUE
       -- remove deleted opps
-      WHEN base.is_deleted = 1
-        THEN 1
-      ELSE 0
+      WHEN base.is_deleted = TRUE
+        THEN TRUE
+      ELSE FALSE
     END                                                                                               AS is_excluded_from_pipeline_created,
     CASE
-      WHEN base.is_open = 1
+      WHEN base.is_open = TRUE
         THEN DATEDIFF(DAYS, base.created_date, base.snapshot_date)
-      WHEN base.is_open = 0 AND base.snapshot_date < base.close_date
+      WHEN base.is_open = FALSE AND base.snapshot_date < base.close_date
         THEN DATEDIFF(DAYS, base.created_date, base.snapshot_date)
       ELSE DATEDIFF(DAYS, base.created_date, base.close_date)
     END                                                                                               AS calculated_age_in_days,
     CASE 
       WHEN arr_created_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN net_arr
       ELSE 0 
     END                                                                                                  AS created_and_won_same_quarter_net_arr,
     CASE 
       WHEN arr_created_date.fiscal_quarter_name_fy = base.snapshot_fiscal_quarter_name 
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN net_arr
       ELSE 0 
     END                                                                                                  AS created_in_snapshot_quarter_net_arr,
     CASE 
       WHEN arr_created_date.fiscal_quarter_name_fy = base.snapshot_fiscal_quarter_name 
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN calculated_deal_count
       ELSE 0 
     END                                                                                                  AS created_in_snapshot_quarter_deal_count,
@@ -875,18 +880,18 @@ final AS (
       WHEN snapshot_to_close_diff >= 12 THEN 'CQ+4 >='
     END                                                                                               AS landing_quarter_relative_to_snapshot_date,
     CASE
-      WHEN base.is_renewal = 1
-        AND is_eligible_age_analysis = 1
+      WHEN base.is_renewal = TRUE
+        AND is_eligible_age_analysis = TRUE
         THEN DATEDIFF(DAY, arr_created_date, close_date.date_actual)
-      WHEN base.is_renewal = 0
-        AND is_eligible_age_analysis = 1
+      WHEN base.is_renewal = FALSE
+        AND is_eligible_age_analysis = TRUE
         THEN DATEDIFF(DAY, base.created_date, close_date.date_actual)
     END                                                                                               AS cycle_time_in_days,
   -- Snapshot Quarter Metrics
   -- This code calculates sales metrics for each snapshot quarter
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS created_arr_in_snapshot_quarter,
@@ -911,18 +916,18 @@ final AS (
     END                                                                                                  AS booked_net_arr_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN calculated_deal_count
       ELSE NULL 
     END                                                                                                  AS created_deals_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND base.is_renewal = 1
-        AND is_eligible_age_analysis = 1
+        AND base.is_renewal = TRUE
+        AND is_eligible_age_analysis = TRUE
         THEN DATEDIFF(DAY, arr_created_date, close_date.date_actual)
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND base.is_renewal = 0
-        AND is_eligible_age_analysis = 1
+        AND base.is_renewal = FALSE
+        AND is_eligible_age_analysis = TRUE
         THEN DATEDIFF(DAY, base.created_date, close_date.date_actual)
     END                                                                                                  AS cycle_time_in_days_in_snapshot_quarter,
     CASE 
@@ -933,41 +938,41 @@ final AS (
     END                                                                                                   AS booked_deal_count_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                    AS open_1plus_net_arr_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_eligible_open_pipeline = 1 
-          AND base.is_stage_3_plus = 1 
+          AND is_eligible_open_pipeline = TRUE 
+          AND base.is_stage_3_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                    AS open_3plus_net_arr_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_eligible_open_pipeline = 1 
-          AND base.is_stage_4_plus = 1 
+          AND is_eligible_open_pipeline = TRUE 
+          AND base.is_stage_4_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                    AS open_4plus_net_arr_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
       THEN calculated_deal_count 
       ELSE NULL 
     END                                                                                                    AS open_1plus_deal_count_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1 
-        AND base.is_stage_3_plus = 1 
+        AND is_eligible_open_pipeline = TRUE 
+        AND base.is_stage_3_plus = TRUE 
       THEN calculated_deal_count 
       ELSE NULL 
     END                                                                                                    AS open_3plus_deal_count_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_eligible_open_pipeline = 1 
-          AND base.is_stage_4_plus = 1 
+          AND is_eligible_open_pipeline = TRUE 
+          AND base.is_stage_4_plus = TRUE 
       THEN calculated_deal_count 
       ELSE NULL 
     END                                                                                                    AS open_4plus_deal_count_in_snapshot_quarter,
@@ -988,27 +993,27 @@ final AS (
     END                                                                                                    AS positive_booked_net_arr_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
           AND net_arr > 0 
       THEN 1 
       ELSE NULL 
     END                                                                                                    AS positive_open_deal_count_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
           AND net_arr > 0 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                    AS positive_open_net_arr_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND base.is_closed = 'TRUE'
+          AND base.is_closed = TRUE
       THEN calculated_deal_count 
       ELSE NULL 
     END                                                                                                   AS closed_deals_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-          AND base.is_closed = 'TRUE'
+          AND base.is_closed = TRUE
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
@@ -1024,37 +1029,37 @@ final AS (
     -- FO open 1+ pipeline count
     CASE 
       WHEN new_logo_count != 0 
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_1plus_saos,
     -- FO open 3+ pipeline count
     CASE 
       WHEN new_logo_count != 0 
-          AND is_eligible_open_pipeline = 1
-          AND base.is_stage_3_plus = 1 
+          AND is_eligible_open_pipeline = TRUE
+          AND base.is_stage_3_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_saos,
     -- FO open 4+ pipeline count
     CASE 
       WHEN new_logo_count != 0 
-          AND is_eligible_open_pipeline = 1
-          AND base.is_stage_4_plus = 1 
+          AND is_eligible_open_pipeline = TRUE
+          AND base.is_stage_4_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_saos,
     -- FO pipegen count
     CASE 
       WHEN new_logo_count != 0
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN new_logo_count
       ELSE NULL 
     END                                                                                                  AS first_order_saos_generated,
     -- FO bookings count
     CASE 
       WHEN new_logo_count != 0 
-          AND is_booked_net_arr = 1 
+          AND is_booked_net_arr = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals,
@@ -1083,37 +1088,37 @@ final AS (
     -- FO open 1+ pipeline sum
     CASE 
       WHEN new_logo_count != 0
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_1plus_pipeline,
     -- FO open 3+ pipeline sum
     CASE 
       WHEN new_logo_count != 0
-          AND is_eligible_open_pipeline = 1 
-          AND base.is_stage_3_plus = 1 
+          AND is_eligible_open_pipeline = TRUE 
+          AND base.is_stage_3_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_pipeline,
     -- FO open 4+ pipeline sum
     CASE 
       WHEN new_logo_count != 0
-          AND is_eligible_open_pipeline = 1 
-          AND base.is_stage_4_plus = 1 
+          AND is_eligible_open_pipeline = TRUE 
+          AND base.is_stage_4_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_pipeline,
     -- FO pipegen sum
     CASE 
       WHEN new_logo_count != 0 
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_pipeline_generated,
     -- FO bookings sum
     CASE 
       WHEN new_logo_count != 0 
-          AND is_booked_net_arr = 1
+          AND is_booked_net_arr = TRUE
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings,
@@ -1129,37 +1134,37 @@ final AS (
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_1plus_saos_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_eligible_open_pipeline = 1
-          AND base.is_stage_3_plus = 1 
+          AND is_eligible_open_pipeline = TRUE
+          AND base.is_stage_3_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_saos_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_eligible_open_pipeline = 1
-          AND base.is_stage_4_plus = 1 
+          AND is_eligible_open_pipeline = TRUE
+          AND base.is_stage_4_plus = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_saos_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
           AND new_logo_count != 0
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN new_logo_count
       ELSE NULL 
     END                                                                                                  AS first_order_saos_generated_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_booked_net_arr = 1 
+          AND is_booked_net_arr = TRUE 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
@@ -1188,37 +1193,37 @@ final AS (
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
-          AND is_eligible_open_pipeline = 1 
+          AND is_eligible_open_pipeline = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_1plus_pipeline_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
-          AND is_eligible_open_pipeline = 1 
-          AND base.is_stage_3_plus = 1 
+          AND is_eligible_open_pipeline = TRUE 
+          AND base.is_stage_3_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_3plus_pipeline_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
-          AND is_eligible_open_pipeline = 1 
-          AND base.is_stage_4_plus = 1 
+          AND is_eligible_open_pipeline = TRUE 
+          AND base.is_stage_4_plus = TRUE 
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS first_order_open_4plus_pipeline_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_net_arr_pipeline_created = 1
+          AND is_net_arr_pipeline_created = TRUE
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_pipeline_generated_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_booked_net_arr = 1
+          AND is_booked_net_arr = TRUE
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings_in_snapshot_quarter,
@@ -1230,21 +1235,39 @@ final AS (
       ELSE NULL 
     END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    
 
+    -- Sales dev reporting fields
+    CASE
+      WHEN base.opportunity_category != 'Credit'
+          AND base.sales_qualified_source = 'SDR Generated'
+          AND is_net_arr_pipeline_created = TRUE
+      THEN TRUE
+      ELSE FALSE
+    END                                                                                                  AS is_sales_dev_pipeline_created,
+    CASE
+      WHEN base.opportunity_category != 'Credit'
+          AND base.sales_qualified_source = 'SDR Generated'
+          AND is_booked_net_arr = TRUE
+          AND new_logo_count != 0
+      THEN new_logo_count
+      ELSE 0
+    END                                                                                                  AS sales_dev_first_order_booked_deal_count,
+
     {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
     close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
 
     -- This code calculates sales metrics without specific quarter alignment
-    IFF(is_net_arr_pipeline_created = 1, net_arr, NULL)                                                  AS created_arr,
+    IFF(is_net_arr_pipeline_created = TRUE, net_arr, NULL)                                               AS created_arr,
     IFF(is_closed_won = TRUE AND is_win_rate_calc = TRUE, calculated_deal_count, NULL)                   AS closed_won_opps,
     IFF(is_win_rate_calc = TRUE, calculated_deal_count, NULL)                                            AS closed_opps,
-    IFF(is_net_arr_pipeline_created = 1, calculated_deal_count, NULL)                                    AS created_deals,
+    IFF(is_net_arr_pipeline_created = TRUE, calculated_deal_count, NULL)                                 AS created_deals,
     -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
     IFF(is_booked_net_arr = TRUE AND net_arr > 0, 1, NULL)                                               AS positive_booked_deal_count,
     IFF(is_booked_net_arr = TRUE AND net_arr > 0, net_arr, NULL)                                         AS positive_booked_net_arr,
-    IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, 1, NULL)                                          AS positive_open_deal_count,
-    IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
-    IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
-    IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
+    IFF(is_eligible_open_pipeline = TRUE AND net_arr > 0, 1, NULL)                                       AS positive_open_deal_count,
+    IFF(is_eligible_open_pipeline = TRUE AND net_arr > 0, net_arr, NULL)                                 AS positive_open_net_arr,
+    IFF(base.is_closed = TRUE, calculated_deal_count, NULL)                                              AS closed_deals,
+    IFF(base.is_closed = TRUE, net_arr, NULL)                                                            AS closed_net_arr,
+    IFF(is_booked_net_arr = TRUE, professional_services_value, NULL)                                     AS booked_ps_value,
     -- Updated is_live flag using window function, exclude deleted opportunities
     CASE 
       WHEN ROW_NUMBER() OVER (

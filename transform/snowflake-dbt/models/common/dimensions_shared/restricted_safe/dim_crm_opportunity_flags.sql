@@ -43,6 +43,8 @@ WITH prep_crm_opportunity AS (
       is_net_arr_closed_deal,
       is_booked_net_arr,
       is_win_rate_calc,
+      is_sales_dev_qualified_opportunity,
+      is_sales_dev_pipeline_created,
 
       -- Deal Quality/Risk Indicators
       is_risky,
@@ -64,6 +66,12 @@ WITH prep_crm_opportunity AS (
       is_eligible_asp_analysis,
       is_eligible_age_analysis,
       is_eligible_churn_contraction,
+
+      -- Deal related
+      is_sdr_sao,
+      is_net_arr_pipeline_created_snapshot,
+      is_swing_deal,
+      is_net_most_likely_opportunity,
 
       -- Competitor Flags
       competitors_other_flag,

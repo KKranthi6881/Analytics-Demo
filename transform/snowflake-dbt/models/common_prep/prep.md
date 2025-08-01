@@ -235,6 +235,67 @@ Creates a base view of recurring charges that are not amortized over the months.
 
 {% enddocs %}
 
+{% docs prep_charge_base %}
+
+Creates a comprehensive base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+
+This model combines both manual (true-ups) and non-manual charges from Zuora subscription billing data:
+
+**Manual Charges (True-ups):**
+- Processes manual journal entries from Zuora Revenue
+- Handles true-up ARR allocation charges that adjust for subscription overages
+- Calculates MRR by distributing adjustments over contract periods
+- Includes manual charges created for subscription reconciliation
+
+**Non-Manual Charges:**
+- Standard recurring charges from Zuora rate plans
+- Processes subscription charges with full billing and financial metadata
+- Includes quantity calculations, delta tracking, and renewal processing
+- Handles subscription lifecycle events (renewals, cancellations, amendments)
+
+**Key Features:**
+- Discount charge identification and categorization (ecosystem, general discounts)
+- True-up charge processing from revenue contract lines
+- Subscription lineage tracking through order actions
+- Financial metrics including MRR, TCV, quantities, and pricing
+- Account mapping between Zuora billing accounts and SFDC CRM accounts
+- Comprehensive date tracking for effective periods and billing cycles
+
+**Business Logic:**
+- Excludes deleted accounts and test accounts (Batch20)
+- Filters to active and cancelled subscriptions for analysis
+- Processes both recurring and one-time charges
+- Handles subscription versioning and amendments
+- Calculates future billing obligations and payment status
+
+This model serves as the foundation for downstream revenue analysis, subscription metrics, and financial reporting.
+
+{% enddocs %}
+
+{% docs prep_charge_discount_application %}
+
+**Overview**
+The prep_charge_discount_application model applies discount logic to subscription charges by calculating net amounts from multiple data sources and determining the final MRR/TCV values based on discount detection. This is the second module of the prep_charge architecture, following the prep_charge_base.
+
+**Data Sources**
+- prep_charge_base: Foundation model with base charge information
+- order_delta_mrr: Net amounts from order-level changes (ecosystem discounts)
+- charge_metrics: Gross and net amounts with discount details
+
+**Model Structure**
+1. charge_net_amounts_prep: Aggregates net amounts from discount sources using MAX() to handle duplicates.
+2. mrr_order_delta_and_charge_metrics: Applies discount hierarchy: order_delta_mrr → charge_metrics → original mrr
+Uses COALESCE and ABS() to select first non-null positive value.
+3. mrr_replacement
+Determines when to apply discounts by comparing mrr > net_mrr.
+Only uses net amounts when discount is explicitly detected.
+
+**Discount Detection Logic**
+
+Detection rule for where separate discount charges were used: Discount exists when mrr > net_mrr
+
+{% enddocs %}
+
 {% docs prep_sales_segment %}
 
 Creates a base view with generated keys for the sales segment shared dimension and references in facts.
@@ -283,7 +344,7 @@ This prep table contains Seat Link data at a daily grain for downstream aggregat
 
 Self-managed EE instances send [Seat Link](https://docs.gitlab.com/ee/subscriptions/self_managed/#seat-link) usage data to [CustomerDot](https://gitlab.com/gitlab-org/customers-gitlab-com) on a daily basis. This information includes a count of active users and a maximum count of users historically in order to assist the [true up process](https://docs.gitlab.com/ee/subscriptions/self_managed/#users-over-license). Additional details can be found in [this doc](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/staging/doc/reconciliations.md).
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -893,9 +954,13 @@ A JSON array continaing the latest add_on_type, purchased_seats and assigned_sea
 
 Original add-on type from source data. May contain values like `code_suggestions`, which is [declared](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/gitlab_subscriptions/add_on.rb#L20) as an add-on in our codebase but renamed to `GitLab Duo Pro` in data models for accuracy.
 
+Current possible values include: `code_suggestions`, `duo_enterprise`, `product_analytics`, `duo_amazon_q`, `duo_core`, `duo_nano`.
+
 This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
 
-Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+**Known Issues:**
+- `duo_nano` should ideally appear as `duo_core` in the source data
+- Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
 
 {% enddocs %}
 
@@ -942,6 +1007,12 @@ Unioned monthly partitions for all Snowplow sessions.
 {% docs prep_team_member_history %}
 
 Directory of team_members' employment dates.
+
+{% enddocs %}
+
+{% docs prep_team_member_org_history %}
+
+Directory of team_members' department, employee type, and entity changes.
 
 {% enddocs %}
 
@@ -1106,5 +1177,16 @@ This model captures events related to milestone assignments for issues and merge
 {% docs prep_epic_issue %}
 
 This model represents the relationship between epics and issues in GitLab, forming a many-to-many mapping between these two entities.  It combines data from prep_issue and prep_epic, joined through the epic_issues relationship table from the GitLab database. The model tracks which issues belong to which epics and their relative positioning within epics, enabling hierarchical issue organization and tracking. This serves as a foundation for downstream analyses of work organization, portfolio management, and issue hierarchy within the GitLab product.
+
+{% enddocs %}
+
+{% docs prep_support_ticket_sla %}
+
+This model enhances the base support ticket data with First Reply Time (FRT) SLA calculations and achievement status. 
+
+The model determines appropriate SLA targets by prioritizing explicit FRT policies (policies containing 'FRT' in the title) over default Standard/Priority Support policies, while completely ignoring Next Reply Time (NRT) policies for FRT calculations. 
+
+For tickets without specific FRT policies, it applies Standard Support defaults (24 hours) for normal/low priority tickets and Priority Support defaults for high/urgent priority tickets. The model calculates whether each ticket achieved its FRT SLA target and identifies the applicable policy name, ensuring clean separation between first reply and subsequent reply time policies. Key output columns include first_reply_time_sla_target_hours, was_first_reply_sla_achieved, 
+and ticket_sla_policy_at_first_reply for downstream SLA reporting and analysis.
 
 {% enddocs %}

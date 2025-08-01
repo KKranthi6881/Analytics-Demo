@@ -32,10 +32,18 @@ WITH all_merge_requests AS (
     updated_at::TIMESTAMP                              AS updated_at,
     last_edited_at::TIMESTAMP                          AS merge_request_last_edited_at,
     description::VARCHAR                               AS merge_request_description,
+    merge_commit_sha::VARCHAR                          AS merge_commit_sha,
+    rebase_commit_sha::VARCHAR                         AS rebase_commit_sha,
+    sprint_id::NUMBER                                  AS sprint_id,
+    draft::BOOLEAN                                     AS draft,
+    prepared_at::TIMESTAMP                             AS prepared_at,
+    imported_from::NUMBER                              AS imported_from,
+    retargeted::BOOLEAN                                AS retargeted,
+    override_requested_changes::BOOLEAN                AS override_requested_changes,
     pgp_is_deleted::BOOLEAN                            AS is_deleted,
     pgp_is_deleted_updated_at::TIMESTAMP               AS is_deleted_updated_at
 
-      --merge_params // hidden for privacy
+  --merge_params // hidden for privacy
 
   FROM {{ ref('gitlab_dotcom_merge_requests_dedupe_source') }}
 
@@ -45,11 +53,11 @@ internal_merge_requests AS (
 
   SELECT
 
-    id::NUMBER                                         AS internal_merge_request_id,
-    title::VARCHAR                                     AS internal_merge_request_title,
-    description::VARCHAR                               AS internal_merge_request_description,
-    target_branch::VARCHAR                             AS internal_target_branch,
-    IFF(LOWER(target_branch) IN ('master', 'main'), TRUE, FALSE)  AS is_merge_to_master
+    id::NUMBER                                                   AS internal_merge_request_id,
+    title::VARCHAR                                               AS internal_merge_request_title,
+    description::VARCHAR                                         AS internal_merge_request_description,
+    target_branch::VARCHAR                                       AS internal_target_branch,
+    IFF(LOWER(target_branch) IN ('master', 'main'), TRUE, FALSE) AS is_merge_to_master
 
   FROM {{ ref('gitlab_dotcom_merge_requests_internal_only_dedupe_source') }}
 ),
@@ -58,38 +66,46 @@ joined AS (
 
   SELECT
 
-    all_merge_requests.merge_request_id                        AS merge_request_id,
-    all_merge_requests.merge_request_iid                       AS merge_request_iid,
+    all_merge_requests.merge_request_id,
+    all_merge_requests.merge_request_iid,
     internal_merge_requests.internal_merge_request_title       AS merge_request_title,
     internal_merge_requests.internal_merge_request_description AS merge_request_description,
     internal_merge_requests.internal_target_branch             AS target_branch,
-    internal_merge_requests.is_merge_to_master                 AS is_merge_to_master,
-    all_merge_requests.merge_error                             AS merge_error,
-    all_merge_requests.assignee_id                             AS assignee_id,
-    all_merge_requests.updated_by_id                           AS updated_by_id,
-    all_merge_requests.merge_user_id                           AS merge_user_id,
-    all_merge_requests.last_edited_by_id                       AS last_edited_by_id,
-    all_merge_requests.milestone_id                            AS milestone_id,
-    all_merge_requests.head_pipeline_id                        AS head_pipeline_id,
-    all_merge_requests.latest_merge_request_diff_id            AS latest_merge_request_diff_id,
-    all_merge_requests.approvals_before_merge                  AS approvals_before_merge,
-    all_merge_requests.lock_version                            AS lock_version,
-    all_merge_requests.time_estimate                           AS time_estimate,
-    all_merge_requests.project_id                              AS project_id,
-    all_merge_requests.target_project_id                       AS target_project_id,
-    all_merge_requests.author_id                               AS author_id,
-    all_merge_requests.merge_request_state_id                  AS merge_request_state_id,
-    all_merge_requests.merge_request_state                     AS merge_request_state,
-    all_merge_requests.merge_request_status                    AS merge_request_status,
-    all_merge_requests.does_merge_when_pipeline_succeeds       AS does_merge_when_pipeline_succeeds,
-    all_merge_requests.does_squash                             AS does_squash,
-    all_merge_requests.is_discussion_locked                    AS is_discussion_locked,
-    all_merge_requests.does_allow_maintainer_to_push           AS does_allow_maintainer_to_push,
-    all_merge_requests.created_at                              AS created_at,
-    all_merge_requests.updated_at                              AS updated_at,
-    all_merge_requests.merge_request_last_edited_at            AS merge_request_last_edited_at,
-    all_merge_requests.is_deleted                              AS is_deleted,
-    all_merge_requests.is_deleted_updated_at                   AS is_deleted_updated_at
+    internal_merge_requests.is_merge_to_master,
+    all_merge_requests.merge_error,
+    all_merge_requests.assignee_id,
+    all_merge_requests.updated_by_id,
+    all_merge_requests.merge_user_id,
+    all_merge_requests.last_edited_by_id,
+    all_merge_requests.milestone_id,
+    all_merge_requests.head_pipeline_id,
+    all_merge_requests.latest_merge_request_diff_id,
+    all_merge_requests.approvals_before_merge,
+    all_merge_requests.lock_version,
+    all_merge_requests.time_estimate,
+    all_merge_requests.project_id,
+    all_merge_requests.target_project_id,
+    all_merge_requests.author_id,
+    all_merge_requests.merge_request_state_id,
+    all_merge_requests.merge_request_state,
+    all_merge_requests.merge_request_status,
+    all_merge_requests.does_merge_when_pipeline_succeeds,
+    all_merge_requests.does_squash,
+    all_merge_requests.is_discussion_locked,
+    all_merge_requests.does_allow_maintainer_to_push,
+    all_merge_requests.created_at,
+    all_merge_requests.updated_at,
+    all_merge_requests.merge_request_last_edited_at,
+    all_merge_requests.merge_commit_sha,
+    all_merge_requests.rebase_commit_sha,
+    all_merge_requests.sprint_id,
+    all_merge_requests.draft,
+    all_merge_requests.prepared_at,
+    all_merge_requests.imported_from,
+    all_merge_requests.retargeted,
+    all_merge_requests.override_requested_changes,
+    all_merge_requests.is_deleted,
+    all_merge_requests.is_deleted_updated_at
 
   FROM all_merge_requests
   LEFT JOIN internal_merge_requests

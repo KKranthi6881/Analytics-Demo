@@ -29,6 +29,8 @@ renamed AS (
         type                                                AS ticket_type,
         priority                                            AS ticket_priority,
         status                                              AS ticket_status,
+        subject                                             AS ticket_subject,
+        description                                         AS ticket_description,
         recipient                                           AS recipient_email,
         has_incidents                                       AS has_incidents,
         is_public                                           AS is_public,
@@ -37,6 +39,7 @@ renamed AS (
         from_messaging_channel                              AS is_from_messaging_channel,
         merged_ticket_ids                                   AS merged_ticket_ids,
         followup_ids                                        AS followup_ids,
+        via_channel                                         AS submission_channel,
 
         --system fields
         system_location                                     AS system_location,

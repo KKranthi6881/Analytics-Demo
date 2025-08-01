@@ -18,6 +18,10 @@ This table contains historical information about SLA policy metrics in Zendesk.
 This table contains information about tickets in Zendesk.
 {% enddocs %}
 
+{% docs zendesk_fivetran_ticket_comment_source %}
+This table contains comments related to each ticket.
+{% enddocs %}
+
 {% docs zendesk_fivetran_ticket_field_history_source %}
 This table contains information about ticket field history for tickets in Zendesk.
 {% enddocs %}
@@ -37,3 +41,24 @@ This table contains information about ticket tags in Zendesk.
 {% docs zendesk_fivetran_user_source %}
 This table contains information about users in Zendesk.
 {% enddocs %}
+
+{% docs zendesk_fivetran_schedule_source %}
+Table containing schedule information
+{% enddocs %}
+
+{% docs zendesk_fivetran_schedule_holiday_source %}
+Table containing holiday information for schedules
+{% enddocs %}
+
+{% docs zendesk_fivetran_ticket_schedule_source %}
+Table containing the relationship between tickets and schedules
+{% enddocs %}
+
+{% docs zendesk_fivetran_user_tag_source %}
+Table containing tags for each Zendesk user
+{% enddocs %}
+
+{% docs zendesk_fivetran_organization_tag_source %}
+Table containing tags for each Zendesk organization
+{% enddocs %}
+

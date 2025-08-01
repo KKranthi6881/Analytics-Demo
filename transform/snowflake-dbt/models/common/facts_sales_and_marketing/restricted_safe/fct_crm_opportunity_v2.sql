@@ -219,6 +219,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.first_order_pipeline_generated,
     prep_crm_opportunity.first_order_bookings,
     prep_crm_opportunity.first_order_closed_net_arr,
+    prep_crm_opportunity.booked_ps_value,
 
     -- Deal & Logo Counts
     prep_crm_opportunity.new_logo_count,
@@ -241,6 +242,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.first_order_closed_deals,
     prep_crm_opportunity.first_order_closed_opps,
     prep_crm_opportunity.first_order_closed_won_opps,
+    prep_crm_opportunity.sales_dev_first_order_booked_deal_count,
 
     -- Churn AND Contraction Metrics
     prep_crm_opportunity.churned_contraction_deal_count,
@@ -261,7 +263,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.count_campaigns,
     prep_crm_opportunity.count_crm_attribution_touchpoints,
 
-  -- SA Specific Metrics
+    -- SA Specific Metrics
     prep_crm_opportunity.number_of_sa_activity_tasks,
 
     -- XDR Specific Metrics
@@ -274,7 +276,8 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.override_arr_basis_clari,  
 
     -- Other
-    prep_crm_opportunity.potential_seat_count
+    prep_crm_opportunity.potential_seat_count,
+    prep_crm_opportunity.success_tier_value
 
   FROM prep_crm_opportunity
   LEFT JOIN prep_crm_account

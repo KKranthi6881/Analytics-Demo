@@ -39,6 +39,7 @@ sources:
       - name: clari_ai_projection
       - name: clari_export_forecast_net_iacv
       - name: instance_classification_university_oss
+      - name: cocreate_status_pipeline
       - name: communication_certificate
       - name: compensation_certificate
       - name: crowdin_translation_contributions
@@ -56,6 +57,7 @@ sources:
           override the BambooHR data.
       - name: event_dictionary_simplified
       - name: fmm_kpi_targets
+      - name: fy_mql_targets
       - name: fy23_quota
       - name: fy25_account_geo_map
       - name: fy_mgp_targets
@@ -100,6 +102,7 @@ sources:
       - name: osat
       - name: percent_over_comp_band_historical
       - name: people_budget
+      - name: persona_mapping_keywords
       - name: planned_values
       - name: procurement_cost_savings
       - name: product_maturity_historical
@@ -148,7 +151,7 @@ sources:
           This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts.
           This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.
       - name: static_targets_web_direct_fy26
-      - name: new_prod_adjustmented_opportunites
+      - name: new_prod_adjusted_opportunites
         description: >
           This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.
 

@@ -65,6 +65,8 @@ models:
   description: All team members that passed the product adoption dashboard viewer certification
 - name: sheetload_cert_sales_funnel_dashboard_user_source
 - name: sheetload_cert_sales_funnel_dashboard_developer_source
+- name: sheetload_cocreate_status_pipeline
+  description: co-create status and pipleline from the community strategy team
 - name: sheetload_days_sales_outstanding_source
   description: Days sales outstanding = Total Ending AR / Total Credit Sales (billing) x Number of Days in the Period
   columns:
@@ -89,6 +91,15 @@ models:
     - name: field_segment
       data_tests:
       - not_null
+- name: sheetload_fy_mql_targets_source
+  description: MQL targets by fiscal quarter and region.
+  columns:
+    - name: fiscal_quarter
+      data_tests:
+        - not_null
+    - name: target
+      data_tests:
+        - not_null
 - name: sheetload_fy23_quota_source
   description: Load of FY23 Xactly quotas used temporarily as we model for the Xactly Sales Attainment data.
   columns: 
@@ -339,6 +350,12 @@ models:
   description: Net IACV conversion ratios to Net ARR at the opportunity_id level.
 - name: sheetload_percent_over_comp_band_historical_source
   description: Brings in aggregated values for 2020.01 - 2020.09 for percent over comp band for kpi.
+- name: sheetload_persona_mapping_keywords_source
+  description: A set of title keywords categorized into persona-level groupings to be used to derive personas from person titles.
+  columns: 
+    - name: title_keyword
+      data_tests:
+        - not_null
 - name: sheetload_planned_values_source
   description: Planned values for multiple metrics as defined by Finance Team via Chase
   columns:
@@ -727,5 +744,5 @@ models:
     - name: sales_qualified_source_name
     - name: segment
     - name: target
-- name: sheetload_new_prod_adjustmented_opportunites
+- name: sheetload_new_prod_adjusted_opportunites
   description: This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.

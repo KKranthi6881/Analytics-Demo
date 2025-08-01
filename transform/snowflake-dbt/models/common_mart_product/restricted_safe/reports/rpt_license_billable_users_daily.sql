@@ -33,7 +33,6 @@ zuora_base AS (
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS reporting_date,
 
     prep_charge_mrr_daily.dim_namespace_id::INT                                                                                                        AS dim_namespace_id,
-    IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN                                                                             AS namespace_is_internal,
     prep_charge_mrr_daily.dim_installation_id::VARCHAR                                                                                                 AS dim_installation_id,
 
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Pro', prep_charge_mrr_daily.quantity, NULL))            AS duo_pro_license_users_zuora,
@@ -42,8 +41,6 @@ zuora_base AS (
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo with Amazon Q', prep_charge_mrr_daily.quantity, NULL))  AS duo_amazon_q_license_users_zuora
 
   FROM prep_charge_mrr_daily
-  LEFT JOIN prep_namespace
-    ON prep_charge_mrr_daily.dim_namespace_id = prep_namespace.dim_namespace_id
   INNER JOIN prep_product_detail
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
   WHERE prep_product_detail.is_licensed_user = TRUE
@@ -109,22 +106,11 @@ dotcom_add_on_purchases AS (
   SELECT 
     purchases_snapshot.id,
     purchases_snapshot.namespace_id,
-    IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE) AS namespace_is_internal,
     purchases_snapshot.subscription_add_on_id,
     purchases_snapshot.quantity,
-    purchases_snapshot.corrected_purchase_date,
-    purchases_snapshot.corrected_expires_on_date
+    purchases_snapshot.corrected_valid_from_date,
+    purchases_snapshot.corrected_valid_to_date
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
-  LEFT JOIN prep_namespace
-    ON purchases_snapshot.namespace_id = prep_namespace.dim_namespace_id
-  -- get the most recent record for each namespace/subscription combination.
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY
-      purchases_snapshot.namespace_id,
-      purchases_snapshot.subscription_add_on_id
-    ORDER BY purchases_snapshot.valid_from DESC
-  ) = 1
-
 ),
 
 dotcom_add_on_deleted_assignments AS (
@@ -173,7 +159,6 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
   SELECT
     -- Use COALESCE to handle cases where assignments might be NULL
     COALESCE(dotcom_add_on_assignments.namespace_id, purchases_snapshot.namespace_id)   AS namespace_id,
-    purchases_snapshot.namespace_is_internal,
     dim_date.date_day,
     purchases_snapshot.subscription_add_on_id,
     -- Use MAX as a selector to pick the single quantity value for each unique combination of namespace, date, and subscription add-on
@@ -194,9 +179,9 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
     AND dotcom_add_on_assignments.add_on_purchase_id = purchases_snapshot.id
   CROSS JOIN dim_date
   WHERE 
-    -- Main date range: from purchase date to expiration date (or current date if no expiration)
-    dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) 
-                             AND COALESCE(purchases_snapshot.corrected_expires_on_date, CURRENT_DATE())
+    -- Only consider rows within the snapshot's effective time frame to avoid double-counting assignments across version
+    dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_valid_from_date)
+                              AND COALESCE(purchases_snapshot.corrected_valid_to_date, CURRENT_DATE())
   GROUP BY ALL
 
 ),
@@ -207,7 +192,6 @@ dotcom_assignment_base AS (
     -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
     date_day::DATE                                                    AS reporting_date,
     namespace_id::INT                                                 AS dim_namespace_id,
-    namespace_is_internal::BOOLEAN                                    AS namespace_is_internal,
     -- MAX is used here to select the non-NULL value for each product type (Duo Pro or Duo Enterprise) within each namespace and date group.
     MAX(IFF(subscription_add_on_id = 1000002, purchased_seats, NULL)) AS duo_pro_license_users_assignment_table,
     MAX(IFF(subscription_add_on_id = 1000035, purchased_seats, NULL)) AS duo_enterprise_license_users_assignment_table,
@@ -230,6 +214,7 @@ namespaces_with_duo_core_enabled AS (
   INNER JOIN dim_date
     ON dim_date.date_day >= valid_from
     AND (dim_date.date_day < valid_to OR valid_to IS NULL)
+    AND dim_date.date_day <= CURRENT_DATE  -- Limit to current date
   WHERE is_duo_core_features_enabled = TRUE  -- Only get records where the flag is TRUE
 ),
 
@@ -286,7 +271,8 @@ joined AS (
       zuora_base.reporting_date,
       dotcom_assignment_base.reporting_date,
       seat_link_base.report_date,
-      service_ping_base.reporting_date
+      service_ping_base.reporting_date,
+      namespaces_with_duo_core_enabled.date_day
     )::DATE                                                                    AS reporting_date,
 
     COALESCE(
@@ -297,13 +283,11 @@ joined AS (
 
     COALESCE(
       zuora_base.dim_namespace_id,
-      dotcom_assignment_base.dim_namespace_id
+      dotcom_assignment_base.dim_namespace_id,
+      namespaces_with_duo_core_enabled.dim_namespace_id
     )::INT                                                                     AS dim_namespace_id,
 
-    COALESCE(
-      zuora_base.namespace_is_internal,
-      dotcom_assignment_base.namespace_is_internal
-    )::BOOLEAN                                                                 AS namespace_is_internal,
+    IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN     AS namespace_is_internal,
 
     COALESCE(
       service_ping_base.is_duo_core_features_enabled,
@@ -395,9 +379,15 @@ joined AS (
   FULL OUTER JOIN dotcom_assignment_base
     ON zuora_base.reporting_date = dotcom_assignment_base.reporting_date
       AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
-  LEFT JOIN namespaces_with_duo_core_enabled
-    ON zuora_base.reporting_date = namespaces_with_duo_core_enabled.date_day 
-    AND zuora_base.dim_namespace_id = namespaces_with_duo_core_enabled.dim_namespace_id
+  FULL OUTER JOIN namespaces_with_duo_core_enabled
+    ON COALESCE(zuora_base.reporting_date, dotcom_assignment_base.reporting_date) = namespaces_with_duo_core_enabled.date_day 
+      AND COALESCE(zuora_base.dim_namespace_id, dotcom_assignment_base.dim_namespace_id) = namespaces_with_duo_core_enabled.dim_namespace_id
+  LEFT JOIN prep_namespace
+  ON COALESCE(
+       zuora_base.dim_namespace_id,
+       dotcom_assignment_base.dim_namespace_id,
+       namespaces_with_duo_core_enabled.dim_namespace_id
+     ) = prep_namespace.dim_namespace_id
 
 )
 

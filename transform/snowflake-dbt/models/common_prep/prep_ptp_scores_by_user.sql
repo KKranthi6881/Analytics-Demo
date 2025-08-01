@@ -45,7 +45,7 @@
             THEN prep_ptpt_scores_by_user.insights
         WHEN prior_score_dates.ptp_source = 'Free'
             THEN prep_ptpf_scores_by_user.insights
-        WHEN prior_score_dates.ptp_source = 'Lead'
+        WHEN prior_score_dates.ptp_source LIKE 'Lead%'
             THEN prep_ptpl_scores_by_user.insights
       END AS past_insights
     FROM prior_score_dates
@@ -60,7 +60,7 @@
     LEFT JOIN prep_ptpl_scores_by_user
       ON prior_score_dates.dim_marketing_contact_id = prep_ptpl_scores_by_user.dim_marketing_contact_id
       AND prior_score_dates.past_score_date = prep_ptpl_scores_by_user.score_date
-      AND prior_score_dates.ptp_source = 'Lead'
+      AND prior_score_dates.ptp_source LIKE 'Lead%'
     
 )
 
@@ -74,7 +74,7 @@ SELECT
         THEN prep_ptpt_scores_by_user.score
     WHEN base.ptp_source = 'Free'
         THEN prep_ptpf_scores_by_user.score
-    WHEN base.ptp_source = 'Lead'
+    WHEN base.ptp_source LIKE 'Lead%'
         THEN prep_ptpl_scores_by_user.score
   END AS score,
   base.score_date,
@@ -83,7 +83,7 @@ SELECT
         THEN prep_ptpt_scores_by_user.insights
     WHEN base.ptp_source = 'Free'
         THEN prep_ptpf_scores_by_user.insights
-    WHEN base.ptp_source = 'Lead'
+    WHEN base.ptp_source LIKE 'Lead%'
         THEN prep_ptpl_scores_by_user.insights
   END AS insights,
   prior_scores.past_insights,
@@ -94,7 +94,7 @@ SELECT
       THEN 'Namespace'
     WHEN base.ptp_source = 'Free'
       THEN 'Namespace'
-    WHEN base.ptp_source = 'Lead'
+    WHEN base.ptp_source LIKE 'Lead%'
       THEN 'Lead'
   END AS model_grain,
   CASE
@@ -102,7 +102,7 @@ SELECT
       THEN prep_ptpt_scores_by_user.namespace_id
     WHEN base.ptp_source = 'Free'
       THEN prep_ptpf_scores_by_user.namespace_id
-    WHEN base.ptp_source = 'Lead'
+    WHEN base.ptp_source LIKE 'Lead%'
       THEN prep_ptpl_scores_by_user.lead_id
   END AS model_grain_id,
   CASE
@@ -123,6 +123,6 @@ LEFT JOIN prep_ptpf_scores_by_user
 LEFT JOIN prep_ptpl_scores_by_user
   ON base.dim_marketing_contact_id = prep_ptpl_scores_by_user.dim_marketing_contact_id
   AND base.score_date = prep_ptpl_scores_by_user.score_date
-  AND base.ptp_source = 'Lead'
+  AND base.ptp_source LIKE 'Lead%'
 LEFT JOIN prior_scores
   ON base.dim_marketing_contact_id = prior_scores.dim_marketing_contact_id

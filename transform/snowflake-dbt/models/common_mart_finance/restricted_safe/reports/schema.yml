@@ -1,37 +1,6 @@
 version: 2
 
 models:
-  - name: rpt_available_to_renew_8th_calendar_day
-    description: rpt_available_to_renew_combined should be used instead of this model as it includes logic to use the 5th day after 2024-03-01. Snapshot of the daily available to renew model taken on the 8th calendar day after month-end close.
-
-  - name: rpt_available_to_renew_combined
-    description: Snapshot of the daily available to renew model taken on the 8th calendar day after month-end close until 2024-03-01 and 5th calendar day after.
-
-  - name: rpt_available_to_renew_45th_calendar_day
-    description: Snapshot of the daily available to renew model taken on the 45th calendar day after month-end close.
-
-  - name: rpt_available_to_renew_top_monthly_changes
-    description: Report showing the subscriptions which moved into and out of available to renew status by month. Filtered to the top 10 subscriptions by ARR.
-    columns:
-      - name: snapshot_month
-        description: The month of the snapshot date being compared.
-      - name: parent_crm_account_name
-        description: '{{ doc("parent_crm_account_name") }}'
-      - name: subscription_name
-        description: Name applied to the subscription.
-      - name: total_arr
-        description: Annual recurring revenue associated with the subscription.
-      - name: atr_change_flag
-        description: ' {{ doc("atr_change_flag") }} '
-      - name: renewal_month
-      - name: fiscal_quarter_name_fy
-      - name: dim_subscription_id
-      - name: dim_crm_opportunity_id
-      - name: product_tier_name
-      - name: subscription_start_month
-      - name: subscription_end_month
-      - name: multi_year_booking_subscription_end_month
-
   - name: rpt_retention_future_parent_account
     description: Report table to support Net Dollar Retention analysis at the ultimate_parent_account level using the following year's parent account. This model is built on top of rpt_delta_arr_parent_month_8th_calendar_day. We have added report_retention_fiscal_quarter_name_fy and report_retention_fiscal_year as columns that allow seamless data filtering in Tableau. Teport_retention_fiscal_quarter_name_fy will populate a value in every row where retention_month is the third month of the quarter - except in the current quarter, where it will populate the current month. Report_retention_fiscal_year similarly will populate only for the last month of the year, except in the current year where it will populate a value only for rows where the retention_month is the current month. The non-report fields will only populate values for the third month of the quarter / last month of the year, which does not account for the live data that is accessible in the current month of the year.
     columns:
@@ -270,6 +239,87 @@ models:
       - name: downtier_change_arr
         description: The change in ARR (Annual Recurring Revenue) due to a downgrade in the product tier. It is calculated when there is a downgrade in the product tier and the ARPU (Average Revenue Per User) is combined.
         data_type: float
+
+  - name: rpt_duo_token_usage
+    description: Report table providing comprehensive analysis of GitLab Duo token usage across different AI models and delivery types. This model aggregates token consumption metrics from behavior structured events and enriches the data with subscription, licensing, and account information to provide insights into AI feature utilization patterns and associated costs.
+    columns:
+      - name: month
+        description: The month when the token usage occurred, truncated to the first day of the month
+        data_type: date
+        data_tests:
+          - not_null
+      - name: event_action
+        description: The specific token usage event action (e.g., 'token_usage_completion', 'token_usage_chat')
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: delivery_type
+        description: The delivery mechanism for the AI service (e.g., 'SaaS', 'Self-Managed')
+        data_type: varchar
+      - name: feature_enablement_type
+        description: Feature enablement type - currently empty due to incomplete data, kept for dependency compatibility
+        data_type: varchar
+      - name: model_provider
+        description: The AI model provider (e.g., 'Anthropic', 'OpenAI', 'Vertex AI')
+        data_type: varchar
+      - name: model_engine
+        description: The specific AI model engine used (e.g., 'claude-3-sonnet-20240229', 'gpt-3.5-turbo')
+        data_type: varchar
+      - name: model_name
+        description: The name of the AI model used for token consumption
+        data_type: varchar
+      - name: input_tokens
+        description: Total number of input tokens consumed for the aggregated usage
+        data_type: number
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: output_tokens
+        description: Total number of output tokens generated for the aggregated usage
+        data_type: number
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: total_tokens
+        description: Total number of tokens (input + output) for the aggregated usage
+        data_type: number
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: active_users
+        description: Count of distinct users who used AI features during the period
+        data_type: number
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: enabled_by_duo_category
+        description: The Duo category that enabled this usage (e.g., 'Duo Pro', 'Duo Enterprise')
+        data_type: varchar
+      - name: is_paid_duo
+        description: Boolean flag indicating if this usage was from a paid Duo subscription
+        data_type: boolean
+      - name: is_internal_usage_any
+        description: Boolean flag indicating if this usage includes any internal GitLab usage
+        data_type: boolean
+      - name: dim_crm_account_id
+        description: The CRM account ID associated with the usage
+        data_type: varchar
+      - name: tier
+        description: The product tier associated with the usage
+        data_type: varchar
+      - name: duo_pro_enterprise_q_seats
+        description: Number of paid Duo Pro/Enterprise seats (quarterly) associated with the account
+        data_type: number
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: parent_crm_account_name
+        description: The name of the parent CRM account for account hierarchy reporting
+        data_type: varchar
 
   - name: rpt_delta_arr_parent_quarter_on_quarter
     description: The rpt_delta_arr_quarter_on_quarter model is designed to provide a comprehensive view of the changes in Annual Recurring Revenue (ARR) on a quarter-on-quarter basis. It includes details such as the parent CRM account details, product categories, product rankings, ARR bands, MRR (Monthly Recurring Revenue), ARR, new ARR, churn ARR, gross retention ARR, and quantity for both the current and prior quarters. It also provides insights into the type of ARR change (expansion, contraction, etc.) and the ARR changes due to seat changes, price changes, and tier changes. The model is filtered for fiscal quarters starting from 'FY21-Q1'.

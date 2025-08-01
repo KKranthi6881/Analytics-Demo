@@ -7,7 +7,14 @@ This macro is a CASE WHEN statement that applies formatting to the sales hierarc
 {% enddocs %}
 
 {% docs sales_qualified_source_cleaning %}
-This macro applies correct mapping to the sales_qualified_source field.
+This macro applies the correct mapping to the `sales_qualified_source` field using the `generated_source` and `opportunity_category` columns. The first condition reconciles the issue described in https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2148
+* When (`generated_source` is either BDR Generated or SDR Generated) and (`opportunity_category` is Credit or Contract Reset) -> AE Generated
+* When `generated_source` =  BDR -> SDR
+* When `generated_source` = Channel Generated -> Partner Generated
+{% enddocs %}
+
+{% docs sales_qualified_source_cleaning_for_target %}
+This macro applies the correct mapping to the `sales_qualified_source` field for sales target files, using `generated_source` column.
 * BDR -> SDR
 * Channel Generated -> Partner Generated
 {% enddocs %}
@@ -93,4 +100,12 @@ This mapping perferms the Campaign Type from the URL.
 This maps the UTM values from campaign region from urls and to our SFDC campaign region.
 Online touchpoints are often linked to SFDC campaigns with a type, but that type isn't already correct.
 This mapping perferms the Campaign Region from the URL.
+{% enddocs %}
+
+{% docs parse_sfdc_links %}
+This macro centralizes the SFDC link parsing logic using regexp_to_array. It extracts Salesforce record IDs from text fields by matching both legacy Salesforce URLs (gitlab.my.salesforce.com or na34.salesforce.com) and Lightning URLs (gitlab.lightning.force.com). The macro identifies 15-18 character alphanumeric Salesforce IDs from Account, Contact, Lead, and Opportunity records. This replaces hardcoded regex patterns that were previously duplicated across multiple models.
+
+Parameters:
+
+- text_field: The text field to parse for SFDC links (e.g., epic_description, issue_description, note)
 {% enddocs %}

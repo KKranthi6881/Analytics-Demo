@@ -9,6 +9,7 @@
     ('fct_crm_person','fct_crm_person'),
     ('dim_date','dim_date'),
     ('dim_crm_user', 'dim_crm_user'),
+    ('map_person_title_to_persona_group', 'map_person_title_to_persona_group'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
 ]) }}
 
@@ -180,6 +181,7 @@
       fct_crm_person.ga_client_id,
       dim_crm_person.sequence_step_type,
       dim_crm_person.state,
+      dim_crm_person.state_code,
       dim_crm_person.country,
       fct_crm_person.name_of_active_sequence,
       fct_crm_person.sequence_task_due_date,
@@ -226,7 +228,10 @@
       dim_crm_person.leandata_matched_account_sales_segment,
       dim_crm_person.employee_bucket,
       dim_crm_person.number_of_employees,
+      map_person_title_to_persona_group.persona_category,
+      map_person_title_to_persona_group.is_management,
       dim_crm_person.company_address_country,
+      dim_crm_person.company_address_state,
       dim_crm_person.zoominfo_phone_number, 
       dim_crm_person.zoominfo_mobile_phone_number,
       dim_crm_person.zoominfo_do_not_call_direct_phone,
@@ -400,13 +405,10 @@
       ON fct_crm_person.dim_crm_user_id = dim_crm_user.dim_crm_user_id
     LEFT JOIN dim_crm_user_hierarchy
       ON dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk = fct_crm_person.dim_account_demographics_hierarchy_sk
+    LEFT JOIN map_person_title_to_persona_group
+      ON fct_crm_person.dim_crm_person_id = map_person_title_to_persona_group.dim_crm_person_id
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@iweeks",
-    updated_by="@rkohnke",
-    created_date="2020-12-07",
-    updated_date="2024-12-02",
-  ) }}  
+SELECT *
+FROM final

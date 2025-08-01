@@ -111,6 +111,10 @@ renamed AS (
     stamped_user_region__c::VARCHAR                           AS user_region_stamped,
     stamped_user_area__c::VARCHAR                             AS user_area_stamped,
     stamped_opp_owner_user_role_type__c::VARCHAR              AS crm_opp_owner_user_role_type_stamped,
+    stamped_opportunity_owner_role__c::VARCHAR                AS crm_opp_owner_role_stamped,
+    stamped_role_level_1__c::VARCHAR                          AS crm_opp_owner_role_level_1_stamped,
+    stamped_role_level_2__c::VARCHAR                          AS crm_opp_owner_role_level_2_stamped,
+    stamped_role_level_3__c::VARCHAR                          AS crm_opp_owner_role_level_3_stamped,
     stamped_opp_owner_user_business_unit__c::VARCHAR          AS user_business_unit_stamped,
     stamped_opportunity_owner__c::VARCHAR                     AS crm_opp_owner_stamped_name,
     stamped_account_owner__c::VARCHAR                         AS crm_account_owner_stamped_name,
@@ -148,6 +152,7 @@ renamed AS (
     how_many_seats_are_they_interested_in__c::FLOAT           AS potential_seat_count,
     opportunity_to_decommission__c::VARCHAR                   AS opportunity_id_to_decommission,
     net_50_50__c::BOOLEAN                                     AS is_net_most_likely_opportunity,
+    revenue_play__c::VARCHAR                                  AS revenue_play, 
 
     -- dates in stage fields
     days_in_0_pending_acceptance__c::FLOAT                    AS days_in_0_pending_acceptance,
@@ -243,6 +248,10 @@ renamed AS (
     -- ptc fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/19440
     ptc_predicted_arr__c::FLOAT                               AS ptc_predicted_arr,
     ptc_predicted_renewal_risk_category__c::VARCHAR           AS ptc_predicted_renewal_risk_category,
+
+    -- success tier fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/24420
+    proposed_success_tier__c::VARCHAR                         AS proposed_success_tier,
+    success_tier_value__c::FLOAT                              AS success_tier_value, 
 
     -- metadata
     isdeleted::BOOLEAN                                        AS is_deleted,

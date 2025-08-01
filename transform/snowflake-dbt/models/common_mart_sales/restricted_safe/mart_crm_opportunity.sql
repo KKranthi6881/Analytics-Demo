@@ -14,22 +14,10 @@
     ('dim_order_type','dim_order_type'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type','dim_channel_type'),
-    ('dim_sales_dev_user_hierarchy','dim_sales_dev_user_hierarchy')
+    ('dim_sales_dev_user_hierarchy','dim_sales_dev_user_hierarchy'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }},
-
-dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity') }}
-
-),
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity') }}
-
-),
 
 dim_crm_user AS (
 

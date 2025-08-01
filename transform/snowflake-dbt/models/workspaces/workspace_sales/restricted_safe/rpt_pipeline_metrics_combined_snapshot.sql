@@ -9,17 +9,6 @@
 
 ]) }},
 
-one_year_ago_quarter_lookup AS (
-
-  SELECT 
-    fiscal_quarter_name_fy AS one_year_ago_fq,
-    first_day_of_fiscal_quarter AS one_year_ago_fq_first_day
-  FROM dim_date
-  WHERE fiscal_quarters_ago = 5
-  LIMIT 1
-
-),
-
 third_business_days_base AS (
 
   -- Get all third business days with quarter information for both snapshot dates and current quarter logic
@@ -43,8 +32,6 @@ third_business_days_base AS (
       ELSE FALSE
     END AS is_past_third_business_day
 
-    -- Get the previous quarter name for live data logic
-    --LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY first_day_of_fiscal_quarter) AS previous_fiscal_quarter_name_fy
   FROM dim_date
   WHERE
     is_third_business_day_of_fiscal_quarter = 1
@@ -57,7 +44,7 @@ third_business_days AS (
   SELECT
     third_business_days_base.*,
 
-    -- Returning the latest fiscal quarter with completed quarter-end-closing
+    -- Return the latest fiscal quarter (first day) with completed quarter-end-closing
     LAST_VALUE(
       CASE
         WHEN is_past_third_business_day = TRUE
@@ -66,21 +53,16 @@ third_business_days AS (
       END
       IGNORE NULLS
     ) OVER (ORDER BY date_day ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS most_recent_snapshot_first_day_of_fq,
-    --
+    
+    -- Return +1 quarter from the latest full quarter 
     DATEADD(month, 3, most_recent_snapshot_first_day_of_fq) AS first_day_of_nq,
 
-    --Get the fiscal quarter name from 4 quarters ago (1 year back) using CTE
-    one_year_ago_quarter_lookup.one_year_ago_fq,
-    one_year_ago_quarter_lookup.one_year_ago_fq_first_day
+    -- Return one year ago date for LFY calculation
+    DATEADD(year, -1, most_recent_snapshot_first_day_of_fq) AS one_year_ago_fiscal_quarter_first_day
+
   FROM third_business_days_base
-  CROSS JOIN one_year_ago_quarter_lookup
 
 ),
-
-
-
-
-
 
 -- for pipeline generation metrics based on pipe created date
 opportunity_pipeline_snapshot_base AS (
@@ -89,15 +71,15 @@ opportunity_pipeline_snapshot_base AS (
     third_business_days.snapshot_fiscal_quarter_name_fy,
     third_business_days.snapshot_first_day_of_fiscal_quarter,
     third_business_days.most_recent_snapshot_first_day_of_fq,
-    third_business_days.one_year_ago_fq_first_day,
+    third_business_days.one_year_ago_fiscal_quarter_first_day,
+
+    mart_crm_opportunity_daily_snapshot.snapshot_date,
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.report_role_level_1             AS role_level_1,
     mart_crm_opportunity_daily_snapshot.report_role_level_2             AS role_level_2,
     mart_crm_opportunity_daily_snapshot.report_role_level_3             AS role_level_3,
     mart_crm_opportunity_daily_snapshot.report_geo_pubsec_segment,
     mart_crm_opportunity_daily_snapshot.order_type_grouped,
-    -- mart_crm_opportunity_daily_snapshot.opportunity_category,
-    -- mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
 
     -- sqs name already cleaned up upstream - double check later
     CASE 
@@ -117,35 +99,30 @@ opportunity_pipeline_snapshot_base AS (
 
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN third_business_days
+    -- only including snapshot_date = third business day of fiscal quarters
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = third_business_days.date_day
+  
+  -- filtering for opportunities that were created in the respective quarter 
   WHERE third_business_days.snapshot_fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
 
 ),
 
--- for starting pipe
--- needs to look 1 quarter before
 opportunity_starting_pipeline_snapshot_base AS (
 
   SELECT
     third_business_days.snapshot_fiscal_quarter_name_fy,
     third_business_days.snapshot_first_day_of_fiscal_quarter,
     third_business_days.most_recent_snapshot_first_day_of_fq,
-    third_business_days.one_year_ago_fq_first_day,
+    third_business_days.one_year_ago_fiscal_quarter_first_day,
+    third_business_days.fiscal_quarter_name_fy,
 
-    
-    -- third_business_days.date_day,
     mart_crm_opportunity_daily_snapshot.snapshot_date,
-    
-
-
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.report_role_level_1             AS role_level_1,
     mart_crm_opportunity_daily_snapshot.report_role_level_2             AS role_level_2,
     mart_crm_opportunity_daily_snapshot.report_role_level_3             AS role_level_3,
     mart_crm_opportunity_daily_snapshot.report_geo_pubsec_segment,
     mart_crm_opportunity_daily_snapshot.order_type_grouped,
-    --mart_crm_opportunity_daily_snapshot.opportunity_category,
-    --mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
 
     -- sqs name already cleaned up upstream - double check later
     CASE 
@@ -162,41 +139,35 @@ opportunity_starting_pipeline_snapshot_base AS (
     mart_crm_opportunity_daily_snapshot.is_eligible_open_pipeline,
     mart_crm_opportunity_daily_snapshot.is_jihu_account
 
-
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN third_business_days
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = third_business_days.date_day
   
-
   WHERE
     -- for starting pipe, we return opportunities closing in the respective quarter on the third business day
     -- instead of looking back at the previous quarter on the third business day in next quarter 
     third_business_days.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_name
     
+    AND mart_crm_opportunity_daily_snapshot.is_jihu_account = FALSE
+    
 ),
 
-opportunity_ending_pipeline_snapshot_base_cq AS (
+opportunity_ending_pipeline_snapshot_base_latest_quarter AS (
 
   SELECT
     third_business_days.snapshot_fiscal_quarter_name_fy,
     third_business_days.snapshot_first_day_of_fiscal_quarter,
     third_business_days.most_recent_snapshot_first_day_of_fq,
-    third_business_days.one_year_ago_fq_first_day,
+    third_business_days.one_year_ago_fiscal_quarter_first_day,
     third_business_days.fiscal_quarter_name_fy,
 
-
-
     mart_crm_opportunity_daily_snapshot.snapshot_date,
-    
-
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.report_role_level_1             AS role_level_1,
     mart_crm_opportunity_daily_snapshot.report_role_level_2             AS role_level_2,
     mart_crm_opportunity_daily_snapshot.report_role_level_3             AS role_level_3,
     mart_crm_opportunity_daily_snapshot.report_geo_pubsec_segment,
     mart_crm_opportunity_daily_snapshot.order_type_grouped,
-    --mart_crm_opportunity_daily_snapshot.opportunity_category,
-    --mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
 
     -- sqs name already cleaned up upstream - double check later
     CASE 
@@ -214,7 +185,6 @@ opportunity_ending_pipeline_snapshot_base_cq AS (
     mart_crm_opportunity_daily_snapshot.is_booked_net_arr,
     mart_crm_opportunity_daily_snapshot.is_won,
     mart_crm_opportunity_daily_snapshot.stage_name
-
 
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN third_business_days
@@ -234,8 +204,7 @@ opportunity_ending_pipeline_snapshot_joined_latest_quarter AS (
   SELECT
     starting.dim_crm_opportunity_id,
     starting.close_fiscal_quarter_name,
-
-    ending.close_fiscal_quarter_name as ending_close_fq,
+    ending.close_fiscal_quarter_name                                     AS ending_close_fiscal_quarter_name,
 
     starting.role_level_1,
     starting.role_level_2,
@@ -243,8 +212,8 @@ opportunity_ending_pipeline_snapshot_joined_latest_quarter AS (
     starting.report_geo_pubsec_segment,
     starting.sales_qualified_source_name,
     starting.order_type_grouped,
-    starting.open_1plus_net_arr                                 AS starting_pipe,
-    IFF(ending.is_booked_net_arr = TRUE, ending.net_arr, NULL)  AS booked_pipe,
+    starting.open_1plus_net_arr                                          AS starting_pipe,
+    IFF(ending.is_booked_net_arr = TRUE, ending.net_arr, NULL)           AS booked_pipe,
     IFF(
       ending.close_fiscal_quarter_date > starting.close_fiscal_quarter_date
       AND (ending.is_eligible_open_pipeline = TRUE 
@@ -252,14 +221,13 @@ opportunity_ending_pipeline_snapshot_joined_latest_quarter AS (
           OR ending.stage_name = '8-Closed Lost'),
       ending.net_arr,
       NULL
-    )                                                           AS pushed_pipe
+    )                                                                    AS pushed_pipe
 
-  FROM opportunity_starting_pipeline_snapshot_base              AS starting
-  LEFT JOIN opportunity_ending_pipeline_snapshot_base_cq        AS ending
+  FROM opportunity_starting_pipeline_snapshot_base                       AS starting
+  LEFT JOIN opportunity_ending_pipeline_snapshot_base_latest_quarter     AS ending
     ON starting.dim_crm_opportunity_id = ending.dim_crm_opportunity_id
   WHERE 
     starting.close_fiscal_quarter_date = starting.most_recent_snapshot_first_day_of_fq
-    AND starting.is_jihu_account = FALSE
 
 ),
 
@@ -269,22 +237,16 @@ opportunity_ending_pipeline_snapshot_base_lfy AS (
     third_business_days.snapshot_fiscal_quarter_name_fy,
     third_business_days.snapshot_first_day_of_fiscal_quarter,
     third_business_days.most_recent_snapshot_first_day_of_fq,
-    third_business_days.one_year_ago_fq_first_day,
+    third_business_days.one_year_ago_fiscal_quarter_first_day,
     third_business_days.fiscal_quarter_name_fy,
 
-
-
     mart_crm_opportunity_daily_snapshot.snapshot_date,
-    
-
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.report_role_level_1             AS role_level_1,
     mart_crm_opportunity_daily_snapshot.report_role_level_2             AS role_level_2,
     mart_crm_opportunity_daily_snapshot.report_role_level_3             AS role_level_3,
     mart_crm_opportunity_daily_snapshot.report_geo_pubsec_segment,
     mart_crm_opportunity_daily_snapshot.order_type_grouped,
-    --mart_crm_opportunity_daily_snapshot.opportunity_category,
-    --mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
 
     -- sqs name already cleaned up upstream - double check later
     CASE 
@@ -303,14 +265,13 @@ opportunity_ending_pipeline_snapshot_base_lfy AS (
     mart_crm_opportunity_daily_snapshot.is_won,
     mart_crm_opportunity_daily_snapshot.stage_name
 
-
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN third_business_days
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = third_business_days.date_day
 
   WHERE 
-    
-    third_business_days.snapshot_first_day_of_fiscal_quarter = third_business_days.one_year_ago_fq_first_day
+    -- only include past year data
+    third_business_days.snapshot_first_day_of_fiscal_quarter = third_business_days.one_year_ago_fiscal_quarter_first_day
     
     -- exclude Opps with past close date
     AND mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date >= third_business_days.snapshot_first_day_of_fiscal_quarter
@@ -322,8 +283,7 @@ opportunity_ending_pipeline_snapshot_joined_lfy AS (
   SELECT
     starting.dim_crm_opportunity_id,
     starting.close_fiscal_quarter_name,
-
-    ending.close_fiscal_quarter_name as ending_close_fq,
+    ending.close_fiscal_quarter_name                            AS ending_close_fiscal_quarter_name,
 
     starting.role_level_1,
     starting.role_level_2,
@@ -346,8 +306,7 @@ opportunity_ending_pipeline_snapshot_joined_lfy AS (
   LEFT JOIN opportunity_ending_pipeline_snapshot_base_lfy       AS ending
     ON starting.dim_crm_opportunity_id = ending.dim_crm_opportunity_id
   WHERE 
-    starting.close_fiscal_quarter_date = starting.one_year_ago_fq_first_day
-    AND starting.is_jihu_account = FALSE
+    starting.close_fiscal_quarter_date = starting.one_year_ago_fiscal_quarter_first_day
 
 ),
 
@@ -415,41 +374,6 @@ targets_base AS (
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ------------ used in final union
 total_pipe_gen_current AS (
   SELECT
@@ -464,6 +388,8 @@ total_pipe_gen_current AS (
     sales_qualified_source_name,
     SUM(created_arr)                                     AS metric_sum
   FROM opportunity_pipeline_snapshot_base
+  
+  -- for CQ, we filter for the latest full fiscal quarter (passed third business day)
   WHERE snapshot_first_day_of_fiscal_quarter = most_recent_snapshot_first_day_of_fq
   GROUP BY ALL
 
@@ -523,7 +449,9 @@ total_pipe_gen_lfy AS (
     sales_qualified_source_name,
     SUM(created_arr)                                     AS metric_sum
   FROM opportunity_pipeline_snapshot_base
-  WHERE snapshot_first_day_of_fiscal_quarter = one_year_ago_fq_first_day
+  
+  -- for past year, we look at the -1 year from the latest full fiscal quarter (passed third business day)
+  WHERE snapshot_first_day_of_fiscal_quarter = one_year_ago_fiscal_quarter_first_day
   GROUP BY ALL
 
 ),
@@ -543,7 +471,7 @@ growth_pipe_gen_lfy AS (
     SUM(created_arr)                                     AS metric_sum
   FROM opportunity_pipeline_snapshot_base
   WHERE 
-    snapshot_first_day_of_fiscal_quarter = one_year_ago_fq_first_day
+    snapshot_first_day_of_fiscal_quarter = one_year_ago_fiscal_quarter_first_day
     AND order_type_grouped = '2) Growth (Growth / New - Connected / Churn / Contraction)'
   GROUP BY ALL
 
@@ -564,10 +492,19 @@ first_order_saos_lfy AS (
     SUM(first_order_saos_generated)                      AS metric_sum
   FROM opportunity_pipeline_snapshot_base
   WHERE 
-    snapshot_first_day_of_fiscal_quarter = one_year_ago_fq_first_day
+    snapshot_first_day_of_fiscal_quarter = one_year_ago_fiscal_quarter_first_day
   GROUP BY ALL
 
 ),
+
+
+
+
+
+
+
+
+
 
 starting_pipeline_current_q_summarized AS (
 
@@ -585,7 +522,6 @@ starting_pipeline_current_q_summarized AS (
   FROM opportunity_starting_pipeline_snapshot_base
   WHERE 
     close_fiscal_quarter_date = most_recent_snapshot_first_day_of_fq
-    AND is_jihu_account = FALSE
   GROUP BY ALL
 
 ),
@@ -641,8 +577,7 @@ starting_pipeline_lfy_summarized AS (
     SUM(open_1plus_net_arr)                             AS metric_sum
   FROM opportunity_starting_pipeline_snapshot_base
   WHERE 
-    close_fiscal_quarter_date = one_year_ago_fq_first_day
-    AND is_jihu_account = FALSE
+    close_fiscal_quarter_date = one_year_ago_fiscal_quarter_first_day
   GROUP BY ALL
 
 ),
@@ -721,8 +656,6 @@ growth_pipe_gen_target AS (
 
 
 
-
-
 final AS (
 
   SELECT * FROM total_pipe_gen_current
@@ -755,12 +688,5 @@ final AS (
 
 
 
-
-
-
-
 SELECT * FROM targets_base
 
-
-
--- test with looking at previous quarter

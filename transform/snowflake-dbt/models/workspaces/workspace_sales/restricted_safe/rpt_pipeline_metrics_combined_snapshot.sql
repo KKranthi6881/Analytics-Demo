@@ -1,5 +1,5 @@
 -- current Q = latest full (with EoQ process = after the third business day) quarter
--- e.g. as of 2025-07-31, the current/ latest Q = FY26-Q1
+-- e.g. as of 2025-07-31, the current/ latest full Q = FY26-Q1
 
 
 {{ simple_cte([
@@ -368,14 +368,22 @@ targets_base AS (
 
 ),
 
+placeholder_cte_structure AS (
 
+  SELECT DISTINCT
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name
+  FROM opportunity_starting_pipeline_snapshot_base
 
-
-
-
+),
 
 ------------ used in final union
 total_pipe_gen_current AS (
+
   SELECT
     'Actuals'                                            AS column_name,
     'CQ'                                                 AS time_period,
@@ -496,15 +504,6 @@ first_order_saos_lfy AS (
   GROUP BY ALL
 
 ),
-
-
-
-
-
-
-
-
-
 
 starting_pipeline_current_q_summarized AS (
 
@@ -654,7 +653,109 @@ growth_pipe_gen_target AS (
 
 ),
 
+-- placeholder CTEs for the table format in Tableau
 
+pushed_pipe_cq AS (
+
+  SELECT 
+    'Actuals'                                            AS column_name,
+    'CQ'                                                 AS time_period,
+    'Pushed Pipeline (%)'                                AS metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    NULL                                                 AS metric_sum
+  FROM placeholder_cte_structure
+
+),
+
+booked_pipe_cq AS (
+
+  SELECT 
+    'Actuals'                                            AS column_name,
+    'CQ'                                                 AS time_period,
+    'Booked Pipeline (%)'                                AS metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    NULL                                                 AS metric_sum
+  FROM placeholder_cte_structure
+
+),
+
+pushed_pipe_nq AS (
+
+  SELECT 
+    'Actuals'                                            AS column_name,
+    'NQ'                                                 AS time_period,
+    'Pushed Pipeline (%)'                                AS metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    NULL                                                 AS metric_sum
+  FROM placeholder_cte_structure
+
+),
+
+booked_pipe_nq AS (
+
+  SELECT 
+    'Actuals'                                            AS column_name,
+    'NQ'                                                 AS time_period,
+    'Booked Pipeline (%)'                                AS metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    NULL                                                 AS metric_sum
+  FROM placeholder_cte_structure
+
+),
+
+booked_target AS (
+
+  SELECT 
+    'Target'                                             AS column_name,
+    'CQ'                                                 AS time_period,
+    'Booked Pipeline (%)'                                AS metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    0.2                                                  AS metric_sum
+  FROM placeholder_cte_structure
+
+),
+
+pushed_target AS (
+
+  SELECT 
+    'Target'                                             AS column_name,
+    'CQ'                                                 AS time_period,
+    'Pushed Pipeline (%)'                                AS metric,
+    role_level_1,
+    role_level_2,
+    role_level_3,
+    report_geo_pubsec_segment,
+    order_type_grouped,
+    sales_qualified_source_name,
+    0.35                                                 AS metric_sum
+  FROM placeholder_cte_structure
+
+),
 
 final AS (
 
@@ -683,10 +784,25 @@ final AS (
   UNION ALL
   SELECT * FROM ending_pushed_pipe_lfy_summarized_pushed
 
+  UNION ALL
+  SELECT * FROM targets_table_targets_minus_growth
+  UNION ALL
+  SELECT * FROM growth_pipe_gen_target
+
+  UNION ALL
+  SELECT * FROM pushed_pipe_cq
+  UNION ALL
+  SELECT * FROM booked_pipe_cq
+  UNION ALL
+  SELECT * FROM pushed_pipe_nq
+  UNION ALL
+  SELECT * FROM booked_pipe_nq
+  UNION ALL
+  SELECT * FROM booked_target
+  UNION ALL
+  SELECT * FROM pushed_target
 
 )
 
-
-
-SELECT * FROM targets_base
+SELECT * FROM final
 

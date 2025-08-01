@@ -59,3 +59,81 @@ models:
         description: Date when this issue was most recently mentioned in a customer support ticket
       - name: project_path
         description: GitLab project path where the issue resides (e.g., gitlab, omnibus-gitlab, gitlab-runner)
+
+  - name: rpt_tickets_per_engineer
+    description: |
+      Report showing the number of tickets assigned to each support engineer at specific snapshot times throughout the day.
+      This enables tracking of support agent workload changes over time across different regions and time periods.
+      
+      The report provides 6 daily snapshots per engineer:
+      - APAC Morning (9AM Brisbane / 23:00 UTC)
+      - APAC Evening (3PM Brisbane / 06:00 UTC)
+      - EMEA Morning (8AM Amsterdam / 07:00 UTC)
+      - EMEA Evening (1PM Amsterdam / 13:00 UTC)
+      - AMER Morning (5AM Pacific / 13:00 UTC)
+      - AMER Evening (11AM Pacific / 20:00 UTC)
+      
+      Each snapshot includes ticket breakdowns by state, priority, and form type to provide comprehensive workload insights.
+    columns:
+      - name: agent_id
+        description: Unique identifier for the support engineer (dim_support_user_id)
+        tests:
+          - not_null
+      - name: snapshot_time
+        description: The exact timestamp of the snapshot (date + hour in UTC)
+        tests:
+          - not_null
+      - name: day_of_week
+        description: Three-letter abbreviation for the day of the week (Mon, Tue, Wed, etc.)
+      - name: region
+        description: Geographic region for the snapshot time (APAC, EMEA, AMER)
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['APAC', 'EMEA', 'AMER']
+      - name: period_name
+        description: Time period within the day (MORNING, EVENING)
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['MORNING', 'EVENING']
+      - name: local_time
+        description: Human-readable description of the local time for the region
+      - name: total_tickets
+        description: Total number of tickets assigned to the engineer at snapshot time
+        tests:
+          - not_null
+      - name: state_new
+        description: Number of tickets in 'new' state
+      - name: state_open
+        description: Number of tickets in 'open' state
+      - name: state_pending
+        description: Number of tickets in 'pending' state
+      - name: state_solved
+        description: Number of tickets in 'solved' state
+      - name: state_closed
+        description: Number of tickets in 'closed' state
+      - name: state_hold
+        description: Number of tickets in 'hold' state
+      - name: p_low
+        description: Number of tickets with 'low' priority
+      - name: p_normal
+        description: Number of tickets with 'normal' priority
+      - name: p_high
+        description: Number of tickets with 'high' priority
+      - name: p_urgent
+        description: Number of tickets with 'urgent' priority
+      - name: saas
+        description: Number of tickets related to SaaS/GitLab.com
+      - name: self_managed
+        description: Number of tickets related to self-managed GitLab instances
+      - name: dedicated
+        description: Number of tickets related to GitLab Dedicated
+      - name: billing
+        description: Number of tickets related to billing or licensing
+      - name: l_r
+        description: Number of tickets related to Legal & Regulatory (L&R)
+      - name: emergencies
+        description: Number of emergency or urgent escalation tickets
+      - name: other_forms
+        description: Number of tickets from other form types not categorized above

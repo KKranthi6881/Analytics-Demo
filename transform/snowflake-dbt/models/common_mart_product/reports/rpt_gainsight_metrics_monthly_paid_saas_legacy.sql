@@ -11,5 +11,3 @@
 
 SELECT *
 FROM {{ ref('rpt_gainsight_metrics_monthly_paid_saas') }}
-
-rpt_gainsight_metrics_monthly_paid_self_managed

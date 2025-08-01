@@ -1,61 +1,67 @@
 version: 2
 
 models:
-  - name: rpt_top_issues_by_arr
-    description: '{{ doc("rpt_top_issues_by_arr") }}'
+  - name: rpt_support_issue_mentions
+    description: |
+      Report showing GitLab issues that have been mentioned in customer support tickets.
+      This helps identify which product issues are causing the most customer pain and support burden.
+      
+      The report includes:
+      - Issue details (title, state, labels, assignees)
+      - Support ticket mention counts and dates
+      - Project information for context
+      
+      This enables support and product teams to:
+      - Prioritize bug fixes based on customer impact
+      - Track resolution of customer-impacting issues
+      - Identify patterns in customer-reported problems
     columns:
       - name: issue_id
-        description: Unique identifier per issue.
+        description: Unique identifier for the GitLab issue
         tests:
           - not_null
           - unique
       - name: issue_iid
-        description: GitLab issue IID from the engineering issues table. This tends to be what is used in the URL.
-      - name: issue_title
-        description: Title of the GitLab engineering issue
-      - name: mentions
-        description: Total number of support ticket mentions for this issue
-      - name: unique_customers
-        description: Number of distinct customers who mentioned this issue
-      - name: arr_rank
-        description: |
-          Ranking of issues by total customer ARR (1 = highest ARR). 
-          Calculated only after filtering out confidential issues to ensure continuous ranking.
+        description: Internal ID of the issue within its project
         tests:
           - not_null
-      - name: mentioning_customer_names
-        description: Comma-separated list of customer names who mentioned this issue
-      - name: support_ticket_ids
-        description: Comma-separated list of Zendesk ticket IDs that reference this issue
-      - name: state
-        description: Current state of the issue (opened/closed)
-      - name: issue_type
-        description: Type of issue (Bug/Feature/Enhancement) derived from labels or issue_type field
-      - name: severity
-        description: Issue severity label (S1/S2/S3/S4 or undefined)
-      - name: priority
-        description: Issue priority label (P1/P2/P3/P4 or undefined)
-      - name: milestone
-        description: GitLab milestone assigned to the issue (or undefined)
-      - name: weight
-        description: Issue weight/story points assigned to the issue
-      - name: section
-        description: GitLab section label indicating which product section owns the issue
-      - name: group_name
-        description: GitLab group label indicating which engineering group owns the issue
-      - name: days_open
-        description: Number of days the issue has been open (from creation to close date or current date)
-      - name: issue_url
-        description: Direct URL link to the GitLab issue
+      - name: issue_title
+        description: Title of the GitLab issue
+        tests:
+          - not_null
+      - name: issue_state
+        description: Current state of the issue (opened, closed)
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['opened', 'closed']
+      - name: issue_labels
+        description: Comma-separated list of labels applied to the issue
+      - name: issue_assignees
+        description: Comma-separated list of usernames assigned to the issue
       - name: issue_created_at
-        description: Timestamp when the GitLab issue was created
+        description: Timestamp when the issue was created
+        tests:
+          - not_null
       - name: issue_updated_at
-        description: Timestamp when the GitLab issue was last updated
+        description: Timestamp when the issue was last updated
+        tests:
+          - not_null
       - name: issue_closed_at
-        description: Timestamp when the GitLab issue was closed (null if still open)
-      - name: first_mentioned_date
+        description: Timestamp when the issue was closed (null if still open)
+      - name: issue_web_url
+        description: Web URL to view the issue in GitLab
+        tests:
+          - not_null
+      - name: mention_count
+        description: Total number of times this issue has been mentioned in support tickets
+        tests:
+          - not_null
+      - name: first_mention_date
         description: Date when this issue was first mentioned in a customer support ticket
-      - name: last_mentioned_date
+        tests:
+          - not_null
+      - name: latest_mention_date
         description: Date when this issue was most recently mentioned in a customer support ticket
       - name: project_path
         description: GitLab project path where the issue resides (e.g., gitlab, omnibus-gitlab, gitlab-runner)
@@ -74,6 +80,7 @@ models:
       - AMER Evening (11AM Pacific / 20:00 UTC)
       
       Each snapshot includes ticket breakdowns by state, priority, and form type to provide comprehensive workload insights.
+      Form categorization uses exact matches with the 12 known support ticket forms.
     columns:
       - name: agent_id
         description: Unique identifier for the support engineer (dim_support_user_id)
@@ -123,17 +130,29 @@ models:
         description: Number of tickets with 'high' priority
       - name: p_urgent
         description: Number of tickets with 'urgent' priority
-      - name: saas
-        description: Number of tickets related to SaaS/GitLab.com
-      - name: self_managed
-        description: Number of tickets related to self-managed GitLab instances
-      - name: dedicated
-        description: Number of tickets related to GitLab Dedicated
       - name: billing
-        description: Number of tickets related to billing or licensing
+        description: Number of tickets from 'Billing' form
+      - name: support_ops
+        description: Number of tickets from 'Support Ops' form
+      - name: saas
+        description: Number of tickets from 'SaaS' form
+      - name: self_managed
+        description: Number of tickets from 'Self-Managed' form
       - name: l_r
-        description: Number of tickets related to Legal & Regulatory (L&R)
+        description: Number of tickets from 'L&R' (Legal & Regulatory) form
+      - name: saas_account
+        description: Number of tickets from 'SaaS Account' form
+      - name: alliance_partners
+        description: Number of tickets from 'Alliance Partners' form
       - name: emergencies
-        description: Number of emergency or urgent escalation tickets
-      - name: other_forms
-        description: Number of tickets from other form types not categorized above
+        description: Number of tickets from 'Emergencies' form
+      - name: gitlab_incidents
+        description: Number of tickets from 'GitLab Incidents' form
+      - name: gitlab_dedicated
+        description: Number of tickets from 'GitLab Dedicated' form
+      - name: support_internal_request
+        description: Number of tickets from 'Support Internal Request' form
+      - name: tfa_removal
+        description: Number of tickets from '2FA Removal' form
+      - name: unknown_form
+        description: Number of tickets from forms not matching the 12 known form names

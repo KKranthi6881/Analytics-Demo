@@ -15,9 +15,9 @@
     ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
     ('fct_crm_opportunity', 'fct_crm_opportunity'),
     ('dim_crm_opportunity', 'dim_crm_opportunity')
-]) }}
+]) }},
 
-, dates_fields_for_opportunities AS (
+dates_fields_for_opportunities AS (
 
   {{ get_opportunity_date_fields() }}
 

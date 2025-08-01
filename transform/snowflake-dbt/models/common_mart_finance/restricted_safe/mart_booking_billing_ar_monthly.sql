@@ -8,15 +8,9 @@
     ('dim_invoice', 'dim_invoice'),
     ('fct_payment', 'fct_payment'),
     ('dim_date', 'dim_date'),
-    ('dim_crm_opportunity_flags','dim_crm_opportunity_flags')
+    ('dim_crm_opportunity_flags','dim_crm_opportunity_flags'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity')
 ]) }},
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity') }}
-
-),
   
 opportunity_data AS (
 

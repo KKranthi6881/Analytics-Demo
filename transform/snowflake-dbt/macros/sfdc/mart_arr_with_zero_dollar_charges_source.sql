@@ -5,15 +5,11 @@
     ('dim_billing_account','dim_billing_account'),
     ('dim_crm_account','dim_crm_account'),
     ('dim_product_detail','dim_product_detail'),
-    ('dim_subscription','dim_subscription')
+    ('dim_subscription','dim_subscription'),
+    ('dim_crm_opportunity','dim_crm_opportunity')
 ]) }}
 
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity') }}
-
-), fct_mrr_all AS (
+, fct_mrr_all AS (
 
     SELECT
       dim_date_id,

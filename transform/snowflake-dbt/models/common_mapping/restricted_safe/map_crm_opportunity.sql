@@ -5,22 +5,10 @@
     ('deal_path', 'dim_deal_path'),
     ('sales_segment', 'dim_sales_segment'),
     ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
+        ('dim_crm_opportunity', 'dim_crm_opportunity')('fct_crm_opportunity', 'fct_crm_opportunity'),
+
 ]) }}
-
-, fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity') }}
-
-)
-  
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity') }}
-
-)
 
 , opportunity_fields AS(
 

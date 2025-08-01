@@ -12,22 +12,10 @@
     ('dim_crm_opportunity_partner', 'dim_crm_opportunity_partner'),
     ('dim_crm_command_plan', 'dim_crm_command_plan'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
-    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal')
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }}
-
-, fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity') }}
-
-)
-  
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity') }}
-
-)
 
 , dates_fields_for_opportunities AS (
 

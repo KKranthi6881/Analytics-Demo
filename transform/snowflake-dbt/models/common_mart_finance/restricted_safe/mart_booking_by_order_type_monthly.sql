@@ -6,22 +6,10 @@
 {{ simple_cte([
     ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }},
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity') }}
-
-),
-  
-dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity') }}
-
-),
 
 basis AS (
 

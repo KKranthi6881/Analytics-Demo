@@ -6,22 +6,10 @@
 {{ simple_cte([
     ('driveload_invoice_aging_detail_source', 'driveload_invoice_aging_detail_source'),
     ('dim_invoice', 'dim_invoice'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }},
-  
-dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity') }}
-
-),
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity') }}
-
-),
 
 segment AS (
 

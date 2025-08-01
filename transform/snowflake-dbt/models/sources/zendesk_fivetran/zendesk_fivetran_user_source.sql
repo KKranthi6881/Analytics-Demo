@@ -23,7 +23,9 @@ renamed AS (
         IFF(lower(email) LIKE '%gitlab.com', 
           email, 
           md5(email))                                       AS email, -- mask emails of users unless part of GitLab 
-        phone,
+        IFF(lower(email) LIKE '%@gitlab.com',
+          phone,
+          md5(phone))                                       AS phone,
         restricted_agent                                    AS is_restricted_agent,
         suspended                                           AS is_suspended,
         time_zone                                           AS time_zone,

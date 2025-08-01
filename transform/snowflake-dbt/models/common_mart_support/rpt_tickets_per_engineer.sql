@@ -89,15 +89,21 @@ ticket_attributes AS (
     dim_support_ticket.ticket_status,
     dim_support_ticket.ticket_priority,
     dim_support_ticket_form.form_name,
-    -- Categorize form types
+    -- Map exact form names to standardized categories
     CASE 
-      WHEN LOWER(dim_support_ticket_form.form_name) LIKE '%saas%' OR LOWER(dim_support_ticket_form.form_name) LIKE '%gitlab.com%' THEN 'SAAS'
-      WHEN LOWER(dim_support_ticket_form.form_name) LIKE '%self%managed%' OR LOWER(dim_support_ticket_form.form_name) LIKE '%self-managed%' THEN 'SELF_MANAGED'
-      WHEN LOWER(dim_support_ticket_form.form_name) LIKE '%dedicated%' THEN 'DEDICATED'
-      WHEN LOWER(dim_support_ticket_form.form_name) LIKE '%billing%' OR LOWER(dim_support_ticket_form.form_name) LIKE '%license%' THEN 'BILLING'
-      WHEN LOWER(dim_support_ticket_form.form_name) LIKE '%l&r%' OR LOWER(dim_support_ticket_form.form_name) LIKE '%legal%' THEN 'L_R'
-      WHEN LOWER(dim_support_ticket_form.form_name) LIKE '%emergency%' OR LOWER(dim_support_ticket_form.form_name) LIKE '%urgent%' THEN 'EMERGENCIES'
-      ELSE 'OTHER_FORMS'
+      WHEN dim_support_ticket_form.form_name = 'Billing' THEN 'BILLING'
+      WHEN dim_support_ticket_form.form_name = 'Support Ops' THEN 'SUPPORT_OPS'
+      WHEN dim_support_ticket_form.form_name = 'SaaS' THEN 'SAAS'
+      WHEN dim_support_ticket_form.form_name = 'Self-Managed' THEN 'SELF_MANAGED'
+      WHEN dim_support_ticket_form.form_name = 'L&R' THEN 'L_R'
+      WHEN dim_support_ticket_form.form_name = 'SaaS Account' THEN 'SAAS_ACCOUNT'
+      WHEN dim_support_ticket_form.form_name = 'Alliance Partners' THEN 'ALLIANCE_PARTNERS'
+      WHEN dim_support_ticket_form.form_name = 'Emergencies' THEN 'EMERGENCIES'
+      WHEN dim_support_ticket_form.form_name = 'GitLab Incidents' THEN 'GITLAB_INCIDENTS'
+      WHEN dim_support_ticket_form.form_name = 'GitLab Dedicated' THEN 'GITLAB_DEDICATED'
+      WHEN dim_support_ticket_form.form_name = 'Support Internal Request' THEN 'SUPPORT_INTERNAL_REQUEST'
+      WHEN dim_support_ticket_form.form_name = '2FA Removal' THEN 'TFA_REMOVAL'
+      ELSE 'UNKNOWN_FORM'
     END AS form_category
   FROM fct_support_ticket
   LEFT JOIN dim_support_ticket
@@ -183,14 +189,20 @@ final AS (
     COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_priority = 'high' THEN 1 END) AS p_high,
     COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_priority = 'urgent' THEN 1 END) AS p_urgent,
     
-    -- Ticket counts by form category
+    -- Ticket counts by form category (all 12 known forms)
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'BILLING' THEN 1 END) AS billing,
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SUPPORT_OPS' THEN 1 END) AS support_ops,
     COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SAAS' THEN 1 END) AS saas,
     COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SELF_MANAGED' THEN 1 END) AS self_managed,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'DEDICATED' THEN 1 END) AS dedicated,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'BILLING' THEN 1 END) AS billing,
     COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'L_R' THEN 1 END) AS l_r,
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SAAS_ACCOUNT' THEN 1 END) AS saas_account,
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'ALLIANCE_PARTNERS' THEN 1 END) AS alliance_partners,
     COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'EMERGENCIES' THEN 1 END) AS emergencies,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'OTHER_FORMS' THEN 1 END) AS other_forms
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'GITLAB_INCIDENTS' THEN 1 END) AS gitlab_incidents,
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'GITLAB_DEDICATED' THEN 1 END) AS gitlab_dedicated,
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SUPPORT_INTERNAL_REQUEST' THEN 1 END) AS support_internal_request,
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'TFA_REMOVAL' THEN 1 END) AS tfa_removal,
+    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'UNKNOWN_FORM' THEN 1 END) AS unknown_form
     
   FROM ticket_assignments_at_snapshot
   GROUP BY 1, 2, 3, 4, 5, 6
@@ -216,13 +228,19 @@ final AS (
     0 AS p_normal,
     0 AS p_high,
     0 AS p_urgent,
+    0 AS billing,
+    0 AS support_ops,
     0 AS saas,
     0 AS self_managed,
-    0 AS dedicated,
-    0 AS billing,
     0 AS l_r,
+    0 AS saas_account,
+    0 AS alliance_partners,
     0 AS emergencies,
-    0 AS other_forms
+    0 AS gitlab_incidents,
+    0 AS gitlab_dedicated,
+    0 AS support_internal_request,
+    0 AS tfa_removal,
+    0 AS unknown_form
   FROM support_engineers
   CROSS JOIN snapshot_moments
   WHERE (support_engineers.agent_region = snapshot_moments.region OR support_engineers.agent_region = 'UNKNOWN')

@@ -5,8 +5,6 @@ Detailed information on this use-case can be found on this [issue] (https://gitl
 
 {% enddocs %}
 
-
-
 {% docs mart_product_usage_paid_user_metrics_monthly %}
 This table unions the sets of all Self-Managed and SaaS **paid users**. The data from this table will be used for Customer Product Insights.
 
@@ -38,5 +36,44 @@ Inherits filters from parent models, but most notably:
 **Other Comments:**
 - For Self-Managed customers, this data orgininates in [Service Ping](https://docs.gitlab.com/ee/development/service_ping/), which sends a weekly payload of customer product usage metrics to GitLab. For SaaS customers, we mimic the Service Ping queries using the [SaaS Service Ping process](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/). Specifically, the namespace-level Service Ping queries can be found [here](https://gitlab.com/gitlab-data/analytics/-/blob/master/extract/saas_usage_ping/usage_ping_namespace_queries.json).
 - For SaaS customers, not all metrics can be calculated via the namespace-level Service Ping. For metrics that originate from `redis_hll`, Snowplow counters are used to track event-level data. Then, the data team aggregates those counters in Snowflake to mimic the Service Ping calcuation.
+
+{% enddocs %}
+
+{% docs rpt_gainsight_metrics_monthly_paid_saas %}
+
+**Description:** Joins SaaS GitLab.com Namespace Service Pings to a list of paid recurring SaaS GitLab.com subscriptions to limit to paying SaaS GitLab.com customers, and joins in seat/license data to calculate license utilization. The data from this table will be used for customer product insights. Most notably, this data is pumped into Gainsight and aggregated into customer health scores for use by TAMs.
+
+**Data Grain:**
+- Namespace
+- Subscription
+- Month
+
+**Filters:**
+- Only includes Service Ping metrics that have been added via the "wave" process.
+- Only includes pings that have a license associated with them.
+- Only includes recurring paid SaaS GitLab.com subscriptions
+
+**Business Logic in this Model:**
+- Hits Zuora tables related to charges and product rate plans to limit to paid SaaS customers with recurring subscriptions.
+
+{% enddocs %}
+
+{% docs rpt_gainsight_metrics_monthly_paid_self_managed %}
+
+**Description:** Joins Self-Managed and Dedicated Service Pings to a list of paid Self-Managed and Dedicated subscriptions to limit to paying SM and Dedicated customers, joins in seat/license data to calculate license utilization. The data from this table will be used for customer product insights. Most notably, this data is pumped into Gainsight and aggregated into customer health scores for use by TAMs.
+
+**Data Grain:**
+- Installation
+- Subscription
+- Month
+
+**Filters:**
+- Only includes Service Ping metrics that have been added via the "wave" process.
+- Only includes pings that have a license associated with them.
+- Only includes pings that have a paid Self-Managed or Dedicated subscription associated with them.
+
+**Business Logic in this Model:**
+- Resolves a one-to-many relationship between installation and instance types by prioritizing production instances above other instance types
+- Limits down to last ping of the month for each installation-subscription
 
 {% enddocs %}

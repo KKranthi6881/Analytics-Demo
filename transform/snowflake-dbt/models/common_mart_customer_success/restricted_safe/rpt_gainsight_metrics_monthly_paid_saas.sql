@@ -2,7 +2,7 @@
     tags=["product", "mnpi"],
     snowflake_warehouse=generate_warehouse_name('XL'),
     materialized="table"
-  })
+  )
 }}
 
 {{ simple_cte([

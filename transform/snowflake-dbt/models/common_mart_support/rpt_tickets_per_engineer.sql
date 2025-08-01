@@ -2,7 +2,6 @@
     ('fct_support_ticket', 'fct_support_ticket'),
     ('fct_support_ticket_field_history', 'fct_support_ticket_field_history'),
     ('dim_support_user', 'dim_support_user'),
-    ('dim_support_organization', 'dim_support_organization'),
     ('dim_support_ticket', 'dim_support_ticket'),
     ('dim_support_ticket_form', 'dim_support_ticket_form'),
     ('dim_date', 'dim_date')
@@ -174,33 +173,33 @@ final AS (
     COUNT(ticket_assignments_at_snapshot.dim_support_ticket_id) AS total_tickets,
     
     -- Ticket counts by state
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_status = 'new' THEN 1 END) AS state_new,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_status = 'open' THEN 1 END) AS state_open,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_status = 'pending' THEN 1 END) AS state_pending,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_status = 'solved' THEN 1 END) AS state_solved,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_status = 'closed' THEN 1 END) AS state_closed,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_status = 'hold' THEN 1 END) AS state_hold,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'new', 1, 0)) AS state_new,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'open', 1, 0)) AS state_open,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'pending', 1, 0)) AS state_pending,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'solved', 1, 0)) AS state_solved,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'closed', 1, 0)) AS state_closed,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'hold', 1, 0)) AS state_hold,
     
     -- Ticket counts by priority
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_priority = 'low' THEN 1 END) AS p_low,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_priority = 'normal' THEN 1 END) AS p_normal,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_priority = 'high' THEN 1 END) AS p_high,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.ticket_priority = 'urgent' THEN 1 END) AS p_urgent,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'low', 1, 0)) AS p_low,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'normal', 1, 0)) AS p_normal,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'high', 1, 0)) AS p_high,
+    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'urgent', 1, 0)) AS p_urgent,
     
     -- Ticket counts by form category (all 12 known forms)
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'BILLING' THEN 1 END) AS billing,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SUPPORT_OPS' THEN 1 END) AS support_ops,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SAAS' THEN 1 END) AS saas,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SELF_MANAGED' THEN 1 END) AS self_managed,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'L_R' THEN 1 END) AS l_r,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SAAS_ACCOUNT' THEN 1 END) AS saas_account,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'ALLIANCE_PARTNERS' THEN 1 END) AS alliance_partners,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'EMERGENCIES' THEN 1 END) AS emergencies,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'GITLAB_INCIDENTS' THEN 1 END) AS gitlab_incidents,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'GITLAB_DEDICATED' THEN 1 END) AS gitlab_dedicated,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'SUPPORT_INTERNAL_REQUEST' THEN 1 END) AS support_internal_request,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'TFA_REMOVAL' THEN 1 END) AS tfa_removal,
-    COUNT(CASE WHEN ticket_assignments_at_snapshot.form_category = 'UNKNOWN_FORM' THEN 1 END) AS unknown_form
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'BILLING', 1, 0)) AS billing,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SUPPORT_OPS', 1, 0)) AS support_ops,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SAAS', 1, 0)) AS saas,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SELF_MANAGED', 1, 0)) AS self_managed,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'L_R', 1, 0)) AS l_r,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SAAS_ACCOUNT', 1, 0)) AS saas_account,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'ALLIANCE_PARTNERS', 1, 0)) AS alliance_partners,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'EMERGENCIES', 1, 0)) AS emergencies,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'GITLAB_INCIDENTS', 1, 0)) AS gitlab_incidents,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'GITLAB_DEDICATED', 1, 0)) AS gitlab_dedicated,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SUPPORT_INTERNAL_REQUEST', 1, 0)) AS support_internal_request,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'TFA_REMOVAL', 1, 0)) AS tfa_removal,
+    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'UNKNOWN_FORM', 1, 0)) AS unknown_form
     
   FROM ticket_assignments_at_snapshot
   GROUP BY 1, 2, 3, 4, 5, 6

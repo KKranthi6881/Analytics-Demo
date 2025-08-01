@@ -10,7 +10,7 @@
     ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }},
 
-, opportunity_fields AS(
+opportunity_fields AS(
 
     SELECT
       dim_crm_opportunity.dim_crm_opportunity_id,

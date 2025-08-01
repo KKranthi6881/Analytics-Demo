@@ -182,3 +182,57 @@ models:
         description: Last time the host_name has been processed for matching. NULL for `source = Claude`.
       - name: source
         description: Whether the match comes from the Algorithm Reconciliation or the Claude mapping.
+  - name: ptpf_sm_plus_pu_descriptions
+    description: >-
+      Combines Free Self-Managed GitLab instance usage metrics with Propensity to Purchase (PtP) Free Self-Managed scores and CRM account mapping.
+      Calculates comprehensive maturity scores across Core Development, DevOps, Collaboration, and Security dimensions,
+      then maps instances to CRM accounts using the latest PtPF scores. Provides detailed usage pattern analysis and
+      maturity level classification for Free tier Self-Managed instances over the past 3 months.
+    columns:
+      - name: dim_crm_account_id
+        description: CRM account identifier mapped to the GitLab instance
+        data_tests:
+          - not_null
+      - name: core_score
+        description: Core development score (0-100) based on merge requests, CI builds, pipeline configs, and IDE usage per developer
+      - name: uploaded_at
+        description: Timestamp when PtPF score data was last uploaded
+        data_tests:
+          - not_null
+      - name: first_ping
+        description: Date of first usage ping received from the instance
+      - name: latest_ping
+        description: Date of most recent usage ping received from the instance
+      - name: gitlab_version
+        description: Major.Minor version of GitLab running on the instance
+      - name: monthly_active_users
+        description: Maximum monthly active users recorded across the 3-month period
+      - name: devops_score
+        description: DevOps score (0-100) based on deployments, environments, releases, and Kubernetes usage per developer
+      - name: collab_score
+        description: Collaboration score (0-100) based on code review participation, comments per MR, and project management tool usage
+      - name: security_score
+        description: Security score (0-100) based on security scan volume, coverage, feature adoption, and user engagement
+      - name: total_score
+        description: Total weighted maturity score combining all category scores with respective weights (Core 35%, DevOps 25%, Collaboration 25%, Security 15%)
+      - name: maturity_level
+        description: Maturity level classification - Minimal, Light, Moderate, Active, or Power based on percentile thresholds
+        data_tests:
+          - accepted_values:
+              values: ['Minimal', 'Light', 'Moderate', 'Active', 'Power']
+      - name: match_quality
+        description: Quality of the match between GitLab instance and CRM account (High, Medium, Low)
+      - name: gitlab_edition
+        description: GitLab product tier and edition (typically 'Free' for this dataset)
+      - name: scoring_details
+        description: Detailed breakdown of all raw metrics and scores used in maturity calculation, formatted as multi-line summary
+      - name: notable_product_usage_detail
+        description: Dynamic usage pattern analysis describing specific complexity indicators and notable behaviors observed in the instance
+      - name: score_group
+        description: PtPF score group classification from the source scoring system
+      - name: ptpf_host_name
+        description: Hostname of the GitLab instance from PtPF data
+        data_tests:
+          - not_null
+      - name: insights
+        description: Additional insights and analysis from the PtPF scoring system

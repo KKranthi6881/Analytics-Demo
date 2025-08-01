@@ -6,9 +6,9 @@
     ('sales_segment', 'dim_sales_segment'),
     ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
-        ('dim_crm_opportunity', 'dim_crm_opportunity')('fct_crm_opportunity', 'fct_crm_opportunity'),
-
-]) }}
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
+]) }},
 
 , opportunity_fields AS(
 

@@ -46,16 +46,16 @@ snapshot_moments AS (
   CROSS JOIN snapshot_times
 ),
 
--- Get all support engineers with their regions
+-- Get active support engineers who have been assigned tickets in the past 30 days
 support_engineers AS (
-  SELECT DISTINCT
-    dim_support_user.dim_support_user_id AS agent_id,
-    COALESCE(dim_support_organization.region, 'UNKNOWN') AS agent_region
-  FROM dim_support_user
-  LEFT JOIN dim_support_organization
-    ON dim_support_user.dim_support_organization_id = dim_support_organization.dim_support_organization_id
-  WHERE dim_support_user.user_role IN ('agent', 'admin')
-    AND dim_support_user.email LIKE '%@gitlab.com%'
+  SELECT DISTINCT 
+    fh.field_value::NUMBER AS agent_id
+  FROM fct_support_ticket_field_history fh
+  INNER JOIN dim_support_user su 
+    ON fh.field_value::NUMBER = su.dim_support_user_id
+  WHERE fh.field_name = 'assignee_id'
+    AND fh.updated_at >= CURRENT_DATE - INTERVAL '30 days'
+    AND su.email LIKE '%@gitlab.com'
 ),
 
 -- Get assignee changes from field history to track when tickets were assigned/unassigned
@@ -158,8 +158,6 @@ ticket_assignments_at_snapshot AS (
     )
     -- Don't include tickets that were solved before the snapshot time
     AND (ticket_attributes.solved_at IS NULL OR ticket_attributes.solved_at > snapshot_moments.snapshot_time)
-    -- Only include engineers from the same region as the snapshot (or unknown region for all snapshots)
-    AND (support_engineers.agent_region = snapshot_moments.region OR support_engineers.agent_region = 'UNKNOWN')
 ),
 
 -- Aggregate ticket counts per engineer per snapshot
@@ -243,8 +241,7 @@ final AS (
     0 AS unknown_form
   FROM support_engineers
   CROSS JOIN snapshot_moments
-  WHERE (support_engineers.agent_region = snapshot_moments.region OR support_engineers.agent_region = 'UNKNOWN')
-    AND NOT EXISTS (
+  WHERE NOT EXISTS (
       SELECT 1 FROM ticket_assignments_at_snapshot tas
       WHERE tas.agent_id = support_engineers.agent_id
         AND tas.snapshot_time = snapshot_moments.snapshot_time

@@ -57,27 +57,29 @@ support_engineers AS (
     AND su.email LIKE '%@gitlab.com'
 ),
 
--- Get assignee changes from field history to track when tickets were assigned/unassigned
-assignee_changes AS (
+-- Get all assignment events to track when tickets were assigned/unassigned
+assignment_events AS (
   SELECT 
     dim_support_ticket_id,
-    dim_support_user_id,
-    updated_at,
-    field_value AS new_assignee_id,
-    previous_field_value AS previous_assignee_id,
-    -- Determine if this is an assignment or unassignment
+    field_value::NUMBER AS assignee_id,
+    updated_at AS event_time,
+    previous_field_value::NUMBER AS previous_assignee_id,
     CASE 
-      WHEN field_value IS NOT NULL AND previous_field_value IS NULL THEN 'assigned'
-      WHEN field_value IS NULL AND previous_field_value IS NOT NULL THEN 'unassigned'
-      WHEN field_value != previous_field_value THEN 'reassigned'
-      ELSE 'no_change'
-    END AS assignment_action
+      WHEN field_value IS NOT NULL 
+           AND (previous_field_value IS NULL OR previous_field_value != field_value)
+        THEN 'ASSIGNED'
+      WHEN previous_field_value IS NOT NULL
+           AND field_value IS NULL
+        THEN 'UNASSIGNED'
+      ELSE 'NO_CHANGE'
+    END AS event_type
   FROM fct_support_ticket_field_history
   WHERE field_name = 'assignee_id'
     AND updated_at >= CURRENT_DATE - INTERVAL '90 days'
+    AND field_value IS NOT NULL -- Focus on actual assignments
 ),
 
--- Get current ticket states and attributes
+-- Get current ticket attributes
 ticket_attributes AS (
   SELECT 
     fct_support_ticket.dim_support_ticket_id,
@@ -112,108 +114,94 @@ ticket_attributes AS (
   WHERE fct_support_ticket.created_at >= CURRENT_DATE - INTERVAL '90 days'
 ),
 
--- For each snapshot moment and engineer, determine which tickets they had assigned
-ticket_assignments_at_snapshot AS (
+-- For each snapshot moment, determine which tickets each engineer had assigned
+tickets_at_snapshot AS (
   SELECT 
-    snapshot_moments.snapshot_time,
-    snapshot_moments.day_of_week,
-    snapshot_moments.region,
-    snapshot_moments.period_name,
-    snapshot_moments.local_time,
-    support_engineers.agent_id,
-    ticket_attributes.dim_support_ticket_id,
-    ticket_attributes.ticket_status,
-    ticket_attributes.ticket_priority,
-    ticket_attributes.form_category
-  FROM snapshot_moments
-  CROSS JOIN support_engineers
-  LEFT JOIN ticket_attributes
-    ON support_engineers.agent_id = ticket_attributes.assignee_id
-  LEFT JOIN assignee_changes
-    ON ticket_attributes.dim_support_ticket_id = assignee_changes.dim_support_ticket_id
-    AND support_engineers.agent_id = assignee_changes.new_assignee_id::NUMBER
-  WHERE 
-    -- Only include tickets that were created before the snapshot time
-    ticket_attributes.created_at <= snapshot_moments.snapshot_time
-    -- And either:
-    -- 1. The ticket was assigned before the snapshot and not yet unassigned
-    AND (
-      (
-        assignee_changes.updated_at <= snapshot_moments.snapshot_time
-        AND assignee_changes.assignment_action IN ('assigned', 'reassigned')
-        AND NOT EXISTS (
-          SELECT 1 FROM assignee_changes ac2
-          WHERE ac2.dim_support_ticket_id = assignee_changes.dim_support_ticket_id
-            AND ac2.updated_at > assignee_changes.updated_at
-            AND ac2.updated_at <= snapshot_moments.snapshot_time
-            AND ac2.assignment_action = 'unassigned'
-        )
-      )
-      -- 2. Or the ticket is currently assigned to this agent and was created before snapshot
-      OR (
-        assignee_changes.dim_support_ticket_id IS NULL
-        AND ticket_attributes.assignee_id = support_engineers.agent_id
-      )
+    sm.snapshot_time,
+    sm.day_of_week,
+    sm.region,
+    sm.period_name,
+    sm.local_time,
+    ae.assignee_id AS agent_id,
+    ae.dim_support_ticket_id,
+    ta.ticket_status,
+    ta.ticket_priority,
+    ta.form_category
+  FROM snapshot_moments sm
+  CROSS JOIN assignment_events ae
+  LEFT JOIN ticket_attributes ta ON ae.dim_support_ticket_id = ta.dim_support_ticket_id
+  
+  WHERE ae.event_type = 'ASSIGNED'
+    AND ae.event_time <= sm.snapshot_time
+    -- Ensure ticket is still assigned at snapshot time (not later unassigned)
+    AND NOT EXISTS (
+      SELECT 1 FROM assignment_events ae_later
+      WHERE ae_later.dim_support_ticket_id = ae.dim_support_ticket_id
+        AND ae_later.event_time > ae.event_time
+        AND ae_later.event_time <= sm.snapshot_time
+        AND (ae_later.event_type = 'UNASSIGNED' OR ae_later.assignee_id != ae.assignee_id)
     )
-    -- Don't include tickets that were solved before the snapshot time
-    AND (ticket_attributes.solved_at IS NULL OR ticket_attributes.solved_at > snapshot_moments.snapshot_time)
+    -- Only include tickets that were created before the snapshot
+    AND ta.created_at <= sm.snapshot_time
+    -- Only count active tickets (new, open, pending) - this gives you the running total
+    AND ta.ticket_status IN ('new', 'open', 'pending')
 ),
 
--- Aggregate ticket counts per engineer per snapshot
+-- Aggregate workload metrics by agent and snapshot
 final AS (
   SELECT 
-    ticket_assignments_at_snapshot.agent_id,
-    ticket_assignments_at_snapshot.snapshot_time,
-    ticket_assignments_at_snapshot.day_of_week,
-    ticket_assignments_at_snapshot.region,
-    ticket_assignments_at_snapshot.period_name,
-    ticket_assignments_at_snapshot.local_time,
+    tas.agent_id,
+    tas.snapshot_time,
+    tas.day_of_week,
+    tas.region,
+    tas.period_name,
+    tas.local_time,
     
-    -- Total ticket count
-    COUNT(ticket_assignments_at_snapshot.dim_support_ticket_id) AS total_tickets,
+    -- Total active tickets (new, open, pending) - this is your running total
+    COUNT(DISTINCT tas.dim_support_ticket_id) AS total_tickets,
     
-    -- Ticket counts by state
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'new', 1, 0)) AS state_new,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'open', 1, 0)) AS state_open,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'pending', 1, 0)) AS state_pending,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'solved', 1, 0)) AS state_solved,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'closed', 1, 0)) AS state_closed,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_status = 'hold', 1, 0)) AS state_hold,
+    -- Ticket counts by state (only active states since we filtered above)
+    COUNT(DISTINCT CASE WHEN tas.ticket_status = 'new' THEN tas.dim_support_ticket_id END) AS state_new,
+    COUNT(DISTINCT CASE WHEN tas.ticket_status = 'open' THEN tas.dim_support_ticket_id END) AS state_open,
+    COUNT(DISTINCT CASE WHEN tas.ticket_status = 'pending' THEN tas.dim_support_ticket_id END) AS state_pending,
+    0 AS state_solved,  -- Not included in running total
+    0 AS state_closed,  -- Not included in running total
+    0 AS state_hold,    -- Not included in running total
     
     -- Ticket counts by priority
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'low', 1, 0)) AS p_low,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'normal', 1, 0)) AS p_normal,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'high', 1, 0)) AS p_high,
-    SUM(IFF(ticket_assignments_at_snapshot.ticket_priority = 'urgent', 1, 0)) AS p_urgent,
+    COUNT(DISTINCT CASE WHEN tas.ticket_priority = 'low' THEN tas.dim_support_ticket_id END) AS p_low,
+    COUNT(DISTINCT CASE WHEN tas.ticket_priority = 'normal' THEN tas.dim_support_ticket_id END) AS p_normal,
+    COUNT(DISTINCT CASE WHEN tas.ticket_priority = 'high' THEN tas.dim_support_ticket_id END) AS p_high,
+    COUNT(DISTINCT CASE WHEN tas.ticket_priority = 'urgent' THEN tas.dim_support_ticket_id END) AS p_urgent,
     
-    -- Ticket counts by form category (all 12 known forms)
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'BILLING', 1, 0)) AS billing,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SUPPORT_OPS', 1, 0)) AS support_ops,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SAAS', 1, 0)) AS saas,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SELF_MANAGED', 1, 0)) AS self_managed,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'L_R', 1, 0)) AS l_r,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SAAS_ACCOUNT', 1, 0)) AS saas_account,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'ALLIANCE_PARTNERS', 1, 0)) AS alliance_partners,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'EMERGENCIES', 1, 0)) AS emergencies,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'GITLAB_INCIDENTS', 1, 0)) AS gitlab_incidents,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'GITLAB_DEDICATED', 1, 0)) AS gitlab_dedicated,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'SUPPORT_INTERNAL_REQUEST', 1, 0)) AS support_internal_request,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'TFA_REMOVAL', 1, 0)) AS tfa_removal,
-    SUM(IFF(ticket_assignments_at_snapshot.form_category = 'UNKNOWN_FORM', 1, 0)) AS unknown_form
+    -- Ticket counts by form category
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'BILLING' THEN tas.dim_support_ticket_id END) AS billing,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'SUPPORT_OPS' THEN tas.dim_support_ticket_id END) AS support_ops,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'SAAS' THEN tas.dim_support_ticket_id END) AS saas,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'SELF_MANAGED' THEN tas.dim_support_ticket_id END) AS self_managed,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'L_R' THEN tas.dim_support_ticket_id END) AS l_r,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'SAAS_ACCOUNT' THEN tas.dim_support_ticket_id END) AS saas_account,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'ALLIANCE_PARTNERS' THEN tas.dim_support_ticket_id END) AS alliance_partners,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'EMERGENCIES' THEN tas.dim_support_ticket_id END) AS emergencies,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'GITLAB_INCIDENTS' THEN tas.dim_support_ticket_id END) AS gitlab_incidents,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'GITLAB_DEDICATED' THEN tas.dim_support_ticket_id END) AS gitlab_dedicated,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'SUPPORT_INTERNAL_REQUEST' THEN tas.dim_support_ticket_id END) AS support_internal_request,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'TFA_REMOVAL' THEN tas.dim_support_ticket_id END) AS tfa_removal,
+    COUNT(DISTINCT CASE WHEN tas.form_category = 'UNKNOWN_FORM' THEN tas.dim_support_ticket_id END) AS unknown_form
     
-  FROM ticket_assignments_at_snapshot
+  FROM tickets_at_snapshot tas
   GROUP BY 1, 2, 3, 4, 5, 6
   
   UNION ALL
   
-  -- Include engineers with zero tickets for each snapshot
+  -- Include engineers with zero active tickets for each snapshot
   SELECT 
-    support_engineers.agent_id,
-    snapshot_moments.snapshot_time,
-    snapshot_moments.day_of_week,
-    snapshot_moments.region,
-    snapshot_moments.period_name,
-    snapshot_moments.local_time,
+    se.agent_id,
+    sm.snapshot_time,
+    sm.day_of_week,
+    sm.region,
+    sm.period_name,
+    sm.local_time,
     0 AS total_tickets,
     0 AS state_new,
     0 AS state_open,
@@ -238,13 +226,13 @@ final AS (
     0 AS support_internal_request,
     0 AS tfa_removal,
     0 AS unknown_form
-  FROM support_engineers
-  CROSS JOIN snapshot_moments
+  FROM support_engineers se
+  CROSS JOIN snapshot_moments sm
   WHERE NOT EXISTS (
-      SELECT 1 FROM ticket_assignments_at_snapshot tas
-      WHERE tas.agent_id = support_engineers.agent_id
-        AND tas.snapshot_time = snapshot_moments.snapshot_time
-        AND tas.region = snapshot_moments.region
+      SELECT 1 FROM tickets_at_snapshot tas
+      WHERE tas.agent_id = se.agent_id
+        AND tas.snapshot_time = sm.snapshot_time
+        AND tas.region = sm.region
     )
 )
 

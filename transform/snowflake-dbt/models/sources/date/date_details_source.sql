@@ -229,6 +229,7 @@ final AS (
     calculated.is_first_day_of_fiscal_quarter_week,
     calculated.days_until_last_day_of_month,
     calculated.is_third_business_day_of_fiscal_quarter,
+    calculated.is_last_week_from_current_date,
     current_date_information.current_date_actual,
     current_date_information.current_day_name,
     current_date_information.current_first_day_of_week,
@@ -254,7 +255,7 @@ final AS (
     ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_year, current_date_information.current_first_day_of_fiscal_year) / 12, 0)      AS fiscal_years_ago,
     IFF(calculated.date_actual = CURRENT_DATE, 1,0)                                                                                        AS is_current_date,
     IFF(date_actual BETWEEN DATEADD('day',-7,current_first_day_of_fiscal_quarter) 
-      AND DATEADD('day',-1,current_first_day_of_fiscal_quarter), TRUE, FALSE)                                                              AS is_current_last_week_of_prior_quarter
+      AND DATEADD('day',-1,current_first_day_of_fiscal_quarter), TRUE, FALSE)                                                              AS is_last_week_of_prior_quarter
 
   FROM calculated
   CROSS JOIN current_date_information

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+   - name: wk_reddit_ads_ad
+     description: "Ad data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_ad_group
+     description: "Ad group data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_business_account
+     description: "Business account data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_campaign
+     description: "Campaign data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_custom_audience_history
+     description: "Custom audience history data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_geolocation
+     description: "Geolocation data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_interest
+     description: "Interest data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_targeting_community
+     description: "Community targeting data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_targeting_custom_audience
+     description: "Custom audience targeting data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_targeting_device
+     description: "Device targeting data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_targeting_geolocation
+     description: "Geolocation targeting data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_targeting_interest
+     description: "Interest targeting data from Reddit Ads system for workspace_marketing"
+   - name: wk_reddit_ads_time_zone
+     description: "Time zone data from Reddit Ads system for workspace_marketing"

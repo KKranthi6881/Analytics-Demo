@@ -1,0 +1,322 @@
+version: 2
+
+models:
+  - name: reddit_ads_ad_source
+    description: Ad data from Reddit Ads system
+    columns:
+      - name: ad_id
+        description: Unique identifier for ad records
+        data_tests:
+          - unique
+          - not_null
+      - name: ad_account_id
+        description: Account ID associated with the ad
+      - name: ad_group_id
+        description: Ad group ID associated with the ad
+      - name: ad_campaign_id
+        description: Campaign ID associated with the ad
+      - name: ad_click_url
+        description: Click URL for the ad
+      - name: ad_configured_status
+        description: Configured status of the ad
+      - name: ad_effective_status
+        description: Effective status of the ad
+      - name: is_ad_processing
+        description: Flag indicating if the ad is currently processing
+      - name: ad_name
+        description: Name of the ad
+      - name: ad_post_id
+        description: Post ID associated with the ad
+      - name: ad_post_url
+        description: Post URL associated with the ad
+      - name: ad_preview_expiry
+        description: Preview expiry date for the ad
+      - name: ad_preview_url
+        description: Preview URL for the ad
+      - name: ad_rejection_reason
+        description: Reason for ad rejection if applicable
+      - name: ad_search_term
+        description: Search term associated with the ad
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_ad_group_source
+    description: Ad group data from Reddit Ads system
+    columns:
+      - name: ad_group_account_id
+        description: Account ID for the ad group
+        data_tests:
+          - not_null
+      - name: ad_group_id
+        description: Unique identifier for ad group records
+        data_tests:
+          - not_null
+      - name: ad_group_bid_strategy
+        description: Bid strategy for the ad group
+      - name: ad_group_bid_value
+        description: Bid value for the ad group
+      - name: ad_group_campaign_id
+        description: Campaign ID associated with the ad group
+      - name: ad_group_configured_status
+        description: Configured status of the ad group
+      - name: ad_group_effective_status
+        description: Effective status of the ad group
+      - name: ad_group_end_time
+        description: End time for the ad group
+      - name: ad_group_goal_type
+        description: Goal type for the ad group
+      - name: ad_group_goal_value
+        description: Goal value for the ad group
+      - name: is_ad_group_processing
+        description: Flag indicating if the ad group is currently processing
+      - name: ad_group_name
+        description: Name of the ad group
+      - name: ad_group_optimization_strategy_type
+        description: Optimization strategy type for the ad group
+      - name: ad_group_start_time
+        description: Start time for the ad group
+      - name: ad_group_expand_targeting
+        description: Flag indicating if targeting should be expanded
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_business_account_source
+    description: Business account data from Reddit Ads system
+    columns:
+      - name: business_account_id
+        description: Unique identifier for business account records
+        data_tests:
+          - unique
+          - not_null
+      - name: business_account_name
+        description: Name of the business account
+      - name: business_account_attribution_type
+        description: Attribution type for the business account
+      - name: business_account_click_attribution_window
+        description: Click attribution window for the business account
+      - name: business_account_created_at
+        description: Creation timestamp for the business account
+      - name: business_account_currency
+        description: Currency used by the business account
+      - name: business_account_time_zone_id
+        description: Time zone ID for the business account
+      - name: business_account_view_attribution_window
+        description: View attribution window for the business account
+      - name: business_account_business_id
+        description: Business ID associated with the account
+      - name: business_account_type
+        description: Type of business account
+      - name: business_account_admin_approval
+        description: Admin approval status for the business account
+      - name: business_account_suspension_reason
+        description: Reason for account suspension if applicable
+      - name: business_account_modified_at
+        description: Last modification timestamp for the business account
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_campaign_source
+    description: Campaign data from Reddit Ads system
+    columns:
+      - name: campaign_id
+        description: Unique identifier for campaign records
+        data_tests:
+          - unique
+          - not_null
+      - name: campaign_account_id
+        description: Account ID associated with the campaign
+      - name: campaign_configured_status
+        description: Configured status of the campaign
+      - name: campaign_effective_status
+        description: Effective status of the campaign
+      - name: campaign_funding_instrument_id
+        description: Funding instrument ID for the campaign
+      - name: is_campaign_processing
+        description: Flag indicating if the campaign is currently processing
+      - name: campaign_name
+        description: Name of the campaign
+      - name: campaign_objective
+        description: Objective of the campaign
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_custom_audience_history_source
+    description: Custom audience history data from Reddit Ads system
+    columns:
+      - name: custom_audience_id
+        description: Unique identifier for custom audience records
+        data_tests:
+          - unique
+          - not_null
+      - name: custom_audience_account_id
+        description: Account ID associated with the custom audience
+      - name: custom_audience_created_at
+        description: Creation timestamp for the custom audience
+      - name: custom_audience_customer_list_config_external_id
+        description: External ID for customer list configuration
+      - name: custom_audience_customer_list_config_origin
+        description: Origin for customer list configuration
+      - name: custom_audience_engagement_lookback_window_days
+        description: Engagement lookback window in days
+      - name: custom_audience_lookalike_source_audience_id
+        description: Source audience ID for lookalike audiences
+      - name: custom_audience_name
+        description: Name of the custom audience
+      - name: custom_audience_pixel_lookback_window_days
+        description: Pixel lookback window in days
+      - name: custom_audience_size_range_lower
+        description: Lower bound of audience size range
+      - name: custom_audience_size_range_upper
+        description: Upper bound of audience size range
+      - name: custom_audience_status
+        description: Status of the custom audience
+      - name: custom_audience_type
+        description: Type of custom audience
+      - name: custom_audience_updated_at
+        description: Last update timestamp for the custom audience
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_geolocation_source
+    description: Geolocation data from Reddit Ads system
+    columns:
+      - name: geolocation_id
+        description: Unique identifier for geolocation records
+        data_tests:
+          - unique
+          - not_null
+      - name: geolocation_country
+        description: Country for the geolocation
+      - name: geolocation_dma
+        description: DMA (Designated Market Area) for the geolocation
+      - name: geolocation_name
+        description: Name of the geolocation
+      - name: geolocation_postal_code
+        description: Postal code for the geolocation
+      - name: geolocation_region
+        description: Region for the geolocation
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_interest_source
+    description: Interest data from Reddit Ads system
+    columns:
+      - name: interest_id
+        description: Unique identifier for interest records
+        data_tests:
+          - unique
+          - not_null
+      - name: interest_category
+        description: Category of the interest
+      - name: interest_name
+        description: Name of the interest
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_targeting_community_source
+    description: Community targeting data from Reddit Ads system
+    columns:
+      - name: targeting_community_ad_group_id
+        description: Ad group ID for community targeting
+        data_tests:
+          - not_null
+      - name: targeting_community_id
+        description: Community ID for targeting
+        data_tests:
+          - not_null
+      - name: is_targeting_community_excluded
+        description: Flag indicating if the community is excluded from targeting
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_targeting_custom_audience_source
+    description: Custom audience targeting data from Reddit Ads system
+    columns:
+      - name: targeting_custom_audience_ad_group_id
+        description: Ad group ID for custom audience targeting
+        data_tests:
+          - not_null
+      - name: targeting_custom_audience_id
+        description: Custom audience ID for targeting
+        data_tests:
+          - not_null
+      - name: is_targeting_custom_audience_excluded
+        description: Flag indicating if the custom audience is excluded from targeting
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_targeting_device_source
+    description: Device targeting data from Reddit Ads system
+    columns:
+      - name: targeting_device_fivetran_id
+        description: Unique Fivetran identifier for device targeting records
+        data_tests:
+          - unique
+          - not_null
+      - name: targeting_device_ad_group_id
+        description: Ad group ID for device targeting
+      - name: targeting_device_label_map
+        description: Label map for device targeting
+      - name: targeting_device_max_version
+        description: Maximum version for device targeting
+      - name: targeting_device_min_version
+        description: Minimum version for device targeting
+      - name: targeting_device_os
+        description: Operating system for device targeting
+      - name: targeting_device_type
+        description: Type of device for targeting
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_targeting_geolocation_source
+    description: Geolocation targeting data from Reddit Ads system
+    columns:
+      - name: targeting_geolocation_ad_group_id
+        description: Ad group ID for geolocation targeting
+        data_tests:
+          - not_null
+      - name: targeting_geolocation_id
+        description: Geolocation ID for targeting
+        data_tests:
+          - not_null
+      - name: is_targeting_geolocation_excluded
+        description: Flag indicating if the geolocation is excluded from targeting
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_targeting_interest_source
+    description: Interest targeting data from Reddit Ads system
+    columns:
+      - name: targeting_interest_ad_group_id
+        description: Ad group ID for interest targeting
+        data_tests:
+          - not_null
+      - name: targeting_interest_id
+        description: Interest ID for targeting
+        data_tests:
+          - not_null
+      - name: is_targeting_interest_excluded
+        description: Flag indicating if the interest is excluded from targeting
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran
+
+  - name: reddit_ads_time_zone_source
+    description: Time zone data from Reddit Ads system
+    columns:
+      - name: time_zone_id
+        description: Unique identifier for time zone records
+        data_tests:
+          - unique
+          - not_null
+      - name: time_zone_code
+        description: Code for the time zone
+      - name: time_zone_dst_offset
+        description: Daylight saving time offset for the time zone
+      - name: is_time_zone_dst_active
+        description: Flag indicating if daylight saving time is active
+      - name: time_zone_name
+        description: Name of the time zone
+      - name: time_zone_offset
+        description: Offset for the time zone
+      - name: fivetran_synced_at
+        description: Timestamp when the record was last synced by Fivetran

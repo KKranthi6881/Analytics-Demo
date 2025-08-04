@@ -213,6 +213,9 @@ models:
       coupa:
         +schema: coupa
 
+      reddit_ads:
+        +schema: reddit_ads
+
       customers:
         +schema: customers
         sensitive:

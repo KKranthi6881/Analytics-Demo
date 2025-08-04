@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: reddit_ads
+    database: RAW
+    schema: reddit_ads
+    loaded_at_field: _fivetran_synced
+    loader: fivetran
+    description: Reddit Ads data
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: ad
+      - name: ad_group
+      - name: business_account
+      - name: campaign
+      - name: custom_audience_history
+      - name: geolocation
+      - name: interest
+      - name: targeting_community
+      - name: targeting_custom_audience
+      - name: targeting_device
+      - name: targeting_geolocation
+      - name: targeting_interest
+      - name: time_zone

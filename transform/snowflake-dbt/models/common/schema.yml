@@ -232,6 +232,8 @@ models:
           - unique
           - not_null
         tags: ["tdf"]
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
 
   - name: dim_billing_account
     description: '{{ doc("dim_billing_account") }}'
@@ -275,8 +277,12 @@ models:
       - name: batch
       - name: record_data_source
         description: An indicator flag to identify if the record exists in Zuora or CDot or in both the sources. This column can be used to identify any missing records or data sync issues in both the sources
-
-
+      - name: ssp_channel
+        description: '{{ doc("ssp_channel") }}'
+      - name: billing_account_name
+        description: '{{ doc("billing_account_name") }}'
+      - name: billing_account_number
+        description: '{{ doc("billing_account_number") }}'
 
   - name: dim_billing_account_snapshot_bottom_up
     description: Daily snapshot of billing accounts starting from 2020-03-01. This is built from the bottom up using snapshotted source tables from Zuora and CDot.
@@ -315,7 +321,22 @@ models:
       - name: batch
       - name: record_data_source
         description: An indicator flag to identify if the record exists in Zuora or CDot or in both the sources. This column can be used to identify any missing records or data sync issues in both the sources.
-  
+      - name: billing_account_number
+        description: '{{ doc("billing_account_number") }}'
+      - name: sold_to_country
+        description: '{{ doc("sold_to_country") }}'
+      - name: billing_account_name
+        description: '{{ doc("billing_account_name") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: po_required
+        description: '{{ doc("po_required") }}'
+      - name: ssp_channel
+        description: '{{ doc("ssp_channel") }}'
 
   - name: dim_campaign
     description: Dimension table representing each individual Campaign. Excludes deleted campaigns. Based completely off SFDC campaign data.
@@ -907,6 +928,10 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: invoice_number
+        description: '{{ doc("invoice_number") }}'
 
   - name: dim_iterable_campaign
     description: Dimensional information on the Iterable Campaign object
@@ -1342,6 +1367,8 @@ models:
         description: Specifies whether a termed subscription will remain TERMED or change to EVERGREEN when it is renewed
       - name: term_start_date
         description: Date the subscription term begins, as yyyy-mm-dd. If this is a renewal subscription, this date is different from the subscription start date
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
 
   - name: dim_order_type
     description: '{{ doc("dim_order_type") }}'
@@ -1530,7 +1557,8 @@ models:
         description: Categorizes Zuora Products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce.
-
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
 
   - name: dim_product_tier
     description: '{{ doc("dim_product_tier") }}'
@@ -1796,6 +1824,58 @@ models:
         tags: ["tdf"]
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: subscription_cohort_month
+        description: '{{ doc("subscription_cohort_month") }}'
+      - name: auto_renew_customerdot_hist
+        description: '{{ doc("auto_renew_customerdot_hist") }}'
+      - name: dim_subscription_id_previous
+        description: '{{ doc("dim_subscription_id_previous") }}'
+      - name: contract_seat_reconciliation
+        description: '{{ doc("contract_seat_reconciliation") }}'
+      - name: subscription_sales_type
+        description: '{{ doc("subscription_sales_type") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: subscription_cohort_quarter
+        description: '{{ doc("subscription_cohort_quarter") }}'
+      - name: subscription_start_month
+        description: '{{ doc("subscription_start_month") }}'
+      - name: subscription_name_slugify
+        description: '{{ doc("subscription_name_slugify") }}'
+      - name: turn_on_cloud_licensing
+        description: '{{ doc("turn_on_cloud_licensing") }}'
+      - name: turn_on_auto_renewal
+        description: '{{ doc("turn_on_auto_renewal") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: turn_on_operational_metrics
+        description: '{{ doc("turn_on_operational_metrics") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: subscription_end_month
+        description: '{{ doc("subscription_end_month") }}'
+      - name: turn_on_seat_reconciliation
+        description: '{{ doc("turn_on_seat_reconciliation") }}'
+      - name: contract_operational_metrics
+        description: '{{ doc("contract_operational_metrics") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: oldest_subscription_in_cohort
+        description: '{{ doc("oldest_subscription_in_cohort") }}'
+      - name: subscription_lineage
+        description: '{{ doc("subscription_lineage") }}'
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+      - name: auto_renew_native_hist
+        description: '{{ doc("auto_renew_native_hist") }}'
+      - name: contract_auto_renewal
+        description: '{{ doc("contract_auto_renewal") }}'
 
   - name: fct_campaign
     description: '{{ doc("fct_campaign") }}'
@@ -1863,6 +1943,10 @@ models:
         description: Sum of the quantity where the unit of measurement is 'Seats'.
       - name: arr
         description: Annual recurring revenue associated with the subscription. 
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
 
   - name: fct_available_to_renew_snapshot_model
     description: Snapshot model for `fct_available_to_renew` expanded to the daily grain. This models shows the state of what was available to renew on any given day based on snapshot data from the base `fct_available_to_renew` model.
@@ -1871,6 +1955,36 @@ models:
         data_tests:
           - not_null
         tags: [ "tdf"]
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_charge_id
+        description: '{{ doc("dim_charge_id") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+      - name: fiscal_year
+        description: '{{ doc("fiscal_year") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: primary_key
+        description: '{{ doc("primary_key") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: fiscal_quarter_name_fy
+        description: '{{ doc("fiscal_quarter_name_fy") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
       
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
@@ -5302,6 +5416,12 @@ models:
       - name: rate_plan_charge_description
         description: Description for a rate plan charge in Zuora. This can be used to identify orders that received transition pricing in FY24. Note, the description field will not show a transition pricing tag for sales-assisted orders. 
         tags: ["tdf"]
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: type_of_arr_change
+        description: '{{ doc("type_of_arr_change") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
 
   - name: dim_crm_account
     description: '{{ doc("dim_crm_account") }}'
@@ -6359,6 +6479,18 @@ models:
         description: The version of the rate plan charge. Each time a charge is amended, Zuora creates a new version of the rate plan charge.
       - name: subscription_created_by_id
         description: The id of the Zuora user who created the subscription.
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
 
   - name: fct_crm_account
     description: '{{ doc("fct_crm_account") }}'
@@ -6764,7 +6896,11 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
-
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      
   - name: fct_invoice
     description: '{{ doc("fct_invoice") }}'
     columns:
@@ -6774,6 +6910,14 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
 
   - name: fct_invoice_item_adjustment
     description: '{{ doc("fct_invoice_item_adjustment") }}'
@@ -6784,7 +6928,27 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
-
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
+      - name: invoice_number
+        description: '{{ doc("invoice_number") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: mrr
+        description: '{{ doc("mrr") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      
   - name: fct_invoice_item
     description: '{{ doc("fct_invoice_item") }}'
     columns:
@@ -6843,6 +7007,10 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_manual_journal_entry_line
     description: '{{ doc("fct_manual_journal_entry_line") }}'
@@ -6853,6 +7021,8 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
 
   - name: fct_mrr_snapshot_bottom_up
     description: One row represents Monthly Recurring Revenue per one month, subscription_id, product_detail_id, and mrr. Snapshot dates start from 2020-03. This model is built bottom-up using snapshotted source tables.
@@ -6863,9 +7033,54 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: subscription_name_slugify
+        description: '{{ doc("subscription_name_slugify") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_charge_id
+        description: '{{ doc("dim_charge_id") }}'
+      - name: mrr
+        description: '{{ doc("mrr") }}'
 
   - name: fct_mrr_snapshot_model
     description: '{{ doc("fct_mrr_snapshot_model") }}'
+    columns:
+      - name: mrr
+        description: '{{ doc("mrr") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: dim_charge_id
+        description: '{{ doc("dim_charge_id") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
 
   - name: fct_mrr
     description: One row represents Monthly Recurring Revenue per month, by rate plan charge. Excludes charges with $0 MRR.
@@ -6921,6 +7136,11 @@ models:
         description: Annual Recurring Revenue value for given month
       - name: quantity
         description: Total quantity
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      
 
   - name: fct_mrr_weekly_with_zero_dollar_charges
     description: One row represents Monthly Recurring Revenue per week, by rate plan charge. Includes charges with $0 MRR such as EDU/OSS charges.
@@ -6997,6 +7217,8 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_refund
     description: '{{ doc("fct_refund") }}'
@@ -7007,6 +7229,8 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_refund_invoice_payment
     description: '{{ doc("fct_refund_invoice_payment") }}'
@@ -7017,6 +7241,10 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_quote_item
     description: '{{ doc("fct_quote_item") }}'
@@ -7047,6 +7275,8 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
 
   - name: fct_revenue_contract_line
     description: '{{ doc("fct_revenue_contract_line") }}'
@@ -7057,6 +7287,16 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
 
   - name: fct_revenue_contract_schedule
     description: '{{ doc("fct_revenue_contract_schedule") }}'
@@ -7066,6 +7306,10 @@ models:
         data_tests:
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
 
   - name: fct_sales_funnel_actual
     description: '{{ doc("fct_sales_funnel_actual") }}'
@@ -7147,6 +7391,8 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
 
   - name: bdg_metrics_redis_events
     description: '{{ doc("bdg_metrics_redis_events") }}'

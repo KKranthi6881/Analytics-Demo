@@ -24,7 +24,23 @@ sources:
       - name: values_before_2020_06
         description: '{{ doc("handbook_values_page") }}'
         identifier: values_page_git_log_before_2020_06
+  - name: codeowners
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: handbook
+    loader: Airflow
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    freshness:
+      warn_after: {count: 24, period: hour}
+
+    tables:
       - name: codeowners_public_handbook
         description: '{{ doc("codeowners_public_handbook") }}'
+        loaded_at_field: uploaded_at
       - name: codeowners_internal_handbook
         description: '{{ doc("codeowners_internal_handbook") }}'
+        loaded_at_field: uploaded_at

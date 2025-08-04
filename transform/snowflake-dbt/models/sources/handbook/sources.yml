@@ -24,3 +24,7 @@ sources:
       - name: values_before_2020_06
         description: '{{ doc("handbook_values_page") }}'
         identifier: values_page_git_log_before_2020_06
+      - name: codeowners_public_handbook
+        description: '{{ doc("codeowners_public_handbook") }}'
+      - name: codeowners_internal_handbook
+        description: '{{ doc("codeowners_internal_handbook") }}'

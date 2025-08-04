@@ -17,22 +17,10 @@
     ('dim_crm_user', 'dim_crm_user'),
     ('dim_date', 'dim_date'),
     ('dim_order_type', 'dim_order_type'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }},
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-),
-  
-dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-),
 
 sheetload_partner_discount AS (
 

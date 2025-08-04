@@ -249,6 +249,10 @@ renamed AS (
     ptc_predicted_arr__c::FLOAT                               AS ptc_predicted_arr,
     ptc_predicted_renewal_risk_category__c::VARCHAR           AS ptc_predicted_renewal_risk_category,
 
+    -- success tier fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/24420
+    proposed_success_tier__c::VARCHAR                         AS proposed_success_tier,
+    success_tier_value__c::FLOAT                              AS success_tier_value, 
+
     -- metadata
     isdeleted::BOOLEAN                                        AS is_deleted,
     lastactivitydate::TIMESTAMP_NTZ                           AS last_activity_date,

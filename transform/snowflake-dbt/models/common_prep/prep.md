@@ -272,6 +272,30 @@ This model serves as the foundation for downstream revenue analysis, subscriptio
 
 {% enddocs %}
 
+{% docs prep_charge_discount_application %}
+
+**Overview**
+The prep_charge_discount_application model applies discount logic to subscription charges by calculating net amounts from multiple data sources and determining the final MRR/TCV values based on discount detection. This is the second module of the prep_charge architecture, following the prep_charge_base.
+
+**Data Sources**
+- prep_charge_base: Foundation model with base charge information
+- order_delta_mrr: Net amounts from order-level changes (ecosystem discounts)
+- charge_metrics: Gross and net amounts with discount details
+
+**Model Structure**
+1. charge_net_amounts_prep: Aggregates net amounts from discount sources using MAX() to handle duplicates.
+2. mrr_order_delta_and_charge_metrics: Applies discount hierarchy: order_delta_mrr → charge_metrics → original mrr
+Uses COALESCE and ABS() to select first non-null positive value.
+3. mrr_replacement
+Determines when to apply discounts by comparing mrr > net_mrr.
+Only uses net amounts when discount is explicitly detected.
+
+**Discount Detection Logic**
+
+Detection rule for where separate discount charges were used: Discount exists when mrr > net_mrr
+
+{% enddocs %}
+
 {% docs prep_sales_segment %}
 
 Creates a base view with generated keys for the sales segment shared dimension and references in facts.
@@ -1153,5 +1177,16 @@ This model captures events related to milestone assignments for issues and merge
 {% docs prep_epic_issue %}
 
 This model represents the relationship between epics and issues in GitLab, forming a many-to-many mapping between these two entities.  It combines data from prep_issue and prep_epic, joined through the epic_issues relationship table from the GitLab database. The model tracks which issues belong to which epics and their relative positioning within epics, enabling hierarchical issue organization and tracking. This serves as a foundation for downstream analyses of work organization, portfolio management, and issue hierarchy within the GitLab product.
+
+{% enddocs %}
+
+{% docs prep_support_ticket_sla %}
+
+This model enhances the base support ticket data with First Reply Time (FRT) SLA calculations and achievement status. 
+
+The model determines appropriate SLA targets by prioritizing explicit FRT policies (policies containing 'FRT' in the title) over default Standard/Priority Support policies, while completely ignoring Next Reply Time (NRT) policies for FRT calculations. 
+
+For tickets without specific FRT policies, it applies Standard Support defaults (24 hours) for normal/low priority tickets and Priority Support defaults for high/urgent priority tickets. The model calculates whether each ticket achieved its FRT SLA target and identifies the applicable policy name, ensuring clean separation between first reply and subsequent reply time policies. Key output columns include first_reply_time_sla_target_hours, was_first_reply_sla_achieved, 
+and ticket_sla_policy_at_first_reply for downstream SLA reporting and analysis.
 
 {% enddocs %}

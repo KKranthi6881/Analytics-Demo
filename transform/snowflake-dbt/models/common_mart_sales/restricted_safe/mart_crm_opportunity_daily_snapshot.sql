@@ -174,6 +174,7 @@ final AS (
     fct_crm_opportunity.dim_crm_user_id AS owner_id,
     dim_crm_opportunity_partner.resale_partner_name,
     dim_crm_opportunity.renewal_risk_category,
+    dim_crm_opportunity.proposed_success_tier,
 
     -- flags from dimension
     dim_crm_opportunity_flags.is_won,
@@ -649,6 +650,7 @@ final AS (
     fct_crm_opportunity.xdr_net_arr_stage_1,
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.booked_ps_value,
+    fct_crm_opportunity.success_tier_value,
 
     -- PTC related fields
     fct_crm_opportunity.ptc_predicted_arr,

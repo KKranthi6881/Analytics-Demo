@@ -182,6 +182,8 @@
       CASE
         WHEN score_date = latest_score_date
           THEN latest_score_date
+        WHEN valid_to_prep = valid_from  
+          THEN valid_from
         ELSE DATEADD('day', -1, valid_to_prep)
       END AS valid_to
     FROM combined_historic_scores_lag 

@@ -7,7 +7,6 @@
     ('zuora_order_action', 'zuora_order_action_source'),
     ('charge_contractual_value', 'zuora_query_api_charge_contractual_value_source'),
     ('booking_transaction', 'zuora_booking_transaction_source'),
-    ('zuora_discount_applied_metrics', 'zuora_discount_applied_metrics_source'),
     ('sfdc_account_source', 'sfdc_account_source'),
     ('zuora_account_source', 'zuora_account_source'),
     ('zuora_subscription_source', 'zuora_subscription_source'),
@@ -356,7 +355,32 @@ all_charges AS (
   UNION
   SELECT * FROM manual_charges
 
+), 
+
+charges_with_discount_identification AS (
+  SELECT
+    all_charges.*,
+    NULL                                                                                                                                AS otc_discountpercentage__c, --to be filled in when available
+        
+    -- Discount charge identification based on rate plan charge name
+    CASE 
+      WHEN rate_plan_charge_name ILIKE '%ecosystem%' 
+        OR rate_plan_charge_name ILIKE '%discount%' 
+        THEN TRUE
+      ELSE FALSE
+    END                                                                                                                                 AS is_discount_charge,
+    CASE 
+      WHEN rate_plan_charge_name ILIKE '%ecosystem%' 
+        THEN 'ecosystem discount'
+      WHEN rate_plan_charge_name ILIKE '%discount%' AND effective_start_date <= '2023-03-30'
+        THEN 'n/a discount'
+      WHEN rate_plan_charge_name ILIKE '%discount%' AND effective_start_date > '2023-03-30'
+        THEN 'other discount'
+      ELSE NULL
+    END                                                                                                                                 AS discount_charge_type
+  FROM all_charges
+        
 )
 
 SELECT *
-FROM all_charges
+FROM charges_with_discount_identification

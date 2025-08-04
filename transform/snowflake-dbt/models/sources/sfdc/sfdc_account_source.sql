@@ -67,7 +67,7 @@ renamed AS (
     support_level__c                                                                  AS support_level,
     named_account__c                                                                  AS named_account,
     billingcountry                                                                    AS billing_country,
-    account_demographics_upa_country__c                                               AS billing_country_code,
+    billingcountrycode                                                                AS billing_country_code,
     billingpostalcode                                                                 AS billing_postal_code,
     sdr_target_account__c::BOOLEAN                                                    AS is_sdr_target_account,
     lam_tier__c                                                                       AS lam,

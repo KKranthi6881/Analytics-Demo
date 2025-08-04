@@ -1,3 +1,111 @@
+{% docs fiscal_year %}
+
+The fiscal year period for financial reporting and business planning purposes.
+
+{% enddocs %}
+
+{% docs period %}
+
+Time period identifier used for temporal analysis and reporting aggregations.
+
+{% enddocs %}
+
+{% docs fiscal_quarter_name_fy %}
+
+Fiscal quarter name with fiscal year for standardized time period reporting.
+
+{% enddocs %}
+
+{% docs fiscal_quarter %}
+
+Fiscal quarter number for quarterly business performance analysis and reporting.
+
+{% enddocs %}
+
+{% docs arr_month %}
+
+Specific month for ARR calculation and monthly recurring revenue trend analysis.
+
+{% enddocs %}
+
+{% docs subscription_name_slugify %}
+
+No spaces included version of the subscription name for technical processing.
+
+{% enddocs %}
+
+{% docs dim_invoice_id %}
+
+The reference to invoice dimension table for billing and accounts receivable tracking.
+
+{% enddocs %}
+
+{% docs dim_revenue_contract_line_id %}
+
+The reference to revenue contract line items for revenue recognition.
+
+{% enddocs %}
+
+{% docs gross_retention_arr %}
+
+The minimum of either the current year's ARR or the retained ARR from existing customers, representing the portion of last year's ARR that was successfully retained (excluding any expansion revenue).
+
+{% enddocs %}
+
+{% docs churn_arr %}
+
+The negative ARR value representing revenue lost from customers who had ARR in the prior year but have zero ARR in the current year.
+
+{% enddocs %}
+
+{% docs is_arr_month_finalized %}
+
+Boolean flag indicating whether ARR calculations are finalized for the month.
+
+{% enddocs %}
+
+{% docs parent_account_cohort_month %}
+
+Month when the parent account relationship was first established.
+
+{% enddocs %}
+
+{% docs security_attribute_value %}
+
+Security classification or access control value for data governance and compliance.
+
+{% enddocs %}
+
+{% docs turn_on_auto_renewal %}
+
+Configuration flag to enable or disable automatic renewal functionality.
+
+{% enddocs %}
+
+{% docs turn_on_cloud_licensing %}
+
+Configuration flag to enable or disable cloud-based licensing features.
+
+{% enddocs %}
+
+{% docs turn_on_operational_metrics %}
+
+Configuration flag to enable or disable operational metrics collection.
+
+{% enddocs %}
+
+{% docs turn_on_seat_reconciliation %}
+
+Configuration flag to enable or disable seat count reconciliation processes.
+
+{% enddocs %}
+
+{% docs book_name %}
+
+Name of the revenue recognition book or accounting entity for financial reporting purposes.
+
+{% enddocs %}
+
 {% docs event_pk %}
 
 The unique identifier of an event. This is a generated primary key and will not join back to the source models
@@ -2211,6 +2319,20 @@ The status of the Value Stream Assessment.
 
 The date the Value Stream Assessment readout is presented to the prospect/customer.
 [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElf/view)
+
+{% enddocs %}
+
+{% docs proposed_success_tier %}
+
+The Success Tier being proposed for the opportunity. Before a quote is generated, CSA Leadership manually selects this value. Once a quote is created, the system automatically updates this field to show the highest Success Tier that was quoted, and the field becomes read-only.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000BL2i1/view)
+
+{% enddocs %}
+
+{% docs success_tier_value %}
+
+The monetary value associated with the Success Tier(s). Before quoting, CSA Leadership manually enters this amount. After quoting, the system automatically displays the total value from all quoted Success Tiers combined. The field becomes read-only once a quote is generated.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000BL2i2/view)
 
 {% enddocs %}
 
@@ -8058,7 +8180,31 @@ Indicates the reporting segment for base accounts (e.g. 'Base -Large') determine
 
 {% docs is_mid_market_plus %}
 
-Boolean flag indicating if the account is classified as Mid-Market or higher segment.
+Boolean flag indicating if the opportunity is classified as Mid-Market or higher segment.
+
+{% enddocs %}
+
+{% docs is_mid_market_plus_calculated %}
+
+Boolean flag aligned with company objectives that indicates if the opportunity is either not a part of SMB, or is part of SMB but belongs to the BASE team. This flag enables easy YoY reporting (pre-FY26) on company new logo targets, which are set for mid market plus.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for BASE accounts.
+
+{% enddocs %}
+
+{% docs calculated_base_prospect_region %}
+
+Field used for year on year reporting for BASE opportunity regions.
+
+{% enddocs %}
+
+{% docs is_base_prospect_opportunity_fy25 %}
+
+Boolean field to indicate if the opportunity was linked to a FY25 base account.
 
 {% enddocs %}
 

@@ -703,7 +703,7 @@ models:
   - name: sfdc_user_roles_source
     description: Source model for SFDC User Roles
     columns:
-      - name: id
+      - name: user_role_id
         tags: ["tdf"]
         data_tests:
           - not_null

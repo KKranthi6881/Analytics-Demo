@@ -21,12 +21,12 @@ WITH RECURSIVE users AS (
         ELSE NULL END       AS user_email,
       manager.name          AS manager_name,
       manager.user_id       AS manager_id,
-      user_role.name        AS role_name,
+      user_role.user_role_name AS role_name,
       users.start_date,      --start_date
       users.is_active        --is_active
     FROM users
     LEFT OUTER JOIN user_role 
-      ON users.user_role_id = user_role.id
+      ON users.user_role_id = user_role.user_role_id
     LEFT OUTER JOIN users AS manager 
       ON manager.user_id = users.manager_id
 

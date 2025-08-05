@@ -7,7 +7,8 @@
     ('mart_behavior_structured_event', 'mart_behavior_structured_event'),
     ('dim_subscription', 'dim_subscription'),
     ('dim_crm_account', 'dim_crm_account'),
-    ('mart_arr_all_weekly', 'mart_arr_weekly_with_zero_dollar_charges')
+    ('mart_arr_all_weekly', 'mart_arr_weekly_with_zero_dollar_charges'),
+    ('map_installation_subscription_product', 'map_installation_subscription_product')
     ])
 }},
 
@@ -78,13 +79,13 @@ workflows_and_accounts_prep AS (
     e.deployment_type,
     ZEROIFNULL(MAX(arr.quantity)) AS seats -- used to give preference to show one account per namespace
   FROM duo_workflow_events AS e
-  INNER JOIN common.dim_subscription AS subscription
+  INNER JOIN dim_subscription AS subscription
     ON subscription.namespace_id = e.ultimate_parent_namespace_id
     AND e.behavior_date BETWEEN subscription.term_start_date 
       AND subscription.term_end_date
-  INNER JOIN restricted_safe_common.dim_crm_account AS a
+  INNER JOIN dim_crm_account AS a
     ON a.dim_crm_account_id = subscription.dim_crm_account_id
-  LEFT JOIN restricted_safe_common_mart_sales.mart_arr_all_weekly AS arr
+  LEFT JOIN mart_arr_all_weekly AS arr
     ON arr.dim_crm_account_id = subscription.dim_crm_account_id
     AND arr.arr_week = DATE_TRUNC('week', e.behavior_date)
   GROUP BY 1,2,3,4,5,6,7
@@ -102,12 +103,12 @@ workflows_and_accounts_prep AS (
     e.deployment_type,
     ZEROIFNULL(MAX(arr.quantity)) AS seats -- used to give preference to show one account per namespace
   FROM duo_workflow_events AS e
-  INNER JOIN common_mapping.map_installation_subscription_product
+  INNER JOIN map_installation_subscription_product
     ON e.dim_installation_id = map_installation_subscription_product.dim_installation_id
     AND map_installation_subscription_product.date_actual = e.behavior_date
-  LEFT JOIN restricted_safe_common.dim_crm_account AS a
+  LEFT JOIN dim_crm_account AS a
     ON a.dim_crm_account_id = map_installation_subscription_product.dim_crm_account_id
-  LEFT JOIN restricted_safe_common_mart_sales.mart_arr_all_weekly AS arr
+  LEFT JOIN mart_arr_all_weekly AS arr
     ON arr.dim_crm_account_id = map_installation_subscription_product.dim_crm_account_id
     AND arr.arr_week = DATE_TRUNC('week', e.behavior_date)
   GROUP BY 1,2,3,4,5,6,7

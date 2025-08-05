@@ -57,7 +57,7 @@ renamed AS (
     account_demographics_region__c              AS account_demographics_region,
     account_demographics_role_type__c           AS account_demographics_role_type,
     account_demographics_upa_country__c         AS account_demographics_upa_country,
-    case_age__c                                 AS case_age,
+    case_age__c                                 AS case_age_in_days,
     competitor__c                               AS competitor,
     current_hosting_environment__c              AS current_hosting_environment,
     customer_collaboration_project__c           AS customer_collaboration_project,

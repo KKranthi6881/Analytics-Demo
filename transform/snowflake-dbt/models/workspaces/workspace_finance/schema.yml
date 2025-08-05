@@ -4,9 +4,13 @@ models:
 
   - name: rpt_crm_opportunity_accepted_period
   - name: rpt_crm_opportunity_closed_period
+    description: Focused on opportunities during their closed period, providing comprehensive sales and account data for closed deals analysis.
   - name: rpt_crm_person_mql
+    description: Marketing Qualified Lead (MQL) report tracking lead progression, MQL dates, account demographics, lead scoring, and marketing attribution across the entire lead-to-customer journey.
   - name: rpt_sales_funnel_target_daily
+    description: Daily-granular version of sales funnel targets providing week-to-date, month-to-date, quarter-to-date, and year-to-date target allocations for sales performance tracking.
   - name: rpt_sales_funnel_target
+    description: Sales funnel target allocation report tracking KPI targets by sales segment, region, role hierarchy, and order type for planning and performance measurement.
 
   - name: wk_finance_fct_recurring_charge_daily_snapshot
     description: Provides rate plan charge snapshots on a daily basis.
@@ -1077,9 +1081,13 @@ models:
   - name: driveload_zuora_revenue_unbill_rollforward_report
     description: Zuora Revenue Unbill Rollforward Report downloaded quarterly
   - name: driveload_zuora_revenue_waterfall_report_with_wf_type_adjustments
+    description: Zuora Revenue waterfall report filtered for adjustment-type transactions, showing revenue corrections and modifications across the subscription billing lifecycle.
   - name: driveload_zuora_revenue_waterfall_report_with_wf_type_unbilled_revenue
+    description: Zuora Revenue waterfall report focused specifically on unbilled revenue transactions, tracking revenue recognition for charges that haven't been invoiced yet.
   - name: driveload_zuora_revenue_waterfall_report_with_wf_type_net_revenue_with_mje_flag_y
+    description: Zuora Revenue waterfall report specifically filtered for net revenue transactions with manual journal entry flags enabled, showing revenue recognition across subscription lifecycles.
   - name: driveload_zuora_revenue_billing_waterfall_report_with_additional_columns
+    description: Enhanced Zuora Revenue billing waterfall report with additional subscription, product, and geographic fields including Book_Name, Product_Category, and Sold_To_Country for comprehensive revenue tracking.
   - name: netsuite_currency_exchange_rates
     description: Exchange rate between a transaction currency and base currency on a given day provided by Netsuite.
     columns:

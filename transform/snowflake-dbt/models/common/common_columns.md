@@ -1,3 +1,99 @@
+{% docs prior_year_quantity %}
+
+Quantity amount from the same period in the previous year for usage comparison
+
+{% enddocs %}
+
+{% docs prior_year_arr %}
+
+ARR amount from the same period in the previous year for year-over-year comparison
+
+{% enddocs %}
+
+{% docs prior_year_mrr %}
+
+MRR amount from the same period in the previous year for trend analysis
+
+{% enddocs %}
+
+{% docs contract_auto_renewal %}
+
+Boolean indicating whether the contract automatically renews at term end
+
+{% enddocs %}
+
+{% docs sold_to_country %}
+
+The country of the sold to contact
+
+{% enddocs %}
+
+{% docs billing_account_name %}
+
+The name of the Zuora account
+
+{% enddocs %}
+
+{% docs oldest_subscription_in_cohort %}
+
+Zuora subscriptions can have lineages of linked subscriptions. This field provides the dimension key for the oldest subscription name slugify in a lineage
+
+{% enddocs %}
+
+{% docs subscription_cohort_quarter %}
+
+Quarter when the subscription was first created
+
+{% enddocs %}
+
+{% docs subscription_lineage %}
+
+Historical relationship or evolution path of subscriptions through renewals
+
+{% enddocs %}
+
+{% docs contract_operational_metrics %}
+
+Flag indicating whether operational metrics collection is enabled for the contract
+
+{% enddocs %}
+
+{% docs contract_seat_reconciliation %}
+
+Flag indicating whether seat count reconciliation is enabled for the contract
+
+{% enddocs %}
+
+{% docs subscription_sales_type %}
+
+Identifies whether a subscription is sales-assisted or self-service / web direct. 
+
+{% enddocs %}
+
+{% docs dim_subscription_id_previous %}
+
+The previous dim_subscription
+
+{% enddocs %}
+
+{% docs ssp_channel %}
+
+Standalone selling price channel that the customer pursued - reseller or non-reseller
+
+{% enddocs %}
+
+{% docs po_required %}
+
+Customer's requirement for their PO stated on the invoice
+
+{% enddocs %}
+
+{% docs billing_account_number %}
+
+Unique identifier number assigned to the billing account for system processing
+
+{% enddocs %}
+
 {% docs fiscal_year %}
 
 The fiscal year period for financial reporting and business planning purposes.

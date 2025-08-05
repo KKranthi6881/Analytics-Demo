@@ -11,7 +11,13 @@ WITH source AS (
     SELECT *
     FROM {{ ref('zendesk_fivetran_ticket_field_history_source') }}
     {% if is_incremental() %}
-    WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
+    -- Get tickets that had changes since the last run, then get all history for those tickets
+    -- for previous value calculations
+    WHERE ticket_id IN (
+        SELECT DISTINCT ticket_id 
+        FROM {{ ref('zendesk_fivetran_ticket_field_history_source') }}
+        WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
+    )
     {% endif %}
 
 ),
@@ -27,16 +33,18 @@ field_history_with_previous_value AS (
         field_name,
         field_value,
         
-        -- Calculate previous field value & update time
-        LAG(field_value) OVER (
+        -- Get the previous non-null field value
+        LAG(field_value) IGNORE NULLS OVER (
             PARTITION BY ticket_id, field_name 
             ORDER BY updated_at, ticket_id
-        ) AS previous_field_value,
+        ) AS previous_non_null_field_value,
 
-        LAG(updated_at) OVER (
+        -- Get the timestamp corresponding to the previous non-null field value
+        -- We use a subquery approach to find the timestamp where that value was set
+        LAG(CASE WHEN field_value IS NOT NULL THEN updated_at END) IGNORE NULLS OVER (
             PARTITION BY ticket_id, field_name 
             ORDER BY updated_at, ticket_id
-        ) AS previous_field_updated_at
+        ) AS previous_non_null_field_updated_at
         
     FROM source
 ),
@@ -51,6 +59,10 @@ final AS (
         ]) }}                                 AS fct_support_ticket_field_change_id,
         field_history_with_previous_value.*
     FROM field_history_with_previous_value
+    {% if is_incremental() %}
+    -- Only insert truly new records to avoid duplicates
+    WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
+    {% endif %}
 )
 
 SELECT * 

@@ -67,100 +67,125 @@ models:
         description: GitLab project path where the issue resides (e.g., gitlab, omnibus-gitlab, gitlab-runner)
 
   - name: rpt_tickets_per_engineer
-    description: |
-      Report showing support engineer workload metrics at specific snapshot times throughout the day.
-      This enables tracking of support agent activity and ticket flow across different time periods.
-      
-      The report provides 6 daily snapshots per engineer:
-      - MORNING_APAC: 10AM Brisbane (00:00 UTC)
-      - EVENING_AMER: 9PM Pacific (04:00 UTC)  
-      - MORNING_EMEA: 9AM Amsterdam (08:00 UTC)
-      - MORNING_AMER: 5AM Pacific (12:00 UTC)
-      - EVENING_APAC: 2AM Brisbane+1 (16:00 UTC)
-      - EVENING_EMEA: 9PM Amsterdam (20:00 UTC)
-      
-      Each snapshot tracks baseline tickets, newly assigned tickets, closures, and current active workload
-      with breakdowns by status, priority, and form type.
+    description: '{{ doc("rpt_tickets_per_engineer") }}'
     columns:
       - name: dim_support_user_id
         description: Unique identifier for the support engineer from dim_support_user table
         tests:
           - not_null
+          
       - name: agent_email
-        description: Email address of the support engineer
+        description: Email address of the support engineer (filtered to @gitlab.com domain)
+        
       - name: snapshot_time
-        description: The exact timestamp of the snapshot (date + hour in UTC)
+        description: Exact UTC timestamp of the snapshot measurement (combines date + regional hour)
+        
       - name: day_of_week
-        description: Three-letter abbreviation for the day of the week (Mon, Tue, Wed, etc.)
+        description: Three-letter day abbreviation derived from snapshot_time (Mon, Tue, Wed, etc.)
+        
       - name: period_name
-        description: Time period identifier (MORNING_APAC, EVENING_AMER, MORNING_EMEA, MORNING_AMER, EVENING_APAC, EVENING_EMEA)
+        description: Regional time period identifier for the snapshot (MORNING_APAC, EVENING_AMER, etc.)
+        
       - name: local_time
-        description: Human-readable description of the local time for the region
+        description: Human-readable local time description with timezone context for the regional period
+        
       - name: baseline_tickets
         description: >
-          Number of tickets currently assigned to the engineer that existed before this snapshot period began.
-          Calculated as: current_active_tickets - newly_assigned_tickets.
-          This count can decrease between periods when pre-existing tickets are resolved.
-          This is NOT a carryover from the previous period's total, but rather shows the 
-          "inherited workload" component of the current active tickets.
+          Count of tickets assigned to this engineer BEFORE the current snapshot period began.
+          Represents "inherited workload" - tickets that were already assigned to the engineer at the 
+          start of the period and remain active. Calculated using assignment timing: 
+          SUM(tickets where assignment_time <= previous_snapshot_time).
+          Mathematical relationship: baseline_tickets + newly_assigned_tickets = current_active_tickets.
+          
       - name: newly_assigned_tickets
         description: >
-          Count of tickets assigned to this engineer during the current snapshot period.
-          These tickets were not assigned to this engineer at the start of the period.
-          Period boundaries are defined by the snapshot schedule (6 times daily across regions).
-          This metric helps track assignment distribution and workload changes.
+          Count of tickets assigned to this engineer DURING the current snapshot period.
+          Represents "new workload" - tickets that moved to this engineer within the period boundaries.
+          Calculated using assignment timing: SUM(tickets where assignment_time > previous_snapshot_time 
+          AND assignment_time <= current_snapshot_time). These tickets were not assigned to this 
+          engineer at the period start.
+          
       - name: closed_tickets
         description: >
           Count of tickets resolved/closed by this engineer during the current snapshot period.
-          Includes both newly assigned tickets and pre-existing baseline tickets.
-          This metric tracks productivity but does NOT reduce current_active_tickets in this model,
-          as current_active_tickets represents a point-in-time snapshot of assigned tickets.
-          A ticket can be both newly_assigned and closed within the same period.
+          Activity metric tracking engineer productivity within period boundaries. Includes tickets 
+          that were either baseline or newly assigned. A ticket can be both newly_assigned and closed 
+          within the same period. Uses first closure time from ticket status change audit trail.
+          This is an activity measure and does not directly subtract from current_active_tickets.
+          
+      - name: reassigned_tickets
+        description: > 
+          Count of tickets this engineer reassigned to other engineers during the current snapshot period.
+          Activity metric tracking workload redistribution. Uses fct_support_ticket_field_history with 
+          IGNORE NULLS LAG functions to identify true reassignments where this engineer was the 
+          previous_non_null_field_value and the ticket moved to a different engineer (field_value).
+          Skips over NULL/unassignment events to capture actual engineer-to-engineer transfers.
+          Represents tickets that moved AWAY FROM this engineer during the period.
+          
       - name: current_active_tickets
         description: >
-          Total count of active tickets assigned to this engineer at the time of the snapshot.
-          Includes tickets in 'new', 'open', 'pending', and 'hold' statuses.
-          Equal to: baseline_tickets + newly_assigned_tickets.
-          This is a point-in-time measurement, not a calculated field based on previous periods.
-          Tickets closed during the period may still appear in this count if they were reassigned
-          or if the snapshot timing captured them before closure processing completed.
+          Total count of active tickets assigned to this engineer at snapshot time.
+          State metric representing current workload regardless of when tickets were assigned.
+          Includes tickets in 'new', 'open', 'pending', and 'hold' statuses only.
+          Mathematical relationship: current_active_tickets = baseline_tickets + newly_assigned_tickets.
+          This is the final state after all period activity (assignments, reassignments) is applied.
+          
       - name: status_new
-        description: Number of active tickets in 'new' status
+        description: Count of current active tickets in 'new' status (subset of current_active_tickets)
+        
       - name: status_open
-        description: Number of active tickets in 'open' status
+        description: Count of current active tickets in 'open' status (subset of current_active_tickets)
+        
       - name: status_pending
-        description: Number of active tickets in 'pending' status
+        description: Count of current active tickets in 'pending' status (subset of current_active_tickets)
+        
       - name: status_hold
-        description: Number of active tickets in 'hold' status
+        description: Count of current active tickets in 'hold' status (subset of current_active_tickets)
+        
       - name: priority_low
-        description: Number of active tickets with 'low' priority
+        description: Count of current active tickets with 'low' priority (subset of current_active_tickets)
+        
       - name: priority_normal
-        description: Number of active tickets with 'normal' priority
+        description: Count of current active tickets with 'normal' priority (subset of current_active_tickets)
+        
       - name: priority_high
-        description: Number of active tickets with 'high' priority
+        description: Count of current active tickets with 'high' priority (subset of current_active_tickets)
+        
       - name: priority_urgent
-        description: Number of active tickets with 'urgent' priority
+        description: Count of current active tickets with 'urgent' priority (subset of current_active_tickets)
+        
       - name: form_billing
-        description: Number of active tickets from 'Billing' form
+        description: Count of current active tickets from 'Billing' form type (subset of current_active_tickets)
+        
       - name: form_support_ops
-        description: Number of active tickets from 'Support Ops' form
+        description: Count of current active tickets from 'Support Ops' form type (subset of current_active_tickets)
+        
       - name: form_saas
-        description: Number of active tickets from 'SaaS' form
+        description: Count of current active tickets from 'SaaS' form type (subset of current_active_tickets)
+        
       - name: form_self_managed
-        description: Number of active tickets from 'Self-Managed' form
+        description: Count of current active tickets from 'Self-Managed' form type (subset of current_active_tickets)
+        
       - name: form_l_r
-        description: Number of active tickets from 'L&R' (Legal & Regulatory) form
+        description: Count of current active tickets from 'L&R' (Legal & Regulatory) form type (subset of current_active_tickets)
+        
       - name: form_saas_account
-        description: Number of active tickets from 'SaaS Account' form
+        description: Count of current active tickets from 'SaaS Account' form type (subset of current_active_tickets)
+        
       - name: form_alliance_partners
-        description: Number of active tickets from 'Alliance Partners' form
+        description: Count of current active tickets from 'Alliance Partners' form type (subset of current_active_tickets)
+        
       - name: form_emergencies
-        description: Number of active tickets from 'Emergencies' form
+        description: Count of current active tickets from 'Emergencies' form type (subset of current_active_tickets)
+        
       - name: form_gitlab_incidents
-        description: Number of active tickets from 'GitLab Incidents' form
+        description: Count of current active tickets from 'GitLab Incidents' form type (subset of current_active_tickets)
+        
       - name: form_gitlab_dedicated
-        description: Number of active tickets from 'GitLab Dedicated' form
+        description: Count of current active tickets from 'GitLab Dedicated' form type (subset of current_active_tickets)
+        
       - name: form_support_internal_request
-        description: Number of active tickets from 'Support Internal Request' form
+        description: Count of current active tickets from 'Support Internal Request' form type (subset of current_active_tickets)
+        
       - name: form_tfa_removal
-        description: Number of active tickets from '2FA Removal' form
+        description: Count of current active tickets from '2FA Removal' form type (subset of current_active_tickets)

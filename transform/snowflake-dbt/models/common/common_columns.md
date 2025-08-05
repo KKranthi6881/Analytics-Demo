@@ -1,3 +1,9 @@
+{% docs sold_to_country %}
+
+The country of the sold to contact
+
+{% enddocs %}
+
 {% docs billing_account_name %}
 
 The name of the Zuora account

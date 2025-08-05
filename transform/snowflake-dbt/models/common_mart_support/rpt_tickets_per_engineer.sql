@@ -88,12 +88,14 @@ ticket_attributes AS (
   WHERE fct_support_ticket.created_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
 ),
 
--- Get all assignment events
+-- Get all assignment events (enhanced with previous assignment data)
 all_assignments AS (
   SELECT 
     dim_support_ticket_id,
     field_value::NUMBER AS engineer_id,
-    updated_at AS assignment_time
+    previous_non_null_field_value::NUMBER AS previous_engineer_id,
+    updated_at AS assignment_time,
+    previous_non_null_field_updated_at AS previous_assignment_time
   FROM fct_support_ticket_field_history
   WHERE field_name = 'assignee_id'
     AND field_value IS NOT NULL
@@ -101,12 +103,14 @@ all_assignments AS (
     AND updated_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
 ),
 
--- Get all status events
+-- Get all status events (enhanced with previous status data)
 all_status_events AS (
   SELECT 
     dim_support_ticket_id,
     field_value AS status_value,
-    updated_at AS status_time
+    previous_non_null_field_value AS previous_status_value,
+    updated_at AS status_time,
+    previous_non_null_field_updated_at AS previous_status_time
   FROM fct_support_ticket_field_history
   WHERE field_name = 'status'
     AND updated_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
@@ -148,47 +152,6 @@ ticket_assignment_and_status AS (
   ) = 1
 ),
 
--- NEW: Get assignments at previous snapshot
-previous_snapshot_assignments AS (
-  SELECT 
-    snapshot_moments.snapshot_time,
-    snapshot_moments.previous_snapshot_time,
-    ticket_assignment_and_status.dim_support_ticket_id,
-    ticket_assignment_and_status.engineer_id
-  FROM snapshot_moments
-  INNER JOIN ticket_assignment_and_status
-    ON snapshot_moments.previous_snapshot_time = ticket_assignment_and_status.snapshot_time
-  WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
-    AND ticket_assignment_and_status.current_status IN ('new', 'open', 'pending', 'hold')
-),
-
--- NEW: Get assignments at current snapshot
-current_snapshot_assignments AS (
-  SELECT 
-    snapshot_moments.snapshot_time,
-    ticket_assignment_and_status.dim_support_ticket_id,
-    ticket_assignment_and_status.engineer_id
-  FROM snapshot_moments
-  INNER JOIN ticket_assignment_and_status
-    ON snapshot_moments.snapshot_time = ticket_assignment_and_status.snapshot_time
-  WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
-    AND ticket_assignment_and_status.current_status IN ('new', 'open', 'pending', 'hold')
-),
-
--- NEW: Track reassignments by comparing assignments between snapshots
-reassignments_per_engineer_period AS (
-  SELECT 
-    current_snapshot_assignments.snapshot_time,
-    previous_snapshot_assignments.engineer_id AS from_engineer_id,
-    COUNT(DISTINCT previous_snapshot_assignments.dim_support_ticket_id) AS reassigned_tickets
-  FROM previous_snapshot_assignments
-  INNER JOIN current_snapshot_assignments
-    ON previous_snapshot_assignments.snapshot_time = current_snapshot_assignments.snapshot_time
-    AND previous_snapshot_assignments.dim_support_ticket_id = current_snapshot_assignments.dim_support_ticket_id
-    AND previous_snapshot_assignments.engineer_id != current_snapshot_assignments.engineer_id  -- Different assignee = reassignment
-  GROUP BY current_snapshot_assignments.snapshot_time, previous_snapshot_assignments.engineer_id
-),
-
 -- Get current ticket state with period tracking
 current_ticket_state AS (
   SELECT 
@@ -207,7 +170,13 @@ current_ticket_state AS (
       WHEN ticket_assignment_and_status.assignment_time > COALESCE(snapshot_moments.previous_snapshot_time, snapshot_moments.snapshot_time - INTERVAL '4 hours')
            AND ticket_assignment_and_status.assignment_time <= snapshot_moments.snapshot_time
         THEN 1 ELSE 0 
-    END AS newly_assigned_this_period
+    END AS newly_assigned_this_period,
+    
+    -- Was assigned before this period started?
+    CASE 
+      WHEN ticket_assignment_and_status.assignment_time <= COALESCE(snapshot_moments.previous_snapshot_time, snapshot_moments.snapshot_time - INTERVAL '4 hours')
+        THEN 1 ELSE 0 
+    END AS baseline_this_period
     
   FROM snapshot_moments
   INNER JOIN ticket_assignment_and_status
@@ -227,6 +196,7 @@ active_assigned_tickets AS (
     current_ticket_state.dim_support_ticket_id,
     current_ticket_state.engineer_id,
     current_ticket_state.newly_assigned_this_period,
+    current_ticket_state.baseline_this_period,
     current_ticket_state.current_status,
     ticket_attributes.form_category,
     ticket_attributes.ticket_priority
@@ -238,6 +208,24 @@ active_assigned_tickets AS (
   WHERE current_ticket_state.current_status IN ('new', 'open', 'pending', 'hold')
     AND current_ticket_state.engineer_id IN (SELECT agent_id FROM support_engineers)
     AND ticket_attributes.created_at <= current_ticket_state.snapshot_time
+),
+
+-- NEW: Track reassignments using all_assignments with filtering
+-- Filter to only reassignment events (where previous_engineer_id exists and differs)
+reassignments_per_engineer_period AS (
+  SELECT 
+    snapshot_moments.snapshot_time,
+    all_assignments.previous_engineer_id AS from_engineer_id,
+    COUNT(DISTINCT all_assignments.dim_support_ticket_id) AS reassigned_tickets
+  FROM snapshot_moments
+  INNER JOIN all_assignments
+    ON all_assignments.assignment_time > COALESCE(snapshot_moments.previous_snapshot_time, snapshot_moments.snapshot_time - INTERVAL '4 hours')
+    AND all_assignments.assignment_time <= snapshot_moments.snapshot_time
+  WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
+    AND all_assignments.previous_engineer_id IS NOT NULL  -- Must have a previous assignee
+    AND all_assignments.previous_engineer_id IN (SELECT agent_id FROM support_engineers)  -- Previous assignee must be a support engineer
+    AND all_assignments.engineer_id != all_assignments.previous_engineer_id  -- Actual reassignment
+  GROUP BY snapshot_moments.snapshot_time, all_assignments.previous_engineer_id
 ),
 
 -- Get closures by engineer and period

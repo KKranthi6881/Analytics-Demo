@@ -28,11 +28,11 @@ final AS (
     -- Field change details
     field_name,
     field_value,
-    previous_field_value,
+    previous_non_null_field_value,
 
     -- Date/time information
     updated_at,
-    previous_field_updated_at
+    previous_non_null_field_updated_at
   FROM source
     
 )

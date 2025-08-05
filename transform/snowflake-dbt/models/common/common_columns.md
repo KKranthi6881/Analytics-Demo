@@ -1,3 +1,9 @@
+{% docs dim_subscription_id_previous %}
+
+The previous dim_subscription
+
+{% enddocs %}
+
 {% docs ssp_channel %}
 
 Standalone selling price channel that the customer pursued - reseller or non-reseller

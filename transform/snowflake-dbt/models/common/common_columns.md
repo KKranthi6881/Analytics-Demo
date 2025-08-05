@@ -1,3 +1,9 @@
+{% docs billing_account_number %}
+
+Unique identifier number assigned to the billing account for system processing
+
+{% enddocs %}
+
 {% docs fiscal_year %}
 
 The fiscal year period for financial reporting and business planning purposes.

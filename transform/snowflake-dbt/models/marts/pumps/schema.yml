@@ -77,3 +77,4 @@ models:
         description: "UTM medium parameter indicating this is from lead scoring injection, always leadscoring"
         data_tests:
           - not_null
+

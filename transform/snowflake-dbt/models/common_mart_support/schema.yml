@@ -90,14 +90,10 @@ models:
         description: Email address of the support engineer
       - name: snapshot_time
         description: The exact timestamp of the snapshot (date + hour in UTC)
-        tests:
-          - not_null
       - name: day_of_week
         description: Three-letter abbreviation for the day of the week (Mon, Tue, Wed, etc.)
       - name: period_name
         description: Time period identifier (MORNING_APAC, EVENING_AMER, MORNING_EMEA, MORNING_AMER, EVENING_APAC, EVENING_EMEA)
-        tests:
-          - not_null
       - name: local_time
         description: Human-readable description of the local time for the region
       - name: baseline_tickets

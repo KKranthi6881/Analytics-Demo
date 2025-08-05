@@ -148,6 +148,47 @@ ticket_assignment_and_status AS (
   ) = 1
 ),
 
+-- NEW: Get assignments at previous snapshot
+previous_snapshot_assignments AS (
+  SELECT 
+    snapshot_moments.snapshot_time,
+    snapshot_moments.previous_snapshot_time,
+    ticket_assignment_and_status.dim_support_ticket_id,
+    ticket_assignment_and_status.engineer_id
+  FROM snapshot_moments
+  INNER JOIN ticket_assignment_and_status
+    ON snapshot_moments.previous_snapshot_time = ticket_assignment_and_status.snapshot_time
+  WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
+    AND ticket_assignment_and_status.current_status IN ('new', 'open', 'pending', 'hold')
+),
+
+-- NEW: Get assignments at current snapshot
+current_snapshot_assignments AS (
+  SELECT 
+    snapshot_moments.snapshot_time,
+    ticket_assignment_and_status.dim_support_ticket_id,
+    ticket_assignment_and_status.engineer_id
+  FROM snapshot_moments
+  INNER JOIN ticket_assignment_and_status
+    ON snapshot_moments.snapshot_time = ticket_assignment_and_status.snapshot_time
+  WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
+    AND ticket_assignment_and_status.current_status IN ('new', 'open', 'pending', 'hold')
+),
+
+-- NEW: Track reassignments by comparing assignments between snapshots
+reassignments_per_engineer_period AS (
+  SELECT 
+    current_snapshot_assignments.snapshot_time,
+    previous_snapshot_assignments.engineer_id AS from_engineer_id,
+    COUNT(DISTINCT previous_snapshot_assignments.dim_support_ticket_id) AS reassigned_tickets
+  FROM previous_snapshot_assignments
+  INNER JOIN current_snapshot_assignments
+    ON previous_snapshot_assignments.snapshot_time = current_snapshot_assignments.snapshot_time
+    AND previous_snapshot_assignments.dim_support_ticket_id = current_snapshot_assignments.dim_support_ticket_id
+    AND previous_snapshot_assignments.engineer_id != current_snapshot_assignments.engineer_id  -- Different assignee = reassignment
+  GROUP BY current_snapshot_assignments.snapshot_time, previous_snapshot_assignments.engineer_id
+),
+
 -- Get current ticket state with period tracking
 current_ticket_state AS (
   SELECT 
@@ -247,6 +288,7 @@ final AS (
     COUNT(*) - SUM(active_assigned_tickets.newly_assigned_this_period) AS baseline_tickets,
     SUM(active_assigned_tickets.newly_assigned_this_period) AS newly_assigned_tickets,
     COALESCE(closures_per_engineer_period.closed_tickets, 0) AS closed_tickets,
+    COALESCE(reassignments_per_engineer_period.reassigned_tickets, 0) AS reassigned_tickets, -- NEW COLUMN
     COUNT(*) AS current_active_tickets,
     
     -- Status breakdown (only active tickets)
@@ -280,7 +322,10 @@ final AS (
   LEFT JOIN closures_per_engineer_period 
     ON active_assigned_tickets.snapshot_time = closures_per_engineer_period.snapshot_time
     AND active_assigned_tickets.engineer_id = closures_per_engineer_period.engineer_id
-  GROUP BY 1,2,3,4,5,6,9
+  LEFT JOIN reassignments_per_engineer_period  -- NEW JOIN
+    ON active_assigned_tickets.snapshot_time = reassignments_per_engineer_period.snapshot_time
+    AND active_assigned_tickets.engineer_id = reassignments_per_engineer_period.from_engineer_id
+  GROUP BY 1,2,3,4,5,6,9,10
   
   UNION ALL
   
@@ -292,9 +337,9 @@ final AS (
     snapshot_moments.day_of_week,
     snapshot_moments.period_name,
     snapshot_moments.local_time,
-    0, 0, 0, 0,    -- baseline, newly_assigned, closed, current_active
-    0, 0, 0, 0,    -- status counts
-    0, 0, 0, 0,    -- priority counts  
+    0, 0, 0, 0, 0,    -- baseline, newly_assigned, closed, reassigned, current_active
+    0, 0, 0, 0,       -- status counts
+    0, 0, 0, 0,       -- priority counts  
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 -- form counts
   FROM snapshot_moments
   CROSS JOIN support_engineers

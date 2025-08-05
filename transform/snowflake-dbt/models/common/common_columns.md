@@ -1,3 +1,27 @@
+{% docs prior_year_quantity %}
+
+Quantity amount from the same period in the previous year for usage comparison
+
+{% enddocs %}
+
+{% docs prior_year_arr %}
+
+ARR amount from the same period in the previous year for year-over-year comparison
+
+{% enddocs %}
+
+{% docs prior_year_mrr %}
+
+MRR amount from the same period in the previous year for trend analysis
+
+{% enddocs %}
+
+{% docs contract_auto_renewal %}
+
+Boolean indicating whether the contract automatically renews at term end
+
+{% enddocs %}
+
 {% docs sold_to_country %}
 
 The country of the sold to contact

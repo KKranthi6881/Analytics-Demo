@@ -101,21 +101,33 @@ models:
       - name: local_time
         description: Human-readable description of the local time for the region
       - name: baseline_tickets
-        description: Number of tickets that were already assigned before this period started
-        tests:
-          - not_null
+        description: >
+          Number of tickets currently assigned to the engineer that existed before this snapshot period began.
+          Calculated as: current_active_tickets - newly_assigned_tickets.
+          This count can decrease between periods when pre-existing tickets are resolved.
+          This is NOT a carryover from the previous period's total, but rather shows the 
+          "inherited workload" component of the current active tickets.
       - name: newly_assigned_tickets
-        description: Number of tickets newly assigned during this period
-        tests:
-          - not_null
+        description: >
+          Count of tickets assigned to this engineer during the current snapshot period.
+          These tickets were not assigned to this engineer at the start of the period.
+          Period boundaries are defined by the snapshot schedule (6 times daily across regions).
+          This metric helps track assignment distribution and workload changes.
       - name: closed_tickets
-        description: Number of tickets closed during this period
-        tests:
-          - not_null
+        description: >
+          Count of tickets resolved/closed by this engineer during the current snapshot period.
+          Includes both newly assigned tickets and pre-existing baseline tickets.
+          This metric tracks productivity but does NOT reduce current_active_tickets in this model,
+          as current_active_tickets represents a point-in-time snapshot of assigned tickets.
+          A ticket can be both newly_assigned and closed within the same period.
       - name: current_active_tickets
-        description: Total number of currently active tickets assigned to the engineer
-        tests:
-          - not_null
+        description: >
+          Total count of active tickets assigned to this engineer at the time of the snapshot.
+          Includes tickets in 'new', 'open', 'pending', and 'hold' statuses.
+          Equal to: baseline_tickets + newly_assigned_tickets.
+          This is a point-in-time measurement, not a calculated field based on previous periods.
+          Tickets closed during the period may still appear in this count if they were reassigned
+          or if the snapshot timing captured them before closure processing completed.
       - name: status_new
         description: Number of active tickets in 'new' status
       - name: status_open

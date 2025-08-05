@@ -29,6 +29,8 @@ duo_workflow_events AS (
     gitlab_global_user_id,
     behavior_structured_event_pk,
     dim_instance_id,
+    dim_installation_id,
+    deployment_type,
     gsc_correlation_id,
     -- Event classification columns
     event_action,

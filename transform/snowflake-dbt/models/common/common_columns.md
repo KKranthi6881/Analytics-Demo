@@ -1,3 +1,15 @@
+{% docs dim_subscription_id_previous %}
+
+Previous dim_subscription_id
+
+{% enddocs %}
+
+{% docs po_required %}
+
+Customer's requirement for their PO stated on the invoice
+
+{% enddocs %}
+
 {% docs billing_account_number %}
 
 Unique identifier number assigned to the billing account for system processing

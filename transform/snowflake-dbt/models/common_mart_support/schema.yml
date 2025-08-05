@@ -68,91 +68,91 @@ models:
 
   - name: rpt_tickets_per_engineer
     description: |
-      Report showing the number of tickets assigned to each support engineer at specific snapshot times throughout the day.
-      This enables tracking of support agent workload changes over time across different regions and time periods.
+      Report showing support engineer workload metrics at specific snapshot times throughout the day.
+      This enables tracking of support agent activity and ticket flow across different time periods.
       
       The report provides 6 daily snapshots per engineer:
-      - APAC Morning (9AM Brisbane / 23:00 UTC)
-      - APAC Evening (3PM Brisbane / 06:00 UTC)
-      - EMEA Morning (8AM Amsterdam / 07:00 UTC)
-      - EMEA Evening (1PM Amsterdam / 13:00 UTC)
-      - AMER Morning (5AM Pacific / 13:00 UTC)
-      - AMER Evening (11AM Pacific / 20:00 UTC)
+      - MORNING_APAC: 10AM Brisbane (00:00 UTC)
+      - EVENING_AMER: 9PM Pacific (04:00 UTC)  
+      - MORNING_EMEA: 9AM Amsterdam (08:00 UTC)
+      - MORNING_AMER: 5AM Pacific (12:00 UTC)
+      - EVENING_APAC: 2AM Brisbane+1 (16:00 UTC)
+      - EVENING_EMEA: 9PM Amsterdam (20:00 UTC)
       
-      Each snapshot includes ticket breakdowns by state, priority, and form type to provide comprehensive workload insights.
-      Form categorization uses exact matches with the 12 known support ticket forms.
+      Each snapshot tracks baseline tickets, newly assigned tickets, closures, and current active workload
+      with breakdowns by status, priority, and form type.
     columns:
-      - name: agent_id
-        description: Unique identifier for the support engineer (dim_support_user_id)
+      - name: dim_support_user_id
+        description: Unique identifier for the support engineer from dim_support_user table
         tests:
           - not_null
+      - name: agent_email
+        description: Email address of the support engineer
       - name: snapshot_time
         description: The exact timestamp of the snapshot (date + hour in UTC)
         tests:
           - not_null
       - name: day_of_week
         description: Three-letter abbreviation for the day of the week (Mon, Tue, Wed, etc.)
-      - name: region
-        description: Geographic region for the snapshot time (APAC, EMEA, AMER)
-        tests:
-          - not_null
-          - accepted_values:
-              values: ['APAC', 'EMEA', 'AMER']
       - name: period_name
-        description: Time period within the day (MORNING, EVENING)
+        description: Time period identifier (MORNING_APAC, EVENING_AMER, MORNING_EMEA, MORNING_AMER, EVENING_APAC, EVENING_EMEA)
         tests:
           - not_null
-          - accepted_values:
-              values: ['MORNING', 'EVENING']
       - name: local_time
         description: Human-readable description of the local time for the region
-      - name: total_tickets
-        description: Total number of tickets assigned to the engineer at snapshot time
+      - name: baseline_tickets
+        description: Number of tickets that were already assigned before this period started
         tests:
           - not_null
-      - name: state_new
-        description: Number of tickets in 'new' state
-      - name: state_open
-        description: Number of tickets in 'open' state
-      - name: state_pending
-        description: Number of tickets in 'pending' state
-      - name: state_solved
-        description: Number of tickets in 'solved' state
-      - name: state_closed
-        description: Number of tickets in 'closed' state
-      - name: state_hold
-        description: Number of tickets in 'hold' state
-      - name: p_low
-        description: Number of tickets with 'low' priority
-      - name: p_normal
-        description: Number of tickets with 'normal' priority
-      - name: p_high
-        description: Number of tickets with 'high' priority
-      - name: p_urgent
-        description: Number of tickets with 'urgent' priority
-      - name: billing
-        description: Number of tickets from 'Billing' form
-      - name: support_ops
-        description: Number of tickets from 'Support Ops' form
-      - name: saas
-        description: Number of tickets from 'SaaS' form
-      - name: self_managed
-        description: Number of tickets from 'Self-Managed' form
-      - name: l_r
-        description: Number of tickets from 'L&R' (Legal & Regulatory) form
-      - name: saas_account
-        description: Number of tickets from 'SaaS Account' form
-      - name: alliance_partners
-        description: Number of tickets from 'Alliance Partners' form
-      - name: emergencies
-        description: Number of tickets from 'Emergencies' form
-      - name: gitlab_incidents
-        description: Number of tickets from 'GitLab Incidents' form
-      - name: gitlab_dedicated
-        description: Number of tickets from 'GitLab Dedicated' form
-      - name: support_internal_request
-        description: Number of tickets from 'Support Internal Request' form
-      - name: tfa_removal
-        description: Number of tickets from '2FA Removal' form
-      - name: unknown_form
-        description: Number of tickets from forms not matching the 12 known form names
+      - name: newly_assigned_tickets
+        description: Number of tickets newly assigned during this period
+        tests:
+          - not_null
+      - name: closed_tickets
+        description: Number of tickets closed during this period
+        tests:
+          - not_null
+      - name: current_active_tickets
+        description: Total number of currently active tickets assigned to the engineer
+        tests:
+          - not_null
+      - name: status_new
+        description: Number of active tickets in 'new' status
+      - name: status_open
+        description: Number of active tickets in 'open' status
+      - name: status_pending
+        description: Number of active tickets in 'pending' status
+      - name: status_hold
+        description: Number of active tickets in 'hold' status
+      - name: priority_low
+        description: Number of active tickets with 'low' priority
+      - name: priority_normal
+        description: Number of active tickets with 'normal' priority
+      - name: priority_high
+        description: Number of active tickets with 'high' priority
+      - name: priority_urgent
+        description: Number of active tickets with 'urgent' priority
+      - name: form_billing
+        description: Number of active tickets from 'Billing' form
+      - name: form_support_ops
+        description: Number of active tickets from 'Support Ops' form
+      - name: form_saas
+        description: Number of active tickets from 'SaaS' form
+      - name: form_self_managed
+        description: Number of active tickets from 'Self-Managed' form
+      - name: form_l_r
+        description: Number of active tickets from 'L&R' (Legal & Regulatory) form
+      - name: form_saas_account
+        description: Number of active tickets from 'SaaS Account' form
+      - name: form_alliance_partners
+        description: Number of active tickets from 'Alliance Partners' form
+      - name: form_emergencies
+        description: Number of active tickets from 'Emergencies' form
+      - name: form_gitlab_incidents
+        description: Number of active tickets from 'GitLab Incidents' form
+      - name: form_gitlab_dedicated
+        description: Number of active tickets from 'GitLab Dedicated' form
+      - name: form_support_internal_request
+        description: Number of active tickets from 'Support Internal Request' form
+      - name: form_tfa_removal
+        description: Number of active tickets from '2FA Removal' form

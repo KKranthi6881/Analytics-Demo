@@ -1,3 +1,33 @@
+{% docs subscription_cohort_quarter %}
+
+Quarter when the subscription was first created
+
+{% enddocs %}
+
+{% docs subscription_lineage %}
+
+Historical relationship or evolution path of subscriptions through renewals
+
+{% enddocs %}
+
+{% docs contract_operational_metrics %}
+
+Flag indicating whether operational metrics collection is enabled for the contract
+
+{% enddocs %}
+
+{% docs contract_seat_reconciliation %}
+
+Flag indicating whether seat count reconciliation is enabled for the contract
+
+{% enddocs %}
+
+{% docs subscription_sales_type %}
+
+Identifies whether a subscription is sales-assisted or self-service / web direct. 
+
+{% enddocs %}
+
 {% docs dim_subscription_id_previous %}
 
 The previous dim_subscription

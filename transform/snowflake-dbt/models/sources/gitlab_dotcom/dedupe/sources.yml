@@ -391,6 +391,8 @@ sources:
         identifier: gitlab_db_todos
       - name: user_details
         identifier: gitlab_db_user_details
+      - name: user_member_roles
+        identifier: gitlab_db_user_member_roles
       - name: user_preferences
         identifier: gitlab_db_user_preferences
       - name: users

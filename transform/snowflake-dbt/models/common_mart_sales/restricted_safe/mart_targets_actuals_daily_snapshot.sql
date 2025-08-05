@@ -11,7 +11,6 @@ final AS (
   SELECT
     targets_actuals.*,
     
-
     --fields to deprecate
     dim_crm_user_hierarchy.crm_user_sales_segment         AS crm_current_account_set_sales_segment,
     dim_crm_user_hierarchy.crm_user_geo                   AS crm_current_account_set_geo,

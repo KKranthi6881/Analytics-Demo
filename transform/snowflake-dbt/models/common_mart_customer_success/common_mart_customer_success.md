@@ -5,6 +5,12 @@ Detailed information on this use-case can be found on this [issue] (https://gitl
 
 {% enddocs %}
 
+{% docs pump_sfdc_seat_utilization %}
+
+This table joins Seat Link data for SM installations to `pump_gainsight_metrics_monthly_paid` for the purpose of showing the most recent license utilization data in SFDC.
+
+{% enddocs %}
+
 {% docs mart_product_usage_paid_user_metrics_monthly %}
 This table unions the sets of all Self-Managed and SaaS **paid users**. The data from this table will be used for Customer Product Insights.
 
@@ -75,5 +81,38 @@ Inherits filters from parent models, but most notably:
 **Business Logic in this Model:**
 - Resolves a one-to-many relationship between installation and instance types by prioritizing production instances above other instance types
 - Limits down to last ping of the month for each installation-subscription
+
+{% enddocs %}
+
+{% docs mart_ping_instance_metric_health_score_self_managed %}
+
+**Description:** Joins together facts and dimensions related to Self-Managed and SaaS Dedicated Service Pings, and does a simple aggregation to pivot out and standardize metric values. The data from this table will be used for customer product insights. Most notably, this data is pumped into Gainsight and aggregated into customer health scores for use by TAMs.
+
+**Data Grain:**
+- Service Ping Payload
+
+**Filters:**
+- Only includes Service Ping metrics that have been added via the "wave" process.
+- Only includes pings that have a license associated with them.
+
+{% enddocs %}
+
+{% docs mart_ping_namespace_metric_health_score_saas %}
+
+**Description:** Joins together facts and dimensions related to SaaS Namespace Service Pings, and does a simple aggregation to pivot out and standardize metric values. The data from this table will be used for customer product insights. Most notably, this data is pumped into Gainsight and aggregated into customer health scores for use by TAMs.
+
+**Data Grain:**
+- Namespace
+- Subscription
+- Month
+
+**Filters:**
+- Only includes Service Ping metrics that have been added via the "wave" process.
+- Only includes pings that have a license associated with them.
+
+**Business Logic in this Model:**
+- Resolves a one-to-many relationship between namespaces and instance types by prioritizing production instances above other instance types
+- Limits down to last ping of the month for each namespace-subscription
+- Currently, bridges uses the order to bridge from subscription to namespace. In the future, we will use Zuora subscription tables to get the namespace directly from the subscription.
 
 {% enddocs %}

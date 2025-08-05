@@ -1,2 +1,52 @@
+version: 2
 
+models:
+  - name: mart_product_usage_paid_user_metrics_monthly_workspace
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - snapshot_month
+            - dim_subscription_id
+            - deployment_type
+            - uuid
+            - hostname
+            - dim_namespace_id
+    columns:
+      - name: snapshot_month
+        data_tests:
+          - not_null
+      - name: dim_subscription_id
+        data_tests:
+          - not_null
+      - name: dim_billing_account_id
+        data_tests:
+          - not_null
+      - name: dim_crm_account_id
+        data_tests:
+          - not_null
+      - name: dim_subscription_id_original
+        data_tests:
+          - not_null
+      - name: snapshot_date_id
+        data_tests:
+          - not_null
+      - name: delivery_type
+        data_tests:
+          - not_null
+      - name: deployment_type
+        data_tests:
+          - not_null
+      - name: primary_key
+        data_tests:
+          - unique
+          - not_null
 
+  - name: wk_pump_gainsight_metrics_monthly_paid
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - snapshot_month
+            - dim_subscription_id
+            - uuid
+            - hostname
+            - dim_namespace_id

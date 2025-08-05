@@ -253,7 +253,7 @@ models:
       - name: billing_account_number
         description: A unique Zuora account number
       - name: billing_account_name
-        description: The name of the Zuora account
+        description: '{{ doc("billing_account_name") }}'
       - name: account_status
         description: The status of the account in the system. Can be draft, active, cancelled.
       - name: parent_id
@@ -297,7 +297,7 @@ models:
       - name: billing_account_number
         description: A unique Zuora account number
       - name: billing_account_name
-        description: The name of the Zuora account
+        description: '{{ doc("billing_account_name") }}'
       - name: account_status
         description: The status of the account in the system. Can be draft, active, cancelled.
       - name: parent_id

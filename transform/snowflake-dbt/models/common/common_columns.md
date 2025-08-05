@@ -1,3 +1,9 @@
+{% docs oldest_subscription_in_cohort %}
+
+Zuora subscriptions can have lineages of linked subscriptions. This field provides the dimension key for the oldest subscription name slugify in a lineage
+
+{% enddocs %}
+
 {% docs subscription_cohort_quarter %}
 
 Quarter when the subscription was first created

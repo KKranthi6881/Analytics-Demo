@@ -308,6 +308,3 @@ final AS (
 
 SELECT *
 FROM final
-WHERE dim_support_user_id = 361237279334
-  AND snapshot_time BETWEEN DATE('2025-07-22') AND DATE('2025-07-24')
-ORDER BY dim_support_user_id, snapshot_time

@@ -55,7 +55,7 @@ support_engineers AS (
   INNER JOIN dim_support_user 
     ON fct_support_ticket_field_history.field_value::NUMBER = dim_support_user.dim_support_user_id
   WHERE fct_support_ticket_field_history.field_name = 'assignee_id'
-    AND fct_support_ticket_field_history.updated_at >= CURRENT_DATE - INTERVAL '30 days'
+    AND fct_support_ticket_field_history.updated_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
     AND dim_support_user.email LIKE '%@gitlab.com'
 ),
 
@@ -85,7 +85,7 @@ ticket_attributes AS (
     ON fct_support_ticket.dim_support_ticket_id = dim_support_ticket.dim_support_ticket_id
   LEFT JOIN dim_support_ticket_form
     ON fct_support_ticket.dim_support_ticket_form_id = dim_support_ticket_form.dim_support_ticket_form_id
-  WHERE fct_support_ticket.created_at >= CURRENT_DATE - INTERVAL '30 days'
+  WHERE fct_support_ticket.created_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
 ),
 
 -- Get all assignment events
@@ -98,7 +98,7 @@ all_assignments AS (
   WHERE field_name = 'assignee_id'
     AND field_value IS NOT NULL
     AND field_value::NUMBER IN (SELECT agent_id FROM support_engineers)
-    AND updated_at >= CURRENT_DATE - INTERVAL '30 days'
+    AND updated_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
 ),
 
 -- Get all status events
@@ -109,7 +109,7 @@ all_status_events AS (
     updated_at AS status_time
   FROM fct_support_ticket_field_history
   WHERE field_name = 'status'
-    AND updated_at >= CURRENT_DATE - INTERVAL '30 days'
+    AND updated_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
 ),
 
 -- Get first closure time for each ticket

@@ -78,7 +78,7 @@ renamed AS (
     systemmodstamp,
     CONVERT_TIMEZONE(
       'America/Los_Angeles', CURRENT_TIMESTAMP()
-    ) AS _last_dbt_run,
+    ) AS _last_dbt_run
 
   FROM source
 

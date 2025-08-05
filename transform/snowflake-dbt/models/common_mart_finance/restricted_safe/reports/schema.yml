@@ -110,6 +110,7 @@ models:
         description: '{{ doc("product_delivery_type") }}'
 
   - name: rpt_retention_parent_account_combined
+    description: Parent account retention analysis report combining retention metrics including prior year ARR/MRR, churn, gross retention, and product category changes for comprehensive customer retention analysis.
     columns:
       - name: primary_key
         data_tests:

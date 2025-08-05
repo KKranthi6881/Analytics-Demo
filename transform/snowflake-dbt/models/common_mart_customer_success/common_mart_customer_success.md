@@ -5,7 +5,11 @@ Detailed information on this use-case can be found on this [issue] (https://gitl
 
 {% enddocs %}
 
+{% docs pump_sfdc_seat_utilization %}
 
+This table joins Seat Link data for SM installations to `pump_gainsight_metrics_monthly_paid` for the purpose of showing the most recent license utilization data in SFDC.
+
+{% enddocs %}
 
 {% docs mart_product_usage_paid_user_metrics_monthly %}
 This table unions the sets of all Self-Managed and SaaS **paid users**. The data from this table will be used for Customer Product Insights.

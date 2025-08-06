@@ -4363,6 +4363,20 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_ticket_id
+        description: ID of the ticket whose field was updated
+      - name: dim_support_user_id
+        description: ID of the user who updated the field
+      - name: updated_at
+        description: Timestamp when the field was updated
+      - name: field_name
+        description: Name of the ticket field that was updated
+      - name: field_value
+        description: New value of the ticket field
+      - name: previous_field_value
+        description: Previous value of the ticket field before the update
+      - name: previous_field_updated_at
+        description: Timestamp when the field was previously updated
 
   - name: prep_support_ticket
     description: This model prepares data for the dimension model for support tickets.
@@ -4372,6 +4386,152 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: external_id
+        description: External identifier for the ticket
+      - name: assignee_id
+        description: ID of the user assigned to the ticket
+      - name: brand_id
+        description: ID of the brand associated with the ticket
+      - name: forum_topic_id
+        description: ID of the forum topic if ticket originated from forum
+      - name: dim_support_organization_id
+        description: ID of the organization that submitted the ticket
+      - name: requester_id
+        description: ID of the user who requested the ticket
+      - name: submitter_id
+        description: ID of the user who submitted the ticket
+      - name: group_id
+        description: ID of the group assigned to the ticket
+      - name: custom_status_id
+        description: ID of the custom status for the ticket
+      - name: problem_id
+        description: ID of the problem ticket if this is an incident
+      - name: dim_support_ticket_form_id
+        description: ID of the form used to create the ticket
+      - name: satisfaction_rating_id
+        description: ID of the satisfaction rating for the ticket
+      - name: ticket_type
+        description: Type of ticket (question, incident, problem, task)
+      - name: ticket_priority
+        description: Priority level of the ticket
+      - name: ticket_status
+        description: Current status of the ticket
+      - name: recipient_email
+        description: Email address of the recipient
+      - name: has_incidents
+        description: Whether the ticket has associated incidents
+      - name: is_public
+        description: Whether the ticket is public
+      - name: allow_channelback
+        description: Whether channelback is allowed for the ticket
+      - name: allow_attachments
+        description: Whether attachments are allowed for the ticket
+      - name: submission_channel
+        description: Channel through which the ticket was submitted
+      - name: is_from_messaging_channel
+        description: Whether the ticket originated from a messaging channel
+      - name: ticket_url
+        description: URL of the ticket in Zendesk
+      - name: area_of_focus
+        description: Area of focus for the ticket
+      - name: support_category
+        description: Support category classification
+      - name: ticket_stage
+        description: Current stage of the ticket
+      - name: company_name
+        description: Name of the company associated with the ticket
+      - name: support_ticket_category
+        description: Support ticket category
+      - name: gitlab_install_type
+        description: Type of GitLab installation
+      - name: is_assignee_ooo
+        description: Whether the assignee is out of office
+      - name: ticket_weight
+        description: Weight/priority of the ticket
+      - name: gitlab_version
+        description: Version of GitLab being used
+      - name: customer_priority
+        description: Priority level from customer perspective
+      - name: gitlab_plan
+        description: GitLab plan associated with the ticket
+      - name: support_resolution_codes
+        description: Codes indicating how the ticket was resolved
+      - name: ticket_arr
+        description: Annual Recurring Revenue associated with the ticket
+      - name: billing_region
+        description: Billing region for the customer
+      - name: sales_contact_email
+        description: Email of the sales contact
+      - name: sales_contact_name
+        description: Name of the sales contact
+      - name: subscription_email
+        description: Email associated with the subscription
+      - name: ces_score
+        description: Customer Effort Score for the ticket
+      - name: gitlab_issue_or_merge_request
+        description: Associated GitLab issue or merge request
+      - name: gitlab_issue
+        description: Associated GitLab issue
+      - name: gitlab_project_path
+        description: Path to the GitLab project
+      - name: gitlab_namespace
+        description: GitLab namespace
+      - name: ticket_priority_at_first_reply
+        description: Priority of the ticket at the time of first reply
+      - name: merged_ticket_ids
+        description: IDs of tickets that were merged into this ticket
+      - name: followup_ids
+        description: IDs of follow-up tickets
+      - name: created_at
+        description: Timestamp when the ticket was created
+      - name: updated_at
+        description: Timestamp when the ticket was last updated
+      - name: due_at
+        description: Due date for the ticket
+      - name: first_reply_at
+        description: Timestamp of the first agent reply
+      - name: satisfaction_rating_created_at
+        description: Timestamp when satisfaction rating was created
+      - name: ticket_tags
+        description: Comma-separated list of tags applied to the ticket
+      - name: ticket_tags_array
+        description: Array of tags applied to the ticket
+      - name: is_duplicate
+        description: Whether the ticket is a duplicate (closed by merge)
+      - name: is_follow_up
+        description: Whether the ticket is a follow-up ticket
+      - name: is_2fa
+        description: Whether the ticket is related to 2FA (autoresponder)
+      - name: is_engineering_involved
+        description: Whether engineering is involved (has GitLab issue/MR links)
+      - name: is_reduced_effort
+        description: Whether the ticket required reduced effort (automated responses)
+      - name: has_plan
+        description: Whether the customer has a paid plan
+      - name: solved_at
+        description: Timestamp when the ticket was solved
+      - name: time_to_resolve_minutes
+        description: Time to resolve in minutes (with business logic adjustments)
+      - name: time_to_resolve_hours
+        description: Time to resolve in hours (with business logic adjustments)
+      - name: is_closed
+        description: Whether the ticket is closed or solved
+      - name: first_reply_time_minutes
+        description: First reply time in minutes
+      - name: first_reply_time_hours
+        description: First reply time in hours
+      - name: requester_wait_time_minutes
+        description: Total time requester waited (new, open, hold statuses)
+      - name: requester_wait_time_hours
+        description: Total time requester waited in hours
+      - name: customer_wait_time_minutes
+        description: Time customer waited for response (new, open statuses only)
+      - name: customer_wait_time_hours
+        description: Time customer waited for response in hours
+      - name: customer_wait_time_ratio
+        description: Customer wait time as percentage of total resolution time
+      - name: satisfaction_rating_score
+        description: Customer satisfaction rating score
 
   - name: prep_support_ticket_sla
     description: '{{ doc("prep_support_ticket_sla") }}'
@@ -4381,17 +4541,185 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: external_id
+        description: External identifier for the ticket
+      - name: assignee_id
+        description: ID of the user assigned to the ticket
+      - name: brand_id
+        description: ID of the brand associated with the ticket
+      - name: forum_topic_id
+        description: ID of the forum topic if ticket originated from forum
+      - name: dim_support_organization_id
+        description: ID of the organization that submitted the ticket
+      - name: requester_id
+        description: ID of the user who requested the ticket
+      - name: submitter_id
+        description: ID of the user who submitted the ticket
+      - name: group_id
+        description: ID of the group assigned to the ticket
+      - name: custom_status_id
+        description: ID of the custom status for the ticket
+      - name: problem_id
+        description: ID of the problem ticket if this is an incident
+      - name: dim_support_ticket_form_id
+        description: ID of the form used to create the ticket
+      - name: satisfaction_rating_id
+        description: ID of the satisfaction rating for the ticket
+      - name: ticket_type
+        description: Type of ticket (question, incident, problem, task)
+      - name: ticket_priority
+        description: Priority level of the ticket
+      - name: ticket_status
+        description: Current status of the ticket
+      - name: recipient_email
+        description: Email address of the recipient
+      - name: has_incidents
+        description: Whether the ticket has associated incidents
+      - name: is_public
+        description: Whether the ticket is public
+      - name: allow_channelback
+        description: Whether channelback is allowed for the ticket
+      - name: allow_attachments
+        description: Whether attachments are allowed for the ticket
+      - name: submission_channel
+        description: Channel through which the ticket was submitted
+      - name: is_from_messaging_channel
+        description: Whether the ticket originated from a messaging channel
+      - name: ticket_url
+        description: URL of the ticket in Zendesk
+      - name: area_of_focus
+        description: Area of focus for the ticket
+      - name: support_category
+        description: Support category classification
+      - name: ticket_stage
+        description: Current stage of the ticket
+      - name: company_name
+        description: Name of the company associated with the ticket
+      - name: support_ticket_category
+        description: Support ticket category
+      - name: gitlab_install_type
+        description: Type of GitLab installation
+      - name: is_assignee_ooo
+        description: Whether the assignee is out of office
+      - name: ticket_weight
+        description: Weight/priority of the ticket
+      - name: gitlab_version
+        description: Version of GitLab being used
+      - name: customer_priority
+        description: Priority level from customer perspective
+      - name: gitlab_plan
+        description: GitLab plan associated with the ticket
+      - name: support_resolution_codes
+        description: Codes indicating how the ticket was resolved
+      - name: ticket_arr
+        description: Annual Recurring Revenue associated with the ticket
+      - name: billing_region
+        description: Billing region for the customer
+      - name: sales_contact_email
+        description: Email of the sales contact
+      - name: sales_contact_name
+        description: Name of the sales contact
+      - name: subscription_email
+        description: Email associated with the subscription
+      - name: ces_score
+        description: Customer Effort Score for the ticket
+      - name: gitlab_issue_or_merge_request
+        description: Associated GitLab issue or merge request
+      - name: gitlab_issue
+        description: Associated GitLab issue
+      - name: gitlab_project_path
+        description: Path to the GitLab project
+      - name: gitlab_namespace
+        description: GitLab namespace
+      - name: ticket_priority_at_first_reply
+        description: Priority of the ticket at the time of first reply
+      - name: merged_ticket_ids
+        description: IDs of tickets that were merged into this ticket
+      - name: followup_ids
+        description: IDs of follow-up tickets
+      - name: created_at
+        description: Timestamp when the ticket was created
+      - name: updated_at
+        description: Timestamp when the ticket was last updated
+      - name: due_at
+        description: Due date for the ticket
+      - name: first_reply_at
+        description: Timestamp of the first agent reply
+      - name: satisfaction_rating_created_at
+        description: Timestamp when satisfaction rating was created
+      - name: ticket_tags
+        description: Comma-separated list of tags applied to the ticket
+      - name: ticket_tags_array
+        description: Array of tags applied to the ticket
+      - name: is_duplicate
+        description: Whether the ticket is a duplicate (closed by merge)
+      - name: is_follow_up
+        description: Whether the ticket is a follow-up ticket
+      - name: is_2fa
+        description: Whether the ticket is related to 2FA (autoresponder)
+      - name: is_engineering_involved
+        description: Whether engineering is involved (has GitLab issue/MR links)
+      - name: is_reduced_effort
+        description: Whether the ticket required reduced effort (automated responses)
+      - name: has_plan
+        description: Whether the customer has a paid plan
+      - name: solved_at
+        description: Timestamp when the ticket was solved
+      - name: time_to_resolve_minutes
+        description: Time to resolve in minutes (with business logic adjustments)
+      - name: time_to_resolve_hours
+        description: Time to resolve in hours (with business logic adjustments)
+      - name: is_closed
+        description: Whether the ticket is closed or solved
+      - name: first_reply_time_minutes
+        description: First reply time in minutes
+      - name: first_reply_time_hours
+        description: First reply time in hours
+      - name: requester_wait_time_minutes
+        description: Total time requester waited (new, open, hold statuses)
+      - name: requester_wait_time_hours
+        description: Total time requester waited in hours
+      - name: customer_wait_time_minutes
+        description: Time customer waited for response (new, open statuses only)
+      - name: customer_wait_time_hours
+        description: Time customer waited for response in hours
+      - name: customer_wait_time_ratio
+        description: Customer wait time as percentage of total resolution time
+      - name: satisfaction_rating_score
+        description: Customer satisfaction rating score
+      - name: first_reply_time_sla_target_hours
+        description: SLA target for first reply time in hours based on ticket priority
+      - name: was_first_reply_sla_achieved
+        description: Whether the first reply SLA target was met
+      - name: ticket_sla_policy_at_first_reply
+        description: Name of the SLA policy applied at first reply time
 
 
 
   - name: prep_support_ticket_comment
     description: This model prepares data for the dimension model for support ticket comments.
     columns:
+      - name: fct_support_ticket_comment_sk
+        description: Surrogate key for the ticket comment fact
       - name: dim_support_ticket_comment_id
-        description: A unique ID for each support ticket
+        description: A unique ID for each support ticket comment
         data_tests:
           - not_null
           - unique
+      - name: dim_support_ticket_id
+        description: ID of the ticket this comment belongs to
+      - name: dim_support_user_id
+        description: ID of the user who created the comment
+      - name: is_public
+        description: Whether the comment is public or internal
+      - name: comment_submission_channel
+        description: Channel through which the comment was submitted
+      - name: ticket_comment_body_text
+        description: Note this is RED data. This is the text contained in a given comment and may contain sensitive data.
+        meta:
+          sensitive: true
+      - name: created_at
+        description: Timestamp when the comment was created
             
   - name: prep_contact_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 

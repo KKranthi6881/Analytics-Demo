@@ -17,7 +17,7 @@ LEFT JOIN fct_crm_opportunity AS fct_crm_opportunity --prod.RESTRICTED_SAFE_COMM
 ON rpt_base_prospects.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
 LEFT JOIN mart_crm_opportunity AS mart --prod.RESTRICTED_SAFE_COMMON_mart_sales.mart_CRM_OPPORTUNITY AS mart
 ON rpt_base_prospects.dim_crm_opportunity_id = mart.dim_crm_opportunity_id
-WHERE rpt_base_prospects.is_mid_market_plus_calculated
+WHERE rpt_base_prospects.is_mid_market_plus_calculated = TRUE
 AND mart.fpa_master_bookings_flag = TRUE
 GROUP BY 1,2,3,4)
 

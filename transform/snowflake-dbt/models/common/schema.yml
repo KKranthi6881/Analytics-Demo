@@ -10985,6 +10985,20 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_ticket_id
+        description: Foreign key to the support ticket dimension
+      - name: dim_support_user_id
+        description: Foreign key to the support user who made the field change
+      - name: field_name
+        description: Name of the ticket field that was changed
+      - name: field_value
+        description: New value of the ticket field after the change
+      - name: previous_field_value
+        description: Previous value of the ticket field before the change
+      - name: updated_at
+        description: Timestamp when the field change occurred
+      - name: previous_field_updated_at
+        description: Timestamp when the field was previously updated
 
   - name: dim_support_ticket_form
     description: Contains information related to the forms used to create support tickets.
@@ -10994,6 +11008,16 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: form_name
+        description: Name of the ticket form
+      - name: form_display_name
+        description: Display name of the ticket form shown to users
+      - name: form_raw_name
+        description: Raw name of the ticket form from the source system
+      - name: created_at
+        description: Timestamp when the ticket form was created
+      - name: updated_at
+        description: Timestamp when the ticket form was last updated
 
   - name: fct_support_ticket
     description: Fact table for support tickets as well as surrogate keys linked to a given ticket.
@@ -11008,24 +11032,100 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: first_reply_time_minutes
-        description: Time in minutes from ticket creation to first agent response (FRT).
-      - name: first_reply_time_hours
-        description: Time in hours from ticket creation to first agent response (FRT).
+      - name: external_id
+        description: External identifier for the ticket
+      - name: assignee_id
+        description: ID of the user assigned to the ticket
+      - name: brand_id
+        description: ID of the brand associated with the ticket
+      - name: forum_topic_id
+        description: ID of the forum topic if ticket originated from forum
+      - name: dim_support_organization_id
+        description: Foreign key to the support organization dimension
+      - name: requester_id
+        description: ID of the user who requested the ticket
+      - name: submitter_id
+        description: ID of the user who submitted the ticket
+      - name: group_id
+        description: ID of the group assigned to the ticket
+      - name: custom_status_id
+        description: ID of the custom status for the ticket
+      - name: problem_id
+        description: ID of the problem ticket if this is an incident
+      - name: dim_support_ticket_form_id
+        description: Foreign key to the support ticket form dimension
+      - name: merged_ticket_ids
+        description: IDs of tickets that were merged into this ticket
+      - name: followup_ids
+        description: IDs of follow-up tickets
+      - name: satisfaction_rating_id
+        description: ID of the satisfaction rating for the ticket
+      - name: has_incidents
+        description: Whether the ticket has associated incidents
+      - name: allow_channelback
+        description: Whether channelback is allowed for the ticket
+      - name: allow_attachments
+        description: Whether attachments are allowed for the ticket
+      - name: ticket_url
+        description: URL of the ticket in Zendesk
+      - name: ticket_weight
+        description: Weight/priority of the ticket for sorting
+      - name: ces_score
+        description: Customer Effort Score for the ticket
+      - name: created_at
+        description: Timestamp when the ticket was created
+      - name: updated_at
+        description: Timestamp when the ticket was last updated
+      - name: due_at
+        description: Due date for the ticket
+      - name: solved_at
+        description: Timestamp when the ticket was solved
+      - name: first_reply_at
+        description: Timestamp of the first agent reply
+      - name: satisfaction_rating_created_at
+        description: Timestamp when satisfaction rating was created
+      - name: is_public
+        description: Whether the ticket is public
+      - name: is_assignee_ooo
+        description: Whether the assignee is out of office
+      - name: is_duplicate
+        description: Whether the ticket is a duplicate (closed by merge)
+      - name: is_follow_up
+        description: Whether the ticket is a follow-up ticket
+      - name: is_2fa
+        description: Whether the ticket is related to 2FA (autoresponder)
+      - name: is_engineering_involved
+        description: Whether engineering is involved (has GitLab issue/MR links)
+      - name: is_closed
+        description: Whether the ticket is closed or solved
+      - name: is_reduced_effort
+        description: Whether the ticket required reduced effort (automated responses)
+      - name: has_plan
+        description: Whether the customer has a paid plan
+      - name: was_first_reply_sla_achieved
+        description: Whether the first reply SLA target was met
       - name: time_to_resolve_minutes
         description: Total time in minutes to resolve the ticket with business logic adjustments for autosolve tags.
       - name: time_to_resolve_hours
         description: Total time in hours to resolve the ticket with business logic adjustments for autosolve tags.
-      - name: customer_wait_time_minutes
-        description: Time in minutes spent in New and Open statuses only (CWT).
-      - name: customer_wait_time_hours
-        description: Time in hours spent in New and Open statuses only (CWT).
+      - name: first_reply_time_minutes
+        description: Time in minutes from ticket creation to first agent response (FRT).
+      - name: first_reply_time_hours
+        description: Time in hours from ticket creation to first agent response (FRT).
+      - name: first_reply_time_sla_target_hours
+        description: SLA target for first reply time in hours based on ticket priority
       - name: requester_wait_time_minutes
         description: Time in minutes spent in New, Open, and Hold statuses (RWT).
       - name: requester_wait_time_hours
         description: Time in hours spent in New, Open, and Hold statuses (RWT).
+      - name: customer_wait_time_minutes
+        description: Time in minutes spent in New and Open statuses only (CWT).
+      - name: customer_wait_time_hours
+        description: Time in hours spent in New and Open statuses only (CWT).
       - name: customer_wait_time_ratio
         description: Customer Wait Time as a percentage of total resolution time (CWT/TTR ratio). Example - 0.50 means 50% of total resolution time was spent with customer waiting for response.
+      - name: satisfaction_rating_score
+        description: Customer satisfaction rating score
 
 
   - name: dim_support_ticket
@@ -11036,6 +11136,74 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: ticket_type
+        description: Type of ticket (question, incident, problem, task)
+      - name: ticket_priority
+        description: Priority level of the ticket
+      - name: ticket_priority_at_first_reply
+        description: Priority of the ticket at the time of first reply
+      - name: ticket_sla_policy_at_first_reply
+        description: Name of the SLA policy applied at first reply time
+      - name: ticket_status
+        description: Current status of the ticket
+      - name: recipient_email
+        description: Email address of the recipient
+      - name: has_incidents
+        description: Whether the ticket has associated incidents
+      - name: allow_channelback
+        description: Whether channelback is allowed for the ticket
+      - name: allow_attachments
+        description: Whether attachments are allowed for the ticket
+      - name: ticket_url
+        description: URL of the ticket in Zendesk
+      - name: ticket_tags
+        description: Comma-separated list of tags applied to the ticket
+      - name: ticket_tags_array
+        description: Array of tags applied to the ticket
+      - name: submission_channel
+        description: Channel through which the ticket was submitted
+      - name: area_of_focus
+        description: Area of focus for the ticket
+      - name: support_category
+        description: Support category classification
+      - name: ticket_stage
+        description: Current stage of the ticket
+      - name: company_name
+        description: Name of the company associated with the ticket
+      - name: support_ticket_category
+        description: Support ticket category
+      - name: gitlab_install_type
+        description: Type of GitLab installation
+      - name: ticket_weight
+        description: Weight/priority of the ticket
+      - name: gitlab_version
+        description: Version of GitLab being used
+      - name: customer_priority
+        description: Priority level from customer perspective
+      - name: gitlab_plan
+        description: GitLab plan associated with the ticket
+      - name: support_resolution_codes
+        description: Codes indicating how the ticket was resolved
+      - name: ticket_arr
+        description: Annual Recurring Revenue associated with the ticket
+      - name: billing_region
+        description: Billing region for the customer
+      - name: sales_contact_email
+        description: Email of the sales contact
+      - name: sales_contact_name
+        description: Name of the sales contact
+      - name: subscription_email
+        description: Email associated with the subscription
+      - name: ces_score
+        description: Customer Effort Score for the ticket
+      - name: gitlab_issue_or_merge_request
+        description: Associated GitLab issue or merge request
+      - name: gitlab_issue
+        description: Associated GitLab issue
+      - name: gitlab_project_path
+        description: Path to the GitLab project
+      - name: gitlab_namespace
+        description: GitLab namespace
 
   - name: dim_support_user
     description: Dimensional model showing support users.
@@ -11045,6 +11213,18 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_group_id
+        description: ID of the default group for the user
+      - name: dim_support_organization_id
+        description: ID of the organization the user belongs to
+      - name: custom_role_id
+        description: ID of the custom role assigned to the user
+      - name: user_role
+        description: Role of the user in Zendesk (admin, agent, end-user)
+      - name: email
+        description: Email address of the user (hashed for non-GitLab users)
+        meta:
+          sensitive: true
 
   - name: dim_support_organization
     description: This model prepares data for the dimension model for organizations in Zendesk.
@@ -11054,15 +11234,141 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_group_id
+        description: ID of the group associated with this organization
+      - name: external_id
+        description: External identifier for the organization
+      - name: salesforce_account_id
+        description: Salesforce account ID associated with this organization
+      - name: organization_url
+        description: URL of the organization
+      - name: organization_name
+        description: Name of the organization
+      - name: organization_details
+        description: Additional details about the organization
+      - name: organization_notes
+        description: Notes about the organization
+      - name: has_shared_tickets
+        description: Whether the organization has shared tickets enabled
+      - name: has_shared_comments
+        description: Whether the organization has shared comments enabled
+      - name: solutions_architect
+        description: Solutions architect assigned to the organization
+      - name: sales_segmentation
+        description: Sales segmentation category for the organization
+      - name: customer_success_manager
+        description: Customer success manager assigned to the organization
+      - name: has_gitlab_com_premium
+        description: Whether the organization has GitLab.com Premium subscription
+      - name: has_community_oss
+        description: Whether the organization has Community OSS subscription
+      - name: account_owner
+        description: Account owner for the organization
+      - name: has_manual_support_upgrade
+        description: Whether the organization has manual support upgrade
+      - name: has_gitlab_duo_premium
+        description: Whether the organization has GitLab Duo Premium subscription
+      - name: has_professional_services
+        description: Whether the organization has professional services
+      - name: is_partner_customer
+        description: Whether the organization is a partner customer
+      - name: arr
+        description: Annual Recurring Revenue for the organization
+      - name: contact_management_project_id
+        description: Project ID for contact management
+      - name: is_restricted_account
+        description: Whether the account is restricted
+      - name: has_support_services_ase
+        description: Whether the organization has support services ASE
+      - name: am_project_id
+        description: Account management project ID
+      - name: has_us_government_24x7
+        description: Whether the organization has US Government 24x7 support
+      - name: number_of_seats
+        description: Number of seats for the organization
+      - name: has_community_other
+        description: Whether the organization has other community subscriptions
+      - name: expiration_date
+        description: Expiration date for the organization's subscription
+      - name: has_gitlab_duo_amazon_q
+        description: Whether the organization has GitLab Duo powered by Amazon Q
+      - name: has_gitlab_com_ultimate
+        description: Whether the organization has GitLab.com Ultimate subscription
+      - name: has_subscription_other
+        description: Whether the organization has other subscriptions
+      - name: account_type
+        description: Type of account for the organization
+      - name: is_escalated
+        description: Whether the organization is in escalated state
+      - name: has_consumption_storage
+        description: Whether the organization has consumption storage
+      - name: health_score
+        description: Health score for the organization
+      - name: has_gitlab_dedicated
+        description: Whether the organization has GitLab Dedicated
+      - name: is_support_hold
+        description: Whether the organization is on support hold
+      - name: has_enterprise_agile_planning
+        description: Whether the organization has Enterprise Agile Planning
+      - name: has_self_managed_premium
+        description: Whether the organization has Self-Managed Premium
+      - name: gitlab_plan
+        description: GitLab plan for the organization
+      - name: assigned_se_id
+        description: ID of the assigned sales engineer
+      - name: region
+        description: Geographic region of the organization
+      - name: has_self_managed_starter
+        description: Whether the organization has Self-Managed Starter
+      - name: has_community_edu
+        description: Whether the organization has Community Education subscription
+      - name: has_us_government_12x5
+        description: Whether the organization has US Government 12x5 support
+      - name: sfdc_short_id
+        description: Salesforce short ID for the organization
+      - name: has_gitlab_duo_enterprise
+        description: Whether the organization has GitLab Duo Enterprise
+      - name: has_success_signature
+        description: Whether the organization has Success Signature services
+      - name: has_consumption_ai
+        description: Whether the organization has AI consumption
+      - name: is_not_in_sfdc
+        description: Whether the organization is not synced to Salesforce
+      - name: is_greatly_expired
+        description: Whether the organization is greatly expired
+      - name: has_consumption_ci_cd_minutes
+        description: Whether the organization has CI/CD minutes consumption
+      - name: has_self_managed_ultimate
+        description: Whether the organization has Self-Managed Ultimate
+      - name: has_success_advanced
+        description: Whether the organization has Success Advanced services
+      - name: created_at
+        description: Timestamp when the organization was created
+      - name: updated_at
+        description: Timestamp when the organization was last updated
 
   - name: dim_support_sla_policy
     description: Shows the most recent description and time metrics per support service level agreement.
     columns:
       - name: dim_support_sla_policy_id
-        description: A unique ID for each support ticket form
+        description: A unique ID for each support SLA policy
         data_tests:
           - not_null
           - unique
+      - name: sla_policy_title
+        description: Title of the SLA policy
+      - name: sla_policy_description
+        description: Description of the SLA policy
+      - name: metric_priority
+        description: Priority level for this SLA metric
+      - name: metric_type
+        description: Type of SLA metric (e.g., first_reply_time, resolution_time)
+      - name: sla_target_minutes
+        description: Target time in minutes for this SLA metric
+      - name: sla_target_hours
+        description: Target time in hours for this SLA metric
+      - name: uses_business_hours
+        description: Whether this SLA metric uses business hours for calculation
 
   - name: fct_support_ticket_sla_policy
     description: Shows when a service level agreement policy was applied to a support ticket.
@@ -11072,3 +11378,9 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_ticket_id
+        description: Foreign key to the support ticket dimension
+      - name: dim_support_sla_policy_id
+        description: Foreign key to the support SLA policy dimension
+      - name: sla_policy_applied_at
+        description: Timestamp when the SLA policy was applied to the ticket

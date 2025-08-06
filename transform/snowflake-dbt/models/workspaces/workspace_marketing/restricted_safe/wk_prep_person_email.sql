@@ -12,7 +12,7 @@
     ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
     ('zuora_contact_source','zuora_contact_source'), 
     ('customers_db_customers_source','customers_db_customers_source'), 
-    ('zendesk_users','zendesk_fivetran_user_source'), 
+    ('zendesk_users_masked_source','zendesk_users_masked_source'), 
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('company_person','company_person'),
@@ -245,9 +245,9 @@
         created_at::DATE  AS created_date,
         user_id           AS zendesk_person_id,
         organization_id   AS zendesk_company_id,
-        user_name         AS name,
+        name              AS name,
         phone
-    FROM zendesk_users
+    FROM zendesk_users_masked_source
     WHERE email IS NOT NULL
 
 ), qualtrics_person AS (

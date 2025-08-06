@@ -397,6 +397,10 @@ final AS (
     dim_crm_user_hierarchy.crm_user_area          AS report_area,
     dim_crm_user_hierarchy.crm_user_region        AS report_region,
     dim_crm_user_hierarchy.crm_user_sales_segment AS report_segment,
+    dim_crm_user_hierarchy.crm_user_role_level_1  AS opportunity_owner_role_level_1,
+    dim_crm_user_hierarchy.crm_user_role_level_2  AS opportunity_owner_role_level_2, 
+    dim_crm_user_hierarchy.crm_user_role_level_3  AS opportunity_owner_role_level_3,
+    dim_crm_user_hierarchy.crm_user_role_name     AS opportunity_owner_role_name,
     fct_crm_opportunity.dim_crm_user_id           AS opportunity_owner_id,
     fct_crm_opportunity.dim_crm_account_id,
     dim_crm_user.user_name                        AS opportunity_owner,
@@ -428,5 +432,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2025-02-27"
+updated_date="2025-08-06"
 ) }}

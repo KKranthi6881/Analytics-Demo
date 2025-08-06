@@ -12,14 +12,17 @@ WITH source AS (
   WHERE uploaded_at < (SELECT uploaded_at FROM {{ source('gitlab_snowplow', 'events') }} ORDER BY uploaded_at DESC LIMIT 1)
 ),
 
-
 final_source AS (
-  SELECT *
+  SELECT
+    *,
+    NULL::BOOLEAN AS is_staging_event
   FROM source
 
   UNION ALL
 
-  SELECT *
+  SELECT
+    *,
+    TRUE AS is_staging_event
   FROM {{ ref( 'snowplow_gitlab_good_events_staging_source') }}
 )
 

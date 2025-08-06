@@ -75,7 +75,7 @@ open_pipeline AS (
     ON opportunity_snapshot_base.close_date= close_date.date_actual
   WHERE
     -- filtering only relevant opportunities for coverage reporting
-    snapshot_date_normalised_180_days >=-92
+    snapshot_date_normalised_180_days >= -180
     AND snapshot_date_normalised_180_days <= 90
     AND opportunity_snapshot_base.close_date > DATEADD('year', -1, opportunity_snapshot_base.current_first_day_of_fiscal_year)
     AND opportunity_snapshot_base.close_date <= DATEADD('year', +2, opportunity_snapshot_base.current_first_day_of_fiscal_year)
@@ -231,9 +231,19 @@ final AS (
     today_date.current_day_of_fiscal_quarter_normalised,                                           
     DATEDIFF('quarter', today_date.current_first_day_of_fiscal_quarter, first_day_of_close_fiscal_quarter) AS quarter_diff_current_and_close,
     
-    -- This field facilitates the calculation of coverage for future quarters in Tableau
+    -- The following fields facilitate the calculation of coverage for future quarters in Tableau
+    -- latest normalized day in NQ: keeping the name `future_quarters_current_date_normalised_180_days` due to Tableau workbook dependencies
+    LAST_VALUE(
+      CASE
+        WHEN base.snapshot_date_normalised_180_days BETWEEN -92 AND 90
+        THEN base.snapshot_date_normalised_180_days
+        ELSE NULL
+      END IGNORE NULLS
+    ) OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
+
+    -- latest normalized day in NQ+1
     LAST_VALUE(base.snapshot_date_normalised_180_days) 
-      OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
+      OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS nq_plus1_current_date_normalised_180_days,
 
     -- The following fields facilitate selecting the most recent snapshot normalised day across multiple quarters
     FIRST_VALUE(base.snapshot_date_normalised_180_days) 

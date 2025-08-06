@@ -73,7 +73,7 @@ models:
     - name: has_subscription_other
       description: Whether the organization has other subscriptions
     - name: account_type
-      description: Type of account for the organization
+      description: Type of account for the organization (customer, former_customer, prospect)
     - name: is_escalated
       description: Whether the organization is in escalated state
     - name: has_consumption_storage
@@ -93,7 +93,7 @@ models:
     - name: assigned_se_id
       description: ID of the assigned sales engineer
     - name: region
-      description: Geographic region of the organization
+      description: Geographic region of the organization (org_region_amer, org_region_emea, org_region_apac)
     - name: has_self_managed_starter
       description: Whether the organization has Self-Managed Starter
     - name: has_community_edu
@@ -147,6 +147,23 @@ models:
 
   - name: zendesk_fivetran_sla_policy_metric_history_source
     description: '{{ doc("zendesk_fivetran_sla_policy_metric_history_source") }}'
+    columns:
+    - name: sla_policy_id
+      description: ID of the SLA policy this metric belongs to
+    - name: metric_index
+      description: Index position of the metric within the SLA policy
+    - name: metric_priority
+      description: Priority level for this SLA metric
+    - name: metric_type
+      description: Type of SLA metric (e.g., first_reply_time, resolution_time)
+    - name: sla_target_minutes
+      description: Target time in minutes for this SLA metric
+    - name: uses_business_hours
+      description: Whether this SLA metric uses business hours for calculation
+    - name: sla_policy_updated_at
+      description: Timestamp when the SLA policy was last updated
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran
 
   - name: zendesk_fivetran_ticket_source
     description: '{{ doc("zendesk_fivetran_ticket_source") }}'
@@ -295,12 +312,65 @@ models:
 
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'
+    columns:
+    - name: ticket_id
+      description: ID of the ticket whose field was updated
+    - name: user_id
+      description: ID of the user who updated the field
+    - name: field_name
+      description: Name of the ticket field that was updated
+    - name: field_value
+      description: New value of the ticket field
+    - name: updated_at
+      description: Timestamp when the field was updated
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran
 
   - name: zendesk_fivetran_ticket_form_history_source
     description: '{{ doc("zendesk_fivetran_ticket_form_history_source") }}'
+    columns:
+    - name: ticket_form_id
+      description: Unique identifier for the ticket form
+    - name: form_name
+      description: Name of the ticket form
+    - name: form_display_name
+      description: Display name of the ticket form
+    - name: form_raw_name
+      description: Raw name of the ticket form
+    - name: form_raw_display_name
+      description: Raw display name of the ticket form
+    - name: is_end_user_visible
+      description: Whether the form is visible to end users
+    - name: is_active
+      description: Whether the ticket form is currently active
+    - name: is_in_all_brands
+      description: Whether the form is available in all brands
+    - name: form_position
+      description: Position/order of the form
+    - name: form_url
+      description: URL of the ticket form
+    - name: is_default_form
+      description: Whether this is the default ticket form
+    - name: created_at
+      description: Timestamp when the form was created
+    - name: updated_at
+      description: Timestamp when the form was last updated
+    - name: is_deleted
+      description: Whether the form has been deleted
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran
 
   - name: zendesk_fivetran_ticket_sla_policy_source
     description: '{{ doc("zendesk_fivetran_ticket_sla_policy_source") }}'
+    columns:
+    - name: ticket_id
+      description: ID of the ticket the SLA policy is applied to
+    - name: sla_policy_id
+      description: ID of the SLA policy applied to the ticket
+    - name: policy_applied_at
+      description: Timestamp when the SLA policy was applied to the ticket
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran
 
   - name: zendesk_fivetran_ticket_tag_source
     description: '{{ doc("zendesk_fivetran_ticket_tag_source") }}'
@@ -373,9 +443,31 @@ models:
   
   - name: zendesk_fivetran_schedule_holiday_source
     description: '{{ doc("zendesk_fivetran_schedule_holiday_source") }}'
+    columns:
+    - name: holiday_id
+      description: Unique identifier for the holiday
+    - name: schedule_id
+      description: ID of the schedule this holiday belongs to
+    - name: holiday_name
+      description: Name of the holiday
+    - name: holiday_start_date_at
+      description: Start date and time of the holiday
+    - name: holiday_end_date_at
+      description: End date and time of the holiday
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran
     
   - name: zendesk_fivetran_ticket_schedule_source
     description: '{{ doc("zendesk_fivetran_ticket_schedule_source") }}'
+    columns:
+    - name: ticket_id
+      description: ID of the ticket associated with the schedule
+    - name: schedule_id
+      description: ID of the schedule applied to the ticket
+    - name: created_at
+      description: Timestamp when the ticket-schedule association was created
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran
 
   - name: zendesk_fivetran_ticket_comment_source
     description: '{{ doc("zendesk_fivetran_ticket_comment_source") }}'
@@ -406,6 +498,20 @@ models:
 
   - name: zendesk_fivetran_organization_tag_source
     description: '{{ doc("zendesk_fivetran_organization_tag_source") }}'
+    columns:
+    - name: organization_id
+      description: ID of the organization the tag is applied to
+    - name: tag_name
+      description: Name of the tag applied to the organization
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran
 
   - name: zendesk_fivetran_user_tag_source
     description: '{{ doc("zendesk_fivetran_user_tag_source") }}'
+    columns:
+    - name: user_id
+      description: ID of the user the tag is applied to
+    - name: tag_name
+      description: Name of the tag applied to the user
+    - name: synced_at
+      description: Timestamp when the record was last synced by Fivetran

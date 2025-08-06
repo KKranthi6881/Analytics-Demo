@@ -186,6 +186,8 @@ workflow_actions AS ( -- Grouping metrics for workflows
   SELECT 
     m.workflow_id,
     f.ultimate_parent_namespace_id, --namespace identifier associated with first workflow request event
+    m.dim_installation_id,
+    m.deployment_type,
     f.first_timestamp,
     l.last_timestamp,
     f.first_action,
@@ -254,6 +256,8 @@ SELECT DISTINCT
     w.ultimate_parent_namespace_id,  -- From first request
     w.ultimate_parent_namespace_ids, -- All namespaces where events occurred
     w.namespace_is_internal,
+    w.dim_installation_id,
+    w.deployment_type,
     w.count_namespaces,
     w.gsc_is_gitlab_team_member,
     w.is_internal_usage_any,

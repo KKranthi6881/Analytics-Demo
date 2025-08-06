@@ -113,9 +113,7 @@ workflows_and_accounts_prep AS (
   LEFT JOIN mart_arr_all_weekly AS arr
     ON arr.dim_crm_account_id = map_installation_subscription_product.dim_crm_account_id
     AND arr.arr_week = DATE_TRUNC('week', e.behavior_date)
-  GROUP BY 1,2,3,4,5,6,7
-
-
+  GROUP BY ALL
 
 ), 
 

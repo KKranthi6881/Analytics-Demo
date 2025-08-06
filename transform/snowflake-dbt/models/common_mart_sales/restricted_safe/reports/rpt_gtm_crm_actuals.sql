@@ -5,15 +5,9 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
-    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags')
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity')
 ]) }},
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-),
 
 created_actuals AS (
   SELECT

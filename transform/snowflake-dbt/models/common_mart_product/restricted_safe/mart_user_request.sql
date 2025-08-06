@@ -19,22 +19,10 @@
     ('dim_quote', 'dim_quote'),
     ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('dim_order_type', 'dim_order_type'),
-    ('dim_crm_user', 'dim_crm_user')
+    ('dim_crm_user', 'dim_crm_user'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ])}}
-
-, fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-)
-
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-)
 
 , opportunity_seats AS (
 

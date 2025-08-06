@@ -15,8 +15,6 @@ WITH accounting_type_source AS (
       waterfall_type,
       waterfall_summary_type,
       revenue_summary_type,
-      accounting_group,
-      defer_recognition_type,
       revenue_display_sequence,
 
       -- flags

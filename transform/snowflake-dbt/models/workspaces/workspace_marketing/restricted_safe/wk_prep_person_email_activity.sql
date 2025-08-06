@@ -296,14 +296,14 @@ zendesk_emails AS (
     'Send'                                         AS email_activity_type,
     zendesk_tickets_source.requester_id            AS zendesk_person_id,
     zendesk_tickets_source.ticket_id               AS email_activity_id,
-    zendesk_tickets_source.ticket_created_at::DATE AS activity_date,
+    zendesk_tickets_source.created_at::DATE        AS activity_date,
     zendesk_tickets_source.ticket_subject          AS email_subject_line,
     user.email                                     AS from_email,
     requester.email                                AS zendesk_email_address
-  FROM {{ ref('zendesk_tickets_source') }}
-  LEFT JOIN {{ ref('zendesk_users_source') }} AS user
+  FROM {{ ref('zendesk_fivetran_ticket_source') }} AS zendesk_tickets_source
+  LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS user
     ON zendesk_tickets_source.assignee_id = user.user_id
-  LEFT JOIN {{ ref('zendesk_users_source') }} AS requester
+  LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS requester
     ON zendesk_tickets_source.requester_id = requester.user_id
 ),
 -- qualtrics_emails AS (

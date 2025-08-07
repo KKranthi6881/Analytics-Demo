@@ -295,6 +295,7 @@ base_with_sorted_columns AS (
       base.is_staging_event,
       CASE
         WHEN app_id = 'gitlab-staging' THEN TRUE
+        WHEN app_id ILIKE '%_staging' THEN TRUE -- Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/543148#note_2636757451
         WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
         WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
         ELSE FALSE

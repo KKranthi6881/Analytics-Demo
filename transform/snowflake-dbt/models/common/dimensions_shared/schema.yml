@@ -345,9 +345,23 @@ models:
       
       # Opt-in Status
       - name: is_opted_out
-        description: Email opt-out status, prioritized from CRM > Marketo > Gainsight > Rally
+        description: Global Email opt-out status, prioritized from Salesforce > Marketo > Gainsight > Rally
+        data_type: boolean
+      - name: is_marketo_opted_out
+        description: Email opt-out status from Marketo system
+        data_type: boolean
+      - name: is_sfdc_opted_out
+        description: Email opt-out status from Salesforce CRM system
+        data_type: boolean
+      - name: is_gainsight_opted_out
+        description: Email opt-out status from Gainsight system
+        data_type: boolean
+      - name: is_rally_opted_out
+        description: Email opt-out status from Rally system
+        data_type: boolean
       - name: is_gldc_opted_in
         description: GitLab.com initial email opt-in value
+        data_type: boolean
       
       # SFDC Enrichment Fields
       - name: is_zoominfo_enriched_sfdc

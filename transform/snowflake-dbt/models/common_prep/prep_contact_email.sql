@@ -622,6 +622,11 @@ coalesce_stage AS (
       WHEN rally_person.is_opted_out IS NOT NULL
         THEN rally_person.is_opted_out
     END                                                          AS is_opted_out,
+    crm_person.is_opted_out                                      AS is_sfdc_opted_out,
+    marketo_person.is_opted_out                                  AS is_marketo_opted_out,
+    gainsight_person.is_opted_out                                AS is_gainsight_opted_out,
+    rally_person.is_opted_out                                    AS is_rally_opted_out,
+    gitlab_dotcom_person.is_opted_in                             AS is_gldc_opted_in,
     iterable_person.iterable_user_fivetran_id,
     commonroom_person.commonroom_id,
     gitlab_dotcom_person.dim_user_id,
@@ -631,7 +636,6 @@ coalesce_stage AS (
     zendesk_person.zendesk_company_id,
     qualtrics_person.qualtrics_person_id,
     level_up_person.levelup_person_id,
-    gitlab_dotcom_person.is_opted_in                             AS is_gldc_opted_in,
     crm_person.is_zoominfo_enriched                              AS is_zoominfo_enriched_sfdc,
     crm_person.is_cognism_enriched                               AS is_cognism_enriched_sfdc,
     crm_person.zoominfo_contact_id                               AS zoominfo_contact_id_sfdc,

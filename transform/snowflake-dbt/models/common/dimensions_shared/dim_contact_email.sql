@@ -34,6 +34,10 @@ dim_contact_email_prep AS (
 
     -- Opt-out and preferences
     is_opted_out,
+    is_marketo_opted_out,
+    is_sfdc_opted_out,
+    is_gainsight_opted_out,
+    is_rally_opted_out,
     is_gldc_opted_in,
 
     -- Flags and indicators

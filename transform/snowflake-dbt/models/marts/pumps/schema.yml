@@ -26,3 +26,47 @@ models:
 
   - name: mart_crm_subscription_id
     description: '{{ doc("mart_crm_opportunity_id") }}'
+
+  - name: pump_create_missing_trial_touchpoints
+    description: '{{ doc("pump_create_missing_trial_touchpoints") }}'
+    columns:
+      - name: sfdc_record_id
+        description: "Salesforce record ID for the person"
+        data_tests:
+          - not_null
+
+      - name: marketo_lead_id
+        description: "Marketo lead ID for the person"
+        data_tests:
+          - not_null
+
+      - name: dim_marketo_activity_id
+        description: "Dimension ID for the Marketo activity that triggered the trial scoring"
+        data_tests:
+          - not_null
+
+      - name: activity_date
+        description: "Date when the trial-related activity occurred in Marketo"
+        data_tests:
+          - not_null
+
+      - name: landing_page
+        description: "Standard trial registration landing page URL for touchpoint injection, always gitlab.com/-/trial_registrations/new'"
+        data_tests:
+          - not_null
+
+      - name: form_page
+        description: "Standard trial registration form page URL for touchpoint injection, always gitlab.com/-/trial_registrations/new'"
+        data_tests:
+          - not_null
+
+      - name: utm_source
+        description: "UTM source parameter for tracking the injected touchpoint, always hightouch"
+        data_tests:
+          - not_null
+
+      - name: utm_medium
+        description: "UTM medium parameter indicating this is from lead scoring injection, always leadscoring"
+        data_tests:
+          - not_null
+

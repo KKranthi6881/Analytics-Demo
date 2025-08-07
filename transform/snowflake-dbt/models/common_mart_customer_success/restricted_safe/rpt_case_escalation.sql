@@ -25,6 +25,7 @@ final AS (
     PROD.WORKSPACE_SALES.SFDC_CASE.case_number,
     PROD.WORKSPACE_SALES.SFDC_CASE.created_date,
     PROD.WORKSPACE_SALES.SFDC_CASE.case_id,
+    concat('https://gitlab.lightning.force.com/lightning/r/Case/',c.id,'/view')                                       AS case_url,
     RAW.SALESFORCE_V2_STITCH.USER.full_name__c                                                                        AS created_by_user,
     RAW.SALESFORCE_V2_STITCH.USER.email                                                                               AS created_by_email,
     PROD.WORKSPACE_SALES.SFDC_CASE.status,

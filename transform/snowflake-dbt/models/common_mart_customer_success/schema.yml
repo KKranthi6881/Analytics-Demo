@@ -2385,3 +2385,74 @@ models:
         description: The date of the most recent update to this model
       - name: dbt_updated_at 
         description: The timestamp of when this model was last built/refreshed
+
+  - name: rpt_case_escalation
+    description: 'Comprehensive view of Salesforce cases enriched with account ARR data and product area mapping'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - case_id
+            - account_id
+    columns:
+      - name: account_id
+        description: 'Unique identifier for the Salesforce account associated with the case'
+      - name: account_owner
+        description: 'Name of the account owner responsible for managing the account relationship'
+      - name: case_number
+        description: 'Human-readable case number assigned by Salesforce for tracking purposes'
+      - name: created_date
+        description: 'Date and time when the case was originally created in Salesforce'
+      - name: case_id
+        description: 'Unique identifier for the Salesforce case record'
+      - name: created_by_user
+        description: 'Full name of the user who created the case'
+      - name: created_by_email
+        description: 'Email address of the user who created the case'
+      - name: status
+        description: 'Current status of the case (e.g., New, In Progress, Closed)'
+      - name: subject
+        description: 'Brief subject line or title describing the case issue'
+      - name: current_hosting_environment
+        description: 'Description of the customer hosting environment where the issue occurs'
+      - name: account_demographics_region
+        description: 'Geographic region classification for the account'
+      - name: account_demographics_upa_country
+        description: 'Ultimate parent account country for demographic analysis'
+      - name: account_demographics_area
+        description: 'Broader geographic area classification for the account'
+      - name: account_demographics_role_type
+        description: 'Classification of the account role or customer type'
+      - name: opportunity_id
+        description: 'Associated Salesforce opportunity identifier, if applicable'
+      - name: days_since_last_activity
+        description: 'Number of days since the last activity was recorded on the case'
+      - name: primary_use_case
+        description: 'Primary GitLab use case or product category associated with the case'
+      - name: competitor
+        description: 'Competitive context or competitor mentioned in relation to the case'
+      - name: predicted_risk_impact
+        description: 'Predicted risk level or impact assessment for the case'
+      - name: case_type
+        description: 'Classification or categorization of the case type'
+      - name: general_description_additional_context
+        description: 'Additional context and detailed description of the case'
+      - name: who_needs_to_be_involved
+        description: 'Stakeholders or team members identified as needing involvement'
+      - name: severity
+        description: 'Severity level assigned to the case (e.g., High, Medium, Low)'
+      - name: customer_meeting_notes
+        description: 'Notes and outcomes from customer meetings related to the case'
+      - name: escalation_exit_criteria
+        description: 'Defined criteria for case escalation or de-escalation'
+      - name: product_dri
+        description: 'Directly Responsible Individual (DRI) for the product area'
+      - name: customer_collaboration_project
+        description: 'Associated customer collaboration project or initiative'
+      - name: case_age_in_days
+        description: 'Total number of days since the case was created'
+      - name: is_deleted
+        description: 'Boolean flag indicating whether the case has been soft-deleted'
+      - name: product_area
+        description: 'Mapped product area based on primary use case (e.g., Core DevOps, Security, AI, Platforms & Infrastructure)'
+      - name: account_total_arr
+        description: 'Total Annual Recurring Revenue (ARR) for the account from the previous month'

@@ -124,25 +124,25 @@ sm_paid_user_metrics AS (
   SELECT
     monthly_sm_metrics.snapshot_month,
     monthly_sm_metrics.dim_subscription_id,
-    NULL                                                               AS dim_namespace_id,
-    NULL                                                               AS namespace_name,
-    NULL                                                               AS namespace_creation_date,
-    monthly_sm_metrics.dim_instance_id                                 AS uuid,
+    NULL                                                                        AS dim_namespace_id,
+    NULL                                                                        AS namespace_name,
+    NULL                                                                        AS namespace_creation_date,
+    monthly_sm_metrics.dim_instance_id                                          AS uuid,
     monthly_sm_metrics.hostname,
     monthly_sm_metrics.dim_installation_id,
     {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}             AS dim_billing_account_id,
     {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                 AS dim_crm_account_id,
-    monthly_sm_metrics.dim_subscription_id_original                    AS dim_subscription_id_original_recorded,
+    monthly_sm_metrics.dim_subscription_id_original                             AS dim_subscription_id_original_recorded,
     subscriptions.subscription_name,
     subscriptions.subscription_status,
-    most_recent_subscription_version.subscription_status               AS subscription_status_most_recent_version,
+    most_recent_subscription_version.subscription_status                        AS subscription_status_most_recent_version,
     subscriptions.term_start_date,
     subscriptions.term_end_date,
     most_recent_subscription_version.subscription_start_date,
     most_recent_subscription_version.subscription_end_date,
     monthly_sm_metrics.snapshot_date_id,
     monthly_sm_metrics.ping_created_at,
-    monthly_sm_metrics.dim_ping_instance_id                            AS dim_usage_ping_id,
+    monthly_sm_metrics.dim_ping_instance_id                                     AS dim_usage_ping_id,
     monthly_sm_metrics.instance_type,
     monthly_sm_metrics.included_in_health_measures_str,
     monthly_sm_metrics.cleaned_version,
@@ -157,7 +157,7 @@ sm_paid_user_metrics AS (
       WHEN monthly_sm_metrics.is_dedicated_hostname = TRUE THEN 'SaaS'
       WHEN monthly_sm_metrics.is_dedicated_hostname = FALSE THEN 'Self-Managed'
       ELSE 'Self-Managed'
-    END                                                                AS delivery_type,
+    END                                                                         AS delivery_type,
     CASE
       WHEN monthly_sm_metrics.is_dedicated_metric = TRUE THEN 'Dedicated'
       WHEN monthly_sm_metrics.is_dedicated_metric = FALSE THEN 'Self-Managed'
@@ -165,7 +165,7 @@ sm_paid_user_metrics AS (
       WHEN monthly_sm_metrics.is_dedicated_hostname = TRUE THEN 'Dedicated'
       WHEN monthly_sm_metrics.is_dedicated_hostname = FALSE THEN 'Self-Managed'
       ELSE 'Self-Managed'
-    END                                                                AS deployment_type,
+    END                                                                         AS deployment_type,
     monthly_sm_metrics.installation_creation_date,
     -- Wave 1
     DIV0(
@@ -174,38 +174,41 @@ sm_paid_user_metrics AS (
         zuora_licenses_per_subscription.license_user_count,
         monthly_sm_metrics.license_user_count
       )
-    )                                                                  AS license_utilization,
+    )                                                                           AS license_utilization,
     monthly_sm_metrics.billable_user_count,
     monthly_sm_metrics.active_user_count,
     monthly_sm_metrics.max_historical_user_count,
     COALESCE(
       zuora_licenses_per_subscription.license_user_count,
       monthly_sm_metrics.license_user_count
-    )                                                                  AS license_user_count,
+    )                                                                           AS license_user_count,
     IFF(
       zuora_licenses_per_subscription.license_user_count IS NOT NULL,
       'Zuora',
       'Service Ping'
-    )                                                                  AS license_user_count_source,
+    )                                                                           AS license_user_count_source,
     IFF(
       addon_license_billable_users.is_duo_pro_trial = FALSE,
       addon_license_billable_users.duo_pro_license_users_coalesced, NULL
-    )                                                                  AS duo_pro_license_user_count,
+    )                                                                           AS duo_pro_license_user_count,
     IFF(
       addon_license_billable_users.is_duo_pro_trial = FALSE,
       addon_license_billable_users.duo_pro_billable_users_coalesced, NULL
-    )                                                                  AS duo_pro_billable_user_count,
+    )                                                                           AS duo_pro_billable_user_count,
+    DIV0(duo_pro_billable_user_count, duo_pro_license_user_count)               AS duo_pro_license_utilization,
     IFF(
       addon_license_billable_users.is_duo_enterprise_trial = FALSE,
       addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL
-    )                                                                  AS duo_enterprise_license_user_count,
+    )                                                                           AS duo_enterprise_license_user_count,
     IFF(
       addon_license_billable_users.is_duo_enterprise_trial = FALSE,
       addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL
-    )                                                                  AS duo_enterprise_billable_user_count,
+    )                                                                           AS duo_enterprise_billable_user_count,
+    DIV0(duo_enterprise_billable_user_count, duo_enterprise_license_user_count) AS duo_enterprise_license_utilization,
     addon_license_billable_users.is_duo_core_features_enabled,
-    addon_license_billable_users.duo_amazon_q_license_users_coalesced  AS duo_amazon_q_license_user_count,
-    addon_license_billable_users.duo_amazon_q_billable_users_coalesced AS duo_amazon_q_billable_user_count,
+    addon_license_billable_users.duo_amazon_q_license_users_coalesced           AS duo_amazon_q_license_user_count,
+    addon_license_billable_users.duo_amazon_q_billable_users_coalesced          AS duo_amazon_q_billable_user_count,
+    DIV0(duo_amazon_q_billable_user_count, duo_amazon_q_license_user_count)     AS duo_amazon_q_license_utilization,
     -- Wave 2 & 3
     monthly_sm_metrics.umau_28_days_user,
     monthly_sm_metrics.action_monthly_active_users_project_repo_28_days_user,
@@ -463,6 +466,7 @@ saas_paid_user_metrics AS (
       addon_license_billable_users.is_duo_pro_trial = FALSE,
       addon_license_billable_users.duo_pro_billable_users_coalesced, NULL
     )                                                                                                                                              AS duo_pro_billable_user_count,
+    DIV0(duo_pro_billable_user_count, duo_pro_license_user_count)                                                                                  AS duo_pro_license_utilization,
     IFF(
       addon_license_billable_users.is_duo_enterprise_trial = FALSE,
       addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL
@@ -471,9 +475,11 @@ saas_paid_user_metrics AS (
       addon_license_billable_users.is_duo_enterprise_trial = FALSE,
       addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL
     )                                                                                                                                              AS duo_enterprise_billable_user_count,
+    DIV0(duo_enterprise_billable_user_count, duo_enterprise_license_user_count)                                                                    AS duo_enterprise_license_utilization,
     addon_license_billable_users.is_duo_core_features_enabled,
     addon_license_billable_users.duo_amazon_q_license_users_coalesced                                                                              AS duo_amazon_q_license_user_count,
     addon_license_billable_users.duo_amazon_q_billable_users_coalesced                                                                             AS duo_amazon_q_billable_user_count,
+    DIV0(duo_amazon_q_billable_user_count, duo_amazon_q_license_user_count)                                                                        AS duo_amazon_q_license_utilization,
     -- Wave 2 & 3
     monthly_saas_metrics.umau_28_days_user,
     COALESCE(monthly_saas_metrics.action_monthly_active_users_project_repo_28_days_user, action_active_users_project_repo_users.distinct_users, 0) AS action_monthly_active_users_project_repo_28_days_user,
@@ -729,5 +735,5 @@ final AS (
     created_by="@ischweickartDD",
     updated_by="@bbutterfield",
     created_date="2021-06-11",
-    updated_date="2025-05-27"
+    updated_date="2025-08-07"
 ) }}

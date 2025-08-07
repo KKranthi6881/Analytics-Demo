@@ -286,10 +286,10 @@ final AS (
     COUNT(CASE WHEN active_assigned_tickets.current_status = 'hold' THEN 1 END) AS status_hold,
     
     -- Priority breakdown (only active tickets)
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'low' THEN 1 END) AS priority_low,
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'normal' THEN 1 END) AS priority_normal,
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'high' THEN 1 END) AS priority_high,
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'urgent' THEN 1 END) AS priority_urgent,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'low' THEN 1 END) AS priority_p4,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'normal' THEN 1 END) AS priority_p3,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'high' THEN 1 END) AS priority_p2,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'urgent' THEN 1 END) AS priority_p1,
     
     -- Form breakdown (only active tickets)
     COUNT(CASE WHEN active_assigned_tickets.form_category = 'BILLING' THEN 1 END) AS form_billing,

@@ -275,27 +275,47 @@ models:
           - not_null
           - unique   
       - name: domain_name
-        description: Email domain 
+        description: Email domain
+        meta:
+           masking_policy: sensitive_pii_data_viewer 
       - name: job_title
         description: Contact's job title
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: first_name
         description: Contact's first name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: last_name
         description: Contact's last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: full_name
         description: Contact's full name, either from source systems or concatenated from first/last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: created_date
         description: Contact creation date
       - name: street
         description: Street address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: city
         description: City
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: state
         description: State/province
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: country
         description: Country
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: postal_code
         description: Postal/ZIP code
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: account_name
         description: Associated account/company name
       - name: phone
@@ -382,11 +402,6 @@ models:
         description: Whether contact exists in Mailgun
       - name: source_system_array
         description: Comma-separated list of source systems containing this email, ordered by priority
-      # Audit fields
-      - name: dbt_created_at
-        description: Timestamp when the record was created in dbt
-      - name: dbt_updated_at
-        description: Timestamp when the record was last updated in dbt
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:

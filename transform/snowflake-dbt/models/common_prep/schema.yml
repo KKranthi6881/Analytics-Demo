@@ -4444,28 +4444,50 @@ models:
       
       - name: domain_name
         description: Email domain extracted from email address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: job_title
         description: Contact's job title
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: first_name
         description: Contact's first name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: last_name
         description: Contact's last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: full_name
         description: Contact's full name, either from source systems or concatenated from first/last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: created_date
         description: Contact creation date
       - name: street
         description: Street address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: city
         description: City
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: state
         description: State/province
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: country
         description: Country where contact is located
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: postal_code
         description: Postal/ZIP code
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: account_name
-        description: Name of the organization or workspace the user belongs to.
+        description: Name of the organization or workspace the user belongs to
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: phone
         description: Phone number of the contact
         meta:

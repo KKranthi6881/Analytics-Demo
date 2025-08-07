@@ -58,7 +58,7 @@ final AS (
       WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'Agile Planning' THEN 'Core DevOps'
       WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'AI' THEN 'AI'
       WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'Other' THEN 'Other'
-      ELSE 'Other'  -- Default case for any unmapped values
+      ELSE 'Other'
     END                                                                                                             AS product_area,
     arr.arr                                                                                                         AS account_total_arr
   FROM PROD.WORKSPACE_SALES.SFDC_CASE AS sfdc_case
@@ -66,7 +66,6 @@ final AS (
     ON sfdc_case.created_by_id = salesforce_user.id
   LEFT JOIN arr
     ON sfdc_case.account_id = arr.dim_crm_account_id
-  -- WHERE sfdc_case.is_escalated = 'Yes' AND NOT sfdc_case.is_closed
 
 )
 

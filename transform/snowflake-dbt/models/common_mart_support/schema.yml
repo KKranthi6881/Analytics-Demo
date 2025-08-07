@@ -142,17 +142,17 @@ models:
       - name: status_hold
         description: Count of current active tickets in 'hold' status (subset of current_active_tickets)
         
-      - name: priority_low
-        description: Count of current active tickets with 'low' priority (subset of current_active_tickets)
+      - name: priority_p4
+        description: Count of current active tickets with 'P4/low' priority (subset of current_active_tickets)
         
-      - name: priority_normal
-        description: Count of current active tickets with 'normal' priority (subset of current_active_tickets)
+      - name: priority_p3
+        description: Count of current active tickets with 'P3/normal' priority (subset of current_active_tickets)
         
-      - name: priority_high
-        description: Count of current active tickets with 'high' priority (subset of current_active_tickets)
+      - name: priority_p2
+        description: Count of current active tickets with 'P2/high' priority (subset of current_active_tickets)
         
-      - name: priority_urgent
-        description: Count of current active tickets with 'urgent' priority (subset of current_active_tickets)
+      - name: priority_p1
+        description: Count of current active tickets with 'P1/urgent' priority (subset of current_active_tickets)
         
       - name: form_billing
         description: Count of current active tickets from 'Billing' form type (subset of current_active_tickets)

@@ -4,7 +4,7 @@ WITH zendesk_tickets_filtered AS (
         ticket_created_at,
         ticket_form_id,
         first_reply_at,
-        first_reply_time_sla,
+        first_reply_time AS first_reply_time_sla,
         ticket_tags,
         ticket_priority,
         was_sla_achieved,

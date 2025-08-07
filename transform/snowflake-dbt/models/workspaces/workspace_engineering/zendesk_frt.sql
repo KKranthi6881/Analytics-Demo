@@ -30,33 +30,33 @@ zendesk_tickets_filtered AS (
 ),
 
 final AS (
-    SELECT DISTINCT
-        -- primary fields
-        ticket_id,
-        ticket_created_at,
-        ticket_form_id,
-        
-        -- Dates
-        DATE_TRUNC('month', ticket_created_at)::DATE AS ticket_create_month,
-        first_reply_at,
-        DATE_TRUNC('month', first_reply_at)::DATE AS first_reply_month,
-        DATE_TRUNC('week', first_reply_at)::DATE AS first_reply_week,
-        WEEK(first_reply_at) AS first_reply_week_num,
-        
-        -- other fields
-        'captured in tableau' AS vlookup_column,
-        
-        -- SLA and priority mappings
-        first_reply_time_sla,
-        COALESCE(ticket_sla_policy_at_first_reply, 'Priority Support - FRT') AS sla_policy,
-        TO_VARIANT(ticket_priority) AS priority,
-        policy_metrics_target AS sla_target,
-        
-        -- SLA achievement flags 
-        was_sla_achieved,
-        was_sla_breached,
-        -- tags
-        ARRAY_TO_STRING(ticket_tags, ',') AS ticket_tags
+    SELECT
+      -- primary fields
+      ticket_id,
+      ticket_created_at,
+      ticket_form_id,
+      
+      -- Dates
+      DATE_TRUNC('month', ticket_created_at)::DATE AS ticket_create_month,
+      first_reply_at,
+      DATE_TRUNC('month', first_reply_at)::DATE AS first_reply_month,
+      DATE_TRUNC('week', first_reply_at)::DATE AS first_reply_week,
+      WEEK(first_reply_at) AS first_reply_week_num,
+      
+      -- other fields
+      'captured in tableau' AS vlookup_column,
+      
+      -- SLA and priority mappings
+      first_reply_time_sla,
+      COALESCE(ticket_sla_policy_at_first_reply, 'Priority Support - FRT') AS sla_policy,
+      TO_VARIANT(ticket_priority) AS priority,
+      policy_metrics_target AS sla_target,
+      
+      -- SLA achievement flags 
+      was_sla_achieved,
+      was_sla_breached,
+      -- tags
+      ARRAY_TO_STRING(ticket_tags, ',') AS ticket_tags
         
     FROM zendesk_tickets_filtered
     WHERE 

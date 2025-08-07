@@ -6,205 +6,205 @@ models:
     description: '{{ doc("zendesk_fivetran_organization_source") }}'
     columns:
     - name: organization_id
-      description: Unique identifier for the organization in Zendesk
+      description: '{{ doc("organization_id") }}'
       data_tests:
       - not_null
       - unique
     - name: group_id
-      description: ID of the group associated with this organization
+      description: '{{ doc("group_id") }}'
     - name: external_id
-      description: External identifier for the organization
+      description: '{{ doc("external_id") }}'
     - name: salesforce_account_id
-      description: Salesforce account ID associated with this organization
+      description: '{{ doc("salesforce_account_id") }}'
     - name: organization_url
-      description: URL of the organization
+      description: '{{ doc("organization_url") }}'
     - name: organization_name
-      description: Name of the organization
+      description: '{{ doc("organization_name") }}'
     - name: organization_details
-      description: Additional details about the organization
+      description: '{{ doc("organization_details") }}'
     - name: organization_notes
-      description: Notes about the organization
+      description: '{{ doc("organization_notes") }}'
     - name: has_shared_tickets
-      description: Whether the organization has shared tickets enabled
+      description: '{{ doc("has_shared_tickets") }}'
     - name: has_shared_comments
-      description: Whether the organization has shared comments enabled
+      description: '{{ doc("has_shared_comments") }}'
     - name: solutions_architect
-      description: Solutions architect assigned to the organization
+      description: '{{ doc("solutions_architect") }}'
     - name: sales_segmentation
-      description: Sales segmentation category for the organization
+      description: '{{ doc("sales_segmentation") }}'
     - name: customer_success_manager
-      description: Customer success manager assigned to the organization
+      description: '{{ doc("customer_success_manager") }}'
     - name: has_gitlab_com_premium
-      description: Whether the organization has GitLab.com Premium subscription
+      description: '{{ doc("has_gitlab_com_premium") }}'
     - name: has_community_oss
-      description: Whether the organization has Community OSS subscription
+      description: '{{ doc("has_community_oss") }}'
     - name: account_owner
-      description: Account owner for the organization
+      description: '{{ doc("account_owner") }}'
     - name: has_manual_support_upgrade
-      description: Whether the organization has manual support upgrade
+      description: '{{ doc("has_manual_support_upgrade") }}'
     - name: has_gitlab_duo_premium
-      description: Whether the organization has GitLab Duo Premium subscription
+      description: '{{ doc("has_gitlab_duo_premium") }}'
     - name: has_professional_services
-      description: Whether the organization has professional services
+      description: '{{ doc("has_professional_services") }}'
     - name: is_partner_customer
-      description: Whether the organization is a partner customer
+      description: '{{ doc("is_partner_customer") }}'
     - name: arr
-      description: Annual Recurring Revenue for the organization
+      description: ARR received from Zendesk for this organization.
     - name: contact_management_project_id
-      description: Project ID for contact management
+      description: '{{ doc("contact_management_project_id") }}'
     - name: is_restricted_account
-      description: Whether the account is restricted
+      description: '{{ doc("is_restricted_account") }}'
     - name: has_support_services_ase
-      description: Whether the organization has support services ASE
+      description: '{{ doc("has_support_services_ase") }}'
     - name: am_project_id
-      description: Account management project ID
+      description: '{{ doc("am_project_id") }}'
     - name: has_us_government_24x7
-      description: Whether the organization has US Government 24x7 support
+      description: '{{ doc("has_us_government_24x7") }}'
     - name: number_of_seats
-      description: Number of seats for the organization
+      description: '{{ doc("number_of_seats") }}'
     - name: has_community_other
-      description: Whether the organization has other community subscriptions
+      description: '{{ doc("has_community_other") }}'
     - name: expiration_date
-      description: Expiration date for the organization's subscription
+      description: '{{ doc("expiration_date") }}'
     - name: has_gitlab_duo_amazon_q
-      description: Whether the organization has GitLab Duo powered by Amazon Q
+      description: '{{ doc("has_gitlab_duo_amazon_q") }}'
     - name: has_gitlab_com_ultimate
-      description: Whether the organization has GitLab.com Ultimate subscription
+      description: '{{ doc("has_gitlab_com_ultimate") }}'
     - name: has_subscription_other
-      description: Whether the organization has other subscriptions
+      description: '{{ doc("has_subscription_other") }}'
     - name: account_type
-      description: Type of account for the organization (customer, former_customer, prospect)
+      description: '{{ doc("account_type") }}'
     - name: is_escalated
-      description: Whether the organization is in escalated state
+      description: '{{ doc("is_escalated") }}'
     - name: has_consumption_storage
-      description: Whether the organization has consumption storage
+      description: '{{ doc("has_consumption_storage") }}'
     - name: health_score
-      description: Health score for the organization
+      description: '{{ doc("health_score") }}'
     - name: has_gitlab_dedicated
-      description: Whether the organization has GitLab Dedicated
+      description: '{{ doc("has_gitlab_dedicated") }}'
     - name: is_support_hold
-      description: Whether the organization is on support hold
+      description: '{{ doc("is_support_hold") }}'
     - name: has_enterprise_agile_planning
-      description: Whether the organization has Enterprise Agile Planning
+      description: '{{ doc("has_enterprise_agile_planning") }}'
     - name: has_self_managed_premium
-      description: Whether the organization has Self-Managed Premium
+      description: '{{ doc("has_self_managed_premium") }}'
     - name: gitlab_plan
-      description: GitLab plan for the organization
+      description: '{{ doc("gitlab_plan") }}'
     - name: assigned_se_id
-      description: ID of the assigned sales engineer
+      description: '{{ doc("assigned_se_id") }}'
     - name: region
-      description: Geographic region of the organization (org_region_amer, org_region_emea, org_region_apac)
+      description: '{{ doc("region") }}'
     - name: has_self_managed_starter
-      description: Whether the organization has Self-Managed Starter
+      description: '{{ doc("has_self_managed_starter") }}'
     - name: has_community_edu
-      description: Whether the organization has Community Education subscription
+      description: '{{ doc("has_community_edu") }}'
     - name: has_us_government_12x5
-      description: Whether the organization has US Government 12x5 support
+      description: '{{ doc("has_us_government_12x5") }}'
     - name: sfdc_short_id
-      description: Salesforce short ID for the organization
+      description: '{{ doc("sfdc_short_id") }}'
     - name: has_gitlab_duo_enterprise
-      description: Whether the organization has GitLab Duo Enterprise
+      description: '{{ doc("has_gitlab_duo_enterprise") }}'
     - name: has_success_signature
-      description: Whether the organization has Success Signature services
+      description: '{{ doc("has_success_signature") }}'
     - name: has_consumption_ai
-      description: Whether the organization has AI consumption
+      description: '{{ doc("has_consumption_ai") }}'
     - name: is_not_in_sfdc
-      description: Whether the organization is not synced to Salesforce
+      description: '{{ doc("is_not_in_sfdc") }}'
     - name: is_greatly_expired
-      description: Whether the organization is greatly expired
+      description: '{{ doc("is_greatly_expired") }}'
     - name: has_consumption_ci_cd_minutes
-      description: Whether the organization has CI/CD minutes consumption
+      description: '{{ doc("has_consumption_ci_cd_minutes") }}'
     - name: has_self_managed_ultimate
-      description: Whether the organization has Self-Managed Ultimate
+      description: '{{ doc("has_self_managed_ultimate") }}'
     - name: has_success_advanced
-      description: Whether the organization has Success Advanced services
+      description: '{{ doc("has_success_advanced") }}'
     - name: created_at
-      description: Timestamp when the organization was created
+      description: '{{ doc("created_at") }}'
     - name: updated_at
-      description: Timestamp when the organization was last updated
+      description: '{{ doc("updated_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_sla_policy_history_source
     description: '{{ doc("zendesk_fivetran_sla_policy_history_source") }}'
     columns:
     - name: sla_policy_id
-      description: Unique identifier for the SLA policy
+      description: '{{ doc("sla_policy_id") }}'
     - name: sla_policy_title
-      description: Title of the SLA policy
+      description: '{{ doc("sla_policy_title") }}'
     - name: sla_policy_description
-      description: Description of the SLA policy
+      description: '{{ doc("sla_policy_description") }}'
     - name: sla_policy_position
       description: Position/order of the SLA policy
     - name: created_at
-      description: Timestamp when the SLA policy was created
+      description: '{{ doc("created_at") }}'
     - name: updated_at
-      description: Timestamp when the SLA policy was last updated
+      description: '{{ doc("updated_at") }}'
     - name: is_deleted
-      description: Whether the SLA policy has been deleted
+      description: '{{ doc("is_deleted") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_sla_policy_metric_history_source
     description: '{{ doc("zendesk_fivetran_sla_policy_metric_history_source") }}'
     columns:
     - name: sla_policy_id
-      description: ID of the SLA policy this metric belongs to
+      description: '{{ doc("sla_policy_id") }}'
     - name: metric_index
       description: Index position of the metric within the SLA policy
     - name: metric_priority
-      description: Priority level for this SLA metric
+      description: '{{ doc("metric_priority") }}'
     - name: metric_type
-      description: Type of SLA metric (e.g., first_reply_time, resolution_time)
+      description: '{{ doc("metric_type") }}'
     - name: sla_target_minutes
-      description: Target time in minutes for this SLA metric
+      description: '{{ doc("sla_target_minutes") }}'
     - name: uses_business_hours
-      description: Whether this SLA metric uses business hours for calculation
+      description: '{{ doc("uses_business_hours") }}'
     - name: sla_policy_updated_at
       description: Timestamp when the SLA policy was last updated
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_ticket_source
     description: '{{ doc("zendesk_fivetran_ticket_source") }}'
     columns:
     - name: ticket_id
-      description: Unique identifier for the ticket
+      description: '{{ doc("ticket_id") }}'
       data_tests:
       - not_null
       - unique
     - name: assignee_id
-      description: ID of the user assigned to the ticket
+      description: '{{ doc("assignee_id") }}'
     - name: brand_id
-      description: ID of the brand associated with the ticket
+      description: '{{ doc("brand_id") }}'
     - name: forum_topic_id
-      description: ID of the forum topic if ticket originated from forum
+      description: '{{ doc("forum_topic_id") }}'
     - name: organization_id
-      description: ID of the organization that submitted the ticket
+      description: '{{ doc("organization_id") }}'
     - name: requester_id
-      description: ID of the user who requested the ticket
+      description: '{{ doc("requester_id") }}'
     - name: submitter_id
-      description: ID of the user who submitted the ticket
+      description: '{{ doc("submitter_id") }}'
     - name: group_id
-      description: ID of the group assigned to the ticket
+      description: '{{ doc("group_id") }}'
     - name: custom_status_id
-      description: ID of the custom status for the ticket
+      description: '{{ doc("custom_status_id") }}'
     - name: external_id
-      description: External identifier for the ticket
+      description: '{{ doc("external_id") }}'
     - name: problem_id
-      description: ID of the problem ticket if this is an incident
+      description: '{{ doc("problem_id") }}'
     - name: ticket_form_id
-      description: ID of the form used to create the ticket
+      description: '{{ doc("ticket_form_id") }}'
     - name: salesforce_case_id
       description: Salesforce case ID associated with the ticket
     - name: ticket_url
-      description: URL of the ticket in Zendesk
+      description: '{{ doc("ticket_url") }}'
     - name: ticket_type
-      description: Type of ticket (question, incident, problem, task)
+      description: '{{ doc("ticket_type") }}'
     - name: ticket_priority
-      description: Priority level of the ticket
+      description: '{{ doc("ticket_priority") }}'
     - name: ticket_status
-      description: Current status of the ticket
+      description: '{{ doc("ticket_status") }}'
     - name: ticket_subject
       description: Note this is RED data. This is a high level topic for the support ticket, like the subject of an email support ticket.  
       meta: 
@@ -214,23 +214,23 @@ models:
       meta: 
         sensitive: true
     - name: recipient_email
-      description: Email address of the recipient
+      description: '{{ doc("recipient_email") }}'
     - name: has_incidents
-      description: Whether the ticket has associated incidents
+      description: '{{ doc("has_incidents") }}'
     - name: is_public
-      description: Whether the ticket is public
+      description: '{{ doc("is_public") }}'
     - name: allow_channelback
-      description: Whether channelback is allowed for the ticket
+      description: '{{ doc("allow_channelback") }}'
     - name: allow_attachments
-      description: Whether attachments are allowed for the ticket
+      description: '{{ doc("allow_attachments") }}'
     - name: is_from_messaging_channel
-      description: Whether the ticket originated from a messaging channel
+      description: '{{ doc("is_from_messaging_channel") }}'
     - name: merged_ticket_ids
-      description: IDs of tickets that were merged into this ticket
+      description: '{{ doc("merged_ticket_ids") }}'
     - name: followup_ids
-      description: IDs of follow-up tickets
+      description: '{{ doc("followup_ids") }}'
     - name: submission_channel
-      description: Channel through which the ticket was submitted
+      description: '{{ doc("submission_channel") }}'
     - name: system_location
       description: System location information
     - name: system_client
@@ -258,260 +258,260 @@ models:
     - name: ticket_weight_for_sorting
       description: Weight used for sorting tickets
     - name: area_of_focus
-      description: Area of focus for the ticket
+      description: '{{ doc("area_of_focus") }}'
     - name: support_category
-      description: Support category classification
+      description: '{{ doc("support_category") }}'
     - name: ticket_stage
-      description: Current stage of the ticket
+      description: '{{ doc("ticket_stage") }}'
     - name: company_name
-      description: Name of the company associated with the ticket
+      description: '{{ doc("company_name") }}'
     - name: support_ticket_category
-      description: Support ticket category
+      description: '{{ doc("support_ticket_category") }}'
     - name: gitlab_install_type
-      description: Type of GitLab installation
+      description: '{{ doc("gitlab_install_type") }}'
     - name: is_assignee_ooo
-      description: Whether the assignee is out of office
+      description: '{{ doc("is_assignee_ooo") }}'
     - name: ticket_weight
-      description: Weight/priority of the ticket
+      description: '{{ doc("ticket_weight") }}'
     - name: gitlab_version
-      description: Version of GitLab being used
+      description: '{{ doc("gitlab_version") }}'
     - name: customer_priority
-      description: Priority level from customer perspective
+      description: '{{ doc("customer_priority") }}'
     - name: gitlab_plan
-      description: GitLab plan associated with the ticket
+      description: '{{ doc("gitlab_plan") }}'
     - name: support_resolution_codes
-      description: Codes indicating how the ticket was resolved
+      description: '{{ doc("support_resolution_codes") }}'
     - name: ticket_arr
-      description: Annual Recurring Revenue associated with the ticket
+      description: '{{ doc("ticket_arr") }}'
     - name: billing_region
-      description: Billing region for the customer
+      description: '{{ doc("billing_region") }}'
     - name: sales_contact_email
-      description: Email of the sales contact
+      description: '{{ doc("sales_contact_email") }}'
     - name: sales_contact_name
-      description: Name of the sales contact
+      description: '{{ doc("sales_contact_name") }}'
     - name: subscription_email
-      description: Email associated with the subscription
+      description: '{{ doc("subscription_email") }}'
     - name: ces_score
-      description: Customer Effort Score for the ticket
+      description: '{{ doc("ces_score") }}'
     - name: gitlab_issue_or_merge_request
-      description: Associated GitLab issue or merge request
+      description: '{{ doc("gitlab_issue_or_merge_request") }}'
     - name: gitlab_issue
-      description: Associated GitLab issue
+      description: '{{ doc("gitlab_issue") }}'
     - name: gitlab_project_path
-      description: Path to the GitLab project
+      description: '{{ doc("gitlab_project_path") }}'
     - name: gitlab_namespace
-      description: GitLab namespace
+      description: '{{ doc("gitlab_namespace") }}'
     - name: created_at
-      description: Timestamp when the ticket was created
+      description: '{{ doc("created_at") }}'
     - name: updated_at
-      description: Timestamp when the ticket was last updated
+      description: '{{ doc("updated_at") }}'
     - name: due_at
-      description: Due date for the ticket
+      description: '{{ doc("due_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'
     columns:
     - name: ticket_id
-      description: ID of the ticket whose field was updated
+      description: '{{ doc("ticket_id") }}'
     - name: user_id
-      description: ID of the user who updated the field
+      description: '{{ doc("user_id") }}'
     - name: field_name
-      description: Name of the ticket field that was updated
+      description: Name of the ticket field that was changed
     - name: field_value
-      description: New value of the ticket field
+      description: New value of the ticket field after the change
     - name: updated_at
-      description: Timestamp when the field was updated
+      description: '{{ doc("updated_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_ticket_form_history_source
     description: '{{ doc("zendesk_fivetran_ticket_form_history_source") }}'
     columns:
     - name: ticket_form_id
-      description: Unique identifier for the ticket form
+      description: '{{ doc("ticket_form_id") }}'
     - name: form_name
-      description: Name of the ticket form
+      description: '{{ doc("form_name") }}'
     - name: form_display_name
-      description: Display name of the ticket form
+      description: '{{ doc("form_display_name") }}'
     - name: form_raw_name
-      description: Raw name of the ticket form
+      description: '{{ doc("form_raw_name") }}'
     - name: form_raw_display_name
-      description: Raw display name of the ticket form
+      description: Raw display name of the form from the source system
     - name: is_end_user_visible
-      description: Whether the form is visible to end users
+      description: '{{ doc("is_end_user_visible") }}'
     - name: is_active
-      description: Whether the ticket form is currently active
+      description: '{{ doc("is_active") }}'
     - name: is_in_all_brands
-      description: Whether the form is available in all brands
+      description: '{{ doc("is_in_all_brands") }}'
     - name: form_position
-      description: Position/order of the form
+      description: '{{ doc("form_position") }}'
     - name: form_url
-      description: URL of the ticket form
+      description: '{{ doc("form_url") }}'
     - name: is_default_form
-      description: Whether this is the default ticket form
+      description: '{{ doc("is_default_form") }}'
     - name: created_at
-      description: Timestamp when the form was created
+      description: '{{ doc("created_at") }}'
     - name: updated_at
-      description: Timestamp when the form was last updated
+      description: '{{ doc("updated_at") }}'
     - name: is_deleted
-      description: Whether the form has been deleted
+      description: '{{ doc("is_deleted") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_ticket_sla_policy_source
     description: '{{ doc("zendesk_fivetran_ticket_sla_policy_source") }}'
     columns:
     - name: ticket_id
-      description: ID of the ticket the SLA policy is applied to
+      description: '{{ doc("ticket_id") }}'
     - name: sla_policy_id
-      description: ID of the SLA policy applied to the ticket
+      description: '{{ doc("sla_policy_id") }}'
     - name: policy_applied_at
-      description: Timestamp when the SLA policy was applied to the ticket
+      description: '{{ doc("sla_policy_applied_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_ticket_tag_source
     description: '{{ doc("zendesk_fivetran_ticket_tag_source") }}'
     columns:
     - name: ticket_id
-      description: ID of the ticket associated with the tag
+      description: '{{ doc("ticket_id") }}'
     - name: tag_name
-      description: Name of the tag applied to the ticket
+      description: '{{ doc("tag_name") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_user_source
     description: '{{ doc("zendesk_fivetran_user_source") }}'
     columns:
     - name: user_id
-      description: Unique identifier for the user
+      description: '{{ doc("user_id") }}'
       data_tests:
       - not_null
       - unique
     - name: custom_role_id
-      description: ID of the custom role assigned to the user
+      description: '{{ doc("custom_role_id") }}'
     - name: default_group_id
-      description: ID of the default group for the user
+      description: '{{ doc("default_group_id") }}'
     - name: organization_id
-      description: ID of the organization the user belongs to
+      description: '{{ doc("organization_id") }}'
     - name: user_name
       description: Name of the user (masked for non-GitLab users)
       meta:
         sensitive: true
     - name: user_role
-      description: Role of the user in Zendesk
+      description: '{{ doc("user_role") }}'
     - name: email
-      description: Email address of the user (masked for non-GitLab users)
+      description: '{{ doc("email") }}'
       meta:
         sensitive: true
     - name: phone
-      description: Phone number of the user (masked for non-GitLab users)
+      description: '{{ doc("phone") }}'
       meta:
         sensitive: true
     - name: is_restricted_agent
-      description: Whether the user is a restricted agent
+      description: '{{ doc("is_restricted_agent") }}'
     - name: is_suspended
-      description: Whether the user account is suspended
+      description: '{{ doc("is_suspended") }}'
     - name: time_zone
-      description: Time zone of the user
+      description: '{{ doc("time_zone") }}'
     - name: created_at
-      description: Timestamp when the user was created
+      description: '{{ doc("created_at") }}'
     - name: updated_at
-      description: Timestamp when the user was last updated
+      description: '{{ doc("updated_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_schedule_source
     description: '{{ doc("zendesk_fivetran_schedule_source") }}'
     columns:
     - name: schedule_id
-      description: Unique identifier for the schedule
+      description: '{{ doc("schedule_id") }}'
     - name: schedule_name
-      description: Name of the schedule
+      description: '{{ doc("schedule_name") }}'
     - name: time_zone
-      description: Time zone for the schedule
+      description: '{{ doc("time_zone") }}'
     - name: created_at
-      description: Timestamp when the schedule was created
+      description: '{{ doc("created_at") }}'
     - name: start_time
-      description: Start time for the schedule
+      description: '{{ doc("start_time") }}'
     - name: end_time
-      description: End time for the schedule
+      description: '{{ doc("end_time") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
   
   - name: zendesk_fivetran_schedule_holiday_source
     description: '{{ doc("zendesk_fivetran_schedule_holiday_source") }}'
     columns:
     - name: holiday_id
-      description: Unique identifier for the holiday
+      description: '{{ doc("holiday_id") }}'
     - name: schedule_id
-      description: ID of the schedule this holiday belongs to
+      description: '{{ doc("schedule_id") }}'
     - name: holiday_name
-      description: Name of the holiday
+      description: '{{ doc("holiday_name") }}'
     - name: holiday_start_date_at
-      description: Start date and time of the holiday
+      description: '{{ doc("holiday_start_date_at") }}'
     - name: holiday_end_date_at
-      description: End date and time of the holiday
+      description: '{{ doc("holiday_end_date_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
     
   - name: zendesk_fivetran_ticket_schedule_source
     description: '{{ doc("zendesk_fivetran_ticket_schedule_source") }}'
     columns:
     - name: ticket_id
-      description: ID of the ticket associated with the schedule
+      description: '{{ doc("ticket_id") }}'
     - name: schedule_id
-      description: ID of the schedule applied to the ticket
+      description: '{{ doc("schedule_id") }}'
     - name: created_at
-      description: Timestamp when the ticket-schedule association was created
+      description: '{{ doc("created_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_ticket_comment_source
     description: '{{ doc("zendesk_fivetran_ticket_comment_source") }}'
     columns:
     - name: ticket_comment_id
-      description: Unique identifier for the ticket comment
+      description: '{{ doc("ticket_comment_id") }}'
       data_tests:
       - not_null
       - unique
     - name: ticket_id
-      description: ID of the ticket this comment belongs to
+      description: '{{ doc("ticket_id") }}'
       data_tests:
       - not_null
     - name: user_id
-      description: ID of the user who created the comment
+      description: '{{ doc("user_id") }}'
     - name: ticket_comment_body_text
-      description: Note this is RED data. This is the text contained in a given comment and may contain sensitive data.   
+      description: '{{ doc("ticket_comment_body_text") }}'
       meta: 
         sensitive: true
     - name: is_public
-      description: Whether the comment is public or internal
+      description: '{{ doc("is_public") }}'
     - name: comment_submission_channel
-      description: Channel through which the comment was submitted
+      description: '{{ doc("comment_submission_channel") }}'
     - name: created_at
-      description: Timestamp when the comment was created
+      description: '{{ doc("created_at") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_organization_tag_source
     description: '{{ doc("zendesk_fivetran_organization_tag_source") }}'
     columns:
     - name: organization_id
-      description: ID of the organization the tag is applied to
+      description: '{{ doc("organization_id") }}'
     - name: tag_name
-      description: Name of the tag applied to the organization
+      description: '{{ doc("tag_name") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'
 
   - name: zendesk_fivetran_user_tag_source
     description: '{{ doc("zendesk_fivetran_user_tag_source") }}'
     columns:
     - name: user_id
-      description: ID of the user the tag is applied to
+      description: '{{ doc("user_id") }}'
     - name: tag_name
-      description: Name of the tag applied to the user
+      description: '{{ doc("tag_name") }}'
     - name: synced_at
-      description: Timestamp when the record was last synced by Fivetran
+      description: '{{ doc("synced_at") }}'

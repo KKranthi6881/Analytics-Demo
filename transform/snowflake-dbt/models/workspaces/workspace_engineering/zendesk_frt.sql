@@ -1,4 +1,8 @@
-WITH zendesk_tickets_filtered AS (
+{{ simple_cte([
+    ('zendesk_tickets_xf', 'zendesk_tickets_xf')
+]) }},
+
+zendesk_tickets_filtered AS (
     SELECT 
         ticket_id,
         ticket_created_at,
@@ -11,7 +15,7 @@ WITH zendesk_tickets_filtered AS (
         was_sla_breached,
         policy_metrics_target,
         ticket_sla_policy_at_first_reply
-    FROM {{ ref('zendesk_tickets_xf') }}
+    FROM zendesk_tickets_xf
     WHERE 
         ARRAYS_OVERLAP(
             ticket_tags, 

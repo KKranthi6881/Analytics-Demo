@@ -5,7 +5,7 @@
 ) }}
 
 {{ simple_cte([
-    ('sfdc_case', 'sfdc_case'),
+    ('sfdc_case_source', 'sfdc_case_source'),
     ('salesforce_user', 'salesforce_user'),
     ('mart_arr_all', 'mart_arr_all')
 ]) }},
@@ -65,7 +65,7 @@ final AS (
       ELSE 'Other'
     END AS product_area,
     arr.arr AS account_total_arr
-  FROM sfdc_case
+  FROM sfdc_case_source
   LEFT JOIN salesforce_user
     ON sfdc_case.created_by_id = salesforce_user.id
   LEFT JOIN arr

@@ -7,7 +7,7 @@
 {{ simple_cte([
     ('sfdc_case', 'sfdc_case_source'),
     ('sfdc_user', 'sfdc_users_source'),
-    ('mart_arr_all', 'mart_arr_all')
+    ('mart_arr', 'mart_arr')
 ]) }},
 
 arr AS (
@@ -15,7 +15,7 @@ arr AS (
   SELECT 
     dim_crm_account_id,
     SUM(arr) AS arr
-  FROM mart_arr_all
+  FROM mart_arr
   WHERE arr_month = DATE_TRUNC('MONTH', DATEADD('MONTH', -1, CURRENT_DATE()))
   GROUP BY 1
 

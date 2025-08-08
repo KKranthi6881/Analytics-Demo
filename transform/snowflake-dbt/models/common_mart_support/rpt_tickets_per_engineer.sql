@@ -1,4 +1,4 @@
-{% set lookback_days = 30 %}
+{% set lookback_days = 120 %}
 
 {{ simple_cte([
     ('fct_support_ticket', 'fct_support_ticket'),

@@ -19,6 +19,10 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - abuse_top_storage_data
+  - name: adaptive_data
+    owner: '@rbacovic'
+    tabs:
+      - adaptive_data
   - name: gitlab_data_driven_attribution_weights
     owner: '@rkohnke'
     tabs: 

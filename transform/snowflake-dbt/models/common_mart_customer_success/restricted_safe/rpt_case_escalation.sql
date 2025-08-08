@@ -30,8 +30,8 @@ final AS (
     sfdc_case.created_date,
     sfdc_case.case_id,
     CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', sfdc_case.case_id, '/view') AS case_url,
-    sfdc_user.name AS created_by_user,
-    sfdc_user.email AS created_by_email,
+    sfdc_user.name                                                                             AS created_by_user,
+    sfdc_user.user_email                                                                       AS created_by_email,
     sfdc_case.status,
     sfdc_case.subject,
     sfdc_case.current_hosting_environment,
@@ -63,8 +63,8 @@ final AS (
       WHEN sfdc_case.primary_use_case = 'AI' THEN 'AI'
       WHEN sfdc_case.primary_use_case = 'Other' THEN 'Other'
       ELSE 'Other'
-    END AS product_area,
-    arr.arr AS account_total_arr
+    END                                                                                        AS product_area,
+    arr.arr                                                                                    AS account_total_arr
   FROM sfdc_case
   LEFT JOIN sfdc_user
     ON sfdc_case.created_by_id = sfdc_user.id

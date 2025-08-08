@@ -67,7 +67,7 @@ final AS (
     arr.arr                                                                                    AS account_total_arr
   FROM sfdc_case
   LEFT JOIN sfdc_user
-    ON sfdc_case.created_by_id = sfdc_user.id
+    ON sfdc_case.created_by_id = sfdc_user.user_id
   LEFT JOIN arr
     ON sfdc_case.account_id = arr.dim_crm_account_id
 

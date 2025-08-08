@@ -29,12 +29,12 @@ WITH source AS (
         will_there_be_mdf_funding__c                                        AS will_there_be_mdf_funding,
         mdf_request__c                                                      AS mdf_request_id,
         vartopiadrs__partner_account__c                                     AS campaign_partner_crm_id,
-        white_glove__c                                                      AS is_white_glove_campaign,
-        brand_request__c	                                                AS is_brand_request_campaign,
-        content_request__c                                                  AS is_content_request_campaign,
-        field_cto_support__c	                                            AS is_field_cto_supported,
-        sa_support__c                                                       AS is_sa_supported, 
-        Customer_Speaker__c                                                 AS is_customer_speaker_present,
+        white_glove__c::BOOLEAN                                                 AS is_white_glove_campaign,
+        brand_request__c::BOOLEAN	                                        AS is_brand_request_campaign,
+        content_request__c::BOOLEAN                                             AS is_content_request_campaign,
+        field_cto_support__c::BOOLEAN                                           AS is_field_cto_supported,
+        sa_support__c::BOOLEAN                                                  AS is_sa_supported, 
+        Customer_Speaker__c::BOOLEAN                                            AS is_customer_speaker_present,
 
         --projections
         budgetedcost                                                        AS budgeted_cost,

@@ -22,7 +22,7 @@ sheets:
   - name: adaptive
     owner: '@rbacovic'
     tabs:
-      - headcount_reporting
+      - adaptive_headcount_reporting
   - name: gitlab_data_driven_attribution_weights
     owner: '@rkohnke'
     tabs: 

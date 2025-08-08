@@ -15,14 +15,16 @@ WITH source AS (
 final_source AS (
   SELECT
     *,
-    NULL::BOOLEAN AS is_staging_event
+    NULL::BOOLEAN AS is_staging_event,
+    'prod' AS source
   FROM source
 
   UNION ALL
 
   SELECT
     *,
-    TRUE AS is_staging_event
+    TRUE AS is_staging_event,
+    'staging' AS source
   FROM {{ ref( 'snowplow_gitlab_good_events_staging_source') }}
 )
 

@@ -119,7 +119,8 @@ filtered_source AS (
     v_tracker,
     uploaded_at,
     is_staging_event,
-    'GitLab'                       AS infra_source
+    'GitLab'                       AS infra_source,
+    source -- whether the event comes from our staging or prod environments
     {% if target.name not in ("prod") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- The sample is not always from the current month so given then WHERE conditions this may be a blank tabel
@@ -291,6 +292,7 @@ base_with_sorted_columns AS (
     base.v_tracker,
     base.uploaded_at,
     base.infra_source,
+    base.source,
     COALESCE(
       base.is_staging_event,
       CASE

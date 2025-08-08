@@ -5,8 +5,8 @@
 ) }}
 
 {{ simple_cte([
-    ('sfdc_case_source', 'sfdc_case_source'),
-    ('salesforce_user', 'salesforce_user'),
+    ('sfdc_case', 'sfdc_case_source'),
+    ('sfdc_user', 'sfdc_users_source'),
     ('mart_arr_all', 'mart_arr_all')
 ]) }},
 
@@ -30,8 +30,8 @@ final AS (
     sfdc_case.created_date,
     sfdc_case.case_id,
     CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', sfdc_case.case_id, '/view') AS case_url,
-    salesforce_user.full_name__c AS created_by_user,
-    salesforce_user.email AS created_by_email,
+    sfdc_user.full_name__c AS created_by_user,
+    sfdc_user.email AS created_by_email,
     sfdc_case.status,
     sfdc_case.subject,
     sfdc_case.current_hosting_environment,
@@ -65,9 +65,9 @@ final AS (
       ELSE 'Other'
     END AS product_area,
     arr.arr AS account_total_arr
-  FROM sfdc_case_source
-  LEFT JOIN salesforce_user
-    ON sfdc_case.created_by_id = salesforce_user.id
+  FROM sfdc_case
+  LEFT JOIN sfdc_user
+    ON sfdc_case.created_by_id = sfdc_user.id
   LEFT JOIN arr
     ON sfdc_case.account_id = arr.dim_crm_account_id
 

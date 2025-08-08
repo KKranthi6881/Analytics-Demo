@@ -30,7 +30,7 @@ final AS (
     sfdc_case.created_date,
     sfdc_case.case_id,
     CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', sfdc_case.case_id, '/view') AS case_url,
-    sfdc_user.full_name__c AS created_by_user,
+    sfdc_user.name AS created_by_user,
     sfdc_user.email AS created_by_email,
     sfdc_case.status,
     sfdc_case.subject,

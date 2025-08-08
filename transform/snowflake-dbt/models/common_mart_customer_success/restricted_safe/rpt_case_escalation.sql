@@ -4,14 +4,18 @@
     materialized="table"
 ) }}
 
-
+{{ simple_cte([
+    ('sfdc_case', 'sfdc_case'),
+    ('salesforce_user', 'salesforce_user'),
+    ('mart_arr_all', 'mart_arr_all')
+]) }},
 
 arr AS (
 
   SELECT 
     dim_crm_account_id,
     SUM(arr) AS arr
-  FROM PROD.RESTRICTED_SAFE_COMMON_MART_SALES.mart_arr_all
+  FROM mart_arr_all
   WHERE arr_month = DATE_TRUNC('MONTH', DATEADD('MONTH', -1, CURRENT_DATE()))
   GROUP BY 1
 
@@ -20,49 +24,49 @@ arr AS (
 final AS (
 
   SELECT
-    PROD.WORKSPACE_SALES.SFDC_CASE.account_id,
-    PROD.WORKSPACE_SALES.SFDC_CASE.account_owner,
-    PROD.WORKSPACE_SALES.SFDC_CASE.case_number,
-    PROD.WORKSPACE_SALES.SFDC_CASE.created_date,
-    PROD.WORKSPACE_SALES.SFDC_CASE.case_id,
-    concat('https://gitlab.lightning.force.com/lightning/r/Case/',c.id,'/view')                                       AS case_url,
-    RAW.SALESFORCE_V2_STITCH.USER.full_name__c                                                                        AS created_by_user,
-    RAW.SALESFORCE_V2_STITCH.USER.email                                                                               AS created_by_email,
-    PROD.WORKSPACE_SALES.SFDC_CASE.status,
-    PROD.WORKSPACE_SALES.SFDC_CASE.subject,
-    PROD.WORKSPACE_SALES.SFDC_CASE.current_hosting_environment,
-    PROD.WORKSPACE_SALES.SFDC_CASE.account_demographics_region,
-    PROD.WORKSPACE_SALES.SFDC_CASE.account_demographics_upa_country,
-    PROD.WORKSPACE_SALES.SFDC_CASE.account_demographics_area,
-    PROD.WORKSPACE_SALES.SFDC_CASE.account_demographics_role_type,
-    PROD.WORKSPACE_SALES.SFDC_CASE.opportunity_id,
-    PROD.WORKSPACE_SALES.SFDC_CASE.days_since_last_activity,
-    PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case,
-    PROD.WORKSPACE_SALES.SFDC_CASE.competitor,
-    PROD.WORKSPACE_SALES.SFDC_CASE.predicted_risk_impact,
-    PROD.WORKSPACE_SALES.SFDC_CASE.case_type,
-    PROD.WORKSPACE_SALES.SFDC_CASE.general_description_additional_context,
-    PROD.WORKSPACE_SALES.SFDC_CASE.who_needs_to_be_involved,
-    PROD.WORKSPACE_SALES.SFDC_CASE.severity,
-    PROD.WORKSPACE_SALES.SFDC_CASE.customer_meeting_notes,
-    PROD.WORKSPACE_SALES.SFDC_CASE.escalation_exit_criteria,
-    PROD.WORKSPACE_SALES.SFDC_CASE.product_dri,
-    PROD.WORKSPACE_SALES.SFDC_CASE.customer_collaboration_project,
-    PROD.WORKSPACE_SALES.SFDC_CASE.case_age_in_days,
-    PROD.WORKSPACE_SALES.SFDC_CASE.is_deleted,
+    sfdc_case.account_id,
+    sfdc_case.account_owner,
+    sfdc_case.case_number,
+    sfdc_case.created_date,
+    sfdc_case.case_id,
+    CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', sfdc_case.case_id, '/view') AS case_url,
+    salesforce_user.full_name__c AS created_by_user,
+    salesforce_user.email AS created_by_email,
+    sfdc_case.status,
+    sfdc_case.subject,
+    sfdc_case.current_hosting_environment,
+    sfdc_case.account_demographics_region,
+    sfdc_case.account_demographics_upa_country,
+    sfdc_case.account_demographics_area,
+    sfdc_case.account_demographics_role_type,
+    sfdc_case.opportunity_id,
+    sfdc_case.days_since_last_activity,
+    sfdc_case.primary_use_case,
+    sfdc_case.competitor,
+    sfdc_case.predicted_risk_impact,
+    sfdc_case.case_type,
+    sfdc_case.general_description_additional_context,
+    sfdc_case.who_needs_to_be_involved,
+    sfdc_case.severity,
+    sfdc_case.customer_meeting_notes,
+    sfdc_case.escalation_exit_criteria,
+    sfdc_case.product_dri,
+    sfdc_case.customer_collaboration_project,
+    sfdc_case.case_age_in_days,
+    sfdc_case.is_deleted,
     CASE
-      WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'Infrastructure' THEN 'Platforms & Infrastructure'
-      WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'CI' THEN 'Core DevOps'
-      WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'Security (formerly DevSecOps)' THEN 'Security'
-      WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'SCM' THEN 'Core DevOps'
-      WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'Agile Planning' THEN 'Core DevOps'
-      WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'AI' THEN 'AI'
-      WHEN PROD.WORKSPACE_SALES.SFDC_CASE.primary_use_case = 'Other' THEN 'Other'
+      WHEN sfdc_case.primary_use_case = 'Infrastructure' THEN 'Platforms & Infrastructure'
+      WHEN sfdc_case.primary_use_case = 'CI' THEN 'Core DevOps'
+      WHEN sfdc_case.primary_use_case = 'Security (formerly DevSecOps)' THEN 'Security'
+      WHEN sfdc_case.primary_use_case = 'SCM' THEN 'Core DevOps'
+      WHEN sfdc_case.primary_use_case = 'Agile Planning' THEN 'Core DevOps'
+      WHEN sfdc_case.primary_use_case = 'AI' THEN 'AI'
+      WHEN sfdc_case.primary_use_case = 'Other' THEN 'Other'
       ELSE 'Other'
-    END                                                                                                             AS product_area,
-    arr.arr                                                                                                         AS account_total_arr
-  FROM PROD.WORKSPACE_SALES.SFDC_CASE AS sfdc_case
-  LEFT JOIN RAW.SALESFORCE_V2_STITCH.USER AS salesforce_user
+    END AS product_area,
+    arr.arr AS account_total_arr
+  FROM sfdc_case
+  LEFT JOIN salesforce_user
     ON sfdc_case.created_by_id = salesforce_user.id
   LEFT JOIN arr
     ON sfdc_case.account_id = arr.dim_crm_account_id

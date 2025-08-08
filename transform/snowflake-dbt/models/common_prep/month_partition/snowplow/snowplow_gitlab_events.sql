@@ -119,8 +119,8 @@ filtered_source AS (
     v_tracker,
     uploaded_at,
     is_staging_event,
-    'GitLab'                       AS infra_source,
-    source -- whether the event comes from our staging or prod environments
+    env_source,
+    'GitLab'                       AS infra_source
     {% if target.name not in ("prod") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- The sample is not always from the current month so given then WHERE conditions this may be a blank tabel
@@ -292,12 +292,12 @@ base_with_sorted_columns AS (
     base.v_tracker,
     base.uploaded_at,
     base.infra_source,
-    base.source,
+    base.env_source,
     COALESCE(
       base.is_staging_event,
       CASE
         WHEN app_id = 'gitlab-staging' THEN TRUE
-        WHEN app_id ILIKE '%_staging' THEN TRUE -- Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/543148#note_2636757451
+        WHEN app_id ILIKE '%_staging%' THEN TRUE -- Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/543148#note_2636757451
         WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
         WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
         ELSE FALSE

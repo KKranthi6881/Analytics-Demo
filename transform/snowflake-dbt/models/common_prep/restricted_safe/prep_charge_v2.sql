@@ -2,6 +2,66 @@
     ('prep_charge_discount_application', 'prep_charge_discount_application')
 ]) }},
 
+prep_charge_rename AS (
+
+  SELECT
+    subscription_name,
+    subscription_name_slugify,
+    subscription_version,
+    subscription_created_by_id,
+    rate_plan_charge_number,
+    rate_plan_charge_version,
+    rate_plan_charge_segment,
+    dim_charge_id,
+    dim_product_detail_id,
+    dim_amendment_id_charge,
+    dim_subscription_id,
+    dim_billing_account_id,
+    dim_crm_account_id,
+    dim_parent_crm_account_id,
+    dim_order_id,
+    effective_start_date_id,
+    effective_end_date_id,
+    subscription_status,
+    rate_plan_name,
+    rate_plan_charge_name,
+    rate_plan_charge_description,
+    is_last_segment,
+    charge_type,
+    rate_plan_charge_amendment_type,
+    unit_of_measure,
+    is_paid_in_full,
+    months_of_future_billings,
+    is_included_in_arr_calc,
+    subscription_start_date,
+    subscription_end_date,
+    effective_start_date,
+    effective_end_date,
+    effective_start_month,
+    effective_end_month,
+    charged_through_date,
+    charge_created_date,
+    charge_updated_date,
+    charge_term,
+    billing_period,
+    specific_billing_period,
+    final_mrr AS mrr,
+    list_price,
+    extended_list_price,
+    quantity,
+    previous_quantity_calc,
+    previous_quantity,
+    delta_quantity_calc,
+    delta_quantity,
+    final_tcv AS tcv,
+    delta_mrc,
+    delta_tcv,
+    is_manual_charge
+  FROM prep_charge_discount_application
+  WHERE is_discount_charge = FALSE 
+
+),
+
 mrr_calculations AS (
 
   SELECT
@@ -45,7 +105,7 @@ mrr_calculations AS (
     charge_term,
     billing_period,
     specific_billing_period,
-    final_mrr                      AS mrr,
+    mrr,
 
     LAG(mrr, 1) OVER (
       PARTITION BY subscription_name, rate_plan_charge_number
@@ -72,15 +132,14 @@ mrr_calculations AS (
     previous_quantity,
     delta_quantity_calc,
     delta_quantity,
-    final_tcv                      AS tcv,
+    tcv,
     delta_tcv,
     CASE
       WHEN is_paid_in_full = FALSE THEN months_of_future_billings * mrr
       ELSE 0
     END                            AS estimated_total_future_billings,
     is_manual_charge
-  FROM prep_charge_discount_application
-  WHERE is_discount_charge = FALSE
+  FROM prep_charge_rename
 
 ),
 

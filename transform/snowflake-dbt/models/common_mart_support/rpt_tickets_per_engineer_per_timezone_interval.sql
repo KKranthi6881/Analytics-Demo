@@ -11,15 +11,17 @@
 
 -- Define snapshot times
 snapshot_times AS (
-  SELECT period_name, start_hour_utc, description 
+
+  SELECT period_name, start_hour_utc 
   FROM VALUES
-    ('MORNING_APAC', 0, '10AM Brisbane (00:00 UTC)'),
-    ('EVENING_AMER', 4, '9PM Pacific (04:00 UTC)'),
-    ('MORNING_EMEA', 8, '9AM Amsterdam (08:00 UTC)'),
-    ('MORNING_AMER', 12, '5AM Pacific (12:00 UTC)'),
-    ('EVENING_APAC', 16, '2AM Brisbane+1 (16:00 UTC)'),
-    ('EVENING_EMEA', 20, '9PM Amsterdam (20:00 UTC)')
-  AS t(period_name, start_hour_utc, description)
+    ('MORNING_APAC (00:00 UTC)', 0), 
+    ('EVENING_AMER (04:00 UTC)', 4), 
+    ('MORNING_EMEA (08:00 UTC)', 8), 
+    ('MORNING_AMER (12:00 UTC)', 12), 
+    ('EVENING_APAC (16:00 UTC)', 16), 
+    ('EVENING_EMEA (20:00 UTC)', 20)
+  AS t(period_name, start_hour_utc)
+
 ),
 
 -- Generate date spine
@@ -38,7 +40,6 @@ snapshot_moments AS (
     date_spine.date_actual,
     date_spine.day_of_week,
     snapshot_times.period_name,
-    snapshot_times.description AS local_time,
     DATEADD('hour', snapshot_times.start_hour_utc, date_spine.date_actual) AS snapshot_time,
     LAG(DATEADD('hour', snapshot_times.start_hour_utc, date_spine.date_actual)) 
         OVER (ORDER BY date_spine.date_actual, snapshot_times.start_hour_utc) AS previous_snapshot_time
@@ -159,7 +160,6 @@ current_ticket_state AS (
     snapshot_moments.previous_snapshot_time,
     snapshot_moments.day_of_week,
     snapshot_moments.period_name,
-    snapshot_moments.local_time,
     ticket_assignment_and_status.dim_support_ticket_id,
     ticket_assignment_and_status.engineer_id,
     ticket_assignment_and_status.assignment_time,
@@ -167,14 +167,16 @@ current_ticket_state AS (
     
     -- Was assigned during this period?
     CASE 
-      WHEN ticket_assignment_and_status.assignment_time > COALESCE(snapshot_moments.previous_snapshot_time, snapshot_moments.snapshot_time - INTERVAL '4 hours')
+      WHEN ticket_assignment_and_status.assignment_time > COALESCE(snapshot_moments.previous_snapshot_time, 
+        snapshot_moments.snapshot_time - INTERVAL '4 hours')
            AND ticket_assignment_and_status.assignment_time <= snapshot_moments.snapshot_time
         THEN 1 ELSE 0 
     END AS newly_assigned_this_period,
     
     -- Was assigned before this period started?
     CASE 
-      WHEN ticket_assignment_and_status.assignment_time <= COALESCE(snapshot_moments.previous_snapshot_time, snapshot_moments.snapshot_time - INTERVAL '4 hours')
+      WHEN ticket_assignment_and_status.assignment_time <= COALESCE(snapshot_moments.previous_snapshot_time, 
+        snapshot_moments.snapshot_time - INTERVAL '4 hours')
         THEN 1 ELSE 0 
     END AS baseline_this_period
     
@@ -192,7 +194,6 @@ active_assigned_tickets AS (
     current_ticket_state.previous_snapshot_time,
     current_ticket_state.day_of_week,
     current_ticket_state.period_name,
-    current_ticket_state.local_time,
     current_ticket_state.dim_support_ticket_id,
     current_ticket_state.engineer_id,
     current_ticket_state.newly_assigned_this_period,
@@ -200,7 +201,6 @@ active_assigned_tickets AS (
     current_ticket_state.current_status,
     ticket_attributes.form_category,
     ticket_attributes.ticket_priority
-    
   FROM current_ticket_state
   LEFT JOIN ticket_attributes
     ON current_ticket_state.dim_support_ticket_id = ticket_attributes.dim_support_ticket_id
@@ -219,7 +219,8 @@ reassignments_per_engineer_period AS (
     COUNT(DISTINCT all_assignments.dim_support_ticket_id) AS reassigned_tickets
   FROM snapshot_moments
   INNER JOIN all_assignments
-    ON all_assignments.assignment_time > COALESCE(snapshot_moments.previous_snapshot_time, snapshot_moments.snapshot_time - INTERVAL '4 hours')
+    ON all_assignments.assignment_time > COALESCE(snapshot_moments.previous_snapshot_time, 
+      snapshot_moments.snapshot_time - INTERVAL '4 hours')
     AND all_assignments.assignment_time <= snapshot_moments.snapshot_time
   WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
     AND all_assignments.previous_engineer_id IS NOT NULL  -- Must have a previous assignee
@@ -242,7 +243,8 @@ closures_per_engineer_period AS (
       
     FROM snapshot_moments
     INNER JOIN first_closure_times 
-      ON first_closure_times.first_closure_time > COALESCE(snapshot_moments.previous_snapshot_time, snapshot_moments.snapshot_time - INTERVAL '4 hours')
+      ON first_closure_times.first_closure_time > COALESCE(snapshot_moments.previous_snapshot_time, 
+        snapshot_moments.snapshot_time - INTERVAL '4 hours')
       AND first_closure_times.first_closure_time <= snapshot_moments.snapshot_time
     
     -- Find who was assigned when the ticket was closed
@@ -270,13 +272,12 @@ final AS (
     active_assigned_tickets.snapshot_time,
     active_assigned_tickets.day_of_week,
     active_assigned_tickets.period_name,
-    active_assigned_tickets.local_time,
     
     -- Core metrics
     COUNT(*) - SUM(active_assigned_tickets.newly_assigned_this_period) AS baseline_tickets,
     SUM(active_assigned_tickets.newly_assigned_this_period) AS newly_assigned_tickets,
     COALESCE(closures_per_engineer_period.closed_tickets, 0) AS closed_tickets,
-    COALESCE(reassignments_per_engineer_period.reassigned_tickets, 0) AS reassigned_tickets, -- NEW COLUMN
+    COALESCE(reassignments_per_engineer_period.reassigned_tickets, 0) AS reassigned_tickets,
     COUNT(*) AS current_active_tickets,
     
     -- Status breakdown (only active tickets)
@@ -313,7 +314,7 @@ final AS (
   LEFT JOIN reassignments_per_engineer_period  -- NEW JOIN
     ON active_assigned_tickets.snapshot_time = reassignments_per_engineer_period.snapshot_time
     AND active_assigned_tickets.engineer_id = reassignments_per_engineer_period.from_engineer_id
-  GROUP BY 1,2,3,4,5,6,9,10
+  GROUP BY ALL
   
   UNION ALL
   
@@ -324,7 +325,6 @@ final AS (
     snapshot_moments.snapshot_time,
     snapshot_moments.day_of_week,
     snapshot_moments.period_name,
-    snapshot_moments.local_time,
     0, 0, 0, 0, 0,    -- baseline, newly_assigned, closed, reassigned, current_active
     0, 0, 0, 0,       -- status counts
     0, 0, 0, 0,       -- priority counts  

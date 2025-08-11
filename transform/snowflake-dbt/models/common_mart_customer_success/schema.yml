@@ -2404,6 +2404,8 @@ models:
         description: Date and time when the case was originally created in Salesforce
       - name: case_id
         description: Unique identifier for the Salesforce case record
+      - name: case_url
+        description: Salesforce case web url link
       - name: created_by_user
         description: Full name of the user who created the case
       - name: created_by_email

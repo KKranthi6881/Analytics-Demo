@@ -1,24 +1,164 @@
 version: 2
 
 models:
-   - name: wk_advertiser_line_item
-     description: "Advertiser line item data from Stack Adapt for workspace_marketing"
-   - name: wk_advertiser
-     description: "Advertiser data from Stack Adapt for workspace_marketing"
-   - name: wk_audience
-     description: "Audience data from Stack Adapt for workspace_marketing"
-   - name: wk_campaign_conversion_tracker
-     description: "Campaign conversion tracker data from Stack Adapt for workspace_marketing"
-   - name: wk_campaign_creative
-     description: "Campaign creative data from Stack Adapt for workspace_marketing"
-   - name: wk_campaign_custom_segment
-     description: "Campaign custom segment data from Stack Adapt for workspace_marketing"
-   - name: wk_campaign_group
-     description: "Campaign group data from Stack Adapt for workspace_marketing"
-   - name: wk_campaign
-     description: "Campaign data from Stack Adapt for workspace_marketing"
-   - name: wk_campaign_supply_source_option
-     description: "Campaign supply source option data from Stack Adapt for workspace_marketing"
+  - name: wk_advertiser_line_item
+    description: "Advertiser line item data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: advertiser_id
+        description: "Unique identifier for the advertiser"
+      - name: line_item_id
+        description: "Unique identifier for the line item"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_advertiser
+    description: "Advertiser data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: advertiser_id
+        description: "Unique identifier for the advertiser"
+      - name: advertiser_name
+        description: "Name of the advertiser"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+   
+  - name: wk_audience
+    description: "Audience segment data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: audience_id
+        description: "Unique identifier for the audience segment"
+      - name: audience_name
+        description: "Display name of the audience segment"
+      - name: audience_size
+        description: "Estimated number of users in the audience segment"
+      - name: is_active
+        description: "Whether the audience is currently active and available for targeting"
+      - name: audience_created_at
+        description: "Timestamp when the audience was created"
+      - name: audience_identifier
+        description: "External identifier for the audience segment"
+      - name: is_expandable
+        description: "Whether the audience can be expanded via lookalike modeling"
+      - name: is_advertiser_permission_restricted
+        description: "Whether audience access is restricted to specific advertisers"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+   
+  - name: wk_campaign_conversion_tracker
+    description: "Campaign to conversion tracker associations from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Foreign key to the campaign table - identifies which campaign the conversion tracker is associated with"
+      - name: conversion_tracker_id
+        description: "Foreign key to the conversion tracker table - identifies which conversion pixel is tracking this campaign"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+   
+  - name: wk_campaign_creative
+    description: "Campaign to creative associations from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Foreign key to the campaign table - identifies which campaign the creative is associated with"
+      - name: creative_id
+        description: "Foreign key to the creative table - identifies which creative asset is used in this campaign"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+
+  - name: wk_campaign_custom_segment
+    description: "Campaign to custom segment associations from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Foreign key to the campaign table - identifies which campaign the custom segment is associated with"
+      - name: custom_segment_id
+        description: "Foreign key to the custom segment table - identifies which custom audience segment is used for targeting in this campaign"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+
+  - name: wk_campaign_group
+    description: "Campaign group/line item data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_group_id
+        description: "Unique identifier for the campaign group"
+      - name: campaign_group_name
+        description: "Display name of the campaign group"
+      - name: advertiser_id
+        description: "Foreign key to the advertiser table - identifies which advertiser owns this campaign group"
+      - name: campaign_group_budget
+        description: "Total budget allocated to the campaign group in dollars"
+      - name: campaign_group_start_date
+        description: "Campaign group start date and time"
+      - name: campaign_group_end_date
+        description: "Campaign group end date and time"
+      - name: campaign_group_state
+        description: "Current state of the campaign group (active, paused, completed, etc.)"
+      - name: campaign_group_status_description
+        description: "Human-readable status description for the campaign group"
+      - name: campaign_group_status_code
+        description: "Numeric status code for the campaign group state"
+      - name: campaign_group_purchase_order_number
+        description: "Purchase order number for billing and accounting reference"
+      - name: campaign_group_black_list_options
+        description: "Blacklist targeting options and exclusions (JSON format)"
+      - name: is_pace_evenly
+        description: "Whether campaign group budget is paced evenly over flight dates"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+  
+  - name: wk_campaign
+    description: "Campaign configuration data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: campaign_name
+        description: "Display name of the campaign"
+      - name: advertiser_id
+        description: "Foreign key to the advertiser table - identifies which advertiser owns this campaign"
+      - name: line_item_id
+        description: "Foreign key to the line item/campaign group that contains this campaign"
+      - name: campaign_state
+        description: "Current state of the campaign (active, paused, completed, etc.)"
+      - name: campaign_budget
+        description: "Total budget allocated to the campaign in dollars"
+      - name: campaign_start_date
+        description: "Campaign start date and time"
+      - name: campaign_end_date
+        description: "Campaign end date and time"
+      - name: campaign_bid_type
+        description: "Bidding strategy type (CPM, CPC, CPA, etc.)"
+      - name: campaign_optimize_type
+        description: "Campaign optimization objective (clicks, conversions, viewability, etc.)"
+      - name: campaign_optimize_value
+        description: "Target value for the optimization objective"
+      - name: campaign_status_description
+        description: "Human-readable campaign status description"
+      - name: campaign_status_code
+        description: "Numeric status code for the campaign state"
+  
+  - name: wk_campaign_supply_source_option
+    description: "Campaign to supply source option associations from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Foreign key to the campaign table - identifies which campaign the supply source option is associated with"
+      - name: supply_source_option_id
+        description: "Foreign key to the supply source option table - identifies which supply source/inventory source is enabled for this campaign"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+        
    - name: wk_conversion_tracker
      description: "Conversion tracker data from Stack Adapt for workspace_marketing"
    - name: wk_creative_data

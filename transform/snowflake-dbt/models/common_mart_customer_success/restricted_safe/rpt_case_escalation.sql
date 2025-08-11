@@ -24,8 +24,8 @@ arr AS (
 final AS (
 
   SELECT
-    sfdc_case.account_id::VARCHAR                                                               AS case_account_id,
-    sfdc_case.account_owner::VARCHAR                                                            AS case_account_owner,
+    sfdc_case.account_id::VARCHAR                                                               AS account_id,
+    sfdc_case.account_owner::VARCHAR                                                            AS account_owner,
     sfdc_case.case_number::VARCHAR                                                              AS case_number,
     sfdc_case.created_date::TIMESTAMP                                                           AS case_created_date,
     sfdc_case.case_id::VARCHAR                                                                  AS case_id,
@@ -39,7 +39,7 @@ final AS (
     sfdc_case.account_demographics_upa_country::VARCHAR                                         AS case_account_demographics_upa_country,
     sfdc_case.account_demographics_area::VARCHAR                                                AS case_account_demographics_area,
     sfdc_case.account_demographics_role_type::VARCHAR                                           AS case_account_demographics_role_type,
-    sfdc_case.opportunity_id::VARCHAR                                                           AS case_opportunity_id,
+    sfdc_case.opportunity_id::VARCHAR                                                           AS opportunity_id,
     sfdc_case.days_since_last_activity::INTEGER                                                 AS case_days_since_last_activity,
     sfdc_case.primary_use_case::VARCHAR                                                         AS case_primary_use_case,
     sfdc_case.competitor::VARCHAR                                                               AS case_competitor,

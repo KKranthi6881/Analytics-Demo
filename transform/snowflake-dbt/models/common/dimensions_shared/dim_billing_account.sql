@@ -43,6 +43,7 @@
       prep_billing_account.sfdc_entity                        AS crm_entity,
       prep_billing_account.account_currency,
       prep_billing_account.sold_to_country,
+      prep_billing_account.sold_to_state,
       prep_billing_account.ssp_channel,
       prep_billing_account.po_required,
       prep_billing_account.auto_pay,

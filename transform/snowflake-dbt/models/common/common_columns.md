@@ -28,6 +28,12 @@ The country of the sold to contact
 
 {% enddocs %}
 
+{% docs sold_to_state %}
+
+The state of the sold to contact
+
+{% enddocs %}
+
 {% docs billing_account_name %}
 
 The name of the Zuora account

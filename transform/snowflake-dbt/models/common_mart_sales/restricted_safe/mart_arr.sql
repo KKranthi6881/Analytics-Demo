@@ -72,6 +72,7 @@ WITH dim_billing_account AS (
       --billing account info
       dim_billing_account.dim_billing_account_id                                      AS dim_billing_account_id,
       dim_billing_account.sold_to_country                                             AS sold_to_country,
+      dim_billing_account.sold_to_state                                               AS sold_to_state,
       dim_billing_account.billing_account_name                                        AS billing_account_name,
       dim_billing_account.billing_account_number                                      AS billing_account_number,
       dim_billing_account.ssp_channel                                                 AS ssp_channel,

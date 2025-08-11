@@ -31,6 +31,7 @@
       zuora_account.sfdc_entity,
       zuora_account.currency                                AS account_currency,
       zuora_contact.country                                 AS sold_to_country,
+      zuora_contact.state                                   AS sold_to_state,
       zuora_account.ssp_channel,
       CASE
         WHEN zuora_account.po_required = '' THEN 'NO'
@@ -93,6 +94,7 @@
       zuora_billing_account.sfdc_entity,
       zuora_billing_account.account_currency,
       zuora_billing_account.sold_to_country,
+      zuora_billing_account.sold_to_state,
       zuora_billing_account.ssp_channel,
       zuora_billing_account.po_required,
       zuora_billing_account.auto_pay,

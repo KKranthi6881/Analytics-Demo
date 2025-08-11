@@ -744,5 +744,7 @@ models:
     - name: sales_qualified_source_name
     - name: segment
     - name: target
+- name: sheetload_all_usat_survey_summary_source
+  description: usat survey result from FY.
 - name: sheetload_new_prod_adjusted_opportunities_source
   description: This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.

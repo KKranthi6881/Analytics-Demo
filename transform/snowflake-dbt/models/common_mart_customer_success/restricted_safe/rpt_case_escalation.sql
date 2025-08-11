@@ -63,7 +63,14 @@ final AS (
       WHEN sfdc_case.primary_use_case = 'AI' THEN 'AI'
       WHEN sfdc_case.primary_use_case = 'Other' THEN 'Other'
       ELSE 'Other'
-    END                                                                                        AS product_area,
+
+    CASE
+      WHEN sfdc_case.primary_use_case = 'Infrastructure' THEN 'Platforms & Infrastructure'
+      WHEN sfdc_case.primary_use_case = 'Security (formerly DevSecOps)' THEN 'Security'
+      WHEN sfdc_case.primary_use_case = 'AI' THEN 'AI'
+      WHEN sfdc_case.primary_use_case IN ('CI', 'SCM', 'Agile Planning')  THEN 'Core DevOps'
+      ELSE 'Other'
+    END                                                                                        AS
     arr.arr                                                                                    AS account_total_arr
   FROM sfdc_case
   LEFT JOIN sfdc_user

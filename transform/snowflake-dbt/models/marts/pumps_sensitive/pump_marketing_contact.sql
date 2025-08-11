@@ -88,6 +88,7 @@ SELECT
   user_limit_namespace_id,
 
   marketo_lead_id,
+  is_deleted_in_marketo,
 
     --Ptp fields
   is_ptp_contact,

@@ -20,12 +20,12 @@ Provides comprehensive tracking of ticket assignment patterns, workload distribu
 productivity with precise time-based analysis for support operations management.
 
 ## Snapshot Schedule (Daily)
-- **MORNING_APAC**: 10AM Brisbane (00:00 UTC)
-- **EVENING_AMER**: 9PM Pacific (04:00 UTC)  
-- **MORNING_EMEA**: 9AM Amsterdam (08:00 UTC)
-- **MORNING_AMER**: 5AM Pacific (12:00 UTC)
-- **EVENING_APAC**: 2AM Brisbane+1 (16:00 UTC)
-- **EVENING_EMEA**: 9PM Amsterdam (20:00 UTC)
+- **MORNING_APAC**: 00:00 UTC
+- **EVENING_AMER**: 04:00 UTC 
+- **MORNING_EMEA**: 08:00 UTC
+- **MORNING_AMER**: 12:00 UTC
+- **EVENING_APAC**: 16:00 UTC
+- **EVENING_EMEA**: 20:00 UTC
 
 ## Key Metrics Tracked
 - **State Metrics**: Current workload composition (baseline + newly assigned = total active)

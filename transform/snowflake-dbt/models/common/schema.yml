@@ -266,7 +266,7 @@ models:
       - name: sold_to_country
         description: The country of the sold to contact
       - name: sold_to_state
-        description: The state of the sold to contact
+        description: '{{ doc("sold_to_state") }}'
       - name: po_required
       - name: auto_pay
       - name: billing_account_arr_cohort_month
@@ -319,8 +319,6 @@ models:
         description: '{{ doc("billing_account_number") }}'
       - name: sold_to_country
         description: '{{ doc("sold_to_country") }}'
-      - name: sold_to_state
-        description: '{{ doc("sold_to_state") }}'
       - name: billing_account_name
         description: '{{ doc("billing_account_name") }}'
       - name: dim_crm_account_id

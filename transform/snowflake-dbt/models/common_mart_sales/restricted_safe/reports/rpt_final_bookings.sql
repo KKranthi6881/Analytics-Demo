@@ -109,7 +109,7 @@ booked_arr AS (
     SUM(live_actuals.first_order_closed_won_opps) AS total_first_order_closed_won_opps,
     SUM(live_actuals.first_order_closed_net_arr) AS total_first_order_closed_net_arr
   FROM live_actuals
-  {{ dbt_utils.group_by(n=20) }}
+  {{ dbt_utils.group_by(n=21) }}
 
 ),
 
@@ -142,7 +142,7 @@ created_arr AS (
     SUM(live_actuals.first_order_pipeline_generated) AS total_first_order_pipeline_generated,
     SUM(live_actuals.first_order_saos_generated) AS total_first_order_saos_generated
   FROM live_actuals
-  {{ dbt_utils.group_by(n=20) }}
+  {{ dbt_utils.group_by(n=21) }}
 
 ),
 

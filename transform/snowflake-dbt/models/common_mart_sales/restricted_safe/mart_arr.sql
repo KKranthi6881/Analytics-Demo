@@ -245,7 +245,11 @@ final_table AS (
 
   SELECT
     cohort_diffs.*,
-    COALESCE (cohort_diffs.months_since_parent_account_cohort_start = 0 AND cohort_diffs.is_oss_or_edu_rate_plan = FALSE, FALSE) AS is_landed_arr_first_order,
+    CASE
+      WHEN cohort_diffs.months_since_parent_account_cohort_start = 0 AND cohort_diffs.is_oss_or_edu_rate_plan = FALSE
+      THEN TRUE
+      ELSE FALSE
+    END AS is_landed_arr_first_order,
     arr_band_calc
   FROM cohort_diffs
   LEFT JOIN parent_arr_band_calc

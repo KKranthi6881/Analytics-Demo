@@ -27,7 +27,11 @@ final AS (
     sfdc_case.account_id,
     sfdc_case.account_owner,
     sfdc_case.case_number,
-    sfdc_case.created_date,
+  SELECT
+    sfdc_case.account_id::VARCHAR     AS account_id,
+    sfdc_case.account_owner::VARCHAR  AS account_owner,
+    sfdc_case.case_number::VARCHAR    AS case_number,
+    sfdc_case.created_date::TIMESTAMP AS created_date,
     sfdc_case.case_id,
     CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', sfdc_case.case_id, '/view') AS case_url,
     sfdc_user.name                                                                             AS created_by_user,

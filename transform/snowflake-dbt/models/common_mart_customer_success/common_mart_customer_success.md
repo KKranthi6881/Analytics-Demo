@@ -1,10 +1,3 @@
-{% docs mart_product_usage_paid_user_metrics_monthly_report_view %}
-
-This table contains information to be queried via the Snowflake API from the Sales Systems team.
-Detailed information on this use-case can be found on this [issue] (https://gitlab.com/gitlab-data/analytics/-/issues/15456).
-
-{% enddocs %}
-
 {% docs pump_sfdc_seat_utilization %}
 
 This table joins Seat Link data for SM installations to `pump_gainsight_metrics_monthly_paid` for the purpose of showing the most recent license utilization data in SFDC.

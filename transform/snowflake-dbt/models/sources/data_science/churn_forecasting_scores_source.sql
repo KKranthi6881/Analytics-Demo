@@ -24,7 +24,9 @@ WITH source AS (
       data_by_row['contraction_score']::NUMBER(38,4)                       AS contraction_score,
       data_by_row['outcome']::VARCHAR                                      AS outcome,
       data_by_row['arr_expected_to_renew']::NUMBER(38,2)                   AS arr_expected_to_renew,
+      data_by_row['run_id']::VARCHAR                                       AS run_id,
       data_by_row['model_version']::FLOAT                                  AS model_version,
+      data_by_row['sub_model']::VARCHAR                                    AS sub_model,
       uploaded_at::TIMESTAMP                                               AS uploaded_at
 
     FROM intermediate

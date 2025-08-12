@@ -1,3 +1,9 @@
+{{ config({
+        "materialized": "table",
+        "tags": ["product", "mnpi_exception"]
+    })
+}}
+
 SELECT 
     DATE_TRUNC('day', ci_build_started_at) as reporting_month,
     mart_ci_runner.dim_project_id, 
@@ -7,12 +13,12 @@ SELECT
     COUNT(DISTINCT dim_ci_pipeline_id) as count_of_pipelines,
     COUNT(DISTINCT dim_ci_build_id) as count_of_builds, 
     ZEROIFNULL(SUM(ci_build_duration_in_s) / 60) as ci_job_minutes
-FROM common_mart_product.mart_ci_runner_activity as mart_ci_runner
+FROM {{ ref('mart_ci_runner_activity') }} as mart_ci_runner
 --- joining to dim_ci_runner for runner info
-INNER JOIN common.dim_ci_runner 
+INNER JOIN {{ ref('dim_ci_runner') }}
     ON dim_ci_runner.dim_ci_runner_id = mart_ci_runner.dim_ci_runner_id
 --- joining on dim_project for project_name
-INNER JOIN common.dim_project
+INNER JOIN {{ ref('dim_project') }}
     ON mart_ci_runner.dim_project_id = dim_project.dim_project_id
 --- filtering for internal namespaces
 WHERE mart_ci_runner.namespace_is_internal = TRUE
@@ -20,3 +26,11 @@ WHERE mart_ci_runner.namespace_is_internal = TRUE
     AND ci_runner_type_summary = 'shared'
     AND reporting_month IS NOT NULL
 GROUP BY ALL
+
+{{ dbt_audit(
+    created_by="@nhervas",
+    updated_by="@nhervas",
+    created_date="2025-08-12",
+    updated_date="2025-08-12"
+) }}
+

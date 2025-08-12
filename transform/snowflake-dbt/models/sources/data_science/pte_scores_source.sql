@@ -23,9 +23,9 @@ WITH source AS (
       data_by_row['grouping']::INT                          AS score_group,
       data_by_row['insights']::VARCHAR                      AS insights,
       data_by_row['uptier_likely']::BOOLEAN                 AS uptier_likely
-      data_by_row['run_id']::FLOAT                          AS run_id,
-      data_by_row['model_version']::FLOAT                   AS model_version,
-      data_by_row['sub_model']::FLOAT                       AS sub_model,
+      data_by_row['run_id']::VARCHAR                        AS run_id,
+      data_by_row['model_version']::VARCHAR                 AS model_version,
+      data_by_row['sub_model']::VARCHAR                     AS sub_model,
       uploaded_at::TIMESTAMP                                AS uploaded_at,
       
 

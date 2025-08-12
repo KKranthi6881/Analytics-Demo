@@ -28,7 +28,6 @@ WITH source AS (
       data_by_row['sub_model']::VARCHAR                     AS sub_model,
       uploaded_at::TIMESTAMP                                AS uploaded_at,
       
-
     FROM intermediate
 
 )

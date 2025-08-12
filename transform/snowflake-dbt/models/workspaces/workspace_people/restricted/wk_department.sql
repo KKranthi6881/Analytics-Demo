@@ -26,7 +26,7 @@ SELECT
   division,
   CASE
     WHEN department = 'Sales Development'
-      THEN 'Marketing (SDR)'
+      THEN 'Sales Development'
     WHEN department = 'Meltano'
       THEN 'Engineering'
     WHEN department = 'UX'

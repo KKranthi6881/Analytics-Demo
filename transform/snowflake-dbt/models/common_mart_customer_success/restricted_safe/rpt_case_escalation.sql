@@ -38,7 +38,7 @@ final AS (
     sfdc_case.account_demographics_region                                              AS account_demographics_region,
     sfdc_case.account_demographics_upa_country                                         AS account_demographics_upa_country,
     sfdc_case.account_demographics_area                                                AS account_demographics_area,
-    sfdc_case.account_demographics_role_typeR                                          AS account_demographics_role_type,
+    sfdc_case.account_demographics_role_type                                           AS account_demographics_role_type,
     sfdc_case.opportunity_id                                                           AS opportunity_id,
     sfdc_case.days_since_last_activity                                                 AS days_since_last_activity,
     sfdc_case.primary_use_case                                                         AS primary_use_case,

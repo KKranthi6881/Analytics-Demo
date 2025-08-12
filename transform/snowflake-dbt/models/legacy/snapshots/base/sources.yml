@@ -35,6 +35,7 @@ sources:
       - name: mart_arr_snapshot
       - name: mart_retention_parent_account_snapshot
       - name: customers_db_licenses_snapshots
+      - name: customers_db_trials_snapshots
       - name: sfdc_account_snapshots
       - name: sfdc_bizible_attribution_touchpoint_snapshots
       - name: sfdc_bizible_touchpoint_snapshots

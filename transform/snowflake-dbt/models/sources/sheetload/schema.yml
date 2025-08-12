@@ -13,8 +13,11 @@ models:
       data_tests:
         - not_null
     - name: bhr_id
-    - name: fp_a_position_id
+      description: workday id
+    - name: fpa_position_id
+      description: unique id maintained by FP and A team for cost tracking
     - name: ghp_id
+      description: unique id maintained by recruiting team in our greenhouse recruitment system
     - name: level
       description: Level
     - name: country
@@ -35,6 +38,7 @@ models:
         - not_null
     - name: bhr_job_title
     - name: hc_type
+      description: Headcount type
     - name: hiring_manager
       description: Hiring manager
     - name: sales_geo

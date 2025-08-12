@@ -8,7 +8,7 @@ WITH source AS (
     SELECT
       include_in_sales_strat_report::VARCHAR                 AS include_in_sales_strat_report,
       bhr_id::VARCHAR                                        AS bhr_id,
-      fp_a_position_id::VARCHAR                              AS fp_a_position_id,
+      fp_a_position_id::VARCHAR                              AS fpa_position_id,
       ghp_id::VARCHAR                                        AS ghp_id,
       level::VARCHAR                                         AS level,
       country::VARCHAR                                       AS country,

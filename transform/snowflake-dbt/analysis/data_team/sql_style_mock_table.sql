@@ -62,6 +62,12 @@ date_spine AS (
   }}
 
 ),
+
+/* 
+Example of how to do a union.
+Make sure to never reorganize the order of the columns in prior queries before a union.
+*/
+
 unioned AS (
 
 SELECT *

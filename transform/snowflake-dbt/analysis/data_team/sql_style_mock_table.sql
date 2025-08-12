@@ -7,7 +7,7 @@ WITH my_data AS (
 
 ),
 
-some_cte AS (
+some_cte_1 AS (
 
   SELECT DISTINCT
     id                                                       AS other_id,
@@ -23,12 +23,43 @@ some_cte AS (
   FROM prod.my_other_data
 
 ),
+
+some_cte_2 AS (
+
+  SELECT DISTINCT
+    id                                                       AS other_id,
+    other_field_1,
+    other_field_2,
+    date_field_at,
+    data_by_row,
+    field_4,
+    field_5,
+    LAG(
+      other_field_2
+    ) OVER (PARTITION BY other_id, other_field_1 ORDER BY 5) AS previous_other_field_2
+  FROM prod.my_other_data
+
+),
+
 /*
 This is a very long comment: It is good practice to leave comments in code to
 explain complex logic in CTEs or business logic which may not be intuitive to
 someone who does not have intimate knowledge of the data source. This can help
 new users familiarize themselves with the code quickly.
 */
+
+unioned AS (
+
+SELECT *
+FROM some_cte_1
+
+UNION ALL 
+
+SELECT *
+FROM some_cte_2
+
+
+),
 
 final AS (
 
@@ -52,7 +83,7 @@ final AS (
     SUM(some_cte.field_4)                                        AS field_4_sum,
     MAX(some_cte.field_5)                                        AS field_5_max
   FROM my_data
-  LEFT JOIN some_cte
+  LEFT JOIN unioned
     ON my_data.id = some_cte.id
   WHERE my_data.field_1 = 'abc'
     AND (my_data.field_2 = 'def' OR my_data.field_2 = 'ghi')

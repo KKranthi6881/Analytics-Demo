@@ -48,6 +48,20 @@ someone who does not have intimate knowledge of the data source. This can help
 new users familiarize themselves with the code quickly.
 */
 
+/* 
+Example of using macros and jinja templating in DBT
+*/
+
+date_spine AS (
+  
+  {{ dbt_utils.date_spine(
+      start_date="TO_DATE('2023-01-01')",
+      end_date="CURRENT_DATE()",
+      datepart="day"
+    ) 
+  }}
+
+),
 unioned AS (
 
 SELECT *

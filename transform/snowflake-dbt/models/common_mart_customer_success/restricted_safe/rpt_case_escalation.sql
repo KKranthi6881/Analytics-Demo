@@ -61,7 +61,7 @@ final AS (
       WHEN sfdc_case.primary_use_case IN ('CI', 'SCM', 'Agile Planning')  THEN 'Core DevOps'
       ELSE 'Other'
     END                                                                                AS product_area,
-    arr.arr.                                                                           AS account_total_arr
+    arr.arr                                                                            AS account_total_arr
   FROM sfdc_case
   LEFT JOIN sfdc_user
     ON sfdc_case.created_by_id = sfdc_user.user_id

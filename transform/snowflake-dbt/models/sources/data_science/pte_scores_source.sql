@@ -26,7 +26,7 @@ WITH source AS (
       data_by_row['run_id']::VARCHAR                        AS run_id,
       data_by_row['model_version']::VARCHAR                 AS model_version,
       data_by_row['sub_model']::VARCHAR                     AS sub_model,
-      uploaded_at::TIMESTAMP                                AS uploaded_at,
+      uploaded_at::TIMESTAMP                                AS uploaded_at
       
     FROM intermediate
 

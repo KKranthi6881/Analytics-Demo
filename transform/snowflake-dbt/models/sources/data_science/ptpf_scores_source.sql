@@ -7,7 +7,6 @@ WITH source AS (
         decile,
         score_group,
         insights,
-        sub_model,
         days_since_trial_start,
         run_id,
         model_version,

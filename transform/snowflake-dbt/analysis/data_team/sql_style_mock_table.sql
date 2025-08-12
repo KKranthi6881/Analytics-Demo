@@ -108,3 +108,6 @@ final AS (
 
 SELECT *
 FROM final
+{% if is_incremental() %}
+  WHERE date_field_month > (SELECT MAX(date_field_month) FROM {{ this }})
+{% endif %}

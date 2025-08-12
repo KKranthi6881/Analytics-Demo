@@ -252,3 +252,172 @@ models:
       - name: valid_to
         description: End date when this job profile record is no longer effective.
 
+  - name: dim_contact_email
+    description: >
+      Dimension table for contact email data, providing a single source of truth for contact 
+      information across 13 source systems. Built from prep_contact_email with additional 
+      dimensional modeling structure added. 
+    config:
+      materialized: table
+      tags: ["mnpi_exception"]
+    
+    columns:
+      - name: dim_contact_email_id
+        description: Surrogate key for the contact email dimension (primary key)
+        tests:
+          - not_null
+          - unique
+      - name: email
+        description: Primary email address (natural key)
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+        tests:
+          - not_null
+          - unique   
+      - name: domain_name
+        description: Email domain
+        meta:
+           masking_policy: sensitive_pii_data_viewer 
+      - name: job_title
+        description: Contact's job title
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: first_name
+        description: Contact's first name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: last_name
+        description: Contact's last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: full_name
+        description: Contact's full name, either from source systems or concatenated from first/last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: created_date
+        description: Contact creation date
+      - name: street
+        description: Street address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: city
+        description: City
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: state
+        description: State/province
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: country
+        description: Country
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: postal_code
+        description: Postal/ZIP code
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: account_name
+        description: Associated account/company name
+      - name: phone
+        description: Phone number
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      
+      # External System IDs
+      - name: iterable_user_fivetran_id
+        description:  The contact's Iterable Person ID
+      - name: commonroom_id
+        description: CommonRoom ID
+      - name: dim_user_id
+        description: GitLab.com user ID
+      - name: zuora_account_id
+        description: Zuora account ID
+      - name: customer_dot_person_id
+        description: CustomersDot person ID
+      - name: zendesk_person_id
+        description: Zendesk person ID
+      - name: zendesk_company_id
+        description: Zendesk organization ID
+      - name: qualtrics_person_id
+        description: Qualtrics Person ID
+      - name: levelup_person_id
+        description: LevelUp person ID
+      
+      # Opt-in Status
+      - name: is_opted_out
+        description: Global Email opt-out status, prioritized from Salesforce > Marketo > Gainsight > Rally
+        data_type: boolean
+      - name: is_marketo_opted_out
+        description: Email opt-out status from Marketo system
+        data_type: boolean
+      - name: is_sfdc_opted_out
+        description: Email opt-out status from Salesforce CRM system
+        data_type: boolean
+      - name: is_gainsight_opted_out
+        description: Email opt-out status from Gainsight system
+        data_type: boolean
+      - name: is_rally_opted_out
+        description: Email opt-out status from Rally system
+        data_type: boolean
+      - name: is_gldc_opted_in
+        description: GitLab.com initial email opt-in value
+        data_type: boolean
+      
+      # SFDC Enrichment Fields
+      - name: is_zoominfo_enriched_sfdc
+        description: Whether contact is enriched with ZoomInfo data in SFDC
+      - name: is_cognism_enriched_sfdc
+        description: Whether contact is enriched with Cognism data in SFDC
+      - name: zoominfo_contact_id_sfdc
+        description: contact ID from SFDC via ZoomInfo enrichment
+      - name: zoominfo_contact_city_sfdc
+        description: contact city from SFDC via ZoomInfo enrichment
+      - name: zoominfo_contact_country_sfdc
+        description: contact country from SFDC via ZoomInfo enrichment
+      - name: zoominfo_contact_state_sfdc
+        description: contact state from SFDC via ZoomInfo enrichment
+      - name: zoominfo_mobile_phone_number_sfdc
+        description: mobile phone from SFDC via ZoomInfo enrichment
+      - name: zoominfo_phone_number_sfdc
+        description: phone number from SFDC via ZoomInfo enrichment
+      - name: cognism_city_sfdc
+        description: city data from SFDC via cognism enrichment
+      - name: cognism_country_sfdc
+        description: country data from SFDC via cognism enrichment
+      - name: cognism_state_sfdc
+        description: state data from SFDC via cognism enrichment
+      
+      # Source System Presence Flags
+      - name: is_in_marketo
+        description: Whether contact exists in Marketo
+      - name: is_in_iterable
+        description: Whether contact exists in Iterable
+      - name: is_in_sfdc
+        description: Whether contact exists in Salesforce
+      - name: is_in_commonroom
+        description: Whether contact exists in CommonRoom
+      - name: is_in_gitlabdotcom
+        description: Whether contact exists in GitLab.com
+      - name: is_in_zuora
+        description: Whether contact exists in Zuora
+      - name: is_in_customerdot
+        description: Whether contact exists in CustomersDot
+      - name: is_in_zendesk
+        description: Whether contact exists in Zendesk
+      - name: is_in_qualtrics
+        description: Whether contact exists in Qualtrics
+      - name: is_in_gainsight
+        description: Whether contact exists in Gainsight
+      - name: is_in_levelup
+        description: Whether contact exists in LevelUp
+      - name: is_in_rally
+        description: Whether contact exists in Rally
+      - name: is_in_mailgun
+        description: Whether contact exists in Mailgun
+      - name: source_system_array
+        description: Comma-separated list of source systems containing this email, ordered by priority
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_contact_email_id
+            - email

@@ -192,7 +192,7 @@ models:
         description: '{{ doc("product_delivery_type")}} '
       - name: product_deployment_type
         description: '{{ doc("product_deployment_type")}} '
-
+        
   - name: dim_accounting_event
     description: '{{ doc("dim_accounting_event") }}'
     columns:

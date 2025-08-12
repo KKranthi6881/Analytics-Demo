@@ -10289,3 +10289,1204 @@ Strategies used to resolve the context item
 {% enddocs %}
 
 
+## Identifiers and Keys
+
+{% docs dim_support_ticket_id %}
+
+A unique ID for each support ticket
+
+{% enddocs %}
+
+{% docs dim_support_user_id %}
+
+ID of the user (can be assignee, requester, submitter, or commenter depending on context)
+
+{% enddocs %}
+
+{% docs dim_support_organization_id %}
+
+ID of the organization associated with the record
+
+{% enddocs %}
+
+{% docs dim_support_ticket_form_id %}
+
+ID of the form used to create the ticket
+
+{% enddocs %}
+
+{% docs dim_support_sla_policy_id %}
+
+ID of the SLA policy
+
+{% enddocs %}
+
+{% docs external_id %}
+
+External identifier for the record
+
+{% enddocs %}
+
+{% docs assignee_id %}
+
+ID of the user assigned to the ticket
+
+{% enddocs %}
+
+{% docs requester_id %}
+
+ID of the user who requested the ticket
+
+{% enddocs %}
+
+{% docs submitter_id %}
+
+ID of the user who submitted the ticket
+
+{% enddocs %}
+
+{% docs group_id %}
+
+ID of the group assigned to the ticket
+
+{% enddocs %}
+
+{% docs brand_id %}
+
+ID of the brand associated with the ticket
+
+{% enddocs %}
+
+{% docs custom_status_id %}
+
+ID of the custom status for the ticket
+
+{% enddocs %}
+
+{% docs problem_id %}
+
+ID of the problem ticket if this is an incident
+
+{% enddocs %}
+
+{% docs forum_topic_id %}
+
+ID of the forum topic if ticket originated from forum
+
+{% enddocs %}
+
+{% docs satisfaction_rating_id %}
+
+ID of the satisfaction rating for the ticket
+
+{% enddocs %}
+
+{% docs organization_id %}
+
+ID of the organization
+
+{% enddocs %}
+
+{% docs ticket_id %}
+
+ID of the ticket
+
+{% enddocs %}
+
+{% docs user_id %}
+
+ID of the user
+
+{% enddocs %}
+
+{% docs sla_policy_id %}
+
+ID of the SLA policy
+
+{% enddocs %}
+
+{% docs ticket_form_id %}
+
+ID of the ticket form
+
+{% enddocs %}
+
+{% docs schedule_id %}
+
+ID of the schedule
+
+{% enddocs %}
+
+{% docs holiday_id %}
+
+ID of the holiday
+
+{% enddocs %}
+
+{% docs ticket_comment_id %}
+
+ID of the ticket comment
+
+{% enddocs %}
+
+## Ticket Properties
+
+{% docs ticket_type %}
+
+Type of ticket (question, incident, problem, task)
+
+{% enddocs %}
+
+{% docs ticket_priority %}
+
+Priority level of the ticket
+
+{% enddocs %}
+
+{% docs ticket_status %}
+
+Current status of the ticket
+
+{% enddocs %}
+
+{% docs ticket_url %}
+
+URL of the ticket in Zendesk
+
+{% enddocs %}
+
+{% docs ticket_weight %}
+
+Weight/priority of the ticket
+
+{% enddocs %}
+
+{% docs ticket_stage %}
+
+Current stage of the ticket
+
+{% enddocs %}
+
+{% docs is_public %}
+
+Whether the ticket is public
+
+{% enddocs %}
+
+{% docs is_assignee_ooo %}
+
+Whether the assignee is out of office
+
+{% enddocs %}
+
+{% docs is_duplicate %}
+
+Whether the ticket is a duplicate (closed by merge)
+
+{% enddocs %}
+
+{% docs is_follow_up %}
+
+Whether the ticket is a follow-up ticket
+
+{% enddocs %}
+
+{% docs is_2fa %}
+
+Whether the ticket is related to 2FA (autoresponder)
+
+{% enddocs %}
+
+{% docs is_engineering_involved %}
+
+Whether engineering is involved (has GitLab issue/MR links)
+
+{% enddocs %}
+
+{% docs is_reduced_effort %}
+
+Whether the ticket required reduced effort (automated responses)
+
+{% enddocs %}
+
+{% docs has_plan %}
+
+Whether the customer has a paid plan
+
+{% enddocs %}
+
+{% docs merged_ticket_ids %}
+
+IDs of tickets that were merged into this ticket
+
+{% enddocs %}
+
+{% docs followup_ids %}
+
+IDs of follow-up tickets
+
+{% enddocs %}
+
+{% docs tag_name %}
+
+Name of the tag
+
+{% enddocs %}
+
+{% docs ticket_comment_body_text %}
+
+Note this is RED data. This is the text contained in a given comment and may contain sensitive data.
+
+{% enddocs %}
+
+{% docs has_incidents %}
+
+Whether that ticket has any incidents related to it.
+
+{% enddocs %}
+
+{% docs allow_channelback %}
+
+Whether agent replies to this ticket can be mirrored back to the original external service (e.g., posting agent comments back to Instagram, Facebook, or other integrated platforms where the ticket originated).
+
+{% enddocs %}
+
+{% docs allow_attachments %}
+
+Whether a ticket form allows attachments to be added by a customer.
+
+{% enddocs %}
+
+{% docs due_at %}
+
+Deadline for a ticket to be resolved.
+
+{% enddocs %}
+
+{% docs solved_at %}
+
+Timestamp when a ticket was resolved.
+
+{% enddocs %}
+
+{% docs was_first_reply_sla_achieved %}
+
+Boolean value indicating whether the first public reply for a ticket was sent within the target time for the first reply time SLA for that ticket, dependent on its priority.
+
+{% enddocs %}
+
+{% docs time_to_resolve_minutes %}
+
+The time taken for a ticket to be resolved, in minutes.
+
+{% enddocs %}
+
+{% docs time_to_resolve_hours %}
+
+The time taken for a ticket to be resolved, in hours.
+
+{% enddocs %}
+
+{% docs first_reply_time_minutes %}
+
+The time taken for a first public reply comment to be sent for that ticket, in minutes.
+
+{% enddocs %}
+
+{% docs first_reply_time_hours %}
+
+The time taken for a first public reply comment to be sent for that ticket, in hours.
+
+{% enddocs %}
+
+{% docs first_reply_time_sla_target_hours %}
+
+The target time SLA for a first public reply comment to be sent for that ticket, based on its priority.
+
+{% enddocs %}
+
+{% docs requester_wait_time_minutes %}
+
+Total time in minutes the requester waited for resolution, calculated as time spent in New, Open, and Hold statuses. This includes time when the ticket was waiting for initial assignment (New), actively being worked (Open), and temporarily paused (Hold). This metric represents the complete customer experience from ticket creation to resolution, including any delays or holds.
+
+{% enddocs %}
+
+{% docs requester_wait_time_hours %}
+
+Total time in hours the requester waited for resolution, calculated as time spent in New, Open, and Hold statuses. This includes time when the ticket was waiting for initial assignment (New), actively being worked (Open), and temporarily paused (Hold). This metric represents the complete customer experience from ticket creation to resolution, including any delays or holds.
+
+{% enddocs %}
+
+{% docs customer_wait_time_minutes %}
+
+Time in minutes the customer actively waited for agent responses, calculated as time spent in New and Open statuses only. This excludes Hold status where the ticket was intentionally paused (e.g., waiting for customer information, scheduled maintenance, etc.). This metric represents the actual time customers spent waiting for support team action, providing a more accurate measure of agent responsiveness than total resolution time.
+
+{% enddocs %}
+
+{% docs customer_wait_time_hours %}
+
+Time in hours the customer actively waited for agent responses, calculated as time spent in New and Open statuses only. This excludes Hold status where the ticket was intentionally paused (e.g., waiting for customer information, scheduled maintenance, etc.). This metric represents the actual time customers spent waiting for support team action, providing a more accurate measure of agent responsiveness than total resolution time.
+
+{% enddocs %}
+
+{% docs customer_wait_time_ratio %}
+
+Customer Wait Time as a percentage of total resolution time, calculated as (Customer Wait Time ÷ Time to Resolve). This ratio shows what portion of the ticket lifecycle was spent with the customer actively waiting for agent responses versus other activities like agent work, customer responses, or intentional holds. A lower ratio indicates more efficient support delivery. For example, 0.30 means 30% of the ticket's total resolution time was spent with the customer waiting for agent action.
+
+{% enddocs %}
+
+{% docs recipient_email %}
+
+Email address where ticket notifications and updates are sent, which may differ from the requester's email address.
+
+{% enddocs %}
+
+{% docs ticket_tags %}
+
+All the tags associated with a ticket, as a comma separated list of strings.
+
+{% enddocs %}
+
+{% docs ticket_tags_array %}
+
+All the tags associated with a ticket, as an array.
+
+{% enddocs %}
+
+{% docs submission_channel %}
+
+Where the ticket was submitted from.
+
+{% enddocs %}
+
+{% docs area_of_focus %}
+
+High-level category or business area that the ticket relates to (e.g., Billing, Technical Support, Account Management, Product Features).
+
+{% enddocs %}
+
+## Business/Customer Fields
+
+{% docs company_name %}
+
+Name of the company associated with the ticket
+
+{% enddocs %}
+
+{% docs support_ticket_category %}
+
+Support ticket category
+
+{% enddocs %}
+
+{% docs gitlab_install_type %}
+
+Type of GitLab installation
+
+{% enddocs %}
+
+{% docs gitlab_version %}
+
+Version of GitLab being used
+
+{% enddocs %}
+
+{% docs customer_priority %}
+
+Priority level from customer perspective
+
+{% enddocs %}
+
+{% docs support_resolution_codes %}
+
+Codes indicating how the ticket was resolved
+
+{% enddocs %}
+
+{% docs ticket_arr %}
+
+Annual Recurring Revenue associated with the ticket
+
+{% enddocs %}
+
+{% docs billing_region %}
+
+Billing region for the customer
+
+{% enddocs %}
+
+{% docs sales_contact_email %}
+
+Email of the sales contact
+
+{% enddocs %}
+
+{% docs sales_contact_name %}
+
+Name of the sales contact
+
+{% enddocs %}
+
+{% docs subscription_email %}
+
+Email associated with the subscription
+
+{% enddocs %}
+
+{% docs ces_score %}
+
+Customer Effort Score for the ticket
+
+{% enddocs %}
+
+{% docs gitlab_issue_or_merge_request %}
+
+Associated GitLab issue or merge request
+
+{% enddocs %}
+
+{% docs gitlab_issue %}
+
+Associated GitLab issue
+
+{% enddocs %}
+
+{% docs gitlab_project_path %}
+
+Path to the GitLab project
+
+{% enddocs %}
+
+{% docs gitlab_namespace %}
+
+GitLab namespace
+
+{% enddocs %}
+
+## Messaging/Communication
+
+{% docs is_from_messaging_channel %}
+
+Whether the ticket originated from a messaging channel
+
+{% enddocs %}
+
+{% docs synced_at %}
+
+Timestamp when the record was last synced from the source system
+
+{% enddocs %}
+
+## Timestamps
+
+{% docs first_reply_at %}
+
+Timestamp of the first agent reply
+
+{% enddocs %}
+
+{% docs satisfaction_rating_created_at %}
+
+Timestamp when satisfaction rating was created
+
+{% enddocs %}
+
+{% docs start_time %}
+
+Start time of the schedule
+
+{% enddocs %}
+
+{% docs end_time %}
+
+End time of the schedule
+
+{% enddocs %}
+
+{% docs holiday_start_date_at %}
+
+Start date and time of the holiday
+
+{% enddocs %}
+
+{% docs holiday_end_date_at %}
+
+End date and time of the holiday
+
+{% enddocs %}
+
+## Ratings
+
+{% docs satisfaction_rating_score %}
+
+Customer satisfaction rating score
+
+{% enddocs %}
+
+## Organization Fields
+
+{% docs organization_url %}
+
+URL of the organization
+
+{% enddocs %}
+
+{% docs organization_name %}
+
+Name of the organization
+
+{% enddocs %}
+
+{% docs salesforce_account_id %}
+
+Salesforce account ID associated with this organization
+
+{% enddocs %}
+
+{% docs has_gitlab_com_premium %}
+
+Whether the organization has GitLab.com Premium subscription
+
+{% enddocs %}
+
+{% docs has_community_oss %}
+
+Whether the organization has Community OSS subscription
+
+{% enddocs %}
+
+{% docs has_manual_support_upgrade %}
+
+Whether the organization has manual support upgrade
+
+{% enddocs %}
+
+{% docs has_gitlab_duo_premium %}
+
+Whether the organization has GitLab Duo Premium subscription
+
+{% enddocs %}
+
+{% docs has_professional_services %}
+
+Whether the organization has professional services
+
+{% enddocs %}
+
+{% docs is_partner_customer %}
+
+Whether the organization is a partner customer
+
+{% enddocs %}
+
+{% docs contact_management_project_id %}
+
+Project ID for contact management
+
+{% enddocs %}
+
+{% docs is_restricted_account %}
+
+Whether the account is restricted
+
+{% enddocs %}
+
+{% docs has_support_services_ase %}
+
+Whether the organization has support services ASE
+
+{% enddocs %}
+
+{% docs am_project_id %}
+
+Account management project ID
+
+{% enddocs %}
+
+{% docs has_us_government_24x7 %}
+
+Whether the organization has US Government 24x7 support
+
+{% enddocs %}
+
+{% docs number_of_seats %}
+
+Number of seats for the organization
+
+{% enddocs %}
+
+{% docs has_community_other %}
+
+Whether the organization has other community subscriptions
+
+{% enddocs %}
+
+{% docs expiration_date %}
+
+Expiration date for the organization's subscription
+
+{% enddocs %}
+
+{% docs has_gitlab_duo_amazon_q %}
+
+Whether the organization has GitLab Duo powered by Amazon Q
+
+{% enddocs %}
+
+{% docs has_gitlab_com_ultimate %}
+
+Whether the organization has GitLab.com Ultimate subscription
+
+{% enddocs %}
+
+{% docs has_subscription_other %}
+
+Whether the organization has other subscriptions
+
+{% enddocs %}
+
+{% docs account_type %}
+
+Type of account for the organization
+
+{% enddocs %}
+
+{% docs is_escalated %}
+
+Whether the organization is in escalated state
+
+{% enddocs %}
+
+{% docs has_consumption_storage %}
+
+Whether the organization has consumption storage
+
+{% enddocs %}
+
+{% docs health_score %}
+
+Health score for the organization
+
+{% enddocs %}
+
+{% docs has_gitlab_dedicated %}
+
+Whether the organization has GitLab Dedicated
+
+{% enddocs %}
+
+{% docs is_support_hold %}
+
+Whether the organization is on support hold
+
+{% enddocs %}
+
+{% docs has_enterprise_agile_planning %}
+
+Whether the organization has Enterprise Agile Planning
+
+{% enddocs %}
+
+{% docs has_self_managed_premium %}
+
+Whether the organization has Self-Managed Premium
+
+{% enddocs %}
+
+{% docs assigned_se_id %}
+
+ID of the assigned sales engineer
+
+{% enddocs %}
+
+{% docs has_self_managed_starter %}
+
+Whether the organization has Self-Managed Starter
+
+{% enddocs %}
+
+{% docs has_community_edu %}
+
+Whether the organization has Community Education subscription
+
+{% enddocs %}
+
+{% docs has_us_government_12x5 %}
+
+Whether the organization has US Government 12x5 support
+
+{% enddocs %}
+
+{% docs sfdc_short_id %}
+
+Salesforce short ID for the organization
+
+{% enddocs %}
+
+{% docs has_gitlab_duo_enterprise %}
+
+Whether the organization has GitLab Duo Enterprise
+
+{% enddocs %}
+
+{% docs has_success_signature %}
+
+Whether the organization has Success Signature services
+
+{% enddocs %}
+
+{% docs has_consumption_ai %}
+
+Whether the organization has AI consumption
+
+{% enddocs %}
+
+{% docs is_not_in_sfdc %}
+
+Whether the organization is not synced to Salesforce
+
+{% enddocs %}
+
+{% docs is_greatly_expired %}
+
+Whether the organization is greatly expired
+
+{% enddocs %}
+
+{% docs has_consumption_ci_cd_minutes %}
+
+Whether the organization has CI/CD minutes consumption
+
+{% enddocs %}
+
+{% docs has_self_managed_ultimate %}
+
+Whether the organization has Self-Managed Ultimate
+
+{% enddocs %}
+
+{% docs has_success_advanced %}
+
+Whether the organization has Success Advanced services
+
+{% enddocs %}
+
+## User Fields
+
+{% docs custom_role_id %}
+
+ID of the custom role assigned to the user
+
+{% enddocs %}
+
+{% docs user_role %}
+
+Role of the user in Zendesk (admin, agent, end-user)
+
+{% enddocs %}
+
+{% docs email %}
+
+Email address of the user (hashed for non-GitLab users)
+
+{% enddocs %}
+
+{% docs phone %}
+
+Phone number of the user
+
+{% enddocs %}
+
+{% docs is_restricted_agent %}
+
+Whether the user is a restricted agent
+
+{% enddocs %}
+
+{% docs is_suspended %}
+
+Whether the user is suspended
+
+{% enddocs %}
+
+{% docs time_zone %}
+
+Time zone of the user or schedule
+
+{% enddocs %}
+
+{% docs default_group_id %}
+
+Default group the Zendesk user is assigned to. 
+
+{% enddocs %}
+
+
+
+## SLA Fields
+
+{% docs sla_policy_title %}
+
+Title of the SLA policy
+
+{% enddocs %}
+
+{% docs sla_policy_description %}
+
+Description of the SLA policy
+
+{% enddocs %}
+
+{% docs sla_target_minutes %}
+
+Target time in minutes for this SLA metric
+
+{% enddocs %}
+
+{% docs sla_target_hours %}
+
+Target time in hours for this SLA metric
+
+{% enddocs %}
+
+{% docs uses_business_hours %}
+
+Whether this SLA metric uses business hours for calculation
+
+{% enddocs %}
+
+{% docs sla_policy_applied_at %}
+
+Timestamp when the SLA policy was applied to the ticket
+
+{% enddocs %}
+
+{% docs metric_priority %}
+
+Priority level that determines when this SLA metric applies to a ticket, typically corresponding to ticket priority levels (e.g., Low, Normal, High, Urgent). SLA policies can have different response time targets based on ticket priority - for example, High priority tickets might have a 2-hour first response target while Normal priority tickets have an 8-hour target. This field links the SLA metric to the appropriate priority tier for enforcement.
+
+{% enddocs %}
+
+{% docs metric_type %}
+
+Type of SLA metric (e.g., first_reply_time, resolution_time).
+
+{% enddocs %}
+
+{% docs ticket_priority_at_first_reply %}
+
+What the priority of the ticket was at the time when the first public reply was sent. 
+
+{% enddocs %}
+
+{% docs ticket_sla_policy_at_first_reply %}
+
+What the first reply SLA was at the time when the first public reply was sent. The FRT SLA could change later if the ticket priority were to change.
+
+{% enddocs %}
+
+## Field History
+
+{% docs field_name %}
+
+Name of the ticket field that was changed
+
+{% enddocs %}
+
+{% docs field_value %}
+
+New value of the ticket field after the change
+
+{% enddocs %}
+
+## Form Fields
+
+{% docs form_raw_display_name %}
+
+Raw display name of the form from the source system
+
+{% enddocs %}
+
+{% docs is_end_user_visible %}
+
+Whether the form is visible to end users
+
+{% enddocs %}
+
+{% docs is_active %}
+
+Whether the form is currently active
+
+{% enddocs %}
+
+{% docs is_in_all_brands %}
+
+Whether the form is available in all brands
+
+{% enddocs %}
+
+{% docs form_position %}
+
+Position/order of the form
+
+{% enddocs %}
+
+{% docs form_url %}
+
+URL of the form
+
+{% enddocs %}
+
+{% docs is_default_form %}
+
+Whether this is the default form
+
+{% enddocs %}
+
+## Schedule Fields
+
+{% docs schedule_name %}
+
+Name of the schedule
+
+{% enddocs %}
+
+{% docs holiday_name %}
+
+Name of the holiday
+
+{% enddocs %}
+
+{% docs fct_support_ticket_field_change_id %}
+
+A unique ID for each time a ticket field changes.
+
+{% enddocs %}
+
+{% docs previous_field_value %}
+
+The previous value for that ticket field.
+
+{% enddocs %}
+
+{% docs previous_field_updated_at %}
+
+The timestamp for when that previous ticket field was updated.
+
+{% enddocs %}
+
+{% docs form_name %}
+
+Name of the form used to create the ticket.
+
+{% enddocs %}
+
+{% docs form_display_name %}
+
+Display name of the form as shown in the user interface.
+
+{% enddocs %}
+
+{% docs form_raw_name %}
+
+Raw display name of the form from the source system.
+
+{% enddocs %}
+
+{% docs fct_support_ticket_sk %}
+
+A unique ID for each row in the support ticket fact table.
+
+{% enddocs %}
+
+{% docs dim_support_group_id %}
+
+ID of the support group.
+
+{% enddocs %}
+
+{% docs organization_details %}
+
+Details about the organization.
+
+{% enddocs %}
+
+{% docs organization_notes %}
+
+Notes associated with the organization.
+
+{% enddocs %}
+
+{% docs has_shared_tickets %}
+
+Whether the organization has shared tickets enabled.
+
+{% enddocs %}
+
+{% docs has_shared_comments %}
+
+Whether the organization has shared comments enabled.
+
+{% enddocs %}
+
+{% docs solutions_architect %}
+
+Solutions architect assigned to the organization.
+
+{% enddocs %}
+
+{% docs sales_segmentation %}
+
+Sales segmentation category for the organization.
+
+{% enddocs %}
+
+{% docs customer_success_manager %}
+
+Customer success manager assigned to the organization.
+
+{% enddocs %}
+
+{% docs account_owner %}
+
+Account owner for the organization.
+
+{% enddocs %}
+
+{% docs gitlab_plan %}
+
+GitLab plan associated with the organization.
+
+{% enddocs %}
+
+{% docs fct_support_ticket_sla_policy_sk %}
+
+A unique ID for each event when a SLA policy was applied to a support ticket.
+
+{% enddocs %}
+
+{% docs support_category %}
+
+Category classification for the support ticket.
+
+{% enddocs %}
+
+{% docs sla_policy_position %}
+
+Position/order of the SLA policy.
+
+{% enddocs %}
+
+{% docs metric_index %}
+
+Index position of the metric within the SLA policy.
+
+{% enddocs %}
+
+{% docs sla_policy_updated_at %}
+
+Timestamp when the SLA policy was last updated.
+
+{% enddocs %}
+
+{% docs salesforce_case_id %}
+
+Salesforce case ID associated with the ticket.
+
+{% enddocs %}
+
+{% docs system_location %}
+
+System location information.
+
+{% enddocs %}
+
+{% docs system_client %}
+
+System client information.
+
+{% enddocs %}
+
+{% docs system_latitude %}
+
+System latitude coordinate.
+
+{% enddocs %}
+
+{% docs system_longitude %}
+
+System longitude coordinate.
+
+{% enddocs %}
+
+{% docs system_ip_address %}
+
+System IP address.
+
+{% enddocs %}
+
+{% docs system_raw_email_identifier %}
+
+System raw email identifier.
+
+{% enddocs %}
+
+{% docs system_eml_redacted %}
+
+Whether system EML is redacted.
+
+{% enddocs %}
+
+{% docs system_json_email_identifier %}
+
+System JSON email identifier.
+
+{% enddocs %}
+
+{% docs system_email_id %}
+
+System email ID.
+
+{% enddocs %}
+
+{% docs system_message_id %}
+
+System message ID.
+
+{% enddocs %}
+
+{% docs system_machine_generated %}
+
+Whether the ticket was machine generated.
+
+{% enddocs %}
+
+{% docs system_ccs %}
+
+System CC information.
+
+{% enddocs %}
+
+{% docs ticket_weight_for_sorting %}
+
+Weight used for sorting tickets.
+
+{% enddocs %}
+
+{% docs policy_applied_at %}
+
+Timestamp when the policy was applied.
+
+{% enddocs %}
+
+{% docs user_name %}
+
+Name of the user (masked for non-GitLab users).
+
+{% enddocs %}
+
+{% docs comment_submission_channel %}
+
+Channel through which the comment was submitted.
+
+{% enddocs %}

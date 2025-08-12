@@ -14,6 +14,7 @@ models:
     description: '{{ doc("zendesk_fivetran_sla_policy_history_source") }}'
   - name: zendesk_fivetran_sla_policy_metric_history_source
     description: '{{ doc("zendesk_fivetran_sla_policy_metric_history_source") }}'
+
   - name: zendesk_fivetran_ticket_source
     description: '{{ doc("zendesk_fivetran_ticket_source") }}'
     columns:
@@ -29,6 +30,10 @@ models:
       description: Note this is RED data. This is an end user-created description of what the support ticket is about. This gets populated via a free-form text field where users elaborate on their issue. 
       meta: 
         sensitive: true
+    - name: resolution_codes_other_description
+      description: '{{ doc("resolution_codes_other_description") }}'
+    - name: saas_account_resolution_codes
+      description: '{{ doc("saas_account_resolution_codes") }}'
 
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'

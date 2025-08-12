@@ -7,7 +7,7 @@ models:
 - name: sheetload_abuse_top_download_data_source
   description: Trust and Safety currently tracks top downloaded content and report on the volume implicated in abuse.
 - name: sheetload_adaptive_headcount_reporting
-  description: Adaptive data source headcount reporting. This will Reduce manual effort for GTM reporting. Eliminate and reduce risk of human error through the multi-step process of copying and pasting data, sheetload, etc
+  description: Employee headcount data from Adaptive Planning including start/end dates, job titles, sales territories, and hiring status. Contains sensitive employee information stored in restricted workspace for GTM reporting automation.
 - name: sheetload_abuse_top_storage_data_source
   description: Trust and Safety currently tracks largest namespaces and report on the volume implicated in abuse.
 - name: sheetload_abm_account_baselines_source

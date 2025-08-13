@@ -1693,7 +1693,9 @@ The name of the associated sales funnel KPI.
 
 {% docs order_type_current %}
 
-The current Order Type of an opportunity, potentially after it has been stamped on its close date. Per the [documentation in Salesforce](https://gitlab.my.salesforce.com/00N4M00000Ib8Ok?setupid=OpportunityFields), this field is used to track movement of values post deal close and is for analysis purposes only.
+Originally based on the [Order Type (Live) field in SFDC](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib8Ok/view), this field has been updated to be sourced from Stamped Order Type, which makes the field identical to `order_type_stamped`.
+
+We are in the process of deprecating `order_type_current` in SFDC.
 
 {% enddocs %}
 

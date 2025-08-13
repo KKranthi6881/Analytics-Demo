@@ -166,6 +166,7 @@ models:
     - name: synced_at
       description: '{{ doc("synced_at") }}'
 
+
   - name: zendesk_fivetran_ticket_source
     description: '{{ doc("zendesk_fivetran_ticket_source") }}'
     columns:
@@ -314,6 +315,10 @@ models:
       description: '{{ doc("due_at") }}'
     - name: synced_at
       description: '{{ doc("synced_at") }}'
+    - name: resolution_codes_other_description
+      description: '{{ doc("resolution_codes_other_description") }}'
+    - name: saas_account_resolution_codes
+      description: '{{ doc("saas_account_resolution_codes") }}'
 
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'

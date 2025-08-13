@@ -17,7 +17,7 @@ recent_tickets AS (
     FROM source
     WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
     {% else %}
-    1=1 -- only including for valid sql. In a full refresh we don't need recent tickets.
+    SELECT TRUE -- only including for valid sql. In a full refresh we don't need recent tickets in the "filtered" CTE below.
     {% endif %}
 ),
 

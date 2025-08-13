@@ -70,6 +70,23 @@ WITH source AS (
       DATEDIFF('DAY',source.created_date,CURRENT_DATE)       AS days_create_to_today,
       source.days_since_last_activity,
 
+      --Case product insight 
+      account_demographics_area,
+      account_demographics_region,
+      account_demographics_role_type,
+      account_demographics_upa_country,
+      case_age_in_days,
+      competitor,
+      current_hosting_environment,
+      customer_collaboration_project,
+      customer_meeting_notes,
+      escalation_exit_criteria,
+      general_description_additional_context,
+      predicted_risk_impact,
+      product_dri,
+      severity,
+      primary_use_case,
+      who_needs_to_be_involved,
 
       --metadata
       source.last_modified_by_id,

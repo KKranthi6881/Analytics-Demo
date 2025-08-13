@@ -66,10 +66,7 @@ final AS (
         ]) }}                                 AS fct_support_ticket_field_change_id,
         field_history_with_previous_value.*
     FROM field_history_with_previous_value
-    {% if is_incremental() %}
-    -- Only insert truly new records to avoid duplicates
-    WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
-    {% endif %}
+
 )
 
 SELECT * 

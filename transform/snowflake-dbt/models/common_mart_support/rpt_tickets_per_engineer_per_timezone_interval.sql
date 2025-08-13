@@ -274,25 +274,47 @@ final AS (
     active_assigned_tickets.period_name,
     
     -- Core metrics
-    COUNT(*) - SUM(active_assigned_tickets.newly_assigned_this_period) AS baseline_tickets,
-    SUM(active_assigned_tickets.newly_assigned_this_period) AS newly_assigned_tickets,
-    COALESCE(closures_per_engineer_period.closed_tickets, 0) AS closed_tickets,
-    COALESCE(reassignments_per_engineer_period.reassigned_tickets, 0) AS reassigned_tickets,
+
+    -- current_active_tickets: Total count of active tickets assigned to this engineer at the time when the snapshot was taken
+    -- The active_assigned_tickets CTE considers all tickets assigned to an engineer
+    -- before or at the snapshot time, hence we perform a COUNT(*) operation. 
+    -- Note that this includes tickets already considered in previous snapshots
+    -- so the relationship is: current_active_tickets = baseline_tickets + newly_assigned_tickets.
     COUNT(*) AS current_active_tickets,
+
+    -- baseline_tickets:  SUM(tickets where assignment_time <= previous_snapshot_time). 
+    -- we already have the count of all tickets assigned in and before this period, so
+    -- we subtract the newly assigned tickets
+    COUNT(*) - SUM(active_assigned_tickets.newly_assigned_this_period) AS baseline_tickets,
+
+    -- newly_assigned_tickets: SUM(tickets where assignment_time > previous_snapshot_time 
+    -- AND assignment_time <= current_snapshot_time)
+    SUM(active_assigned_tickets.newly_assigned_this_period) AS newly_assigned_tickets,
+
+    -- closed_tickets: tickets that were closed in that snapshot period
+    COALESCE(closures_per_engineer_period.closed_tickets, 0) AS closed_tickets,
+
+    -- tickets that the support engineer reassigned to other engineers in that period
+    COALESCE(reassignments_per_engineer_period.reassigned_tickets, 0) AS reassigned_tickets,
+
+
     
     -- Status breakdown (only active tickets)
+    -- count the number of assigned tickets for each status
     COUNT(CASE WHEN active_assigned_tickets.current_status = 'new' THEN 1 END) AS status_new,
     COUNT(CASE WHEN active_assigned_tickets.current_status = 'open' THEN 1 END) AS status_open,
     COUNT(CASE WHEN active_assigned_tickets.current_status = 'pending' THEN 1 END) AS status_pending,
     COUNT(CASE WHEN active_assigned_tickets.current_status = 'hold' THEN 1 END) AS status_hold,
     
     -- Priority breakdown (only active tickets)
+    -- count the number of assigned tickets for each ticket priority
     COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'low' THEN 1 END) AS priority_p4,
     COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'normal' THEN 1 END) AS priority_p3,
     COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'high' THEN 1 END) AS priority_p2,
     COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'urgent' THEN 1 END) AS priority_p1,
     
     -- Form breakdown (only active tickets)
+    -- count the number of assigned tickets for each ticket form
     COUNT(CASE WHEN active_assigned_tickets.form_category = 'BILLING' THEN 1 END) AS form_billing,
     COUNT(CASE WHEN active_assigned_tickets.form_category = 'SUPPORT_OPS' THEN 1 END) AS form_support_ops,
     COUNT(CASE WHEN active_assigned_tickets.form_category = 'SAAS' THEN 1 END) AS form_saas,

@@ -11,7 +11,7 @@ WITH source AS (
   SELECT *
   FROM {{ ref('prep_support_ticket_field_history') }}
   {% if is_incremental() %}
-  WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
+      WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
   {% endif %}
 
 ),

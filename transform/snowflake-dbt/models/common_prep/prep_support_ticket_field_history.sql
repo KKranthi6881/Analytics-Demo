@@ -18,10 +18,12 @@ filtered AS (
     {% if is_incremental() %}
     -- Get tickets that had changes since the last run, then get all history for those tickets
     -- for previous value calculations
-    INNER JOIN source AS recent_changes
-      ON source.ticket_id = recent_changes.ticket_id 
-    WHERE recent_changes.updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
-    
+    INNER JOIN (
+        SELECT DISTINCT ticket_id 
+        FROM source 
+        WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
+    ) AS recent_tickets
+      ON source.ticket_id = recent_tickets.ticket_id
     
     {% endif %}
 

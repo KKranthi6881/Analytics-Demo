@@ -44,7 +44,9 @@ final AS (
     gitlab_issue_or_merge_request,
     gitlab_issue,
     gitlab_project_path,
-    gitlab_namespace
+    gitlab_namespace,
+    resolution_codes_other_description,
+    saas_account_resolution_codes
 
 
   FROM source

@@ -638,7 +638,7 @@ full_base_data AS (
     --case_history_output.dim_crm_user_id_owner_on_date,
     -- dim_crm_user.user_name                                                                                           AS case_owner_name_on_date,
     CASE
-      WHEN opportunity_data.trx_type = 'First Order' OR opportunity_data.order_type_current LIKE '%First Order%' THEN 'First Order'
+      WHEN opportunity_data.trx_type = 'First Order' OR opportunity_data.order_type LIKE '%First Order%' THEN 'First Order'
       WHEN opportunity_data.trx_type IN ('Renewal - Uplift', 'Renewal - Flat') THEN 'Renewal Growth'
       WHEN opportunity_data.qsr_flag OR opportunity_data.trx_type = 'Growth - Uplift' THEN 'Nonrenewal Growth'
       WHEN opportunity_data.trx_type IN ('Churn', 'Renewal - Contraction', 'Non-Renewal - Contraction') THEN 'C&C'

@@ -88,7 +88,7 @@ renamed AS (
     due_at,
 
     --metadata
-    _fivetran_synced                                    AS synced_at
+    _fivetran_synced                           AS synced_at
 
   FROM source
 

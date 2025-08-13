@@ -5,7 +5,7 @@
 }}
 
 SELECT 
-    DATE_TRUNC('day', ci_build_started_at) as reporting_month,
+    DATE_TRUNC('day', ci_build_started_at) as reporting_day,
     mart_ci_runner.dim_project_id, 
     dim_project.project_name,
     mart_ci_runner.dim_rummer_id,

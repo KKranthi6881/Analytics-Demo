@@ -301,8 +301,6 @@ ticket_enriched AS (
       ticket_source.gitlab_issue,
       ticket_source.gitlab_project_path,
       ticket_source.gitlab_namespace,
-      ticket_source.resolution_codes_other_description,
-      ticket_source.saas_account_resolution_codes,
 
       priority_at_first_reply.ticket_priority_at_first_reply,
       

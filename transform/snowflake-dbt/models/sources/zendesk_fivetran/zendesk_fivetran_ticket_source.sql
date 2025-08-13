@@ -78,9 +78,7 @@ renamed AS (
       custom_waiting_on_issue_or_merge_request            AS gitlab_issue_or_merge_request,
       custom_git_lab_issues                               AS gitlab_issue,
       custom_git_lab_com_project_path                     AS gitlab_project_path,
-      custom_namespace                                    AS gitlab_namespace,
-      custom_resolution_codes_other_description           AS resolution_codes_other_description,
-      custom_saa_s_account_resolution_codes               AS saas_account_resolution_codes, 
+      custom_namespace                                    AS gitlab_namespace
 
       --dates
       created_at,

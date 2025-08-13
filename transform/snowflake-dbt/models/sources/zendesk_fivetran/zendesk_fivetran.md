@@ -61,11 +61,3 @@ Table containing tags for each Zendesk user
 {% docs zendesk_fivetran_organization_tag_source %}
 Table containing tags for each Zendesk organization
 {% enddocs %}
-
-{% docs resolution_codes_other_description %}
-The resolution code selected by the customer support agent describing other reasons for ticket resolution. 
-{% enddocs %}
-
-{% docs saas_account_resolution_codes %}
-Predefined resolution codes for SaaS accounts.
-{% enddocs %}

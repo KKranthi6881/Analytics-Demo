@@ -61,3 +61,4 @@ Table containing tags for each Zendesk user
 {% docs zendesk_fivetran_organization_tag_source %}
 Table containing tags for each Zendesk organization
 {% enddocs %}
+

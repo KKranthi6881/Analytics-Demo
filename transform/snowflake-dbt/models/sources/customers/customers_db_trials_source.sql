@@ -11,11 +11,8 @@ renamed AS (
   SELECT
     id::NUMBER                 AS id,
     trial_account_id::NUMBER   AS trial_account_id,
-    gl_namespace_id::NUMBER    AS gl_namespace_id,
-    gl_namespace_name::VARCHAR AS gl_namespace_name,
     quantity::NUMBER           AS quantity,
     product_rate_plan_id,
-    trial_type::VARCHAR        AS trial_type,
     subscription_name::VARCHAR AS subscription_name,
     start_date::DATE           AS start_date,
     end_date::DATE             AS end_date,

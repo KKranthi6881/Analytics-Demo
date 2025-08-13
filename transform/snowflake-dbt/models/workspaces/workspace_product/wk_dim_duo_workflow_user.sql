@@ -17,9 +17,13 @@
 final AS (
     
 SELECT DISTINCT
-    event_value + dim_instance_id AS workflow_id,
+    CONCAT(event_value, dim_instance_id) AS workflow_id,
+    gitlab_global_user_id,
+    deployment_type,
     ultimate_parent_namespace_id,
-    gitlab_global_user_id
+    dim_instance_id,
+    dim_installation_id,
+    host_name
 FROM mart_behavior_structured_event
 WHERE 
     event_action IN (
@@ -27,8 +31,12 @@ WHERE
         'request_duo_workflow_success', 
         'request_duo_workflow_failure', 
         'duo_workflow_tool_failure', 
+        'duo_workflow_tool_success',
         'resume_duo_workflow',
-        'tokens_per_user_request_prompt'
+        'pause_duo_workflow',
+        'retry_request_duo_workflow',
+        'tokens_per_user_request_prompt',
+        'message_duo_workflow'  -- seems to be broken - not firing frequently enough
     )
     AND app_id = 'gitlab_duo_workflow'
 

@@ -56,6 +56,26 @@ WITH source AS (
       source.case_close_reason,
       source.first_case_owner_name,
 
+      --Case Information product insight 
+      source.opportunity_id,
+      source.days_since_last_activity,
+      source.account_demographics_area,
+      source.account_demographics_region,
+      source.account_demographics_role_type,
+      source.account_demographics_upa_country,
+      source.case_age_in_days,
+      source.competitor,
+      source.current_hosting_environment,
+      source.customer_collaboration_project,
+      source.customer_meeting_notes,
+      source.escalation_exit_criteria,
+      source.general_description_additional_context,
+      source.predicted_risk_impact,
+      source.product_dri,
+      source.severity,
+      source.primary_use_case,
+      source.who_needs_to_be_involved,
+
       --Contact Information
       source.contact_email,
       source.contact_fax,
@@ -71,23 +91,6 @@ WITH source AS (
       DATEDIFF('DAY',source.created_date,CURRENT_DATE)       AS days_create_to_today,
       source.days_since_last_activity,
 
-      --Case product insight 
-      account_demographics_area,
-      account_demographics_region,
-      account_demographics_role_type,
-      account_demographics_upa_country,
-      case_age_in_days,
-      competitor,
-      current_hosting_environment,
-      customer_collaboration_project,
-      customer_meeting_notes,
-      escalation_exit_criteria,
-      general_description_additional_context,
-      predicted_risk_impact,
-      product_dri,
-      severity,
-      primary_use_case,
-      who_needs_to_be_involved,
 
       --metadata
       source.last_modified_by_id,

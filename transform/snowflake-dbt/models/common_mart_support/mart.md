@@ -13,7 +13,7 @@ Key filters applied:
 
 {% enddocs %}
 
-{% docs rpt_tickets_per_engineer %}
+{% docs rpt_tickets_per_engineer_per_timezone_interval %}
 
 Support engineer workload metrics captured at 6 daily snapshot intervals across global regions.
 Provides comprehensive tracking of ticket assignment patterns, workload distribution, and engineer

@@ -25,7 +25,7 @@ WITH source AS (
       source.record_type_id,
       source.source_id,
       source.opportunity_id                                      AS dim_crm_opportunity_id,
-      source.created_by_id                                       AS created_by_id,
+      source.created_by_id,
       source.dr_deal_id,
 
       --Case Information

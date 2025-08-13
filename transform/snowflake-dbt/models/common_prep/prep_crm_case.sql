@@ -16,6 +16,7 @@ WITH source AS (
       {{ dbt_utils.generate_surrogate_key(['source.case_id']) }} AS dim_crm_case_sk,
       --source.case_id AS dim_crm_case_pk,
       source.account_id                                          AS dim_crm_account_id,
+      source.account_owner,
       source.business_hours_id,
       source.case_number,
       source.contact_id,

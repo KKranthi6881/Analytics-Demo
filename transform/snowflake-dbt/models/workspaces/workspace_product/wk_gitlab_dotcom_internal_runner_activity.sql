@@ -3,7 +3,8 @@
         "tags": ["product", "mnpi_exception"]
     })
 }}
-WITH base AS (
+
+WITH internal_runner_data AS (
 
     SELECT 
         DATE_TRUNC('day', ci_build_started_at) as reporting_day,
@@ -32,10 +33,9 @@ WITH base AS (
 
 SELECT 
     *
-FROM base
+FROM internal_runner_data
 
 {{ dbt_audit(
-    cte_ref = 'base'
     created_by="@nhervas",
     updated_by="@nhervas",
     created_date="2025-08-12",

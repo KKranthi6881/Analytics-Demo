@@ -147,7 +147,6 @@ models:
 
   - name: zendesk_fivetran_sla_policy_metric_history_source
     description: '{{ doc("zendesk_fivetran_sla_policy_metric_history_source") }}'
-
     columns:
     - name: sla_policy_id
       description: '{{ doc("sla_policy_id") }}'
@@ -165,7 +164,6 @@ models:
       description: Timestamp when the SLA policy was last updated
     - name: synced_at
       description: '{{ doc("synced_at") }}'
-
 
   - name: zendesk_fivetran_ticket_source
     description: '{{ doc("zendesk_fivetran_ticket_source") }}'

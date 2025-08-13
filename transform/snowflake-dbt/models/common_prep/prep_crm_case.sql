@@ -58,7 +58,6 @@ WITH source AS (
 
       --Case Information product insight 
       source.opportunity_id,
-      source.days_since_last_activity,
       source.account_demographics_area,
       source.account_demographics_region,
       source.account_demographics_role_type,

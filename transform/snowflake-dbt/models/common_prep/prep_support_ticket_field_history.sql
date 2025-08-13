@@ -6,18 +6,23 @@
   )
 }}
 
-WITH source AS (
+{{ simple_cte([
+    ('source', 'zendesk_fivetran_ticket_field_history_source')
+]) }},
 
-    SELECT *
-    FROM {{ ref('zendesk_fivetran_ticket_field_history_source') }}
+filtered AS (
+
+    SELECT source.*
+    FROM source 
+
     {% if is_incremental() %}
     -- Get tickets that had changes since the last run, then get all history for those tickets
     -- for previous value calculations
-    WHERE ticket_id IN (
-        SELECT DISTINCT ticket_id 
-        FROM {{ ref('zendesk_fivetran_ticket_field_history_source') }}
-        WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
-    )
+    INNER JOIN source AS recent_changes
+      ON source.ticket_id = recent_changes.ticket_id 
+    WHERE recent_changes.updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
+    
+    
     {% endif %}
 
 ),
@@ -46,7 +51,7 @@ field_history_with_previous_value AS (
             ORDER BY updated_at, ticket_id
         ) AS previous_non_null_field_updated_at
         
-    FROM source
+    FROM filtered
 ),
 
 final AS (

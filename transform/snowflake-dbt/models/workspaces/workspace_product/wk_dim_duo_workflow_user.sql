@@ -17,7 +17,7 @@
 final AS (
     
 SELECT DISTINCT
-    CONCAT(event_value, dim_instance_id) AS workflow_id,
+    CONCAT(COALESCE(event_value, ''), COALESCE(dim_instance_id, '')) AS workflow_id,
     gitlab_global_user_id,
     deployment_type,
     ultimate_parent_namespace_id,

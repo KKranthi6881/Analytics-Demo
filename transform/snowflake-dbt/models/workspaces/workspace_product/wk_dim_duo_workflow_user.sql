@@ -17,7 +17,7 @@
 final AS (
     
 SELECT DISTINCT
-    event_value AS workflow_id,
+    event_value + dim_instance_id AS workflow_id,
     ultimate_parent_namespace_id,
     gitlab_global_user_id
 FROM mart_behavior_structured_event

@@ -21,10 +21,10 @@ WITH source AS (
       source.case_number,
       source.contact_id,
       source.from_chatter_feed_id,
-      source.owner_id                                            AS dim_crm_user_id,
+      source.owner_id AS dim_crm_user_id,
       source.record_type_id,
       source.source_id,
-      source.opportunity_id                                      AS dim_crm_opportunity_id,
+      source.opportunity_id AS dim_crm_opportunity_id,
       source.created_by_id,
       source.dr_deal_id,
 

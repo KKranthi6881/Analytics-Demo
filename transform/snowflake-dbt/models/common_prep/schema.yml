@@ -4476,6 +4476,10 @@ models:
         description: '{{ doc("gitlab_project_path") }}'
       - name: gitlab_namespace
         description: '{{ doc("gitlab_namespace") }}'
+      - name: resolution_codes_other_description
+        description: '{{ doc("resolution_codes_other_description") }}'
+      - name: saas_account_resolution_codes
+        description: '{{ doc("saas_account_resolution_codes") }}'
       - name: ticket_priority_at_first_reply
         description: '{{ doc("ticket_priority_at_first_reply") }}'
       - name: merged_ticket_ids
@@ -4631,6 +4635,10 @@ models:
         description: '{{ doc("gitlab_project_path") }}'
       - name: gitlab_namespace
         description: '{{ doc("gitlab_namespace") }}'
+      - name: resolution_codes_other_description
+        description: '{{ doc("resolution_codes_other_description") }}'
+      - name: saas_account_resolution_codes
+        description: '{{ doc("saas_account_resolution_codes") }}'
       - name: ticket_priority_at_first_reply
         description: '{{ doc("ticket_priority_at_first_reply") }}'
       - name: merged_ticket_ids

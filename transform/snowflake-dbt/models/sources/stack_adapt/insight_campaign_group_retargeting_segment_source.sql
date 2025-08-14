@@ -43,7 +43,6 @@ renamed AS (
     vcomp_50::NUMBER                          AS insight_vcomp_50,
     conv_cookie::NUMBER                       AS insight_conv_cookie,
     vcomp_95::NUMBER                          AS insight_vcomp_95,
-    engage_rate::FLOAT                        AS insight_engage_rate,
     acomp_75::NUMBER                          AS insight_acomp_75,
     atos::FLOAT                               AS insight_atos,
     _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,

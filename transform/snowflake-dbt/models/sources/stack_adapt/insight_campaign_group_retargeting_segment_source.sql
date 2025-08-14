@@ -29,7 +29,6 @@ renamed AS (
     acomp_50::NUMBER                          AS insight_acomp_50,
     ecpm::FLOAT                               AS insight_ecpm,
     view_percent::FLOAT                       AS insight_view_percent,
-    ecpe::FLOAT                               AS insight_ecpe,
     ecpc::FLOAT                               AS insight_ecpc,
     end_date::DATE                            AS insight_end_date,
     vcomp_25::NUMBER                          AS insight_vcomp_25,

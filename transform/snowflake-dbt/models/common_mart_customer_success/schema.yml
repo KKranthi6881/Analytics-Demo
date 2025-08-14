@@ -2392,9 +2392,9 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - case_id
-            - account_id
+            - dim_crm_account_id
     columns:
-      - name: account_id
+      - name: dim_crm_account_id
         description: Unique identifier for the Salesforce account associated with the case
       - name: account_owner
         description: Name of the account owner responsible for managing the account relationship

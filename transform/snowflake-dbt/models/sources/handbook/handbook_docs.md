@@ -21,3 +21,15 @@ For data prior to June 2020, [this URL](https://gitlab.com/gitlab-com/www-gitlab
 [This page](https://gitlab.com/gitlab-com/www-gitlab-com/-/commits/master/sites/handbook/source/handbook/values/index.html.md) is the source for data after June 2020.
 
 {% enddocs %}
+
+{% docs codeowners_public_handbook %}
+
+This data is gathered via `Gitlab API token` for the codeowners data of the [public handbook project](https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/main/.gitlab/CODEOWNERS). 
+
+{% enddocs %}
+
+{% docs codeowners_internal_handbook %}
+
+This data is gathered via `Gitlab API token` for the codeowners data of the [internal handbook project](https://gitlab.com/gitlab-com/content-sites/internal-handbook/-/blob/main/.gitlab/CODEOWNERS). 
+
+{% enddocs %}

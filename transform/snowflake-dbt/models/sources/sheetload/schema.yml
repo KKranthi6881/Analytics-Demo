@@ -6,6 +6,55 @@ models:
   description: Trust and Safety currently tracks top ci usage and report on the volume implicated in abuse.
 - name: sheetload_abuse_top_download_data_source
   description: Trust and Safety currently tracks top downloaded content and report on the volume implicated in abuse.
+- name: sheetload_adaptive_headcount_reporting
+  description: Employee headcount data from Adaptive Planning including start/end dates, job titles, sales territories, and hiring status. Contains sensitive employee information stored in restricted workspace for GTM reporting automation.
+  columns:
+    - name: include_in_sales_strat_report
+      data_tests:
+        - not_null
+    - name: bhr_id
+      description: workday id
+    - name: fpa_position_id
+      description: unique id maintained by FP and A team for cost tracking
+    - name: ghp_id
+      description: unique id maintained by recruiting team in our greenhouse recruitment system
+    - name: level
+      description: Level
+    - name: country
+      description: Country
+    - name: start_date
+      description: Start date
+      data_tests:
+        - not_null
+    - name: end_date
+      description: End date
+    - name: planned_hiring_date
+      description: Planned hiring data
+    - name: hire_status
+      description: Hire status
+    - name: employee_name
+      description: Employee name
+      data_tests:
+        - not_null
+    - name: bhr_job_title
+    - name: hc_type
+      description: Headcount type
+    - name: hiring_manager
+      description: Hiring manager
+    - name: sales_geo
+      description: Sales geography, for instance AMER, APJ, EMEA, PubSec, WW
+    - name: sales_region
+      description: Sales region
+    - name: sales_area
+      description: Sales area, for instance EMEA, EAST, WEST, NORTH, PNW
+    - name: sales_segment
+      description: Sales segment
+    - name: sales_role_type
+      description: Sales role type, for instance Global Partners_PAM, Global Partners_Help Desk, PS Opex_Partner Enablement
+    - name: sales_territory
+      description: Sales territory, for example AMER Large West, CSM_EAST_1
+    - name: temp_employee_id
+      description: Temporary employee ID
 - name: sheetload_abuse_top_storage_data_source
   description: Trust and Safety currently tracks largest namespaces and report on the volume implicated in abuse.
 - name: sheetload_abm_account_baselines_source
@@ -744,5 +793,7 @@ models:
     - name: sales_qualified_source_name
     - name: segment
     - name: target
+- name: sheetload_all_usat_survey_summary_source
+  description: usat survey result from FY.
 - name: sheetload_new_prod_adjusted_opportunities_source
   description: This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.

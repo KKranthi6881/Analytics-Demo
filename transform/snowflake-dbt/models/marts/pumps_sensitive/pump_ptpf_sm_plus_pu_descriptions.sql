@@ -6,7 +6,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ ref('model_pump_ptpf_sm_plus_pu_descriptions') }}
+  FROM {{ ref('model_mart_ptpf_sm_plus_pu_descriptions') }}
 
 )
 

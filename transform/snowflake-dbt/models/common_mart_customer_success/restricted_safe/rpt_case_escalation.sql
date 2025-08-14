@@ -6,7 +6,7 @@
 
 {{ simple_cte([
     ('prep_crm_case',  'prep_crm_case'),
-    ('dim_user',       'dim_user'),
+    ('dim_crm_user',   'dim_crm_user'),
     ('mart_arr',       'mart_arr')
 ]) }},
 
@@ -30,8 +30,8 @@ final AS (
     prep_crm_case.case_number                                                              AS case_number,
     prep_crm_case.case_id                                                                  AS case_id,
     CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', prep_crm_case.case_id, '/view')  AS case_url,
-    dim_user.user_name                                                                     AS created_by_user,
-    dim_user.email                                                                         AS created_by_email,
+    dim_crm_user.user_name                                                                 AS created_by_user,
+    dim_crm_user.user_email                                                                AS created_by_email,
     prep_crm_case.status                                                                   AS status,
     prep_crm_case.subject                                                                  AS subject,
     prep_crm_case.current_hosting_environment                                              AS current_hosting_environment,
@@ -63,8 +63,8 @@ final AS (
     END                                                                                AS product_area,
     arr.arr                                                                            AS account_total_arr
   FROM prep_crm_case
-  LEFT JOIN dim_user
-    ON prep_crm_case.created_by_id = dim_user.user_id
+  LEFT JOIN dim_crm_user
+    ON prep_crm_case.created_by_id = dim_crm_user.dim_crm_user_id
   LEFT JOIN arr
     ON prep_crm_case.dim_crm_account_id = arr.dim_crm_account_id
 

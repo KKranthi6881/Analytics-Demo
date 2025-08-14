@@ -119,44 +119,44 @@
       fct_crm_attribution_touchpoint.bizible_revenue_w_shaped,
       dim_crm_touchpoint.bizible_created_date, 
       CASE
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date < dim_date_stage0.date_actual
-              THEN 'Pre Opp Creation'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_stage0.date_actual 
-              AND (dim_crm_touchpoint.bizible_touchpoint_date < dim_date_stage1.date_actual 
-                  OR dim_date_stage1.date_actual IS NULL)
-              THEN 'Stage 0'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_stage1.date_actual 
-              AND (dim_crm_touchpoint.bizible_touchpoint_date < dim_date_stage2.date_actual 
-                  OR dim_date_stage2.date_actual IS NULL)
-              THEN 'Stage 1'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_stage2.date_actual 
-              AND (dim_crm_touchpoint.bizible_touchpoint_date < dim_date_stage3.date_actual 
-                  OR dim_date_stage3.date_actual IS NULL)
-              THEN 'Stage 2'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_stage3.date_actual
-              AND (dim_crm_touchpoint.bizible_touchpoint_date < dim_date_stage4.date_actual 
-                  OR dim_date_stage4.date_actual IS NULL)
-              THEN 'Stage 3'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_stage4.date_actual 
-              AND (dim_crm_touchpoint.bizible_touchpoint_date < dim_date_stage5.date_actual 
-                  OR dim_date_stage5.date_actual IS NULL)
-              THEN 'Stage 4'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_stage5.date_actual 
-              AND (dim_crm_touchpoint.bizible_touchpoint_date < dim_date_stage6.date_actual 
-                  OR dim_date_stage6.date_actual IS NULL)
-              THEN 'Stage 5'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_stage6.date_actual 
-              AND ((dim_crm_touchpoint.bizible_touchpoint_date < dim_date_won.date_actual 
-                    OR dim_crm_touchpoint.bizible_touchpoint_date < dim_date_lost.date_actual) 
-                  OR (dim_date_won.date_actual IS NULL AND dim_date_lost.date_actual IS NULL))
-              THEN 'Stage 6 - Awaiting Signature'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_won.date_actual 
-              AND dim_crm_opportunity_flags.is_closed_won = TRUE
-              THEN 'Stage 6 - Closed Won'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dim_date_lost.date_actual
-              THEN 'Stage 6 - Closed Lost'
-            ELSE fct_crm_opportunity.stage_name ||'-Mapping Missing'
-          END AS touchpoint_sales_stage,
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_0_pending_acceptance_date
+          THEN 'Pre Opp Creation'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_0_pending_acceptance_date 
+          AND (dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_1_discovery_date 
+              OR dates_fields_for_opportunities.stage_1_discovery_date IS NULL)
+          THEN 'Stage 0'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_1_discovery_date 
+          AND (dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_2_scoping_date 
+              OR dates_fields_for_opportunities.stage_2_scoping_date IS NULL)
+          THEN 'Stage 1'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_2_scoping_date 
+          AND (dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_3_technical_evaluation_date 
+              OR dates_fields_for_opportunities.stage_3_technical_evaluation_date IS NULL)
+          THEN 'Stage 2'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_3_technical_evaluation_date
+          AND (dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_4_proposal_date 
+              OR dates_fields_for_opportunities.stage_4_proposal_date IS NULL)
+          THEN 'Stage 3'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_4_proposal_date 
+          AND (dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_5_negotiating_date 
+              OR dates_fields_for_opportunities.stage_5_negotiating_date IS NULL)
+          THEN 'Stage 4'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_5_negotiating_date 
+          AND (dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_6_awaiting_signature_date 
+              OR dates_fields_for_opportunities.stage_6_awaiting_signature_date IS NULL)
+          THEN 'Stage 5'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_6_awaiting_signature_date 
+          AND ((dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_6_closed_won_date 
+                OR dim_crm_touchpoint.bizible_touchpoint_date < dates_fields_for_opportunities.stage_6_closed_lost_date) 
+              OR (dates_fields_for_opportunities.stage_6_closed_won_date IS NULL AND dates_fields_for_opportunities.stage_6_closed_lost_date IS NULL))
+          THEN 'Stage 6 - Awaiting Signature'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_6_closed_won_date 
+          AND dim_crm_opportunity_flags.is_closed_won = TRUE
+          THEN 'Stage 6 - Closed Won'
+        WHEN dim_crm_touchpoint.bizible_touchpoint_date >= dates_fields_for_opportunities.stage_6_closed_lost_date
+          THEN 'Stage 6 - Closed Lost'
+        ELSE fct_crm_opportunity.stage_name ||'-Mapping Missing'
+      END AS touchpoint_sales_stage,
       dim_crm_touchpoint.keystone_content_name,
       dim_crm_touchpoint.keystone_gitlab_epic,
       dim_crm_touchpoint.keystone_gtm,
@@ -307,10 +307,10 @@
 
       -- opportunity info
       fct_crm_attribution_touchpoint.dim_crm_opportunity_id,
-      dim_date_sales_accepted.date_actual                                   AS sales_accepted_date,
-      dim_date_close.date_actual                                            AS opportunity_close_date,
-      dim_date_created.date_actual                                          AS opportunity_created_date,
-      dim_date_arr_created.date_actual                                      AS pipeline_created_date,
+      dates_fields_for_opportunities.sales_accepted_date                                   AS sales_accepted_date,
+      dates_fields_for_opportunities.close_date                                            AS opportunity_close_date,
+      dates_fields_for_opportunities.created_date                                          AS opportunity_created_date,
+      dates_fields_for_opportunities.arr_created_date                                      AS pipeline_created_date,
       dim_crm_opportunity_flags.is_won,
       dim_crm_opportunity_flags.is_net_arr_pipeline_created,
       dim_crm_opportunity_flags.is_net_arr_closed_deal,
@@ -401,40 +401,12 @@
       ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
     LEFT JOIN dim_crm_opportunity_source_and_path
       ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
-    --LEFT JOIN dates_fields_for_opportunities 
-    --ON fct_crm_opportunity.dim_crm_opportunity_id = dates_fields_for_opportunities.dim_crm_opportunity_id
-    LEFT JOIN dim_date dim_date_stage0
-      ON fct_crm_opportunity.stage_0_pending_acceptance_date_id = dim_date_stage0.date_id
-    LEFT JOIN dim_date dim_date_stage1
-      ON fct_crm_opportunity.stage_1_discovery_date_id = dim_date_stage1.date_id
-    LEFT JOIN dim_date dim_date_stage2
-      ON fct_crm_opportunity.stage_2_scoping_date_id = dim_date_stage2.date_id
-    LEFT JOIN dim_date dim_date_stage3
-      ON fct_crm_opportunity.stage_3_technical_evaluation_date_id = dim_date_stage3.date_id
-    LEFT JOIN dim_date dim_date_stage4
-      ON fct_crm_opportunity.stage_4_proposal_date_id = dim_date_stage4.date_id
-    LEFT JOIN dim_date dim_date_stage5
-      ON fct_crm_opportunity.stage_5_negotiating_date_id = dim_date_stage5.date_id
-    LEFT JOIN dim_date dim_date_stage6
-      ON fct_crm_opportunity.stage_6_awaiting_signature_date_id = dim_date_stage6.date_id
-    LEFT JOIN dim_date dim_date_won
-      ON fct_crm_opportunity.stage_6_closed_won_date_id = dim_date_won.date_id
-    LEFT JOIN dim_date dim_date_lost
-      ON fct_crm_opportunity.stage_6_closed_lost_date_id = dim_date_lost.date_id
-    LEFT JOIN dim_date dim_date_sales_accepted
-      ON fct_crm_opportunity.sales_accepted_date_id = dim_date_sales_accepted.date_id
-    LEFT JOIN dim_date dim_date_close
-      ON fct_crm_opportunity.close_date_id = dim_date_close.date_id
-    LEFT JOIN dim_date dim_date_created
-      ON fct_crm_opportunity.created_date_id = dim_date_created.date_id
-    LEFT JOIN dim_date dim_date_arr_created
-      ON fct_crm_opportunity.arr_created_date_id = dim_date_arr_created.date_id
+    LEFT JOIN dates_fields_for_opportunities 
+      ON fct_crm_opportunity.dim_crm_opportunity_id = dates_fields_for_opportunities.dim_crm_opportunity_id
     LEFT JOIN dim_order_type
       ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
     LEFT JOIN fct_marketing_progressed_pipeline_touchpoint 
       ON fct_crm_attribution_touchpoint.dim_crm_touchpoint_id = fct_marketing_progressed_pipeline_touchpoint.dim_crm_touchpoint_id
-
-    WHERE fct_crm_attribution_touchpoint.dim_crm_opportunity_id = '006PL00000H1OePYAV' -- testing
 ),
 
 linear_base AS ( --the number of touches a given opp has in total

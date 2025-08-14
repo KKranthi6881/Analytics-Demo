@@ -19,6 +19,10 @@ sheets:
     owner: '@jeanpeguero'
     tabs:
       - crm_accounts_pricing_eoa
+  - name: csat_results_november_2024
+    owner: '@kmagda1'
+    tabs:
+      - csat_results_november_2024
   - name: ecommerce_expanded
     owner: '@jeanpeguero'
     tabs:
@@ -82,3 +86,7 @@ sheets:
     owner: '@rkohnke'
     tabs:
       - us_cities_latitude_longitude
+  - name: usat_survey_summary
+    owner: '@kmagda1'
+    tabs:
+      - usat_survey_summary

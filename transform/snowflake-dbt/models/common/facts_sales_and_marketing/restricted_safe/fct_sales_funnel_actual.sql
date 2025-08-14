@@ -6,15 +6,9 @@
     ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('fct_crm_person', 'fct_crm_person'),
     ('prep_date', 'prep_date'),
-    ('prep_order_type', 'prep_order_type')
+    ('prep_order_type', 'prep_order_type'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity')
 ]) }}
-
-, fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-)
 
 , first_order_key AS (
 

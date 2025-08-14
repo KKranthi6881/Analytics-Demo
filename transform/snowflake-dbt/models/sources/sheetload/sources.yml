@@ -19,6 +19,7 @@ sources:
       - name: abuse_top_ci_data
       - name: abuse_top_download_data
       - name: abuse_top_storage_data
+      - name: adaptive_headcount_reporting
       - name: ally_certificate
       - name: ar_aging_details
       - name: bizible_to_pathfactory_mapping
@@ -39,6 +40,7 @@ sources:
       - name: clari_ai_projection
       - name: clari_export_forecast_net_iacv
       - name: instance_classification_university_oss
+      - name: cocreate_status_pipeline
       - name: communication_certificate
       - name: compensation_certificate
       - name: crowdin_translation_contributions
@@ -150,4 +152,8 @@ sources:
           This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts.
           This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.
       - name: static_targets_web_direct_fy26
+      - name: all_usat_survey_summary
+      - name: new_prod_adjusted_opportunities
+        description: >
+          This sheetload is used for opportunity adjustments in the New Products Dashboard until an upstream solution is implemented in the source system.
 

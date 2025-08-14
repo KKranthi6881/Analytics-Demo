@@ -156,6 +156,12 @@ installation_sub_product AS (
     map_installation_subscription_product.dim_crm_account_id,
     map_installation_subscription_product.is_positive_mrr,
     dim_crm_account.crm_account_name,
+    dim_crm_account.account_owner,
+    dim_crm_account.parent_crm_account_geo,
+    dim_crm_account.parent_crm_account_sales_segment,
+    dim_crm_account.parent_crm_account_industry,
+    dim_crm_account.technical_account_manager,
+    dim_crm_account.parent_crm_account_region,
     dim_product_detail.*,
     TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_rate_plan_category_general
   FROM map_installation_subscription_product
@@ -175,6 +181,12 @@ installation_subscription AS (
     ARRAY_UNIQUE_AGG(installation_sub_product.dim_subscription_id_original)       AS dim_subscription_ids_original,
     ARRAY_UNIQUE_AGG(installation_sub_product.dim_crm_account_id)                 AS dim_crm_account_ids,
     ARRAY_UNIQUE_AGG(installation_sub_product.crm_account_name)                   AS crm_account_names,
+    ARRAY_UNIQUE_AGG(installation_sub_product.account_owner)                      AS account_owners,
+    ARRAY_UNIQUE_AGG(installation_sub_product.parent_crm_account_geo)             AS parent_crm_account_geos,
+    ARRAY_UNIQUE_AGG(installation_sub_product.parent_crm_account_sales_segment)   AS parent_crm_account_sales_segments,
+    ARRAY_UNIQUE_AGG(installation_sub_product.parent_crm_account_industry)        AS parent_crm_account_industries,
+    ARRAY_UNIQUE_AGG(installation_sub_product.technical_account_manager)          AS technical_account_managers,
+    ARRAY_UNIQUE_AGG(installation_sub_product.parent_crm_account_region)          AS parent_crm_account_regions,
     ARRAY_UNIQUE_AGG(installation_sub_product.product_rate_plan_category_general) AS product_categories,
     ARRAY_UNIQUE_AGG(installation_sub_product.product_tier_name_short)            AS product_tier_names,
     MAX(installation_sub_product.is_oss_or_edu_rate_plan)                         AS oss_or_edu_rate_plans
@@ -230,6 +242,12 @@ namespace_sub_product AS (
     map_namespace_subscription_product.dim_crm_account_id,
     map_namespace_subscription_product.is_positive_mrr,
     dim_crm_account.crm_account_name,
+    dim_crm_account.account_owner,
+    dim_crm_account.parent_crm_account_geo,
+    dim_crm_account.parent_crm_account_sales_segment,
+    dim_crm_account.parent_crm_account_industry,
+    dim_crm_account.technical_account_manager,
+    dim_crm_account.parent_crm_account_region,
     dim_product_detail.*,
     TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_rate_plan_category_general
   FROM map_namespace_subscription_product
@@ -249,6 +267,12 @@ namespace_subscription AS (
     ARRAY_UNIQUE_AGG(namespace_sub_product.dim_subscription_id_original)       AS enabled_by_dim_subscription_ids_original,
     ARRAY_UNIQUE_AGG(namespace_sub_product.dim_crm_account_id)                 AS enabled_by_dim_crm_account_ids,
     ARRAY_UNIQUE_AGG(namespace_sub_product.crm_account_name)                   AS enabled_by_crm_account_names,
+    ARRAY_UNIQUE_AGG(namespace_sub_product.account_owner)                      AS enabled_by_account_owners,
+    ARRAY_UNIQUE_AGG(namespace_sub_product.parent_crm_account_geo)             AS enabled_by_parent_crm_account_geos,
+    ARRAY_UNIQUE_AGG(namespace_sub_product.parent_crm_account_sales_segment)   AS enabled_by_parent_crm_account_sales_segments,
+    ARRAY_UNIQUE_AGG(namespace_sub_product.parent_crm_account_industry)        AS enabled_by_parent_crm_account_industries,
+    ARRAY_UNIQUE_AGG(namespace_sub_product.technical_account_manager)          AS enabled_by_technical_account_managers,
+    ARRAY_UNIQUE_AGG(namespace_sub_product.parent_crm_account_region)          AS enabled_by_parent_crm_account_regions,
     ARRAY_UNIQUE_AGG(namespace_sub_product.product_rate_plan_category_general) AS enabled_by_product_categories,
     ARRAY_UNIQUE_AGG(namespace_sub_product.product_tier_name_short)            AS enabled_by_product_tier_names,
     MAX(namespace_sub_product.is_oss_or_edu_rate_plan)                         AS enabled_by_oss_or_edu_rate_plan
@@ -402,6 +426,48 @@ joined AS (
       ),
       ' ,'
     )                                                                                                                                        AS enabled_by_crm_account_name_at_event_time,
+    ARRAY_TO_STRING(
+      COALESCE(
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_account_owners) = 0, NULL, namespace_subscription.enabled_by_account_owners),
+        IFF(ARRAY_SIZE(installation_subscription.account_owners) = 0, NULL, installation_subscription.account_owners)
+      ),
+      ' ,'
+    )                                                                                                                                        AS enabled_by_account_owner_at_event_time,
+    ARRAY_TO_STRING(
+      COALESCE(
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_parent_crm_account_geos) = 0, NULL, namespace_subscription.enabled_by_parent_crm_account_geos),
+        IFF(ARRAY_SIZE(installation_subscription.parent_crm_account_geos) = 0, NULL, installation_subscription.parent_crm_account_geos)
+      ),
+      ' ,'
+    )                                                                                                                                        AS enabled_by_parent_crm_account_geo_at_event_time,
+    ARRAY_TO_STRING(
+      COALESCE(
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_parent_crm_account_sales_segments) = 0, NULL, namespace_subscription.enabled_by_parent_crm_account_sales_segments),
+        IFF(ARRAY_SIZE(installation_subscription.parent_crm_account_sales_segments) = 0, NULL, installation_subscription.parent_crm_account_sales_segments)
+      ),
+      ' ,'
+    )                                                                                                                                        AS enabled_by_parent_crm_account_sales_segment_at_event_time,
+    ARRAY_TO_STRING(
+      COALESCE(
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_parent_crm_account_industries) = 0, NULL, namespace_subscription.enabled_by_parent_crm_account_industries),
+        IFF(ARRAY_SIZE(installation_subscription.parent_crm_account_industries) = 0, NULL, installation_subscription.parent_crm_account_industries)
+      ),
+      ' ,'
+    )                                                                                                                                        AS enabled_by_parent_crm_account_industry_at_event_time,
+    ARRAY_TO_STRING(
+      COALESCE(
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_technical_account_managers) = 0, NULL, namespace_subscription.enabled_by_technical_account_managers),
+        IFF(ARRAY_SIZE(installation_subscription.technical_account_managers) = 0, NULL, installation_subscription.technical_account_managers)
+      ),
+      ' ,'
+    )                                                                                                                                        AS enabled_by_technical_account_manager_at_event_time,
+    ARRAY_TO_STRING(
+      COALESCE(
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_parent_crm_account_regions) = 0, NULL, namespace_subscription.enabled_by_parent_crm_account_regions),
+        IFF(ARRAY_SIZE(installation_subscription.parent_crm_account_regions) = 0, NULL, installation_subscription.parent_crm_account_regions)
+      ),
+      ' ,'
+    )                                                                                                                                        AS enabled_by_parent_crm_account_region_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_tier_names) = 0, NULL, namespace_subscription.enabled_by_product_tier_names),
       IFF(ARRAY_SIZE(installation_subscription.product_tier_names) = 0, NULL, installation_subscription.product_tier_names)

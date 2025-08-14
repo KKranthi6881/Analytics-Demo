@@ -1,88 +1,21 @@
-WITH sfdc_lead AS (
 
-  SELECT *
-  FROM {{ ref('sfdc_lead_source') }}
+{{ simple_cte ([
+  ('sfdc_lead', 'sfdc_lead_source'),
+  ('sfdc_contact', 'sfdc_contact_source'),
+  ('sfdc_account', 'sfdc_account_source'),
+  ('marketo', 'marketo_lead_source'),
+  ('marketo_activity_delete_lead', 'marketo_activity_delete_lead_source'),
+  ('crm_account', 'dim_crm_account'),
+  ('sales_segment', 'prep_sales_segment'),
+  ('crm_person', 'prep_crm_person'),
+  ('gitlab_users', 'gitlab_dotcom_users_source'),
+  ('customer_db_source', 'customers_db_customers_source'),
+  ('zuora_contact_source', 'zuora_contact_source'),
+  ('zuora_account_source', 'zuora_account_source'),
+  ('gitlab_dotcom_user_details_source', 'gitlab_dotcom_user_details_source')
+]) }}
 
-),
-
-sfdc_contact AS (
-
-  SELECT *
-  FROM {{ ref('sfdc_contact_source') }}
-
-),
-
-sfdc_account AS (
-
-  SELECT *
-  FROM {{ ref('sfdc_account_source') }}
-
-),
-
-marketo AS (
-
-  SELECT *
-  FROM {{ ref('marketo_lead_source') }}
-
-),
-
-crm_account AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_account') }}
-
-),
-
-sales_segment AS (
-
-  SELECT *
-  FROM {{ ref('prep_sales_segment') }}
-
-),
-
-crm_person AS (
-
-  SELECT *
-  FROM {{ ref('prep_crm_person') }}
-
-),
-
-gitlab_users AS (
-
-  SELECT *
-  FROM {{ ref('gitlab_dotcom_users_source') }}
-
-),
-
-customer_db_source AS (
-
-  SELECT *
-  FROM {{ ref('customers_db_customers_source') }}
-
-),
-
-zuora_contact_source AS (
-
-  SELECT *
-  FROM {{ ref('zuora_contact_source') }}
-
-),
-
-zuora_account_source AS (
-
-  SELECT *
-  FROM {{ ref('zuora_account_source') }}
-
-), 
-
-gitlab_dotcom_user_details_source AS (
-
-  SELECT *
-  FROM {{ ref('gitlab_dotcom_user_details_source') }}
-
-),
-
-dnc_list AS (
+, dnc_list AS (
 
   SELECT
     *,
@@ -163,6 +96,7 @@ marketo_lead AS (
     mobile_phone,
     is_lead_inactive,
     is_contact_inactive,
+    IFF(marketo_activity_delete_lead.lead_id IS NULL, FALSE, TRUE)    AS is_deleted_in_marketo,
     IFF(sales_segmentation = 'Unknown', NULL, sales_segmentation)     AS sales_segmentation,
     is_email_bounced                                                  AS is_marketo_email_bounced,
     email_bounced_date                                                AS marketo_email_bounced_date,
@@ -181,6 +115,8 @@ marketo_lead AS (
     (ROW_NUMBER() OVER (PARTITION BY email ORDER BY updated_at DESC)) AS record_number
 
   FROM marketo
+    LEFT JOIN marketo_activity_delete_lead
+      ON marketo.marketo_lead_id = marketo_activity_delete_lead.lead_id
   WHERE email IS NOT NULL
     OR email != ''
   QUALIFY record_number = 1
@@ -316,6 +252,7 @@ final AS (
     marketo_lead.is_marketo_unsubscribed,
     marketo_lead.is_marketo_opted_in,
     marketo_lead.has_marketo_unsubscribed,
+    marketo_lead.is_deleted_in_marketo,
     marketo_lead.marketo_compliance_segment_value                                                                                    AS marketo_compliance_segment_value,
     marketo_lead.sales_segmentation                                                                                                  AS marketo_sales_segmentation,
     COALESCE(marketo_lead.is_pql_marketo, FALSE)                                                                                     AS is_pql_marketo,
@@ -382,11 +319,7 @@ final AS (
     ON emails.email_address = dnc_list.email_address
 
 )
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rmistry",
-    updated_by="@rkohnke",
-    created_date="2021-01-19",
-    updated_date="2024-10-08"
-) }}
+select
+*
+from
+final

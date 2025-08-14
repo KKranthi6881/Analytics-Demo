@@ -13,7 +13,8 @@
       ptpl_scores.score,
       ptpl_scores.score_group,
       ptpl_scores.insights,
-      ptpl_scores.score_date::DATE                    AS score_date
+      ptpl_scores.score_date::DATE                    AS score_date,
+      ptpl_scores.submodel
     FROM sfdc_lead_source leads
     INNER JOIN ptpl_scores
       ON ptpl_scores.lead_id = leads.lead_id
@@ -27,5 +28,7 @@ SELECT
   ptpl_score_email.score,
   ptpl_score_email.score_group,
   ptpl_score_email.insights,
-  ptpl_score_email.score_date
+  ptpl_score_email.score_date,
+  ptpl_score_email.submodel
+
 FROM ptpl_score_email

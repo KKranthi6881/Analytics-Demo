@@ -95,7 +95,7 @@ renamed AS (
     end_date__c::DATE                                         AS subscription_end_date,
     subscription_renewal_date__c::DATE                        AS subscription_renewal_date,
     true_up_value__c::FLOAT                                   AS true_up_value,
-    order_type_live__c::VARCHAR                               AS order_type_current,
+    order_type_test__c::VARCHAR                               AS order_type_current,
     order_type_test__c::VARCHAR                               AS order_type_stamped,
     arr_net__c::FLOAT                                         AS net_arr,
     arr_basis__c::FLOAT                                       AS arr_basis,
@@ -152,6 +152,7 @@ renamed AS (
     how_many_seats_are_they_interested_in__c::FLOAT           AS potential_seat_count,
     opportunity_to_decommission__c::VARCHAR                   AS opportunity_id_to_decommission,
     net_50_50__c::BOOLEAN                                     AS is_net_most_likely_opportunity,
+    revenue_play__c::VARCHAR                                  AS revenue_play, 
 
     -- dates in stage fields
     days_in_0_pending_acceptance__c::FLOAT                    AS days_in_0_pending_acceptance,
@@ -247,6 +248,10 @@ renamed AS (
     -- ptc fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/19440
     ptc_predicted_arr__c::FLOAT                               AS ptc_predicted_arr,
     ptc_predicted_renewal_risk_category__c::VARCHAR           AS ptc_predicted_renewal_risk_category,
+
+    -- success tier fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/24420
+    proposed_success_tier__c::VARCHAR                         AS proposed_success_tier,
+    success_tier_value__c::FLOAT                              AS success_tier_value, 
 
     -- metadata
     isdeleted::BOOLEAN                                        AS is_deleted,

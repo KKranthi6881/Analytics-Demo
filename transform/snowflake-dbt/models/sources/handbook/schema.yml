@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: handbook_merge_requests_source
-    description: Source layer for Hanbook Merge Requests for cleaning and renaming
+    description: Source layer for Handbook Merge Requests for cleaning and renaming
     columns:
       - name: file_diffs
       - name: merge_request_version_diffs
@@ -17,3 +17,13 @@ models:
       - name: git_sha
       - name: git_commit_at
       - name: git_message
+  - name: handbook_codeowners_source
+    description: Source model for the handbook code maintainers information. The public and internal handbook data are differentiated by the field `handbook_type`. 
+    columns: 
+      - name: group_name
+      - name: handbook_path
+      - name: line_number
+      - name: original_row
+      - name: owner
+      - name: owner_type
+      - name: handbook_type

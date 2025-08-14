@@ -1,0 +1,13 @@
+title_group,persona_category,priority_order,description,requires_not_sales_exclusion,is_management_indicator,is_active
+security_titles,Info Security,1,Security professionals and cybersecurity roles,FALSE,FALSE,TRUE
+c_level_titles,C Level,2,C-level roles,FALSE,TRUE,TRUE
+short_c_level_titles,C Level,2,Short C-level titles,FALSE,TRUE,TRUE
+exact_c_level_titles,C Level,2,Exact C-level titles,FALSE,TRUE,TRUE
+release_change_mgmt_titles,Release & Change Mgmt,3,Release managers and change management professionals,FALSE,FALSE,TRUE
+program_mgmt_titles,Program Management,4,Program managers and project coordinators,TRUE,FALSE,TRUE
+platform_ops_titles,Platform / Ops / Infrastructure Engineering,5,"Platform engineers, DevOps, and infrastructure roles",TRUE,FALSE,TRUE
+edu_titles,Education,6,Educational roles and training professionals,FALSE,FALSE,TRUE
+non_dev_back_office_titles,Non-Development Back Office,7,Administrative and support roles,FALSE,FALSE,TRUE
+ic_developer_titles,IC Developer,8,Individual contributor developers and engineers,TRUE,FALSE,TRUE
+upper_management_titles,Upper Management,9,Upper management roles,FALSE,TRUE,TRUE
+not_enough_info_titles,Not Enough Info,10,Titles with insufficient information for categorization,FALSE,FALSE,TRUE

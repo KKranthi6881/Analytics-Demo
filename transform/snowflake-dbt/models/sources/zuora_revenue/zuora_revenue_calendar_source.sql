@@ -1,30 +1,30 @@
 WITH zuora_revenue_calendar AS (
 
     SELECT *
-    FROM {{source('zuora_revenue','zuora_revenue_calendar')}}
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY incr_updt_dt DESC) = 1
+    FROM {{source('zuora_revenue_share','zuora_revenue_share_calendar')}}
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY accountingperiodid ORDER BY incrementalrefreshdate DESC) = 1
 
 ), renamed AS (
 
     SELECT
     
-      CONCAT(id::VARCHAR,'01')      AS period_id,
-      period_name::VARCHAR          AS period_name,
-      period_num::VARCHAR           AS period_number,
-      start_date::DATETIME          AS calendar_start_date,
-      end_date::DATETIME            AS calendar_end_date,
-      year_start_dt::DATETIME       AS year_start_date,
-      qtr_num::VARCHAR              AS quarter_number,
-      qtr_start_dt::DATETIME        AS quarter_start_date,
-      period_year::VARCHAR          AS period_year,
-      qtr_end_dt::DATETIME          AS quarter_end_date,
-      year_end_dt::DATETIME         AS year_end_date,
-      client_id::VARCHAR            AS client_id,
-      crtd_by::VARCHAR              AS calendar_created_by,
-      crtd_dt::DATETIME             AS calendar_created_date,
-      updt_by::VARCHAR              AS calendar_updated_by,
-      updt_dt::DATETIME             AS calendar_updated_date,
-      incr_updt_dt::DATETIME        AS incremental_update_date
+      CONCAT(accountingperiodid::VARCHAR,'01')                     AS period_id,
+      accountingperiodname::VARCHAR                                AS period_name,
+      accountingperiodnumber::VARCHAR                              AS period_number,
+      accountingperiodstartdate::DATETIME                          AS calendar_start_date,
+      accountingperiodenddate::DATETIME                            AS calendar_end_date,
+      accountingyearstartdate::DATETIME                            AS year_start_date,
+      accountingquarternumber::VARCHAR                             AS quarter_number,
+      accountingquarterstartdate::DATETIME                         AS quarter_start_date,
+      accountingperiodyear::VARCHAR                                AS period_year,
+      accountingquarterenddate::DATETIME                           AS quarter_end_date,
+      accountingyearenddate::DATETIME                              AS year_end_date,
+      revenueclientid::VARCHAR                                     AS client_id,
+      createdby::VARCHAR                                           AS calendar_created_by,
+      createddate::DATETIME                                        AS calendar_created_date,
+      updatedby::VARCHAR                                           AS calendar_updated_by,
+      updateddate::DATETIME                                        AS calendar_updated_date,
+      incrementalrefreshdate::DATETIME                             AS incremental_update_date
 
     FROM zuora_revenue_calendar
 

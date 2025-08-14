@@ -267,8 +267,8 @@ session_index AS (
     CONVERT_TIMEZONE('UTC', 'America/New_York', min_derived_at)                                                              AS page_view_start,
     CONVERT_TIMEZONE('UTC', 'America/New_York', max_derived_at)                                                              AS page_view_end,
 
-    CONVERT_TIMEZONE('UTC', COALESCE(page_view_data[0]['os_timezone'], 'America/New_York'), min_derived_at)                  AS page_view_start_local,
-    CONVERT_TIMEZONE('UTC', COALESCE(page_view_data[0]['os_timezone'], 'America/New_York'), max_derived_at)                  AS page_view_end_local,
+    COALESCE(page_view_data[0]['os_timezone'], 'America/New_York')                                                           AS page_view_start_local,
+    COALESCE(page_view_data[0]['os_timezone'], 'America/New_York')                                                           AS page_view_end_local,
 
     CASE
       WHEN seconds_engaged BETWEEN 0 AND 9 THEN '0s to 9s'

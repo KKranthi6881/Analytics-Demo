@@ -15,8 +15,8 @@
         ('level_up_email_activity_source', 'level_up_email_activity_source'),
         ('zuora_invoice_source', 'zuora_invoice_source'),
         ('zuora_contact_source', 'zuora_contact_source'),
-        ('zendesk_tickets_source', 'zendesk_tickets_source'),
-        ('zendesk_users_source', 'zendesk_users_source'),
+        ('zendesk_tickets_source', 'zendesk_fivetran_ticket_source'),
+        ('zendesk_users_source', 'zendesk_fivetran_user_source'),
         ('prep_marketo_person_source', 'prep_marketo_person'),
         ('marketo_lead_source', 'marketo_lead_source'),
         ('mailgun_events', 'mailgun_events')
@@ -317,7 +317,7 @@ zendesk_emails AS (
     'Send'                                         AS email_activity_type,
     zendesk_tickets_source.requester_id            AS zendesk_person_id,
     zendesk_tickets_source.ticket_id               AS email_activity_id,
-    zendesk_tickets_source.ticket_created_at::DATE AS activity_date,
+    zendesk_tickets_source.created_at::DATE        AS activity_date,
     zendesk_tickets_source.ticket_subject          AS email_subject_line,
     user.email                                     AS from_email,
     requester.email                                AS zendesk_email_address

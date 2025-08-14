@@ -1,7 +1,7 @@
 version: 2
 
 models:
-    - name: gitlab_active_users_source_pii
+    - name: atlan_active_users_source_pii
       description: "This table captures daily user activity across different accounts. Each row represents a unique users engagement on a specific date, including identifying details and the volume of events performed. This table is primarily used for analyzing user activity trends, engagement levels, and account-level usage patterns."
       columns:
         - name: active_date
@@ -21,7 +21,7 @@ models:
           data_tests:
             - not_null
         
-    - name: gitlab_feature_usage_source_pii
+    - name: atlan_feature_usage_source_pii
       description: "This table logs granular-level interactions of users with various features within the platform. Each row represents a specific user action or event associated with a feature at a precise timestamp. It provides insight into how users engage with different product capabilities (e.g., Discovery, Glossary), what types of assets they interact with, and how frequently. This data is useful for product usage analytics, feature adoption tracking, and user behavior segmentation."
       columns:
         - name: usage_timestamp
@@ -63,7 +63,7 @@ models:
           data_tests:
             - not_null
           
-    - name: gitlab_user_details_source_pii
+    - name: atlan_user_details_source_pii
       description: "This table captures essential information about each user within the platform, including signup metadata, organizational attributes, assigned roles, and technical environment details. This table is foundational for understanding user segmentation, persona-based access, and platform usage preferences."
       columns:
         - name: user_id
@@ -92,3 +92,55 @@ models:
           description: "The operating system/platform the user most commonly uses (e.g., macOS, Windows)."
         - name: data_brands
           description: "Browser or client details inferred  from session metadata (e.g., Chrome, Safari, Firefox)."
+        
+    - name: atlan_event_details_source_pii
+      description: "This table tracks enrichment-related user events within the platform. Each row captures metadata about an enrichment action (such as editing a description, tagging, or adding documentation), including who performed it, when, and in which context. This table helps analyze user contributions and the depth of asset enrichment activity."
+      columns:
+        - name: usage_timestamp
+          description: "The exact date and time the enrichment event occurred."
+          data_tests:
+            - not_null
+        - name: enrichment_event
+          description: "The specific type or detail of the enrichment action (e.g.,added tag, edited description)."
+          data_tests:
+            - not_null
+        - name: enrichment_url
+          description: "URL where the enrichment action took place, showing context of the asset or feature."
+          data_tests:
+            - not_null
+        - name: account_name
+          description: "Name of the organization or workspace the user belongs to."
+          data_tests:
+            - not_null
+        - name: user_role
+          description: "User's role within the platform (e.g., Admin, Member, Guest)."
+          data_tests:
+            - not_null
+        - name: event_count
+          description: "Number of enrichment events aggregated in the same context (timestamp + user + asset)."
+          data_tests:
+            - not_null
+        - name: user_id
+          description: "A unique identifier for the user."
+          data_tests:
+           - not_null
+
+    - name: atlan_user_licenses_details_source_pii
+      description: "This table shows the current licenses assignment details."
+      columns:
+        - name: recorded_date
+          description: "Date on which the user and license values were recorded."
+          data_tests:
+            - not_null
+        - name: domain
+          description: "gitlab.atlan.com"
+          data_tests:
+            - not_null
+        - name: event_name
+          description: "Either enabled_user_count_by_role or licenses_count_by_role for assigned licenses and total licenses respectively"
+          data_tests:
+            - not_null
+        - name: event_value
+          description: "JSON storing role wise values for the respective event_names"
+          data_tests:
+            - not_null

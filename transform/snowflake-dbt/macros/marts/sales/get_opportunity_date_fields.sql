@@ -1,5 +1,5 @@
-{% macro get_opportunity_date_fields(date_mappings) %}
-    
+{% macro get_opportunity_date_fields(use_snapshot=false) %}
+
       {%- set date_mappings = [
         'created_date_id',
         'sales_accepted_date_id',
@@ -26,9 +26,18 @@
         'stage_6_closed_lost_date_id'
     ] -%}
     
+    {%- if use_snapshot -%}
+        {%- set source_table = ref('fct_crm_opportunity_daily_snapshot', v=2) -%}
+    {%- else -%}
+        {%- set source_table = ref('fct_crm_opportunity') -%}
+    {%- endif -%}
+    
     SELECT
         -- Field selections
         dim_crm_opportunity_id,
+        {%- if use_snapshot %}
+        snapshot_id,
+        {%- endif %}
         {% for mapping in date_mappings %}
             {% if mapping is string %}
                 {# Handle simple string case - use default naming #}
@@ -52,7 +61,7 @@
             {%- if not loop.last %},{% endif %}
         {% endfor %}
 
-    FROM {{ ref('fct_crm_opportunity', v=2) }}
+    FROM {{ source_table }}
         {% for mapping in date_mappings %}
             {% if mapping is string %}
                 {% set date_column = mapping %}
@@ -62,7 +71,7 @@
                 {% set join_alias = mapping[1] + '_date' %}  {# Use same unique join alias as in SELECT #}
             {% endif %}
         LEFT JOIN {{ ref('dim_date') }} AS {{ join_alias }}
-            ON {{ ref('fct_crm_opportunity', v=2) }}.{{ date_column }} = {{ join_alias }}.date_id
+            ON {{ source_table }}.{{ date_column }} = {{ join_alias }}.date_id
         {% endfor %}
 
 {%- endmacro %}

@@ -67,5 +67,5 @@ Loading a CSV from any Google Drive.
 
 ### Behavior
 
-Read more [in the handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/#using-sheetload).
+Read more [in the handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/#using-sheetload).
 

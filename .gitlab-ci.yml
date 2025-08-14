@@ -32,6 +32,7 @@ stages:
   - 🛑🐍 Python Critical
   - 🐍 Python
   - 🛑 Snowflake Stop
+  - notify       # transform/snowflake-dbt/snowflake-dbt-ci.yml
   - triage
   - triage run
 

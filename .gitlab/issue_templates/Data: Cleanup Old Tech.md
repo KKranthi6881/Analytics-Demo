@@ -34,4 +34,4 @@ Fill in your score here:<br>
 ## Next steps
 <!-- Provide how to proceed, according to handbook -->
 
-/label ~"Team::Data Platform" ~"Priority::3-Other" ~"workflow::1 - triage"
+/label ~"Team::Data Platform" ~"Work Category::Business Operations" ~"workflow::1 - triage & validation"

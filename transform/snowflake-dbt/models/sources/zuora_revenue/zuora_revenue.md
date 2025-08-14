@@ -6,7 +6,7 @@ Accounting type for all accounts used in Zuora Revenue.
 
 {% docs zuora_revenue_approval_detail_source %}
 
-Record of approvals required for revenue contracts. Data received from Zuora in YYYYMM format, formatted to YYYYMMDD using the following logic: CONCAT(date_id::VARCHAR,'01')::INT.
+Record of approvals required for revenue contracts. Data is now sourced from the Zuora Revenue Snowflake share table REVENUECONTRACTAPPROVALS. Date fields are transformed using TO_TIMESTAMP for proper date handling.
 
 
 {% enddocs %}
@@ -80,5 +80,11 @@ Deleted scheduled previously used to understand when revenue from contracts woul
 {% docs zuora_revenue_waterfall_source %}
 
 Displays snapshots of revenue contract line items by period showing how much has been recognized from each line item and what will be recognized in the future. Data received from Zuora in YYYYMM format, formatted to YYYYMMDD using the following logic: CONCAT(date_id::VARCHAR,'01')::INT.
+
+{% enddocs %}
+
+{% docs zuora_revenue_invoice_accounting_summary_source %}
+
+Revenue invoice accounting summary data from Zuora Revenue. Data is now sourced from the Zuora Revenue Snowflake share table REVENUEACCOUNTINGSUMMARY. Date fields are transformed using proper DATETIME casting, and numeric fields maintain their original data types from the source.
 
 {% enddocs %}

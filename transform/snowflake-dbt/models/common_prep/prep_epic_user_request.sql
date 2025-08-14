@@ -6,8 +6,8 @@
     ('prep_epic', 'prep_epic'),
     ('map_namespace_internal', 'map_namespace_internal'),
     ('prep_namespace', 'prep_namespace'),
-    ('zendesk_ticket', 'zendesk_tickets_source'),
-    ('zendesk_organization', 'zendesk_organizations_source'),
+    ('zendesk_ticket', 'zendesk_fivetran_ticket_source'),
+    ('zendesk_organization', 'zendesk_fivetran_organization_source'),
     ('sfdc_opportunity_source', 'sfdc_opportunity_source')
 ]) }}
 
@@ -35,10 +35,7 @@
     SELECT
       dim_epic_sk,
       epic_id,
-      "{{this.database}}".{{target.schema}}.regexp_to_array(
-          epic_description, 
-          '(?<=(gitlab.my.|na34.)salesforce.com\/)[0-9a-zA-Z]{15,18}|(?<=gitlab\.lightning\.force\.com\/lightning\/r\/(?:Account|Contact|Lead|Opportunity)\/)[0-9a-zA-Z]{15,18}(?=\/view)'
-      ) AS sfdc_link_array,
+      {{ parse_sfdc_links("epic_description") }}                                                                                           AS sfdc_link_array,
       "{{this.database}}".{{target.schema}}.regexp_to_array(epic_description, '(?<=gitlab.zendesk.com\/agent\/tickets\/)[0-9]{1,18}')      AS zendesk_link_array,
       SPLIT_PART(REGEXP_SUBSTR(epic_description, '~"customer priority::[0-9]{1,2}'), '::', -1)::NUMBER                                     AS request_priority,
       IFNULL(epic_last_edited_at, created_at)                                                                                              AS updated_at
@@ -61,10 +58,7 @@
       note_id,
       epic_id,
       dim_epic_sk,
-      "{{this.database}}".{{target.schema}}.regexp_to_array(
-          note, 
-          '(?<=(gitlab.my.|na34.)salesforce.com\/)[0-9a-zA-Z]{15,18}|(?<=gitlab\.lightning\.force\.com\/lightning\/r\/(?:Account|Contact|Lead|Opportunity)\/)[0-9a-zA-Z]{15,18}(?=\/view)'
-      ) AS sfdc_link_array,
+      {{ parse_sfdc_links("note") }}                                                                                           AS sfdc_link_array,
       "{{this.database}}".{{target.schema}}.regexp_to_array(note, '(?<=gitlab.zendesk.com\/agent\/tickets\/)[0-9]{1,18}')      AS zendesk_link_array,
       SPLIT_PART(REGEXP_SUBSTR(note, '~"customer priority::[0-9]{1,2}'), '::', -1)::NUMBER                                     AS request_priority,
       created_at                                                                                                               AS note_created_at,
@@ -171,13 +165,13 @@
 
     SELECT
       gitlab_epic_notes_zendesk_link.*,
-      zendesk_organization.sfdc_account_id AS dim_crm_account_id
+      zendesk_organization.salesforce_account_id AS dim_crm_account_id
     FROM gitlab_epic_notes_zendesk_link
     LEFT JOIN zendesk_ticket
       ON zendesk_ticket.ticket_id = gitlab_epic_notes_zendesk_link.dim_ticket_id
     LEFT JOIN zendesk_organization
       ON zendesk_organization.organization_id = zendesk_ticket.organization_id
-    WHERE zendesk_organization.sfdc_account_id IS NOT NULL
+    WHERE zendesk_organization.salesforce_account_id IS NOT NULL
 
 ), gitlab_epic_description_zendesk_link AS (
 
@@ -195,13 +189,13 @@
 
     SELECT
       gitlab_epic_description_zendesk_link.*,
-      zendesk_organization.sfdc_account_id AS dim_crm_account_id
+      zendesk_organization.salesforce_account_id AS dim_crm_account_id
     FROM gitlab_epic_description_zendesk_link
     LEFT JOIN zendesk_ticket
       ON zendesk_ticket.ticket_id = gitlab_epic_description_zendesk_link.dim_ticket_id
     LEFT JOIN zendesk_organization
       ON zendesk_organization.organization_id = zendesk_ticket.organization_id
-    WHERE zendesk_organization.sfdc_account_id IS NOT NULL
+    WHERE zendesk_organization.salesforce_account_id IS NOT NULL
 
 ), union_links AS (
 

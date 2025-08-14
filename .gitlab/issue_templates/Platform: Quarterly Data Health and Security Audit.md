@@ -42,5 +42,5 @@ Below checklist of activities would be run once for quarter to validate security
 1. [ ] Rally: Refresh OAuth token. [Runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/quarterly_data_health_and_security_audit/rally.md?ref_type=heads)
 
 <!-- DO NOT EDIT BELOW THIS LINE -->
-/label ~"Team::Data Platform" ~Snowflake ~TDF ~"Data Team" ~"Priority::1-Ops" ~"workflow::4 - scheduled" ~"Quarterly Data Health and Security Audit" ~"Periscope / Sisense"
+/label ~"Team::Data Platform" ~Snowflake ~TDF ~"Data Team" ~"Work Category::Production Maintenance" ~"workflow::4 - scheduled" ~"Quarterly Data Health and Security Audit" 
 /confidential 

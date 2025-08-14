@@ -11,6 +11,8 @@ models:
       description: '{{ doc("ptpt_scores_source") }}'
     - name: ptpf_scores_source
       description: '{{ doc("ptpf_scores_source") }}'
+    - name: ptpf_sm_scores_source
+      description: '{{ doc("ptpf_sm_scores_source") }}'
     - name: churn_forecasting_scores_source
       description: '{{ doc("churn_forecasting_scores_source") }}'
     - name: ptpl_scores_source
@@ -25,7 +27,10 @@ models:
       description: '{{ doc("icp_lead_accounts_scores_source") }}'
     - name: internal_issues_with_sentiment_scores_source
       description: '{{ doc("internal_issues_with_sentiment_scores_source") }}'
-
+    - name: model_scoring_summary_source
+      description: '{{ doc("model_scoring_summary_source") }}'
+    - name: model_feature_drift_source
+      description: '{{ doc("model_feature_drift_source") }}'
 
 
 

@@ -1,5 +1,5 @@
 {{ simple_cte([
-    ('source', 'prep_support_ticket')
+    ('source', 'prep_support_ticket_sla')
 ]) }},
 
 final AS (
@@ -11,12 +11,17 @@ final AS (
     -- Ticket attributes
     ticket_type,
     ticket_priority,
+    ticket_priority_at_first_reply,
+    ticket_sla_policy_at_first_reply,
     ticket_status,
     recipient_email,
     has_incidents,
     allow_channelback,
     allow_attachments,
     ticket_url,
+    ticket_tags,
+    ticket_tags_array,
+    submission_channel,
 
     -- GitLab custom fields 
     area_of_focus,
@@ -39,7 +44,9 @@ final AS (
     gitlab_issue_or_merge_request,
     gitlab_issue,
     gitlab_project_path,
-    gitlab_namespace
+    gitlab_namespace,
+    resolution_codes_other_description,
+    saas_account_resolution_codes
 
 
   FROM source

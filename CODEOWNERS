@@ -8,15 +8,15 @@
 # nested in that directory, on any level
 
 [Admin]
-/.gitlab/       @iweeks @dvanrooijen2 @nmcavinue @amiebright
-/admin/         @iweeks @dvanrooijen2 @nmcavinue @amiebright
-/analyze/       @iweeks @dvanrooijen2 @nmcavinue @amiebright
+/.gitlab/       @dvanrooijen2 @nmcavinue @amiebright
+/admin/         @dvanrooijen2 @nmcavinue @amiebright
+/analyze/       @dvanrooijen2 @nmcavinue @amiebright
 
-CODEOWNERS         @iweeks @dvanrooijen2 @nmcavinue @amiebright
+CODEOWNERS         @dvanrooijen2 @nmcavinue @amiebright
 .gitignore         @jjstark @paul_armstrong @vedprakash2021
-CONTRIBUTING.md    @iweeks @dvanrooijen2 @nmcavinue @amiebright
-LICENSE.md         @iweeks @dvanrooijen2 @nmcavinue @amiebright
-README.md          @iweeks @dvanrooijen2 @nmcavinue @amiebright
+CONTRIBUTING.md    @dvanrooijen2 @nmcavinue @amiebright
+LICENSE.md         @dvanrooijen2 @nmcavinue @amiebright
+README.md          @dvanrooijen2 @nmcavinue @amiebright
 
 [Data Engineering]
 /dags/                              @paul_armstrong @vedprakash2021 @rbacovic @jjstark
@@ -44,130 +44,130 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 [dbt]
 /transform/                                         @jjstark @paul_armstrong @vedprakash2021
 /transform/general/                                 @jjstark @paul_armstrong @vedprakash2021
-/transform/snowflake-dbt/                           @jjstark @paul_armstrong @vedprakash2021 @iweeks @pempey @mdrussell @snalamaru @chrissharp
+/transform/snowflake-dbt/                           @jjstark @paul_armstrong @vedprakash2021 @pempey @snalamaru @chrissharp
 /transform/snowflake-dbt/snowflake-dbt-ci.yml       @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/generate_dbt_schema.py     @jjstark @paul_armstrong @vedprakash2021
 
-/transform/snowflake-dbt/analysis/                  @jjstark @paul_armstrong @vedprakash2021 @pempey @mdrussell @snalamaru @chrissharp
+/transform/snowflake-dbt/analysis/                  @jjstark @paul_armstrong @vedprakash2021 @pempey @snalamaru @chrissharp
 /transform/snowflake-dbt/docs/                      @jjstark @paul_armstrong @vedprakash2021
-/transform/snowflake-dbt/macros/                    @chrissharp @snalamaru @mdrussell @jeanpeguero @michellecooper @pempey @iweeks
+/transform/snowflake-dbt/macros/                    @chrissharp @snalamaru @pempey
 
-/transform/snowflake-dbt/models/legacy/bamboohr/    @pempey @iweeks
-/transform/snowflake-dbt/models/legacy/covid19/     @pempey @iweeks
+/transform/snowflake-dbt/models/legacy/bamboohr/    @pempey @rakhireddy @lisvinueza 
+/transform/snowflake-dbt/models/legacy/covid19/     @pempey @chrissharp 
 
-/transform/snowflake-dbt/models/common/bridge/                                       @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
-/transform/snowflake-dbt/models/common/dimensions_local/financial/                   @chrissharp @michellecooper @iweeks @snalamaru @annapiaseczna
-/transform/snowflake-dbt/models/common/dimensions_local/general_and_administrative/  @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/common/dimensions_local/product_and_engineering/     @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
-/transform/snowflake-dbt/models/common/dimensions_local/sales_and_marketing/         @chrissharp @michellecooper @iweeks @snalamaru @mdrussell @lisvinueza @dantenel @j_kim
-/transform/snowflake-dbt/models/common/dimensions_shared/                            @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/common/facts_general_and_administrative/             @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/common/facts_product_and_engineering/                @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
-/transform/snowflake-dbt/models/common/facts_sales_and_marketing/                    @chrissharp @michellecooper @iweeks @snalamaru @mdrussell @lisvinueza @dantenel @j_kim
-/transform/snowflake-dbt/models/common/facts_financial/                              @chrissharp @michellecooper @iweeks @snalamaru @annapiaseczna
+/transform/snowflake-dbt/models/common/bridge/                                       @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common/dimensions_local/financial/                   @chrissharp @snalamaru @annapiaseczna
+/transform/snowflake-dbt/models/common/dimensions_local/general_and_administrative/  @pempey @lisvinueza @chrissharp 
+/transform/snowflake-dbt/models/common/dimensions_local/product_and_engineering/     @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common/dimensions_local/sales_and_marketing/         @chrissharp @snalamaru @lisvinueza @dantenel @j_kim
+/transform/snowflake-dbt/models/common/dimensions_shared/                            @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common/facts_general_and_administrative/             @pempey @lisvinueza @chrissharp 
+/transform/snowflake-dbt/models/common/facts_product_and_engineering/                @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common/facts_sales_and_marketing/                    @chrissharp @snalamaru @lisvinueza @dantenel @j_kim
+/transform/snowflake-dbt/models/common/facts_financial/                              @chrissharp @snalamaru @annapiaseczna
 
-/transform/snowflake-dbt/models/common_mapping/     @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
-/transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
+/transform/snowflake-dbt/models/common_mapping/     @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @pempey @lisvinueza
 
-/transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @michellecooper @iweeks @snalamaru @lisvinueza @annapiaseczna
-/transform/snowflake-dbt/models/common_mart_marketing/  @chrissharp @michellecooper @iweeks @snalamaru @dantenel @j_kim
-/transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
-/transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @michellecooper @iweeks @snalamaru @lisvinueza @j_kim @dantenel
+/transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @snalamaru @lisvinueza @annapiaseczna
+/transform/snowflake-dbt/models/common_mart_marketing/  @chrissharp @snalamaru @dantenel @j_kim
+/transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @pempey @lisvinueza 
+/transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @snalamaru @lisvinueza @j_kim @dantenel
 
-/transform/snowflake-dbt/models/legacy/smau_events/ @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
-/transform/snowflake-dbt/models/legacy/snapshots/   @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
-/transform/snowflake-dbt/models/legacy/snowplow/    @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
+/transform/snowflake-dbt/models/legacy/smau_events/ @chrissharp @snalamaru @lisvinueza @pempey 
+/transform/snowflake-dbt/models/legacy/snapshots/   @chrissharp @snalamaru @pempey
+/transform/snowflake-dbt/models/legacy/snowplow/    @chrissharp @snalamaru @pempey
 
-/transform/snowflake-dbt/models/sources/customers/  @vedprakash2021 @rbacovic @chrissharp @snalamaru @mdrussell @iweeks
-/transform/snowflake-dbt/models/legacy/customers/   @chrissharp @snalamaru @mdrussell @iweeks
+/transform/snowflake-dbt/models/sources/customers/  @vedprakash2021 @rbacovic @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/customers/   @chrissharp @snalamaru @lisvinueza @pempey 
 
-/transform/snowflake-dbt/models/sources/dbt         @jjstark @paul_armstrong @pempey @iweeks @mdrussell
-/transform/snowflake-dbt/models/legacy/dbt          @pempey @iweeks @mdrussell
+/transform/snowflake-dbt/models/sources/dbt         @jjstark @paul_armstrong @pempey
+/transform/snowflake-dbt/models/legacy/dbt          @pempey @chrissharp
 
-/transform/snowflake-dbt/models/sources/engineering/        @jjstark @paul_armstrong @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/legacy/engineering/         @pempey @iweeks @lisvinueza
+/transform/snowflake-dbt/models/sources/engineering/        @jjstark @paul_armstrong @pempey @lisvinueza
+/transform/snowflake-dbt/models/legacy/engineering/         @pempey @lisvinueza 
 
-/transform/snowflake-dbt/models/sources/gainsight_customer_success/ @jjstark @rbacovic @mdrussell @iweeks @michellecooper
+/transform/snowflake-dbt/models/sources/gainsight_customer_success/ @jjstark @rbacovic @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/ @chrissharp @snalamaru @mdrussell @iweeks @michellecooper 
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/    @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/ @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/    @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/feature_flags_source.sql          @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_latest.sql      @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_historical.sql  @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/feature_flags_source.sql          @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_latest.sql      @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_historical.sql  @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/flaky_tests_source.sql            @chrissharp @snalamaru @mdrussell @iweeks @michellecooper 
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_latest.sql        @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_historical.sql    @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/flaky_tests_source.sql            @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_latest.sql        @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_historical.sql    @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_dotcom/      @vedprakash2021 @rbacovic @jjstark @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
-/transform/snowflake-dbt/models/legacy/gitlab_dotcom/       @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
+/transform/snowflake-dbt/models/sources/gitlab_dotcom/      @vedprakash2021 @rbacovic @jjstark @chrissharp @snalamaru @lisvinueza
+/transform/snowflake-dbt/models/legacy/gitlab_dotcom/       @chrissharp @snalamaru @lisvinueza
 
-/transform/snowflake-dbt/models/sources/greenhouse/         @jjstark @rigerta @paul_armstrong @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/legacy/greenhouse/          @pempey @iweeks @lisvinueza
+/transform/snowflake-dbt/models/sources/greenhouse/         @jjstark @rigerta @paul_armstrong @pempey @lisvinueza
+/transform/snowflake-dbt/models/legacy/greenhouse/          @pempey @lisvinueza
 
-/transform/snowflake-dbt/models/sources/handbook/           @pempey @iweeks @jjstark @paul_armstrong
-/transform/snowflake-dbt/models/legacy/handbook/            @pempey @iweeks @jjstark @paul_armstrong
+/transform/snowflake-dbt/models/sources/handbook/           @pempey @jjstark @paul_armstrong
+/transform/snowflake-dbt/models/legacy/handbook/            @pempey @jjstark @paul_armstrong
 
-/transform/snowflake-dbt/models/sources/license/            @rbacovic @jjstark @chrissharp @snalamaru @mdrussell @iweeks
-/transform/snowflake-dbt/models/legacy/license/             @chrissharp @snalamaru @mdrussell @iweeks
+/transform/snowflake-dbt/models/sources/license/            @rbacovic @jjstark @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/license/             @chrissharp @snalamaru
 
-/transform/snowflake-dbt/models/sources/netsuite/           @jjstark @paul_armstrong @iweeks @chrissharp @michellecooper
-/transform/snowflake-dbt/models/legacy/netsuite/            @iweeks @chrissharp @michellecooper
+/transform/snowflake-dbt/models/sources/netsuite/           @jjstark @paul_armstrong @chrissharp
+/transform/snowflake-dbt/models/legacy/netsuite/            @chrissharp @pempey
 
-/transform/snowflake-dbt/models/sources/qualtrics           @jjstark @paul_armstrong @michellecooper @iweeks
-/transform/snowflake-dbt/models/legacy/qualtrics            @michellecooper @iweeks
+/transform/snowflake-dbt/models/sources/qualtrics           @jjstark @paul_armstrong
+/transform/snowflake-dbt/models/legacy/qualtrics            @chrissharp @pempey @lisvinueza
 
 /transform/snowflake-dbt/models/sources/saas_usage_ping     @vedprakash @rbacovic @jjstark
 
-/transform/snowflake-dbt/models/sources/sfdc/               @jjstark @paul_armstrong @michellecooper @iweeks @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/sfdc/                @michellecooper @iweeks @chrissharp @snalamaru @lisvinueza
+/transform/snowflake-dbt/models/sources/sfdc/               @jjstark @paul_armstrong @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/sfdc/                @chrissharp @snalamaru @lisvinueza
 
-/transform/snowflake-dbt/models/sources/snowflake/          @jjstark @paul_armstrong @pempey @iweeks
-/transform/snowflake-dbt/models/legacy/snowflake/           @pempey @iweeks
+/transform/snowflake-dbt/models/sources/snowflake/          @jjstark @paul_armstrong @pempey
+/transform/snowflake-dbt/models/legacy/snowflake/           @pempey @chrissharp
 
-/transform/snowflake-dbt/models/sources/version/            @jjstark @paul_armstrong @chrissharp @snalamaru @mdrussell @iweeks
-/transform/snowflake-dbt/models/legacy/version/             @chrissharp @snalamaru @mdrussell @iweeks
+/transform/snowflake-dbt/models/sources/version/            @jjstark @paul_armstrong @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/version/             @chrissharp @snalamaru @pempey 
 
-/transform/snowflake-dbt/models/sources/zendesk             @rigerta @vedprakash2021 @iweeks
-/transform/snowflake-dbt/models/legacy/zendesk              @iweeks @mdrussell @snalamaru @michellecooper
+/transform/snowflake-dbt/models/sources/zendesk             @rigerta @vedprakash2021
+/transform/snowflake-dbt/models/legacy/zendesk              @snalamaru @dantenel @chrissharp 
 
-/transform/snowflake-dbt/models/sources/zuora               @rigerta @vedprakash2021 @michellecooper @iweeks @snalamaru
-/transform/snowflake-dbt/models/legacy/zuora                @michellecooper @iweeks @snalamaru
+/transform/snowflake-dbt/models/sources/zuora               @rigerta @vedprakash2021 @snalamaru
+/transform/snowflake-dbt/models/legacy/zuora                @snalamaru @chrissharp @pempey @annapiaseczna
 
-/transform/snowflake-dbt/models/marts/arr                   @paul_armstrong @iweeks @michellecooper @snalamaru
-/transform/snowflake-dbt/models/marts/sales_funnel          @iweeks @michellecooper @snalamaru
+/transform/snowflake-dbt/models/marts/arr                   @paul_armstrong @snalamaru @chrissharp @annapiaseczna 
+/transform/snowflake-dbt/models/marts/sales_funnel          @snalamaru @chrissharp @j_kim @dantenel 
 
-transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong
-transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @mdrussell @utkarsh060 @michellecooper
-transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql  @mdrussell @utkarsh060 @michellecooper
-transform/snowflake-dbt/models/marts/pumps/pump_sfdc_seat_utilization.sql  @mdrussell @iweeks
-transform/snowflake-dbt/models/marts/pumps/schema.yml       @mdrussell @utkarsh060 @michellecooper @jjstark @paul_armstrong
-transform/snowflake-dbt/models/marts/pumps/pumps.md         @mdrussell @utkarsh060 @michellecooper @jjstark @paul_armstrong
-transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong               
+transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @utkarsh060 @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql @utkarsh060 @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps/pump_sfdc_seat_utilization.sql @utkarsh060 @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps/schema.yml       @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps/pumps.md         @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
+transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong @lisvinueza @pempey          
 
-/transform/snowflake-dbt/models/workspaces/workspace_sales/          @mvilain @snalamaru @chrissharp @lisvinueza @iweeks @michellecooper @dantenel @j_kim
+/transform/snowflake-dbt/models/workspaces/workspace_sales/          @mvilain @snalamaru @chrissharp @lisvinueza @dantenel @j_kim 
 
-/transform/snowflake-dbt/models/workspaces/workspace_finance/        @iweeks @michellecooper @jeanpeguero @vagrawalg @snalamaru @annapiaseczna @lisvinueza
+/transform/snowflake-dbt/models/workspaces/workspace_finance/        @vagrawalg @snalamaru @annapiaseczna @lisvinueza @chrissharp
 
-/transform/snowflake-dbt/models/workspaces/workspace_engineering/    @pempey @iweeks @meks @lmai1 @clem.lr @lisvinueza @mdrussell @michellecooper @utkarsh060
+/transform/snowflake-dbt/models/workspaces/workspace_engineering/    @pempey @lmai1 @lisvinueza @utkarsh060 
 
-/transform/snowflake-dbt/models/workspaces/workspace_people/         @pempey @iweeks @aperez349 @mccormack514 @lisvinueza @rakhireddy
+/transform/snowflake-dbt/models/workspaces/workspace_people/         @pempey @aperez349 @mccormack514 @lisvinueza @rakhireddy
 
-/transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @mdrussell @snalamaru @chrissharp @michellecooper @bbutterfield @nk312 @jbudreski @iweeks
+/transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @snalamaru @chrissharp @bbutterfield @nk312 @jbudreski @lisvinueza
 
-/transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @eneuberger @nraisinghani @mdrussell @snalamaru @dpeterson1 @nhervas @michellecooper @utkarsh060 @lmai1 @ddeng1 
+/transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @eneuberger @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
 
 /transform/snowflake-dbt/models/workspaces/workspace_marketing/         @rkohnke @degan @dmicovic @snalamaru @chrissharp @lisvinueza @dantenel @j_kim
 
 # ======
 # dbt data file Overwrites
 # ======
-[dbt Seed Data]                                                                         @iweeks @pempey @mdrussell
+[dbt Seed Data]                                                                         @gitlab-data/engineers
 /transform/snowflake-dbt/seeds/ 
-/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv            @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1
-/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1
+/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv            @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1 @mnohr
+/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1 @mnohr
 
 [MNPI]
 /transform/snowflake-dbt/dbt_ci_utils.py                                    @dvanrooijen2 @jjstark

@@ -21,7 +21,7 @@
     - export DBT_RUNNER="${GITLAB_USER_ID}-${CI_MERGE_REQUEST_ID}-${CI_JOB_ID}"
     - echo $DBT_RUNNER
     - mkdir -p $CI_PROJECT_DIR/transform/snowflake-dbt/reference_state/
-    - curl -o $CI_PROJECT_DIR/transform/snowflake-dbt/reference_state/manifest.json https://dbt.gitlabdata.com/manifest.json
+    - curl -o $CI_PROJECT_DIR/transform/snowflake-dbt/reference_state/manifest.json http://dbt.gitlabdata.com/manifest.json
     - mkdir -p ~/.ssh
     - touch ~/.ssh/id_rsa
     - chmod 700 ~/.ssh
@@ -338,3 +338,52 @@ run_grants:
     - set +e
     - dbt deps $CI_PROFILE_TARGET
     - make run-grants MODE="CI" UPSTREAM="1+" PROFILE_TARGET="$CI_PROFILE_TARGET" GRANT_TO_ROLE="$GRANT_TO_ROLES"
+
+# ======
+# Notification Stage
+# ======
+
+.skip-bot-authored: &skip-bot-authored
+  if: '$GITLAB_USER_LOGIN =~ /^(project|group)_/'
+  when: never
+
+.merge-request: &merge-request
+  if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
+  when: never
+
+
+.glab_job:
+  image:
+    name: gitlab/glab
+    entrypoint: [""]
+  before_script:
+    - apk update
+    - apk upgrade
+    - apk add bash git jq sed zsh
+
+
+.notification_job:
+  extends: .glab_job
+  needs:
+    - job: "🏗️🏭build_changes"
+      optional: true
+  stage: notify
+
+post_report_on_build:
+  extends: .notification_job
+  script:
+    - unset GITLAB_ACCESS_TOKEN
+    - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
+    - transform/snowflake-dbt/post_dbt_report.zsh "$(cat msg.txt)"
+  rules:
+    - <<: *merge-request
+    - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/' 
+
+clear_report:
+  extends: .notification_job
+  script:
+    - unset GITLAB_ACCESS_TOKEN
+    - transform/snowflake-dbt/clear_dbt_report.zsh
+  rules:
+    - <<: *merge-request
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'

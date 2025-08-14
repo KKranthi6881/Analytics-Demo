@@ -18,6 +18,10 @@ Namespace segmentation clusters created by ML algorithms.
 Propensity to purchase for free account scores, created by ML algorithms.
 {% enddocs %}
 
+{% docs ptpf_sm_scores_source %}
+Propensity to purchase for free Self-Managed account scores, created by ML algorithms.
+{% enddocs %}
+
 {% docs churn_forecasting_scores_source %}
 Propensity to churn on subscription/opportunity level.
 {% enddocs %}
@@ -44,4 +48,12 @@ Lookalike predictions for which non-paid accounts (no ARR) look like members of 
 
 {% docs internal_issues_with_sentiment_scores_source %}
 Sentiment predictions indicating emotional tone of comments in GitLab project, rolled up to issue level 
+{% enddocs %}
+
+{% docs model_feature_drift_source %}
+Feature-level drift metrics for individual features in machine learning models
+{% enddocs %}
+
+{% docs model_scoring_summary_source %}
+Batch-level metrics for machine learning model scoring runs
 {% enddocs %}

@@ -42,6 +42,7 @@ WITH prep_crm_opportunity AS (
     product_details,
     products_purchased,
     intended_product_tier,
+    revenue_play,
 
     -- Risk, loss and downgrades
     opportunity_health,
@@ -112,7 +113,10 @@ WITH prep_crm_opportunity AS (
     vsa_start_date,
     vsa_url,
     vsa_status,
-    vsa_end_date
+    vsa_end_date,
+
+    -- Other
+    proposed_success_tier
 
   FROM {{ref('prep_crm_opportunity')}}
   WHERE is_live = FALSE -- only obtain past snapshot dates

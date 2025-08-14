@@ -91,6 +91,62 @@ models:
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
       - name: is_landed_arr_first_order
         description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
+      - name: contract_auto_renewal
+        description: '{{ doc("contract_auto_renewal") }}'
+      - name: contract_operational_metrics
+        description: '{{ doc("contract_operational_metrics") }}'
+      - name: contract_seat_reconciliation
+        description: '{{ doc("contract_seat_reconciliation") }}'
+      - name: crm_account_employee_count
+        description: '{{ doc("crm_account_employee_count") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: fiscal_quarter_name_fy
+        description: '{{ doc("fiscal_quarter_name_fy") }}'
+      - name: order_type
+        description: '{{ doc("order_type") }}'
+      - name: parent_account_cohort_month
+        description: '{{ doc("parent_account_cohort_month") }}'
+      - name: parent_crm_account_area
+        description: '{{ doc("parent_crm_account_area") }}'
+      - name: parent_crm_account_geo
+        description: '{{ doc("parent_crm_account_geo") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: parent_crm_account_region
+        description: '{{ doc("parent_crm_account_region") }}'
+      - name: parent_crm_account_sales_segment
+        description: '{{ doc("parent_crm_account_sales_segment") }}'
+      - name: parent_crm_account_territory
+        description: '{{ doc("parent_crm_account_territory") }}'
+      - name: parent_crm_account_upa_country
+        description: '{{ doc("parent_crm_account_upa_country") }}'
+      - name: po_required
+        description: '{{ doc("po_required") }}'
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: product_ranking
+        description: '{{ doc("product_ranking") }}'
+      - name: sold_to_country
+        description: '{{ doc("sold_to_country") }}'
+      - name: ssp_channel
+        description: '{{ doc("ssp_channel") }}'
+      - name: subscription_end_month
+        description: '{{ doc("subscription_end_month") }}'
+      - name: subscription_start_month
+        description: '{{ doc("subscription_start_month") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: turn_on_auto_renewal
+        description: '{{ doc("turn_on_auto_renewal") }}'
+      - name: turn_on_cloud_licensing
+        description: '{{ doc("turn_on_cloud_licensing") }}'
+      - name: turn_on_operational_metrics
+        description: '{{ doc("turn_on_operational_metrics") }}'
+      - name: turn_on_seat_reconciliation
+        description: '{{ doc("turn_on_seat_reconciliation") }}'
 
   - name: mart_arr_jihu
     description: '{{ doc("mart_arr_jihu") }}'
@@ -157,14 +213,65 @@ models:
       - name: quarters_since_parent_account_cohort_start
         description: '{{ doc("mart_arr_col_quarters_since_parent_cohort_start") }}'
       - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
       - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
       - name: dim_crm_opportunity_id
         description: opportunity_id related to the given subscription version
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
       - name: is_landed_arr_first_order
         description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
-
+      - name: contract_auto_renewal
+        description: '{{ doc("contract_auto_renewal") }}'
+      - name: contract_operational_metrics
+        description: '{{ doc("contract_operational_metrics") }}'
+      - name: contract_seat_reconciliation
+        description: '{{ doc("contract_seat_reconciliation") }}'
+      - name: crm_account_employee_count
+        description: '{{ doc("crm_account_employee_count") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: fiscal_quarter_name_fy
+        description: '{{ doc("fiscal_quarter_name_fy") }}'
+      - name: order_type
+        description: '{{ doc("order_type") }}'
+      - name: parent_account_cohort_month
+        description: '{{ doc("parent_account_cohort_month") }}'
+      - name: parent_crm_account_area
+        description: '{{ doc("parent_crm_account_area") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: parent_crm_account_region
+        description: '{{ doc("parent_crm_account_region") }}'
+      - name: parent_crm_account_sales_segment
+        description: '{{ doc("parent_crm_account_sales_segment") }}'
+      - name: parent_crm_account_territory
+        description: '{{ doc("parent_crm_account_territory") }}'
+      - name: parent_crm_account_upa_country
+        description: '{{ doc("parent_crm_account_upa_country") }}'
+      - name: po_required
+        description: '{{ doc("po_required") }}'
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: sold_to_country
+        description: '{{ doc("sold_to_country") }}'
+      - name: ssp_channel
+        description: '{{ doc("ssp_channel") }}'
+      - name: subscription_end_month
+        description: '{{ doc("subscription_end_month") }}'
+      - name: subscription_start_month
+        description: '{{ doc("subscription_start_month") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: turn_on_auto_renewal
+        description: '{{ doc("turn_on_auto_renewal") }}'
+      - name: turn_on_cloud_licensing
+        description: '{{ doc("turn_on_cloud_licensing") }}'
+      - name: turn_on_operational_metrics
+        description: '{{ doc("turn_on_operational_metrics") }}'
+      - name: turn_on_seat_reconciliation
+        description: '{{ doc("turn_on_seat_reconciliation") }}'
 
   - name: mart_arr_snapshot_bottom_up
     description: Daily snapshots of MRR/ARR by month values per customer, subscription and product. Built using the snapshotted source tables.
@@ -180,6 +287,98 @@ models:
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
       - name: dim_charge_id
         description: Unique identifier for a rate plan charge in Zuora. These are transactions in Zuora Billing.
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: arr_month
+        description: '{{ doc("arr_month") }}'
+      - name: billing_account_name
+        description: '{{ doc("billing_account_name") }}'
+      - name: billing_account_number
+        description: '{{ doc("billing_account_number") }}'
+      - name: contract_auto_renewal
+        description: '{{ doc("contract_auto_renewal") }}'
+      - name: contract_operational_metrics
+        description: '{{ doc("contract_operational_metrics") }}'
+      - name: contract_seat_reconciliation
+        description: '{{ doc("contract_seat_reconciliation") }}'
+      - name: crm_account_employee_count
+        description: '{{ doc("crm_account_employee_count") }}'
+      - name: crm_account_name
+        description: '{{ doc("crm_account_name") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: fiscal_quarter_name_fy
+        description: '{{ doc("fiscal_quarter_name_fy") }}'
+      - name: is_jihu_account
+        description: '{{ doc("is_jihu_account") }}'
+      - name: mrr
+        description: '{{ doc("mrr") }}'
+      - name: oldest_subscription_in_cohort
+        description: '{{ doc("oldest_subscription_in_cohort") }}'
+      - name: parent_account_cohort_month
+        description: '{{ doc("parent_account_cohort_month") }}'
+      - name: parent_crm_account_area
+        description: '{{ doc("parent_crm_account_area") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: parent_crm_account_region
+        description: '{{ doc("parent_crm_account_region") }}'
+      - name: parent_crm_account_sales_segment
+        description: '{{ doc("parent_crm_account_sales_segment") }}'
+      - name: parent_crm_account_territory
+        description: '{{ doc("parent_crm_account_territory") }}'
+      - name: parent_crm_account_upa_country
+        description: '{{ doc("parent_crm_account_upa_country") }}'
+      - name: po_required
+        description: '{{ doc("po_required") }}'
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: product_ranking
+        description: '{{ doc("product_ranking") }}'
+      - name: product_tier_name
+        description: '{{ doc("product_tier_name") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: sold_to_country
+        description: '{{ doc("sold_to_country") }}'
+      - name: ssp_channel
+        description: '{{ doc("ssp_channel") }}'
+      - name: subscription_cohort_quarter
+        description: '{{ doc("subscription_cohort_quarter") }}'
+      - name: subscription_end_month
+        description: '{{ doc("subscription_end_month") }}'
+      - name: subscription_lineage
+        description: '{{ doc("subscription_lineage") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: subscription_name_slugify
+        description: '{{ doc("subscription_name_slugify") }}'
+      - name: subscription_sales_type
+        description: '{{ doc("subscription_sales_type") }}'
+      - name: subscription_start_month
+        description: '{{ doc("subscription_start_month") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: turn_on_auto_renewal
+        description: '{{ doc("turn_on_auto_renewal") }}'
+      - name: turn_on_cloud_licensing
+        description: '{{ doc("turn_on_cloud_licensing") }}'
+      - name: turn_on_operational_metrics
+        description: '{{ doc("turn_on_operational_metrics") }}'
+      - name: turn_on_seat_reconciliation
+        description: '{{ doc("turn_on_seat_reconciliation") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
 
   - name: mart_arr_snapshot_model
     description: Simpler incremental version of the mart_arr snapshot model
@@ -188,6 +387,110 @@ models:
           data_tests:
             - not_null
           tags: [ "tdf"]
+        - name: arr
+          description: '{{ doc("arr") }}'
+        - name: arr_month
+          description: '{{ doc("arr_month") }}'
+        - name: billing_account_name
+          description: '{{ doc("billing_account_name") }}'
+        - name: billing_account_number
+          description: '{{ doc("billing_account_number") }}'
+        - name: contract_auto_renewal
+          description: '{{ doc("contract_auto_renewal") }}'
+        - name: contract_operational_metrics
+          description: '{{ doc("contract_operational_metrics") }}'
+        - name: contract_seat_reconciliation
+          description: '{{ doc("contract_seat_reconciliation") }}'
+        - name: crm_account_employee_count
+          description: '{{ doc("crm_account_employee_count") }}'
+        - name: crm_account_name
+          description: '{{ doc("crm_account_name") }}'
+        - name: dim_billing_account_id
+          description: '{{ doc("dim_billing_account_id") }}'
+        - name: dim_charge_id
+          description: '{{ doc("dim_charge_id") }}'
+        - name: dim_crm_account_id
+          description: '{{ doc("dim_crm_account_id") }}'
+        - name: dim_crm_opportunity_id
+          description: '{{ doc("dim_crm_opportunity_id") }}'
+        - name: dim_parent_crm_account_id
+          description: '{{ doc("dim_parent_crm_account_id") }}'
+        - name: dim_product_detail_id
+          description: '{{ doc("dim_product_detail_id") }}'
+        - name: dim_subscription_id
+          description: '{{ doc("dim_subscription_id") }}'
+        - name: dim_subscription_id_original
+          description: '{{ doc("dim_subscription_id_original") }}'
+        - name: fiscal_quarter_name_fy
+          description: '{{ doc("fiscal_quarter_name_fy") }}'
+        - name: is_jihu_account
+          description: '{{ doc("is_jihu_account") }}'
+        - name: mrr
+          description: '{{ doc("mrr") }}'
+        - name: oldest_subscription_in_cohort
+          description: '{{ doc("oldest_subscription_in_cohort") }}'
+        - name: order_type
+          description: '{{ doc("order_type") }}'
+        - name: parent_account_cohort_month
+          description: '{{ doc("parent_account_cohort_month") }}'
+        - name: parent_crm_account_area
+          description: '{{ doc("parent_crm_account_area") }}'
+        - name: parent_crm_account_geo
+          description: '{{ doc("parent_crm_account_geo") }}'
+        - name: parent_crm_account_name
+          description: '{{ doc("parent_crm_account_name") }}'
+        - name: parent_crm_account_region
+          description: '{{ doc("parent_crm_account_region") }}'
+        - name: parent_crm_account_sales_segment
+          description: '{{ doc("parent_crm_account_sales_segment") }}'
+        - name: parent_crm_account_territory
+          description: '{{ doc("parent_crm_account_territory") }}'
+        - name: parent_crm_account_upa_country
+          description: '{{ doc("parent_crm_account_upa_country") }}'
+        - name: po_required
+          description: '{{ doc("po_required") }}'
+        - name: product_category
+          description: '{{ doc("product_category") }}'
+        - name: product_delivery_type
+          description: '{{ doc("product_delivery_type") }}'
+        - name: product_ranking
+          description: '{{ doc("product_ranking") }}'
+        - name: product_tier_name
+          description: '{{ doc("product_tier_name") }}'
+        - name: quantity
+          description: '{{ doc("quantity") }}'
+        - name: snapshot_id
+          description: '{{ doc("snapshot_id") }}'
+        - name: sold_to_country
+          description: '{{ doc("sold_to_country") }}'
+        - name: ssp_channel
+          description: '{{ doc("ssp_channel") }}'
+        - name: subscription_cohort_quarter
+          description: '{{ doc("subscription_cohort_quarter") }}'
+        - name: subscription_end_month
+          description: '{{ doc("subscription_end_month") }}'
+        - name: subscription_lineage
+          description: '{{ doc("subscription_lineage") }}'
+        - name: subscription_name
+          description: '{{ doc("subscription_name") }}'
+        - name: subscription_name_slugify
+          description: '{{ doc("subscription_name_slugify") }}'
+        - name: subscription_sales_type
+          description: '{{ doc("subscription_sales_type") }}'
+        - name: subscription_start_month
+          description: '{{ doc("subscription_start_month") }}'
+        - name: subscription_status
+          description: '{{ doc("subscription_status") }}'
+        - name: turn_on_auto_renewal
+          description: '{{ doc("turn_on_auto_renewal") }}'
+        - name: turn_on_cloud_licensing
+          description: '{{ doc("turn_on_cloud_licensing") }}'
+        - name: turn_on_operational_metrics
+          description: '{{ doc("turn_on_operational_metrics") }}'
+        - name: turn_on_seat_reconciliation
+          description: '{{ doc("turn_on_seat_reconciliation") }}'
+        - name: unit_of_measure
+          description: '{{ doc("unit_of_measure") }}'
 
   - name: mart_arr_weekly_with_zero_dollar_charges
     description: A version of mart_arr aggregated by arr_week. This allows more frequent updates to the arr and quantity fields for faster analysis.
@@ -971,12 +1274,18 @@ models:
         description: '{{ doc("is_compensation_target_account") }}'
       - name: is_base_prospect_account
         description: '{{ doc("is_base_prospect_account") }}'
-      - name: is_mid_market_plus
-        description: '{{ doc("is_mid_market_plus") }}'
       - name: pipe_council_grouping
         description: '{{ doc("pipe_council_grouping") }}'
       - name: base_account_report_segment
         description: '{{ doc("base_account_report_segment") }}'
+      - name: base_prospect_report_segment
+        description: '{{ doc("base_prospect_report_segment") }}'
+      - name: calculated_base_prospect_region
+        description: '{{ doc("calculated_base_prospect_region") }}'
+      - name: is_mid_market_plus
+        description: '{{ doc("is_mid_market_plus") }}'
+      - name: is_mid_market_plus_calculated
+        description: '{{ doc("is_mid_market_plus_calculated") }}'
       - name: report_segment
         description: '{{ doc("report_segment") }}'
       - name: report_geo
@@ -1391,7 +1700,12 @@ models:
         description: The Sales Dev Rep's Full Name
       - name: booked_ps_value
         description: '{{ doc("booked_ps_value") }}'
-
+      - name: revenue_play
+        description: '{{ doc("revenue_play") }}'
+      - name: proposed_success_tier
+        description: '{{ doc("proposed_success_tier") }}'
+      - name: success_tier_value
+        description: '{{ doc("success_tier_value") }}'
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
@@ -1561,6 +1875,22 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: arr_month
+        description: '{{ doc("arr_month") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: price_change_arr
+        description: '{{ doc("price_change_arr") }}'
+      - name: product_category
+        description: '{{ doc("product_category") }}'
+      - name: product_ranking
+        description: '{{ doc("product_ranking") }}'
+      - name: seat_change_arr
+        description: '{{ doc("seat_change_arr") }}'
+      - name: type_of_arr_change
+        description: '{{ doc("type_of_arr_change") }}'
 
   - name: mart_delta_arr_parent_product_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer || product category level"
@@ -1582,6 +1912,18 @@ models:
         data_tests:
           - not_null
         tags: ["tdf"]
+      - name: arr_month
+        description: '{{ doc("arr_month") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: price_change_arr
+        description: '{{ doc("price_change_arr") }}'
+      - name: seat_change_arr
+        description: '{{ doc("seat_change_arr") }}'
+      - name: type_of_arr_change
+        description: '{{ doc("type_of_arr_change") }}'
 
   - name: mart_delta_arr_subscription_product_month
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription || product_category level"
@@ -1603,6 +1945,22 @@ models:
         data_tests:
           - not_null
         tags: ["tdf"]
+      - name: arr_month
+        description: '{{ doc("arr_month") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: price_change_arr
+        description: '{{ doc("price_change_arr") }}'
+      - name: seat_change_arr
+        description: '{{ doc("seat_change_arr") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: type_of_arr_change
+        description: '{{ doc("type_of_arr_change") }}'
 
   - name: mart_delta_arr_subscription_month
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription level"
@@ -1612,6 +1970,26 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: arr_month
+        description: '{{ doc("arr_month") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: price_change_arr
+        description: '{{ doc("price_change_arr") }}'
+      - name: product_category
+        description: '{{ doc("product_category") }}'
+      - name: product_ranking
+        description: '{{ doc("product_ranking") }}'
+      - name: seat_change_arr
+        description: '{{ doc("seat_change_arr") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: type_of_arr_change
+        description: '{{ doc("type_of_arr_change") }}'
 
   - name: mart_retention_parent_account_product
     description: "Mart table to support retention analysis at the ultimate_parent_account || product level."
@@ -1621,6 +1999,28 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: gross_retention_arr
+        description: '{{ doc("gross_retention_arr") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: price_change_arr
+        description: '{{ doc("price_change_arr") }}'
+      - name: prior_year_arr
+        description: '{{ doc("prior_year_arr") }}'
+      - name: prior_year_mrr
+        description: '{{ doc("prior_year_mrr") }}'
+      - name: prior_year_quantity
+        description: '{{ doc("prior_year_quantity") }}'
+      - name: product_category
+        description: '{{ doc("product_category") }}'
+      - name: product_ranking
+        description: '{{ doc("product_ranking") }}'
+      - name: seat_change_arr
+        description: '{{ doc("seat_change_arr") }}'
+      - name: type_of_arr_change
+        description: '{{ doc("type_of_arr_change") }}'
 
   - name: mart_retention_crm_account
     description: "Mart table to support drillable retention analysis by the CRM account grain."
@@ -1795,7 +2195,9 @@ models:
       - name: resale_partner_name
       - name: parent_crm_account_segment
       - name: parent_crm_account_geo
+        description: '{{ doc("parent_crm_account_geo") }}'
       - name: parent_crm_account_region
+        description: '{{ doc("parent_crm_account_region") }}'
       - name: parent_crm_account_country
       - name: product_name
       - name: product_delivery_type
@@ -1810,6 +2212,7 @@ models:
       - name: quantity
       - name: list_price
       - name: arr
+        description: '{{ doc("arr") }}'
       - name: arr_with_channel_margin
       - name: programmatic_discount
         data_tests:
@@ -1831,6 +2234,10 @@ models:
       - name: report_area
       - name: report_region
       - name: report_segment
+      - name: report_role_level_1
+      - name: report_role_level_2
+      - name: report_role_level_3
+      - name: report_role_name
       - name: opportunity_owner_id
       - name: dim_crm_account_id
       - name: opportunity_owner
@@ -1843,10 +2250,6 @@ models:
         description: boolean field indicating edu or oss rate plan
       - name: is_landed_arr_first_order
         description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
-
-
-  - name: mart_crm_opportunity_snapshot_vs_live
-    description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.
 
   - name: mart_retention_parent_account_snapshot_model
     description: This is an incremental snapshot model of customer retention data, tracking changes over time at the parent account level for each subscription and product per month. It joins a date dimension table with a base retention table to create a historical spine, ensuring each record is valid for specific time periods starting from March 2020.

@@ -192,3 +192,5 @@ models:
             description: '{{ doc("is_third_business_day_of_fiscal_quarter") }}'
           - name: current_days_in_fiscal_quarter_count
             description: '{{ doc("current_days_in_fiscal_quarter_count") }}'
+          - name: is_last_week_of_prior_quarter
+            description: '{{ doc("is_last_week_of_prior_quarter") }}'

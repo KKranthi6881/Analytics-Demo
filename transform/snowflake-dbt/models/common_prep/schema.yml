@@ -3174,10 +3174,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: internal_customer_id
-        description: Membership Customer ID. This is internal to a Customer in CDot and can only be joined back to Customers db data.
-        data_tests:
-          - not_null
       - name: dim_billing_account_id
         description: Membership Account ID. Join key between Customers and billings_accounts.
       - name: subscription_name
@@ -4367,15 +4363,362 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+      - name: dim_support_user_id
+        description: '{{ doc("dim_support_user_id") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: field_name
+        description: Name of the ticket field that was changed
+      - name: field_value
+        description: New value of the ticket field after the change
+      - name: previous_field_value
+        description: The previous value for that ticket field
+      - name: previous_field_updated_at
+        description: The timestamp for when that previous ticket field was updated.
 
   - name: prep_support_ticket
     description: This model prepares data for the dimension model for support tickets.
     columns:
       - name: dim_support_ticket_id
-        description: A unique ID for each support ticket
+        description: '{{ doc("dim_support_ticket_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: external_id
+        description: '{{ doc("external_id") }}'
+      - name: assignee_id
+        description: '{{ doc("assignee_id") }}'
+      - name: brand_id
+        description: '{{ doc("brand_id") }}'
+      - name: forum_topic_id
+        description: '{{ doc("forum_topic_id") }}'
+      - name: dim_support_organization_id
+        description: '{{ doc("dim_support_organization_id") }}'
+      - name: requester_id
+        description: '{{ doc("requester_id") }}'
+      - name: submitter_id
+        description: '{{ doc("submitter_id") }}'
+      - name: group_id
+        description: '{{ doc("group_id") }}'
+      - name: custom_status_id
+        description: '{{ doc("custom_status_id") }}'
+      - name: problem_id
+        description: '{{ doc("problem_id") }}'
+      - name: dim_support_ticket_form_id
+        description: '{{ doc("dim_support_ticket_form_id") }}'
+      - name: satisfaction_rating_id
+        description: '{{ doc("satisfaction_rating_id") }}'
+      - name: ticket_type
+        description: '{{ doc("ticket_type") }}'
+      - name: ticket_priority
+        description: '{{ doc("ticket_priority") }}'
+      - name: ticket_status
+        description: '{{ doc("ticket_status") }}'
+      - name: recipient_email
+        description: '{{ doc("recipient_email") }}'
+      - name: has_incidents
+        description: '{{ doc("has_incidents") }}'
+      - name: is_public
+        description: '{{ doc("is_public") }}'
+      - name: allow_channelback
+        description: '{{ doc("allow_channelback") }}'
+      - name: allow_attachments
+        description: '{{ doc("allow_attachments") }}'
+      - name: submission_channel
+        description: '{{ doc("submission_channel") }}'
+      - name: is_from_messaging_channel
+        description: '{{ doc("is_from_messaging_channel") }}'
+      - name: ticket_url
+        description: '{{ doc("ticket_url") }}'
+      - name: area_of_focus
+        description: '{{ doc("area_of_focus") }}'
+      - name: support_category
+        description: '{{ doc("support_category") }}'
+      - name: ticket_stage
+        description: '{{ doc("ticket_stage") }}'
+      - name: company_name
+        description: '{{ doc("company_name") }}'
+      - name: support_ticket_category
+        description: '{{ doc("support_ticket_category") }}'
+      - name: gitlab_install_type
+        description: '{{ doc("gitlab_install_type") }}'
+      - name: is_assignee_ooo
+        description: '{{ doc("is_assignee_ooo") }}'
+      - name: ticket_weight
+        description: '{{ doc("ticket_weight") }}'
+      - name: gitlab_version
+        description: '{{ doc("gitlab_version") }}'
+      - name: customer_priority
+        description: '{{ doc("customer_priority") }}'
+      - name: gitlab_plan
+        description: '{{ doc("gitlab_plan") }}'
+      - name: support_resolution_codes
+        description: '{{ doc("support_resolution_codes") }}'
+      - name: ticket_arr
+        description: '{{ doc("ticket_arr") }}'
+      - name: billing_region
+        description: '{{ doc("billing_region") }}'
+      - name: sales_contact_email
+        description: '{{ doc("sales_contact_email") }}'
+      - name: sales_contact_name
+        description: '{{ doc("sales_contact_name") }}'
+      - name: subscription_email
+        description: '{{ doc("subscription_email") }}'
+      - name: ces_score
+        description: '{{ doc("ces_score") }}'
+      - name: gitlab_issue_or_merge_request
+        description: '{{ doc("gitlab_issue_or_merge_request") }}'
+      - name: gitlab_issue
+        description: '{{ doc("gitlab_issue") }}'
+      - name: gitlab_project_path
+        description: '{{ doc("gitlab_project_path") }}'
+      - name: gitlab_namespace
+        description: '{{ doc("gitlab_namespace") }}'
+      - name: ticket_priority_at_first_reply
+        description: '{{ doc("ticket_priority_at_first_reply") }}'
+      - name: merged_ticket_ids
+        description: '{{ doc("merged_ticket_ids") }}'
+      - name: followup_ids
+        description: '{{ doc("followup_ids") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: due_at
+        description: '{{ doc("due_at") }}'
+      - name: first_reply_at
+        description: '{{ doc("first_reply_at") }}'
+      - name: satisfaction_rating_created_at
+        description: '{{ doc("satisfaction_rating_created_at") }}'
+      - name: ticket_tags
+        description: '{{ doc("ticket_tags") }}'
+      - name: ticket_tags_array
+        description: '{{ doc("ticket_tags_array") }}'
+      - name: is_duplicate
+        description: '{{ doc("is_duplicate") }}'
+      - name: is_follow_up
+        description: '{{ doc("is_follow_up") }}'
+      - name: is_2fa
+        description: '{{ doc("is_2fa") }}'
+      - name: is_engineering_involved
+        description: '{{ doc("is_engineering_involved") }}'
+      - name: is_reduced_effort
+        description: '{{ doc("is_reduced_effort") }}'
+      - name: has_plan
+        description: '{{ doc("has_plan") }}'
+      - name: solved_at
+        description: '{{ doc("solved_at") }}'
+      - name: time_to_resolve_minutes
+        description: '{{ doc("time_to_resolve_minutes") }}'
+      - name: time_to_resolve_hours
+        description: '{{ doc("time_to_resolve_hours") }}'
+      - name: is_closed
+        description: Whether the ticket has been closed.
+      - name: first_reply_time_minutes
+        description: '{{ doc("first_reply_time_minutes") }}'
+      - name: first_reply_time_hours
+        description: '{{ doc("first_reply_time_hours") }}'
+      - name: requester_wait_time_minutes
+        description: '{{ doc("requester_wait_time_minutes") }}'
+      - name: requester_wait_time_hours
+        description: '{{ doc("requester_wait_time_hours") }}'
+      - name: customer_wait_time_minutes
+        description: '{{ doc("customer_wait_time_minutes") }}'
+      - name: customer_wait_time_hours
+        description: '{{ doc("customer_wait_time_hours") }}'
+      - name: customer_wait_time_ratio
+        description: '{{ doc("customer_wait_time_ratio") }}'
+      - name: satisfaction_rating_score
+        description: '{{ doc("satisfaction_rating_score") }}'
+
+  - name: prep_support_ticket_sla
+    description: '{{ doc("prep_support_ticket_sla") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: external_id
+        description: '{{ doc("external_id") }}'
+      - name: assignee_id
+        description: '{{ doc("assignee_id") }}'
+      - name: brand_id
+        description: '{{ doc("brand_id") }}'
+      - name: forum_topic_id
+        description: '{{ doc("forum_topic_id") }}'
+      - name: dim_support_organization_id
+        description: '{{ doc("dim_support_organization_id") }}'
+      - name: requester_id
+        description: '{{ doc("requester_id") }}'
+      - name: submitter_id
+        description: '{{ doc("submitter_id") }}'
+      - name: group_id
+        description: '{{ doc("group_id") }}'
+      - name: custom_status_id
+        description: '{{ doc("custom_status_id") }}'
+      - name: problem_id
+        description: '{{ doc("problem_id") }}'
+      - name: dim_support_ticket_form_id
+        description: '{{ doc("dim_support_ticket_form_id") }}'
+      - name: satisfaction_rating_id
+        description: '{{ doc("satisfaction_rating_id") }}'
+      - name: ticket_type
+        description: '{{ doc("ticket_type") }}'
+      - name: ticket_priority
+        description: '{{ doc("ticket_priority") }}'
+      - name: ticket_status
+        description: '{{ doc("ticket_status") }}'
+      - name: recipient_email
+        description: '{{ doc("recipient_email") }}'
+      - name: has_incidents
+        description: '{{ doc("has_incidents") }}'
+      - name: is_public
+        description: '{{ doc("is_public") }}'
+      - name: allow_channelback
+        description: '{{ doc("allow_channelback") }}'
+      - name: allow_attachments
+        description: '{{ doc("allow_attachments") }}'
+      - name: submission_channel
+        description: '{{ doc("submission_channel") }}'
+      - name: is_from_messaging_channel
+        description: '{{ doc("is_from_messaging_channel") }}'
+      - name: ticket_url
+        description: '{{ doc("ticket_url") }}'
+      - name: area_of_focus
+        description: '{{ doc("area_of_focus") }}'
+      - name: support_category
+        description: '{{ doc("support_category") }}'
+      - name: ticket_stage
+        description: '{{ doc("ticket_stage") }}'
+      - name: company_name
+        description: '{{ doc("company_name") }}'
+      - name: support_ticket_category
+        description: '{{ doc("support_ticket_category") }}'
+      - name: gitlab_install_type
+        description: '{{ doc("gitlab_install_type") }}'
+      - name: is_assignee_ooo
+        description: '{{ doc("is_assignee_ooo") }}'
+      - name: ticket_weight
+        description: '{{ doc("ticket_weight") }}'
+      - name: gitlab_version
+        description: '{{ doc("gitlab_version") }}'
+      - name: customer_priority
+        description: '{{ doc("customer_priority") }}'
+      - name: gitlab_plan
+        description: '{{ doc("gitlab_plan") }}'
+      - name: support_resolution_codes
+        description: '{{ doc("support_resolution_codes") }}'
+      - name: ticket_arr
+        description: '{{ doc("ticket_arr") }}'
+      - name: billing_region
+        description: '{{ doc("billing_region") }}'
+      - name: sales_contact_email
+        description: '{{ doc("sales_contact_email") }}'
+      - name: sales_contact_name
+        description: '{{ doc("sales_contact_name") }}'
+      - name: subscription_email
+        description: '{{ doc("subscription_email") }}'
+      - name: ces_score
+        description: '{{ doc("ces_score") }}'
+      - name: gitlab_issue_or_merge_request
+        description: '{{ doc("gitlab_issue_or_merge_request") }}'
+      - name: gitlab_issue
+        description: '{{ doc("gitlab_issue") }}'
+      - name: gitlab_project_path
+        description: '{{ doc("gitlab_project_path") }}'
+      - name: gitlab_namespace
+        description: '{{ doc("gitlab_namespace") }}'
+      - name: ticket_priority_at_first_reply
+        description: '{{ doc("ticket_priority_at_first_reply") }}'
+      - name: merged_ticket_ids
+        description: '{{ doc("merged_ticket_ids") }}'
+      - name: followup_ids
+        description: '{{ doc("followup_ids") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: due_at
+        description: '{{ doc("due_at") }}'
+      - name: first_reply_at
+        description: '{{ doc("first_reply_at") }}'
+      - name: satisfaction_rating_created_at
+        description: '{{ doc("satisfaction_rating_created_at") }}'
+      - name: ticket_tags
+        description: '{{ doc("ticket_tags") }}'
+      - name: ticket_tags_array
+        description: '{{ doc("ticket_tags_array") }}'
+      - name: is_duplicate
+        description: '{{ doc("is_duplicate") }}'
+      - name: is_follow_up
+        description: '{{ doc("is_follow_up") }}'
+      - name: is_2fa
+        description: '{{ doc("is_2fa") }}'
+      - name: is_engineering_involved
+        description: '{{ doc("is_engineering_involved") }}'
+      - name: is_reduced_effort
+        description: '{{ doc("is_reduced_effort") }}'
+      - name: has_plan
+        description: '{{ doc("has_plan") }}'
+      - name: solved_at
+        description: '{{ doc("solved_at") }}'
+      - name: time_to_resolve_minutes
+        description: '{{ doc("time_to_resolve_minutes") }}'
+      - name: time_to_resolve_hours
+        description: '{{ doc("time_to_resolve_hours") }}'
+      - name: is_closed
+        description: '{{ doc("is_closed") }}'
+      - name: first_reply_time_minutes
+        description: '{{ doc("first_reply_time_minutes") }}'
+      - name: first_reply_time_hours
+        description: '{{ doc("first_reply_time_hours") }}'
+      - name: requester_wait_time_minutes
+        description: '{{ doc("requester_wait_time_minutes") }}'
+      - name: requester_wait_time_hours
+        description: '{{ doc("requester_wait_time_hours") }}'
+      - name: customer_wait_time_minutes
+        description: '{{ doc("customer_wait_time_minutes") }}'
+      - name: customer_wait_time_hours
+        description: '{{ doc("customer_wait_time_hours") }}'
+      - name: customer_wait_time_ratio
+        description: '{{ doc("customer_wait_time_ratio") }}'
+      - name: satisfaction_rating_score
+        description: '{{ doc("satisfaction_rating_score") }}'
+      - name: first_reply_time_sla_target_hours
+        description: '{{ doc("first_reply_time_sla_target_hours") }}'
+      - name: was_first_reply_sla_achieved
+        description: '{{ doc("was_first_reply_sla_achieved") }}'
+      - name: ticket_sla_policy_at_first_reply
+        description: '{{ doc("ticket_sla_policy_at_first_reply") }}'
+
+  - name: prep_support_ticket_comment
+    description: This model prepares data for the dimension model for support ticket comments.
+    columns:
+      - name: fct_support_ticket_comment_sk
+        description: Surrogate key for the ticket comment fact
+      - name: dim_support_ticket_comment_id
+        description: A unique ID for each support ticket comment
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+      - name: dim_support_user_id
+        description: '{{ doc("dim_support_user_id") }}'
+      - name: is_public
+        description: '{{ doc("is_public") }}'
+      - name: comment_submission_channel
+        description: '{{ doc("comment_submission_channel") }}'
+      - name: ticket_comment_body_text
+        description: Note this is RED data. This is the text contained in a given comment and may contain sensitive data.
+        meta:
+          sensitive: true
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+
             
   - name: prep_contact_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 
@@ -4416,4 +4759,189 @@ models:
         description: Identifier for the person from the source system.
       - name: email_subject_line
         description: The subject line or name of the email.
+
+  - name: prep_contact_email
+    description: >
+      Consolidated contact email data from multiple source systems including Marketo, SFDC, 
+      Iterable, CommonRoom, GitLab.com, Zuora, CustomersDot, Zendesk, Qualtrics, Gainsight, 
+      LevelUp, Rally, and Mailgun. This model creates a unified view of contact information 
+      with source system prioritization and data coalescing logic.
+    
+    config:
+      materialized: table
+      tags: ["mnpi_exception"]
+    
+    columns:
+      - name: email
+        description: Primary email address (natural key)
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+        tests:
+          - not_null
+          - unique
+      
+      - name: domain_name
+        description: Email domain extracted from email address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: job_title
+        description: Contact's job title
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: first_name
+        description: Contact's first name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: last_name
+        description: Contact's last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: full_name
+        description: Contact's full name, either from source systems or concatenated from first/last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: created_date
+        description: Contact creation date
+      - name: street
+        description: Street address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: city
+        description: City
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: state
+        description: State/province
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: country
+        description: Country where contact is located
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: postal_code
+        description: Postal/ZIP code
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: account_name
+        description: Name of the organization or workspace the user belongs to
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: phone
+        description: Phone number of the contact
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+
+      # Foreign Keys
+      - name: iterable_user_fivetran_id
+        description: The contact's Iterable Person ID
+      - name: commonroom_id
+        description: CommonRoom contact ID
+      - name: dim_user_id
+        description: GitLab.com user ID
+      - name: zuora_account_id
+        description: Zuora account ID
+      - name: customer_dot_person_id
+        description: CustomersDot person ID
+      - name: zendesk_person_id
+        description: Zendesk person ID
+      - name: zendesk_company_id
+        description: Zendesk organization ID
+      - name: qualtrics_person_id
+        description: Qualtrics Person ID
+      - name: levelup_person_id
+        description: LevelUp person ID
+
+      # Opt-in/Opt-out Status
+      - name: is_opted_out
+        description: Global Email opt-out status, prioritized from Salesforce > Marketo > Gainsight > Rally
+        data_type: boolean
+      - name: is_marketo_opted_out
+        description: Email opt-out status from Marketo system
+        data_type: boolean
+      - name: is_sfdc_opted_out
+        description: Email opt-out status from Salesforce CRM system
+        data_type: boolean
+      - name: is_gainsight_opted_out
+        description: Email opt-out status from Gainsight system
+        data_type: boolean
+      - name: is_rally_opted_out
+        description: Email opt-out status from Rally system
+        data_type: boolean
+      - name: is_gldc_opted_in
+        description: GitLab.com initial email opt-in value
+        data_type: boolean
+      
+      # SFDC Enrichment Fields
+      - name: is_zoominfo_enriched_sfdc
+        description: Whether contact is enriched with ZoomInfo data in SFDC
+      - name: is_cognism_enriched_sfdc
+        description: Whether contact is enriched with Cognism data in SFDC
+      - name: zoominfo_contact_id_sfdc
+        description: ZoomInfo contact ID from SFDC
+      - name: zoominfo_contact_city_sfdc
+        description: ZoomInfo contact city from SFDC
+      - name: zoominfo_contact_country_sfdc
+        description: ZoomInfo contact country from SFDC
+      - name: zoominfo_contact_state_sfdc
+        description: ZoomInfo contact state from SFDC
+      - name: zoominfo_mobile_phone_number_sfdc
+        description: ZoomInfo mobile phone from SFDC
+      - name: zoominfo_phone_number_sfdc
+        description: ZoomInfo phone number from SFDC
+      - name: cognism_city_sfdc
+        description: Cognism city data from SFDC
+      - name: cognism_country_sfdc
+        description: Cognism country data from SFDC
+      - name: cognism_state_sfdc
+        description: Cognism state data from SFDC
+      # Source System Presence Flags
+      - name: is_in_marketo
+        description: Whether contact exists in Marketo
+        data_type: boolean 
+      - name: is_in_iterable
+        description: Whether contact exists in Iterable
+        data_type: boolean
+      - name: is_in_sfdc
+        description: Whether contact exists in Salesforce
+        data_type: boolean
+      - name: is_in_commonroom
+        description: Whether contact exists in CommonRoom
+        data_type: boolean
+      - name: is_in_gitlabdotcom
+        description: Whether contact exists in GitLab.com
+        data_type: boolean
+      - name: is_in_zuora
+        description: Whether contact exists in Zuora
+        data_type: boolean
+      - name: is_in_customerdot
+        description: Whether contact exists in CustomersDot
+        data_type: boolean
+      - name: is_in_zendesk
+        description: Whether contact exists in Zendesk
+        data_type: boolean
+      - name: is_in_qualtrics
+        description: Whether contact exists in Qualtrics
+        data_type: boolean
+      - name: is_in_gainsight
+        description: Whether contact exists in Gainsight
+        data_type: boolean
+      - name: is_in_levelup
+        description: Whether contact exists in LevelUp
+        data_type: boolean
+      - name: is_in_rally
+        description: Whether contact exists in Rally
+        data_type: boolean
+      - name: is_in_mailgun
+        description: Whether contact exists in Mailgun
+        data_type: boolean
+      # Sources the contact data comes from
+      - name: source_system_array
+        description: Comma-separated list of source systems containing this email, ordered by priority
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - email
+
+    
+
 

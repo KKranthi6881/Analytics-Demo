@@ -30,7 +30,7 @@ WITH snapshot_dates AS (
       prep_charge.*,
       charge_created_date   AS valid_from,
       '9999-12-31'          AS valid_to
-    FROM {{ ref('prep_charge') }}
+    FROM {{ ref('prep_charge') }} AS prep_charge
     WHERE rate_plan_charge_name = 'manual true up allocation'
 
 ), manual_charges AS (

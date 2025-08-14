@@ -99,4 +99,4 @@ For chronic dbt model and test failures that have been around for more than 1 mo
 </details>
 
 
-/label ~Triage ~Break-Fix ~"Priority::1-Ops" ~"workflow::1 - triage" ~"Triage::Analytics"
+/label ~Triage ~Break-Fix ~"Work Category::Production Maintenance" ~"workflow::1 - triage & validation" ~"Triage::Analytics" ~"Champion::Data Team" ~"Team::Analytics Engineering"

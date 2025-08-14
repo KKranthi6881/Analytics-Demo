@@ -48,7 +48,7 @@ dim_crm_opportunity AS (
 
 dates_fields_for_opportunities AS (
 
-  {{ get_opportunity_date_fields() }}
+  {{ get_opportunity_date_fields(use_snapshot=true) }}
 
 ),
 
@@ -146,6 +146,7 @@ final AS (
     dim_crm_opportunity.vsa_url,
     dim_crm_opportunity.vsa_status,
     dim_crm_opportunity.intended_product_tier,
+    dim_crm_opportunity.revenue_play,
     dim_crm_opportunity.opportunity_term,
     fct_crm_opportunity.record_type_id,
     dim_crm_opportunity.opportunity_owner_manager,
@@ -173,6 +174,7 @@ final AS (
     fct_crm_opportunity.dim_crm_user_id AS owner_id,
     dim_crm_opportunity_partner.resale_partner_name,
     dim_crm_opportunity.renewal_risk_category,
+    dim_crm_opportunity.proposed_success_tier,
 
     -- flags from dimension
     dim_crm_opportunity_flags.is_won,
@@ -216,6 +218,8 @@ final AS (
     dim_crm_opportunity_flags.is_net_most_likely_opportunity,
     dim_crm_opportunity_flags.is_public_sector_opp,
     dim_crm_opportunity_flags.is_registration_from_portal,
+    dim_crm_opportunity_flags.is_sales_dev_qualified_opportunity,
+    dim_crm_opportunity_flags.is_sales_dev_pipeline_created,
 
     -- account fields
     dim_crm_account.crm_account_name,
@@ -239,6 +243,7 @@ final AS (
     dim_crm_account.crm_account_focus_account,
     dim_crm_account.crm_account_zi_technologies,
     dim_crm_account.is_jihu_account,
+    dim_crm_account.compensation_target_account                     AS is_compensation_target_account,
 
     -- fields to deprecate
     dim_crm_user_hierarchy.crm_user_sales_segment                   AS crm_current_account_set_sales_segment,
@@ -568,6 +573,7 @@ final AS (
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
     fct_crm_opportunity.first_order_closed_net_arr,
+    fct_crm_opportunity.sales_dev_first_order_booked_deal_count,
 
     -- First order in snapshot quarter
     fct_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
@@ -645,6 +651,7 @@ final AS (
     fct_crm_opportunity.xdr_net_arr_stage_1,
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.booked_ps_value,
+    fct_crm_opportunity.success_tier_value,
 
     -- PTC related fields
     fct_crm_opportunity.ptc_predicted_arr,
@@ -658,6 +665,7 @@ final AS (
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities
     ON fct_crm_opportunity.dim_crm_opportunity_id = dates_fields_for_opportunities.dim_crm_opportunity_id
+    AND fct_crm_opportunity.snapshot_id = dates_fields_for_opportunities.snapshot_id
   LEFT JOIN dim_crm_opportunity
     ON fct_crm_opportunity.crm_opportunity_snapshot_id = dim_crm_opportunity.crm_opportunity_snapshot_id
   LEFT JOIN dim_crm_opportunity_flags

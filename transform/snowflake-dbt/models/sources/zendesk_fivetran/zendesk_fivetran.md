@@ -53,3 +53,19 @@ Table containing holiday information for schedules
 {% docs zendesk_fivetran_ticket_schedule_source %}
 Table containing the relationship between tickets and schedules
 {% enddocs %}
+
+{% docs zendesk_fivetran_user_tag_source %}
+Table containing tags for each Zendesk user
+{% enddocs %}
+
+{% docs zendesk_fivetran_organization_tag_source %}
+Table containing tags for each Zendesk organization
+{% enddocs %}
+
+{% docs resolution_codes_other_description %}
+The resolution code selected by the customer support agent describing other reasons for ticket resolution. 
+{% enddocs %}
+
+{% docs saas_account_resolution_codes %}
+Predefined resolution codes for SaaS accounts.
+{% enddocs %}

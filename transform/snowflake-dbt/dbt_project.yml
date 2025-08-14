@@ -207,8 +207,14 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      cornerstone:
+        +schema: cornerstone
+
       coupa:
         +schema: coupa
+
+      reddit_ads:
+        +schema: reddit_ads
 
       customers:
         +schema: customers
@@ -237,11 +243,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-      
+
       demo_architecture_portal:
         +materialized: view
         +schema: demo_architecture_portal
-                
+
       discourse:
         +materialized: table
         +schema: discourse
@@ -280,6 +286,9 @@ models:
       gainsight_customer_success:
         +schema: gainsight_customer_success
         +tags: ["gainsight"]
+
+      gitlab_availability:
+        +schema: gitlab_availability
 
       gitlab_bigquery:
         +schema: gitlab_bigquery
@@ -452,9 +461,9 @@ models:
         +schema: version_db
 
       vulnmapper:
-        +materialized: table
+        +materialized: view
         +schema: vulnmapper
-        
+
       workday:
         +schema: workday
         +materialized: table
@@ -504,13 +513,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
-  
+
       gong:
         +schema: gong
         sensitive:
           +schema: gong_sensitive
         +materialized: view
-        +tags: ["gong"] 
+        +tags: ["gong"]
 
     # ------------------
     # Common
@@ -585,6 +594,15 @@ models:
         +tags: ["safe", "product"]
         secure: true
 
+    common_mart_customer_success:
+      +materialized: table
+      +schema: common_mart_customer_success
+      +tags: ["product"]
+      restricted_safe:
+        +schema: restricted_safe_common_mart_customer_success
+        +tags: ["safe", "product"]
+        secure: true
+
     common_mart_sales:
       +materialized: table
       +schema: common_mart_sales
@@ -613,6 +631,13 @@ models:
       +materialized: table
       +schema: common_mart_people
 
+    common_mart_support:
+      +materialized: table
+      +schema: common_mart_support
+      restricted_safe:
+        +schema: restricted_safe_common_mart_support
+        +tags: ["safe"]
+        secure: true
     # ------------------
     # Legacy (formerly Staging)
     # ------------------
@@ -704,6 +729,10 @@ models:
 
       workspace_customer_success:
         +schema: workspace_customer_success
+        restricted_safe:
+          +schema: restricted_safe_workspace_customer_success
+          +tags: ["safe"]
+          secure: true
 
       workspace_data:
         +schema: workspace_data

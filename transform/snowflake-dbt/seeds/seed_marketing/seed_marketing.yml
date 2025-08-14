@@ -13,3 +13,31 @@ seeds:
       description: ''
     - name: personal_email_domain
       description: ''
+
+  - name: persona_mapping_rules
+    description: Classification of persona groups as active and sales exclusions, usedc in joining to person titles to derive personas. 
+    columns: 
+    - name: title_group
+      description: The person title grouping, used to determine persona.
+    - name: persona_category
+      description: The persona mapped to the person's title.
+    - name: priority_order
+      description: A numerical ranking of personas, used when a title matches multiple groups.
+    - name: description
+      description: The persona_category's description.
+    - name: requires_not_sales_exclusion
+      description: Boolean field of whether the persona_category is a sales exclusion.
+    - name: is_management_indicator
+      description: Boolean field of whether the persona_category is management.
+    - name: is_active
+      description: Boolean field of whether the persona_category is active.
+
+  - name: marketing_progressed_pipeline_touchpoint_model_weights
+    description: This seed maps the type of touchpoint (e.g. when a user signs up for a service on a sign up form vs engaging with us via web chat) and how much those touchpoints contribute towards moving an opportunity closer to Closed/Won status.
+    columns: 
+    - name: touchpoint_offer_type
+      description: The type of touchpoint (e.g. Lead Gen Form, Webchat)
+    - name: model_weight
+      description: The numeric weight assigned to the specific type of touchpoint_offer_type. 
+
+      

@@ -52,7 +52,8 @@ combined_base_prospect_segments AS (
         THEN 'BASE'
       -- group everything else into smb minus base, as directed by Matt
       ELSE 'SMB - MINUS BASE'
-      END                                                             AS base_prospect_report_segment_combined 
+      END                                                              AS base_prospect_report_region_combined,                                                             
+      base_prospect_report_region_combined                             AS base_prospect_report_segment_combined --to be deprecated
   FROM opportunities 
   LEFT JOIN fy25_base_prospects
       ON opportunities.dim_crm_opportunity_id = fy25_base_prospects.dim_crm_opportunity_id
@@ -70,7 +71,8 @@ final AS (
     close_fiscal_year,
     is_base_prospect_account_fy26,
     is_base_prospect_opportunity_fy25,
-    base_prospect_report_segment_combined,
+    base_prospect_report_segment_combined, -- to be deprecated
+    base_prospect_report_region_combined,
     -- is_mid_market_plus with no special YoY BASE logic applied
     is_mid_market_plus,
 

@@ -46,8 +46,8 @@ WITH orders_source AS (
       trial.quantity::NUMBER                                        AS order_quantity,
       trial.created_at::TIMESTAMP                                   AS order_created_at,
       trial.updated_at::TIMESTAMP                                   AS order_updated_at,
-      trial.gl_namespace_id::VARCHAR                                AS gitlab_namespace_id,
-      trial.gl_namespace_name::VARCHAR                              AS gitlab_namespace_name,
+      trial.gitlab_namespace_id::VARCHAR                            AS gitlab_namespace_id,
+      trial.gitlab_namespace_name::VARCHAR                          AS gitlab_namespace_name,
       NULL::VARCHAR                                                 AS amendment_type, -- Not applicable for trials
       TRUE                                                          AS order_is_trial, -- All records in trials table are trials
       NULL::TIMESTAMP                                               AS last_extra_ci_minutes_sync_at, -- Not applicable

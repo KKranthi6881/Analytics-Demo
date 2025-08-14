@@ -213,6 +213,10 @@ models:
       description: Note this is RED data. This is an end user-created description of what the support ticket is about. This gets populated via a free-form text field where users elaborate on their issue. 
       meta: 
         sensitive: true
+    - name: resolution_codes_other_description
+      description: '{{ doc("resolution_codes_other_description") }}'
+    - name: saas_account_resolution_codes
+      description: '{{ doc("saas_account_resolution_codes") }}'
     - name: recipient_email
       description: '{{ doc("recipient_email") }}'
     - name: has_incidents
@@ -309,6 +313,10 @@ models:
       description: '{{ doc("due_at") }}'
     - name: synced_at
       description: '{{ doc("synced_at") }}'
+    - name: resolution_codes_other_description
+      description: '{{ doc("resolution_codes_other_description") }}'
+    - name: saas_account_resolution_codes
+      description: '{{ doc("saas_account_resolution_codes") }}'
 
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'

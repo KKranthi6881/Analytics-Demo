@@ -265,6 +265,8 @@ models:
         description: A currency as defined in Billing Settings in the Zuora UI
       - name: sold_to_country
         description: The country of the sold to contact
+      - name: sold_to_state
+        description: '{{ doc("sold_to_state") }}'
       - name: po_required
       - name: auto_pay
       - name: billing_account_arr_cohort_month

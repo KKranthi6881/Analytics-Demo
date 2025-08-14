@@ -14,9 +14,10 @@ WITH source AS (
         predicted_cluster_name,
         predicted_cluster_prob,
         predicted_icp_group,
-        model_version,
-        submodel,
         tier_quality,
+        run_id,
+        model_version,
+        sub_model,
         uploaded_at::TIMESTAMP as uploaded_at
     FROM {{ source('data_science', 'icp_lead_accounts_scores') }}
 )

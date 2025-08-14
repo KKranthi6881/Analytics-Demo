@@ -24,6 +24,9 @@ WITH source AS (
       effectiveenddate                  AS effective_end_date
 
     FROM source
+    -- Exclude SKU-00000082 (Special one time charge for migration - USD) due to negative billing price (-$10)
+    -- This SKU was created for Zuora invoice settlement migration and will be deactivated after use
+    -- See issue #24712: https://gitlab.com/gitlab-data/analytics/-/issues/24712
     WHERE product_id != '8a12826b97f367c30198097ff1825961'
 
 )

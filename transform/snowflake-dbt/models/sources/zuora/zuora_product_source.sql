@@ -24,6 +24,7 @@ WITH source AS (
       effectiveenddate                  AS effective_end_date
 
     FROM source
+    WHERE product_id != '8a12826b97f367c30198097ff1825961'
 
 )
 

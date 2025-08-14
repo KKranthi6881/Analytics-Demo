@@ -1,8 +1,3 @@
-{{ config(
-    materialized='table',
-    tags=["mnpi_exception"]
-) }}
-
 {{ simple_cte([
     ('prep_crm_opportunity','prep_crm_opportunity'),
     ('prep_crm_opportunity_daily','prep_crm_opportunity_daily'),

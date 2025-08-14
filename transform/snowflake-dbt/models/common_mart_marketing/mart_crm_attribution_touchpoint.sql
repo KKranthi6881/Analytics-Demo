@@ -1,7 +1,3 @@
-{{ config(
-    tags=["mnpi_exception"]
-) }}
-
 {{ simple_cte([
     ('dim_crm_touchpoint','dim_crm_touchpoint'),
     ('fct_crm_attribution_touchpoint','fct_crm_attribution_touchpoint'),
@@ -17,8 +13,15 @@
     ('dim_date', 'dim_date'),
     ('dim_order_type', 'dim_order_type'),
     ('fct_crm_opportunity', 'fct_crm_opportunity'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity')
+    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('fct_marketing_progressed_pipeline_touchpoint', 'fct_marketing_progressed_pipeline_touchpoint')
 ]) }}
+
+, dates_fields_for_opportunities AS (
+
+  {{ get_opportunity_date_fields() }}
+
+)
 
 , joined AS (
 
@@ -338,6 +341,14 @@
       fct_crm_opportunity.count_campaigns                                  AS count_campaigns_per_opp,
       (fct_crm_opportunity.iacv / NULLIF(fct_crm_opportunity.count_campaigns,0))     AS iacv_per_campaign,
 
+      -- Marketing Progressed Pipeline Fields 
+      fct_marketing_progressed_pipeline_touchpoint.first_forecast_progression_date,
+      fct_marketing_progressed_pipeline_touchpoint.touchpoint_forecast_stage,
+      fct_marketing_progressed_pipeline_touchpoint.touchpoint_to_first_progression_days,
+      fct_marketing_progressed_pipeline_touchpoint.is_mpp_touchpoint_flag,
+      fct_marketing_progressed_pipeline_touchpoint.is_mpp_opportunity_flag,
+      fct_marketing_progressed_pipeline_touchpoint.mpp_model_weight,
+
       -- bizible influenced
        CASE
         WHEN dim_campaign.budget_holder = 'fmm'
@@ -390,6 +401,8 @@
       ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
     LEFT JOIN dim_crm_opportunity_source_and_path
       ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
+    --LEFT JOIN dates_fields_for_opportunities 
+    --ON fct_crm_opportunity.dim_crm_opportunity_id = dates_fields_for_opportunities.dim_crm_opportunity_id
     LEFT JOIN dim_date dim_date_stage0
       ON fct_crm_opportunity.stage_0_pending_acceptance_date_id = dim_date_stage0.date_id
     LEFT JOIN dim_date dim_date_stage1
@@ -418,7 +431,10 @@
       ON fct_crm_opportunity.arr_created_date_id = dim_date_arr_created.date_id
     LEFT JOIN dim_order_type
       ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
+    LEFT JOIN fct_marketing_progressed_pipeline_touchpoint 
+      ON fct_crm_attribution_touchpoint.dim_crm_touchpoint_id = fct_marketing_progressed_pipeline_touchpoint.dim_crm_touchpoint_id
 
+    WHERE fct_crm_attribution_touchpoint.dim_crm_opportunity_id = '006PL00000H1OePYAV' -- testing
 ),
 
 linear_base AS ( --the number of touches a given opp has in total

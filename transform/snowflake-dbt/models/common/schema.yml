@@ -11384,3 +11384,6 @@ models:
         description: '{{ doc("dim_support_sla_policy_id") }}'
       - name: sla_policy_applied_at
         description: '{{ doc("sla_policy_applied_at") }}'
+        
+
+  - name: fct_marketing_progressed_pipeline_touchpoint

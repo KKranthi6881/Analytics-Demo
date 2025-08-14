@@ -58,3 +58,33 @@ sources:
         description: '{{ doc("zuora_revenue_waterfall_source") }}'
       - name: zuora_revenue_invoice_accounting_summary
         identifier: bi3_ri_acct_summ
+
+
+
+
+  # New Zuora Revenue source (Snowflake Share-based)
+  - name: zuora_revenue_share
+    tags: ["tdf","zuora_revenue"]
+    database: ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE
+    schema: zuora_inhevie
+    loader: Snowflake Share
+    loaded_at_field: incrementalrefreshdate
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: zuora_revenue_share_accounting_type
+        identifier: revenuecontractaccountingtype
+        description: '{{ doc("zuora_revenue_accounting_type_source") }}'
+      - name: zuora_revenue_share_approval_detail
+        identifier: revenuecontractapprovals
+        description: '{{ doc("zuora_revenue_approval_detail_source") }}'
+      - name: zuora_revenue_share_calendar
+        identifier: revenuecalendar
+        description: '{{ doc("zuora_revenue_calendar_source") }}'
+      - name: zuora_revenue_share_invoice_accounting_summary
+        identifier: revenueaccountingsummary
+        description: '{{ doc("zuora_revenue_invoice_accounting_summary_source") }}'

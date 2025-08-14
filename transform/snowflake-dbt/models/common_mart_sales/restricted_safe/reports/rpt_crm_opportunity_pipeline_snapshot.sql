@@ -512,6 +512,7 @@ SELECT
   combined_opportunities.is_booked_net_arr,
   combined_opportunities.is_net_arr_closed_deal,
   combined_opportunities.is_net_arr_pipeline_created,
+  combined_opportunities.is_sales_dev_pipeline_created,
   combined_opportunities.is_eligible_age_analysis,
   combined_opportunities.is_eligible_open_pipeline,
   combined_opportunities.fpa_master_bookings_flag,

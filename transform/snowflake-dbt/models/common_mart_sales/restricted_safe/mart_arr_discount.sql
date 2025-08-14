@@ -17,22 +17,10 @@
     ('dim_crm_user', 'dim_crm_user'),
     ('dim_date', 'dim_date'),
     ('dim_order_type', 'dim_order_type'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }},
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-),
-  
-dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-),
 
 sheetload_partner_discount AS (
 
@@ -409,6 +397,10 @@ final AS (
     dim_crm_user_hierarchy.crm_user_area          AS report_area,
     dim_crm_user_hierarchy.crm_user_region        AS report_region,
     dim_crm_user_hierarchy.crm_user_sales_segment AS report_segment,
+    dim_crm_user_hierarchy.crm_user_role_level_1  AS report_role_level_1,
+    dim_crm_user_hierarchy.crm_user_role_level_2  AS report_role_level_2, 
+    dim_crm_user_hierarchy.crm_user_role_level_3  AS report_role_level_3,
+    dim_crm_user_hierarchy.crm_user_role_name     AS report_role_name,
     fct_crm_opportunity.dim_crm_user_id           AS opportunity_owner_id,
     fct_crm_opportunity.dim_crm_account_id,
     dim_crm_user.user_name                        AS opportunity_owner,
@@ -440,5 +432,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2025-02-27"
+updated_date="2025-08-06"
 ) }}

@@ -7,8 +7,9 @@ WITH source AS (
         decile,
         score_group,
         insights,
-        submodel,
+        run_id,
         model_version,
+        sub_model,
         uploaded_at::TIMESTAMP as uploaded_at
     FROM {{ source('data_science', 'ptpl_scores') }}
 )

@@ -5,15 +5,9 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
-    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags')
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity')
 ]) }},
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-),
 
 created_actuals AS (
   SELECT
@@ -138,6 +132,7 @@ main_actuals AS (
     unioned_actuals.pipegen_new_logos,
     unioned_actuals.open_new_logos,
     unioned_actuals.first_order_open_1plus_saos,
+    unioned_actuals.first_order_open_3plus_saos,
     unioned_actuals.first_order_open_1plus_pipeline,
     unioned_actuals.first_order_open_3plus_pipeline,
     -- closing this quarter

@@ -123,7 +123,7 @@ models:
   - name: wk_prep_person_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk) in Snowflake. Grain is at the individual email activity level, where each record represents a unique email event (identified by email_id and activity timestamp), and a single email can have multiple associated activities.
   - name: wk_prep_person_email
-    description: The SSoT model for all email-based person records from GitLab's Tech Stack systems that contain Person records with email addresses. 
+    description: The model for all email-based person records from GitLab's Tech Stack systems that contain Person records with email addresses. 
     columns:
       - name: email
         description: The Person's email address. 

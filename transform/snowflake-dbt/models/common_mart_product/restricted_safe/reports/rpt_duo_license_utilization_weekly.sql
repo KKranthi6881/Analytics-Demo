@@ -56,20 +56,23 @@ weekly_duo_seats AS (
         mart_arr_all_weekly.dim_crm_account_id,
         mart_arr_all_weekly.dim_parent_crm_account_id,
         mart_arr_all_weekly.product_deployment_type                          AS product_deployment,
+        -- Identifies any Duo subscription indicated by the presence in the mart_arr_all_weekly model
+        IFF(LOWER(mart_arr_all_weekly.product_rate_plan_charge_name) 
+            LIKE '%duo%', TRUE, FALSE)                                       AS is_duo_subscription,
         CASE
-            WHEN LOWER(mart_arr_all_weekly.product_rate_plan_charge_name) LIKE '%duo%' 
+            WHEN is_duo_subscription = TRUE
                 THEN SPLIT_PART(mart_arr_all_weekly.product_rate_plan_category, ' - ', 2)
             -- For base-tier records where Duo Core is enabled, this categorizes the record as Duo Core
             WHEN duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE 
                 THEN 'GitLab Duo Core'
         END AS add_on_name,
-        -- For base-tier records where Duo Core is enabled, there isn't any actual Duo subscription so set the quantity to be 0 and is_duo_subscription_paid to FALSE
-        SUM(CASE WHEN add_on_name != 'GitLab Duo Core'
+        -- For base-tier records where there isn't any actual Duo subscription (indicated by the presence in the mart_arr_all_weekly model), set the quantity to be 0 and is_duo_subscription_paid to FALSE
+        SUM(CASE WHEN is_duo_subscription = TRUE
               THEN mart_arr_all_weekly.quantity
               ELSE 0 END)                                                    AS d_seats,   
         SUM(mart_arr_all_weekly.arr)                                         AS duo_arr,
         IFF((SUM(mart_arr_all_weekly.arr) > 0) 
-            AND (add_on_name != 'GitLab Duo Core'), TRUE, FALSE)             AS is_duo_subscription_paid,
+            AND (is_duo_subscription = TRUE), TRUE, FALSE)                   AS is_duo_subscription_paid,
         mart_arr_all_weekly.turn_on_cloud_licensing,
         CASE 
             WHEN mart_arr_all_weekly.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
@@ -224,35 +227,48 @@ final AS (
         combined_duo_info.add_on_name,
         combined_duo_info.clean_paired_tier                                                                   AS paired_tier,
         combined_duo_info.is_product_entity_associated_w_subscription,
+        ROW_NUMBER() OVER (
+            PARTITION BY
+                combined_duo_info.reporting_week,
+                combined_duo_info.dim_subscription_id,
+                combined_duo_info.dim_crm_account_id
+            ORDER BY
+                -- Prioritize actual subscriptions first, then Duo Core
+                combined_duo_info.is_duo_subscription DESC,
+                -- Within subscriptions, rank by billable users and ARR (Tiebreaker)
+                MAX(duo_seat_assignments.duo_billable_user_count) DESC NULLS LAST,
+                MAX(combined_duo_info.duo_arr) DESC NULLS LAST
+        )                                                                                                     AS addon_priority_rank,
+        combined_duo_info.is_duo_subscription,
         combined_duo_info.is_duo_subscription_paid,
         combined_duo_info.is_duo_core_features_enabled,
         MAX(combined_duo_info.major_minor_version_id)                                                         AS major_minor_version_id,
         CASE
             WHEN combined_duo_info.add_on_name = 'GitLab Duo Core'
                 -- Consider Duo Core License Users instead of Base Tier License User, and Duo Seats Count for the Other Duo Add-ons. 
-                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_license_user_count))
-            ELSE ZEROIFNULL(MAX(combined_duo_info.duo_seats))
+                THEN MAX(combined_duo_info.duo_core_license_user_count)
+            ELSE MAX(combined_duo_info.duo_seats)
         END                                                                                                   AS paid_duo_seats,
         CASE
             WHEN combined_duo_info.add_on_name = 'GitLab Duo Core'
                 -- Consider Duo Core Billable Users for Duo Core, and Seat Assigned Count for the Other Duo Add-ons.
-                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_billable_user_count))
-            ELSE ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))
+                THEN MAX(combined_duo_info.duo_core_billable_user_count)
+            ELSE MAX(duo_seat_assignments.duo_billable_user_count)
         END                                                                                                   AS count_seats_assigned,
         CASE
             WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' 
             -- For Duo Core records: Only count users where enabled_by_duo_add_on = 'duo_core'
             -- For other add-on records: Count users but exclude those with enabled_by_duo_add_on != 'duo_core'
-                THEN ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on = 'Duo Core'
+                THEN COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on = 'Duo Core'
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
-                              ELSE NULL END))
-            ELSE ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
+                              ELSE NULL END)
+            ELSE COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
-                              ELSE NULL END))
+                              ELSE NULL END)
         END                                                                                                   AS duo_active_users,
-        ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                              AS pct_usage_seat_utilization,
+        DIV0(duo_active_users, paid_duo_seats)                                                                AS pct_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                    AS standard_pct_usage_seat_utilization,
-        ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                          AS pct_assignment_seat_utilization,
+        DIV0(count_seats_assigned, paid_duo_seats)                                                            AS pct_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                          AS standard_pct_assignment_seat_utilization,
         COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                            AS is_oss_or_edu_rate_plan,
         combined_duo_info.account_owner,

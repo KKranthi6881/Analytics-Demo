@@ -6,14 +6,14 @@ WITH source_user AS (
         sfdc_users.id                            AS user_id,
         sfdc_users.user_segment__c               AS user_segment,
         sfdc_users.user_role_type__c             AS user_role_type,
-        sfdc_user_roles_source.developername     AS user_role_name,
+        sfdc_user_roles_source.user_role_name    AS user_role_name,
         COALESCE(CAST(REPLACE(
                 REPLACE(sfdc_users.hybrid__c,'Yes','1')
                 ,'No','0') 
             AS INTEGER),0)              AS is_hybrid_flag
     FROM {{ source('salesforce', 'user') }} sfdc_users
     LEFT JOIN {{ ref('sfdc_user_roles_source') }} sfdc_user_roles_source
-      ON sfdc_users.userroleid = sfdc_user_roles_source.id
+      ON sfdc_users.userroleid = sfdc_user_roles_source.user_role_id
 
 ),  base AS (
     SELECT

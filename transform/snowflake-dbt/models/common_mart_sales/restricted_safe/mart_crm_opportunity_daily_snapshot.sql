@@ -174,6 +174,7 @@ final AS (
     fct_crm_opportunity.dim_crm_user_id AS owner_id,
     dim_crm_opportunity_partner.resale_partner_name,
     dim_crm_opportunity.renewal_risk_category,
+    dim_crm_opportunity.proposed_success_tier,
 
     -- flags from dimension
     dim_crm_opportunity_flags.is_won,
@@ -242,6 +243,7 @@ final AS (
     dim_crm_account.crm_account_focus_account,
     dim_crm_account.crm_account_zi_technologies,
     dim_crm_account.is_jihu_account,
+    dim_crm_account.compensation_target_account                     AS is_compensation_target_account,
 
     -- fields to deprecate
     dim_crm_user_hierarchy.crm_user_sales_segment                   AS crm_current_account_set_sales_segment,
@@ -649,6 +651,7 @@ final AS (
     fct_crm_opportunity.xdr_net_arr_stage_1,
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.booked_ps_value,
+    fct_crm_opportunity.success_tier_value,
 
     -- PTC related fields
     fct_crm_opportunity.ptc_predicted_arr,

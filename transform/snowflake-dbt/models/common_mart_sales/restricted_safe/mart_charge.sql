@@ -18,15 +18,11 @@
     ('fct_charge','fct_charge'),
     ('prep_billing_account_user', 'prep_billing_account_user'),
     ('fct_trial_latest', 'fct_trial_latest'),
-    ('fct_trial_first', 'fct_trial_first')
+    ('fct_trial_first', 'fct_trial_first'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }}
 
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-), unique_fct_trial_first AS (
+, unique_fct_trial_first AS (
     SELECT
       dim_namespace_id,
       trial_start_date

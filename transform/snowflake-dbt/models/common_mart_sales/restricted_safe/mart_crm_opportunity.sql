@@ -14,22 +14,10 @@
     ('dim_order_type','dim_order_type'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type','dim_channel_type'),
-    ('dim_sales_dev_user_hierarchy','dim_sales_dev_user_hierarchy')
+    ('dim_sales_dev_user_hierarchy','dim_sales_dev_user_hierarchy'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }},
-
-dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-),
-
-fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-),
 
 dim_crm_user AS (
 
@@ -330,6 +318,9 @@ final as (
     dim_crm_opportunity.vsa_status,
     dim_crm_opportunity.vsa_end_date,
 
+    -- Other dimension fields
+    dim_crm_opportunity.proposed_success_tier,
+
     -- Dates
     dates_fields_for_opportunities.created_date,
     dates_fields_for_opportunities.created_month,
@@ -535,7 +526,8 @@ final as (
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
     fct_crm_opportunity.booked_ps_value,
-    fct_crm_opportunity.sales_dev_first_order_booked_deal_count
+    fct_crm_opportunity.sales_dev_first_order_booked_deal_count,
+    fct_crm_opportunity.success_tier_value
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

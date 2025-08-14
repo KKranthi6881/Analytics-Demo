@@ -242,14 +242,13 @@
     SELECT
         'Zendesk' AS source_system,
         email,
-        created_at::DATE AS created_date,
-        user_id AS zendesk_person_id,
-        organization_id AS zendesk_company_id,
-        name,
+        created_at::DATE  AS created_date,
+        user_id           AS zendesk_person_id,
+        organization_id   AS zendesk_company_id,
+        name              AS name,
         phone
     FROM zendesk_users_masked_source
     WHERE email IS NOT NULL
-    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY updated_at DESC) = 1
 
 ), qualtrics_person AS (
 

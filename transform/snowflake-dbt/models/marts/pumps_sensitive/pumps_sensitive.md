@@ -42,3 +42,9 @@ This table contains Opportunity Forecasting predicted scores that will be automa
 This table contains SMB event-based trigger data that will be automatically uploaded to Salesforce to create cases 
 
 {% enddocs %}
+
+{% docs pump_ptpf_sm_plus_pu_descriptions %}
+
+PtPf scores ready to be uploaded to Salesforce.
+
+{% enddocs %}

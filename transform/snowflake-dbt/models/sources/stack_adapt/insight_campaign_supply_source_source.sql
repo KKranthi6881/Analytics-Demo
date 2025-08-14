@@ -1,5 +1,3 @@
-{{ config(materialized='view') }}
-
 WITH source AS (
   SELECT *
   FROM {{ source('stack_adapt', 'insight_campaign_supply_source') }}
@@ -39,6 +37,7 @@ renamed AS (
     imp::NUMBER                               AS insight_imp,
     page_time::FLOAT                          AS insight_page_time,
     acomp_0::NUMBER                           AS insight_acomp_0,
+    supply_source::VARCHAR                    AS insight_supply_source,
     cvr::FLOAT                                AS insight_cvr,
     start_date::DATE                          AS insight_start_date,
     conv_imp_derived::NUMBER                  AS insight_conv_imp_derived,
@@ -49,7 +48,6 @@ renamed AS (
     engage_rate::FLOAT                        AS insight_engage_rate,
     acomp_75::NUMBER                          AS insight_acomp_75,
     atos::FLOAT                               AS insight_atos,
-    supply_source::VARCHAR                    AS insight_supply_source,
     _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
     _fivetran_synced::TIMESTAMP               AS fivetran_synced_at
   FROM source

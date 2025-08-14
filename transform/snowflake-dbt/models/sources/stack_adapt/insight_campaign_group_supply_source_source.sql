@@ -1,5 +1,3 @@
-{{ config(materialized='view') }}
-
 WITH source AS (
   SELECT *
   FROM {{ source('stack_adapt', 'insight_campaign_group_supply_source') }}
@@ -36,13 +34,12 @@ renamed AS (
     end_date::DATE                            AS insight_end_date,
     vcomp_25::NUMBER                          AS insight_vcomp_25,
     imp::NUMBER                               AS insight_imp,
-    conv_rev::FLOAT                           AS insight_conv_rev,
     page_time::FLOAT                          AS insight_page_time,
     acomp_0::NUMBER                           AS insight_acomp_0,
+    supply_source::VARCHAR                    AS insight_supply_source,
     cvr::FLOAT                                AS insight_cvr,
     start_date::DATE                          AS insight_start_date,
     conv_imp_derived::NUMBER                  AS insight_conv_imp_derived,
-    supply_source::VARCHAR                    AS insight_supply_source,
     cost::FLOAT                               AS insight_cost,
     vcomp_50::NUMBER                          AS insight_vcomp_50,
     conv_cookie::NUMBER                       AS insight_conv_cookie,

@@ -6,7 +6,7 @@ WITH source AS (
 
   SELECT
     {{ dbt_utils.star(from=source('gitlab_snowplow', 'events_sample'), except=['geo_zipcode', 'geo_latitude', 'geo_longitude', 'user_ipaddress']) }},
-    'sample' AS env_source
+    'prod' AS env_source -- sample data doesn't include staging environment
   FROM {{ source('gitlab_snowplow', 'events_sample') }}
 
 )

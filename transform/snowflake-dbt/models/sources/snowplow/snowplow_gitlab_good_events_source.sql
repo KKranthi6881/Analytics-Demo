@@ -14,21 +14,14 @@ WITH source AS (
 final_source AS (
   SELECT
     *,
-    'prod' AS env_source,
-    CASE
-      WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
-      WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
-      WHEN app_id ILIKE '%staging%' THEN TRUE
-      ELSE FALSE
-    END AS is_staging_event
+    'prod' AS env_source
   FROM source
 
   UNION ALL
 
   SELECT
     *,
-    'staging' AS env_source,
-    TRUE AS is_staging_event  -- All staging source events are staging events
+    'staging' AS env_source
   FROM {{ ref('snowplow_gitlab_good_events_staging_source') }}
 )
 

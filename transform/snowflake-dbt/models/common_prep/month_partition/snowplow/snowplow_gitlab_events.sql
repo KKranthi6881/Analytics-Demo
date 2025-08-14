@@ -293,7 +293,6 @@ base_with_sorted_columns AS (
     base.uploaded_at,
     base.infra_source,
     base.env_source,
-    base.is_staging_event,
     events_with_flattened_context.web_page_context,
     events_with_flattened_context.has_web_page_context,
     events_with_flattened_context.web_page_id,

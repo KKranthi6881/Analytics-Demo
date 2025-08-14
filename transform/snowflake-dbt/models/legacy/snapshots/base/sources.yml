@@ -16,7 +16,6 @@ sources:
       - name: bizible_attribution_touchpoint_snapshots
       - name: bizible_touchpoint_snapshots
       - name: customers_db_customers_snapshots
-      - name: customers_db_orders_snapshots
       - name: dim_subscription_snapshot
       - name: fct_available_to_renew_snapshot
       - name: fct_mrr_snapshot

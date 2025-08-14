@@ -193,8 +193,8 @@ models:
       - name: ADVOCATE_NUMBER_ASSIGNMENT
       - name: QUERY_RUN_DATE
 
-  - name: mart_ptpf_sm_plus_pu_descriptions
-    description: '{{ doc("mart_ptpf_sm_plus_pu_descriptions") }}'
+  - name: pump_ptpf_sm_plus_pu_descriptions
+    description: '{{ doc("pump_ptpf_sm_plus_pu_descriptions") }}'
 
 
       

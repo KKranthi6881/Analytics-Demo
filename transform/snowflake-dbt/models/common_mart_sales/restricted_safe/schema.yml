@@ -2234,6 +2234,10 @@ models:
       - name: report_area
       - name: report_region
       - name: report_segment
+      - name: report_role_level_1
+      - name: report_role_level_2
+      - name: report_role_level_3
+      - name: report_role_name
       - name: opportunity_owner_id
       - name: dim_crm_account_id
       - name: opportunity_owner

@@ -31,6 +31,12 @@ WITH sfdc_campaign_info AS (
       will_there_be_mdf_funding,
       mdf_request_id,
       campaign_partner_crm_id,
+      is_white_glove_campaign,
+      is_brand_request_campaign,
+      is_content_request_campaign,
+      is_field_cto_supported,
+      is_sa_supported,
+      is_customer_speaker_present,
       series_campaign_id,
       series_campaign_name
     FROM sfdc_campaign_info

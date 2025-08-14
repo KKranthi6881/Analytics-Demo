@@ -132,6 +132,7 @@ main_actuals AS (
     unioned_actuals.pipegen_new_logos,
     unioned_actuals.open_new_logos,
     unioned_actuals.first_order_open_1plus_saos,
+    unioned_actuals.first_order_open_3plus_saos,
     unioned_actuals.first_order_open_1plus_pipeline,
     unioned_actuals.first_order_open_3plus_pipeline,
     -- closing this quarter

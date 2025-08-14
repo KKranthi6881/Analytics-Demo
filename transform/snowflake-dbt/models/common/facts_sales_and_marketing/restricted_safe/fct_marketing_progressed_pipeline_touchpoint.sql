@@ -31,8 +31,19 @@
         AND dim_crm_opportunity_id = '006PL00000H1OePYAV' -- testing
 )
 
--- Forecast history to track progression - using prep_crm_opportunity_daily
-, forecast_history AS (
+-- Create stage rank mapping
+, stage_ranks AS (
+    SELECT 
+        OBJECT_CONSTRUCT(
+            'Omitted', 0,
+            'Pipeline', 1,
+            'Best Case', 2,
+            'Commit', 3,
+            'Closed', 4
+        ) AS rank_map
+)
+
+, forecast_with_computed_fields AS (
     SELECT DISTINCT 
         snapshot.dim_crm_opportunity_id,
         snapshot.forecast_category_name,
@@ -40,42 +51,44 @@
         closed_opps.pipeline_created_date,
         closed_opps.close_date,
         closed_opps.is_net_arr_pipeline_created,
+        
+        -- Compute LAG window function once
         LAG(snapshot.forecast_category_name) OVER (PARTITION BY snapshot.dim_crm_opportunity_id ORDER BY snapshot.snapshot_date) AS previous_forecast,
-        CASE 
-            WHEN previous_forecast = 'Pipeline' AND snapshot.forecast_category_name = 'Best Case' THEN 'Pipeline to Best Case'
-            WHEN previous_forecast = 'Best Case' AND snapshot.forecast_category_name = 'Commit' THEN 'Best Case to Commit'
-            WHEN previous_forecast = 'Commit' AND snapshot.forecast_category_name = 'Closed' THEN 'Commit to Closed'
-            WHEN previous_forecast = 'Pipeline' AND snapshot.forecast_category_name = 'Commit' THEN 'Pipeline to Commit'
-            WHEN previous_forecast = 'Pipeline' AND snapshot.forecast_category_name = 'Closed' THEN 'Pipeline to Closed'
-            WHEN previous_forecast = 'Best Case' AND snapshot.forecast_category_name = 'Closed' THEN 'Best Case to Closed'
-            WHEN previous_forecast = 'Omitted' AND snapshot.forecast_category_name = 'Pipeline' THEN 'Omitted to Pipeline'
-            WHEN previous_forecast = 'Omitted' AND snapshot.forecast_category_name = 'Best Case' THEN 'Omitted to Best Case'
-            WHEN previous_forecast = 'Omitted' AND snapshot.forecast_category_name = 'Commit' THEN 'Omitted to Commit'
-            WHEN previous_forecast IS NULL AND snapshot.forecast_category_name = 'Pipeline' THEN 'Initial Pipeline Creation'
-            WHEN previous_forecast IS NULL AND snapshot.forecast_category_name = 'Best Case' THEN 'Initial Best Case Creation'
-            WHEN previous_forecast IS NULL AND snapshot.forecast_category_name = 'Commit' THEN 'Initial Commit Creation'
-            WHEN previous_forecast IN ('Best Case', 'Commit', 'Closed') AND snapshot.forecast_category_name = 'Pipeline' THEN previous_forecast || ' to Pipeline'
-            WHEN previous_forecast IN ('Commit', 'Closed') AND snapshot.forecast_category_name = 'Best Case' THEN previous_forecast || ' to Best Case'
-            WHEN previous_forecast = 'Closed' AND snapshot.forecast_category_name = 'Commit' THEN 'Closed to Commit'
-            WHEN previous_forecast IN ('Pipeline', 'Best Case', 'Commit', 'Closed') AND snapshot.forecast_category_name = 'Omitted' THEN previous_forecast || ' to Omitted'
-            ELSE NULL
-        END AS progression_type,
-        -- Forward progression flag
-        CASE WHEN progression_type IN (
-            'Pipeline to Best Case', 'Best Case to Commit', 'Commit to Closed',
-            'Pipeline to Commit', 'Pipeline to Closed', 'Best Case to Closed',
-            'Omitted to Pipeline', 'Omitted to Best Case', 'Omitted to Commit',
-            'Initial Best Case Creation', 'Initial Commit Creation')
-            AND closed_opps.is_net_arr_pipeline_created = TRUE 
-            THEN TRUE
-            ELSE FALSE 
-        END AS forward_progression_flag
+        
+        -- Compute rank lookups once using the LAG result
+        COALESCE(GET(sr.rank_map, previous_forecast), -1)::INT AS prev_rank,
+        GET(sr.rank_map, snapshot.forecast_category_name)::INT AS curr_rank
+        
     FROM prep_crm_opportunity_daily snapshot
     INNER JOIN closed_opps
         ON snapshot.dim_crm_opportunity_id = closed_opps.dim_crm_opportunity_id
+    CROSS JOIN stage_ranks sr
 )
 
--- First progression date calculation
+-- Apply business logic using precomputed field names
+, forecast_history AS (
+    SELECT 
+        *,
+        
+        -- Generate progression type using precomputed previous_forecast field
+        CASE 
+            WHEN previous_forecast IS NULL 
+                THEN 'Initial ' || forecast_category_name || ' Creation'
+            ELSE previous_forecast || ' to ' || forecast_category_name
+        END AS progression_type,
+        
+        -- Forward progression flag using precomputed rank fields
+        CASE 
+            WHEN (previous_forecast IS NULL AND curr_rank >= 2) -- Initial Best Case or Commit
+              OR (prev_rank >= 0 AND curr_rank > prev_rank) -- Forward progression
+                THEN TRUE
+            ELSE FALSE 
+        END AS forward_progression_flag
+        
+    FROM forecast_with_computed_fields
+)
+
+-- Filter to only forward progressions and calculate first progression date
 , opportunity_base AS (
     SELECT 
         dim_crm_opportunity_id,
@@ -84,6 +97,7 @@
         MIN(snapshot_date) AS first_forecast_progression_date
     FROM forecast_history
     WHERE forward_progression_flag = TRUE 
+        AND is_net_arr_pipeline_created = TRUE
     GROUP BY ALL 
 )
 
@@ -102,13 +116,6 @@
         
         -- Days from touchpoint to first progression
         DATEDIFF(DAY, tp.bizible_touchpoint_date, opp_base.first_forecast_progression_date) AS touchpoint_to_first_progression_days,
-        
-                -- DEBUG: Add individual condition checks
-        CASE WHEN DATEDIFF(DAY, tp.bizible_touchpoint_date, opp_base.first_forecast_progression_date) <= 90 THEN TRUE ELSE FALSE END AS debug_days_condition,
-        CASE WHEN tp.bizible_touchpoint_date > opp_base.pipeline_created_date THEN TRUE ELSE FALSE END AS debug_pipeline_condition,  
-        CASE WHEN tp.bizible_touchpoint_date < opp_base.close_date THEN TRUE ELSE FALSE END AS debug_close_condition,
-        opp_base.pipeline_created_date as debug_pipeline_date,
-        opp_base.close_date as debug_close_date,
 
         -- MPP touchpoint flag
         CASE WHEN DATEDIFF(DAY, tp.bizible_touchpoint_date, opp_base.first_forecast_progression_date) <= 90 
@@ -149,13 +156,6 @@
         touchpoint_to_first_progression_days,
         is_mpp_touchpoint_flag,
         touchpoint_forecast_stage,
-
-        -- to be removed once testing complete
-        debug_days_condition,
-        debug_pipeline_condition,  
-        debug_close_condition,
-        debug_pipeline_date,
-        debug_close_date,
         
         -- Sum of all MPP weights for this opportunity (only for MPP touchpoints)
         SUM(CASE WHEN is_mpp_touchpoint_flag THEN base_mpp_weight ELSE 0 END) 

@@ -33,39 +33,6 @@ unit_tests:
         - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00'}
         - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 12:00:00'}
 
-  - name: test_snowplow_gitlab_events_staging_flag
-    model: snowplow_gitlab_events
-    overrides:
-      macros:
-        is_incremental: true
-        get_start_date: '2023-05-01 00:00:00'
-        get_end_date: '2023-06-01'
-    
-    given:
-      - input: ref('snowplow_gitlab_good_events_sample_source')
-        rows:
-          - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:35:00', page_url: 'https://gitlab.com/'}
-          - {app_id: 'gitlab-staging', v_tracker: 'js-3.4.0', event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00', uploaded_at: '2023-05-01 13:05:00', page_url: 'https://staging.gitlab.com/'}
-          - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 14:00:00', uploaded_at: '2023-05-01 13:05:00', page_url: 'https://customers.stg.gitlab.com/'}
-      - input: ref('snowplow_event_counts')
-        rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:35:00'}
-          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 13:05:00'}
-          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1, last_uploaded_at: '2023-05-01 13:05:00'}
-      - input: ref('snowplow_gitlab_events_context_flattened')
-        rows:
-          - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01'}
-          - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp_date: '2023-05-01'}
-          - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp_date: '2023-05-01'}
-      - input: this
-        rows:
-          - {derived_tstamp: '2023-04-30 23:59:59'}
-    expect:
-      rows:
-        - {event_id: '123e4567-e89b-12d3-a456-426614174000', is_staging_event: false}
-        - {event_id: '223e4567-e89b-12d3-a456-426614174001', is_staging_event: true}
-        - {event_id: '323e4567-e89b-12d3-a456-426614174002', is_staging_event: true}
-
   - name: test_snowplow_gitlab_events_tracker_filter
     model: snowplow_gitlab_events
     overrides:

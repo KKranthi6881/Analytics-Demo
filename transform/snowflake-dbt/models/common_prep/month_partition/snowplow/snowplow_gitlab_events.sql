@@ -118,7 +118,6 @@ filtered_source AS (
     v_etl,
     v_tracker,
     uploaded_at,
-    is_staging_event,
     env_source,
     'GitLab'                       AS infra_source
     {% if target.name not in ("prod") -%}

@@ -11384,6 +11384,54 @@ models:
         description: '{{ doc("dim_support_sla_policy_id") }}'
       - name: sla_policy_applied_at
         description: '{{ doc("sla_policy_applied_at") }}'
-        
+
 
   - name: fct_marketing_progressed_pipeline_touchpoint
+    description: '{{ doc("fct_marketing_progressed_pipeline_touchpoint") }}'
+    columns:
+      - name: dim_crm_touchpoint_id
+        description: Unique identifier for the CRM touchpoint
+        data_tests:
+          - not_null
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+        data_tests:
+          - not_null
+      - name: dim_crm_person_id
+        description: Unique identifier for the person associated with the touchpoint
+      - name: bizible_touchpoint_date
+        description: Date when the marketing touchpoint occurred
+        data_tests:
+          - not_null
+      - name: touchpoint_offer_type
+        description: Type of marketing offer that generated the touchpoint (e.g., Lead Gen Form, eBook, Demo)
+      - name: bizible_marketing_channel
+        description: Marketing channel through which the touchpoint was generated
+      - name: first_forecast_progression_date
+        description: >
+          First date when the opportunity progressed forward in forecast stages 
+          (Pipeline to Best Case/Commit/Closed or Omitted to Pipeline/Best Case/Commit)
+        data_tests:
+          - not_null
+      - name: touchpoint_to_first_progression_days
+        description: Number of days between the touchpoint date and the first forecast progression date
+      - name: is_mpp_touchpoint_flag
+        description: >
+          Boolean flag indicating if touchpoint qualifies for MPP attribution 
+          (within 90 days of first progression, after pipeline creation, before close date)
+      - name: touchpoint_forecast_stage
+        description: >
+          Forecast category stage of the opportunity at the time the touchpoint occurred
+          (Pipeline, Best Case, Commit, Closed, or null if prior to opportunity creation)
+      - name: total_opp_mpp_weight
+        description: Sum of all base MPP weights for qualifying touchpoints within the opportunity
+        data_tests:
+          - not_null
+      - name: is_mpp_opportunity_flag
+        description: Boolean flag indicating if the opportunity has any qualifying MPP touchpoints
+      - name: mpp_model_weight
+        description: >
+          Normalized MPP attribution weight for the touchpoint. For qualifying MPP touchpoints,
+          this represents the touchpoint's share of credit (sums to 1.0 per opportunity).
+          Non-MPP touchpoints have a weight of 0.
+

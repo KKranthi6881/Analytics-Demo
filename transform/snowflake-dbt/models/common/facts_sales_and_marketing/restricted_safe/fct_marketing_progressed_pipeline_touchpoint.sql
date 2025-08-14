@@ -32,14 +32,13 @@
     FROM prep_crm_opportunity
     LEFT JOIN prep_crm_user_hierarchy
     ON prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk
-    WHERE 1=1 
-      AND prep_crm_opportunity.is_closed = TRUE
+    WHERE prep_crm_opportunity.is_closed = TRUE
       AND prep_crm_opportunity.close_date BETWEEN '2024-02-01' AND '2025-06-30'
       AND prep_crm_opportunity.net_arr > 0
       AND prep_crm_user_hierarchy.crm_user_sales_segment IN ('LARGE', 'MID-MARKET', 'PUBSEC') 
 )
 
-, forecast_snapshots AS (
+, forecast_snapshots_for_closed_opps AS (
     SELECT  
       prep_crm_opportunity_daily.dim_crm_opportunity_id,
       prep_crm_opportunity_daily.forecast_category_name,
@@ -79,7 +78,7 @@
         ELSE FALSE 
       END AS forward_progression_flag
 
-    FROM forecast_snapshots 
+    FROM forecast_snapshots_for_closed_opps 
     CROSS JOIN stage_ranks 
 )
 

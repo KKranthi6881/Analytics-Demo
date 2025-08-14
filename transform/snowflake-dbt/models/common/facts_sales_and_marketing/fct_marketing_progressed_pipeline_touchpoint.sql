@@ -62,13 +62,6 @@
       LAG(forecast_snapshots_for_closed_opps.forecast_category_name) OVER (PARTITION BY forecast_snapshots_for_closed_opps.dim_crm_opportunity_id ORDER BY forecast_snapshots_for_closed_opps.snapshot_date) AS previous_forecast,
       COALESCE(GET(stage_ranks.rank_map, previous_forecast), -1)::INT AS prev_rank,
       GET(stage_ranks.rank_map, forecast_snapshots_for_closed_opps.forecast_category_name)::INT AS curr_rank,
-
-      -- Generate progression type using precomputed previous_forecast field
-      CASE 
-        WHEN previous_forecast IS NULL 
-          THEN 'Initial ' || forecast_category_name || ' Creation'
-        ELSE previous_forecast || ' to ' || forecast_category_name
-      END AS progression_type,
       
       -- Forward progression flag using rank fields
       CASE 

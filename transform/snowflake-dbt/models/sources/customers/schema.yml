@@ -202,9 +202,9 @@ models:
           - not_null
           - unique
       - name: trial_account_id
-      - name: gl_namespace_id
+      - name: gitlab_namespace_id
         description: '{{ doc("dim_namespace_id") }}'
-      - name: gl_namespace_name
+      - name: gitlab_namespace_name
         description: GitLab namespace name associated with the trial
       - name: quantity
         description: Number of seats/licenses for the trial

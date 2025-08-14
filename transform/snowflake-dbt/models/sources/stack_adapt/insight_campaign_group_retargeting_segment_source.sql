@@ -24,7 +24,7 @@ renamed AS (
     page_time_15_s::NUMBER                    AS insight_page_time_15_s,
     vcomp_75::NUMBER                          AS insight_vcomp_75,
     conv_ip::NUMBER                           AS insight_conv_ip,
-    time_on_site::FLOAT                       AS insight_time_on_site,
+    time_on_site::NUMBER                      AS insight_time_on_site,
     acomp_95::NUMBER                          AS insight_acomp_95,
     acomp_50::NUMBER                          AS insight_acomp_50,
     ecpm::FLOAT                               AS insight_ecpm,
@@ -32,8 +32,8 @@ renamed AS (
     ecpc::FLOAT                               AS insight_ecpc,
     end_date::DATE                            AS insight_end_date,
     vcomp_25::NUMBER                          AS insight_vcomp_25,
-    imp::NUMBER                               AS insight_imp,
-    page_time::FLOAT                          AS insight_page_time,
+    imp::FLOAT                                AS insight_imp,
+    page_time::NUMBER                         AS insight_page_time,
     acomp_0::NUMBER                           AS insight_acomp_0,
     retargeting_segment::VARCHAR              AS insight_retargeting_segment,
     cvr::FLOAT                                AS insight_cvr,
@@ -44,7 +44,6 @@ renamed AS (
     conv_cookie::NUMBER                       AS insight_conv_cookie,
     vcomp_95::NUMBER                          AS insight_vcomp_95,
     acomp_75::NUMBER                          AS insight_acomp_75,
-    atos::FLOAT                               AS insight_atos,
     _fivetran_deleted::BOOLEAN                AS is_fivetran_deleted,
     _fivetran_synced::TIMESTAMP               AS fivetran_synced_at
   FROM source

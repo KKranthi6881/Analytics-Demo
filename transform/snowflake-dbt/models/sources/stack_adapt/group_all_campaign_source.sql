@@ -1,5 +1,3 @@
-{{ config(materialized='view') }}
-
 WITH source AS (
   SELECT *
   FROM {{ source('stack_adapt', 'group_all_campaign') }}

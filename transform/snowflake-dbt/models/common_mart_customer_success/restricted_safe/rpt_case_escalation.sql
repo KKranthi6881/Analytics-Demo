@@ -5,9 +5,9 @@
 ) }}
 
 {{ simple_cte([
-    ('prep_crm_case', 'prep_crm_case'),
-    ('dim_user', 'dim_user'),
-    ('mart_arr', 'mart_arr')
+    ('prep_crm_case',  'prep_crm_case'),
+    ('dim_user',       'dim_user'),
+    ('mart_arr',       'mart_arr')
 ]) }},
 
 arr AS (
@@ -29,7 +29,7 @@ final AS (
     prep_crm_case.created_date                                                             AS created_date,
     prep_crm_case.case_number                                                              AS case_number,
     prep_crm_case.case_id                                                                  AS case_id,
-    CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', sfdc_case.case_id, '/view')  AS case_url,
+    CONCAT('https://gitlab.lightning.force.com/lightning/r/Case/', prep_crm_case.case_id, '/view')  AS case_url,
     dim_user.user_name                                                                     AS created_by_user,
     dim_user.email                                                                         AS created_by_email,
     prep_crm_case.status                                                                   AS status,

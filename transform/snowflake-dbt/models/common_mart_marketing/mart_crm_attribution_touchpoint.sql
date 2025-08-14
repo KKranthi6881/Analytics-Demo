@@ -1,3 +1,8 @@
+
+{{ config(
+    tags=["mnpi_exception"]
+) }}
+
 {{ simple_cte([
     ('dim_crm_touchpoint','dim_crm_touchpoint'),
     ('fct_crm_attribution_touchpoint','fct_crm_attribution_touchpoint'),

@@ -13,8 +13,8 @@ WITH source AS (
     SELECT DISTINCT
       dbt_scd_id::VARCHAR                        AS trial_snapshot_id,
       id::NUMBER                                 AS trial_id,
-      gl_namespace_id::NUMBER                    AS gl_namespace_id,
-      gl_namespace_name::VARCHAR                 AS gl_namespace_name,
+      NULLIF(gl_namespace_id, '')::VARCHAR       AS gitlab_namespace_id,
+      NULLIF(gl_namespace_name, '')::VARCHAR     AS gitlab_namespace_name,
       trial_account_id::NUMBER                   AS trial_account_id,
       quantity::NUMBER                           AS quantity,
       product_rate_plan_id::VARCHAR              AS product_rate_plan_id,
@@ -28,6 +28,7 @@ WITH source AS (
         -- 5. This manual mapping ensures consistency across all historical and current data, addressing gaps left by the backfill process
 
       CASE 
+        WHEN trial_type IS NOT NULL THEN trial_type::INTEGER  -- Preserve existing non-NULL trial_types first
         WHEN product_rate_plan_id = 'ultimate-saas-trial-plan-id' THEN 1
         WHEN product_rate_plan_id = 'saas-gitlab-duo-pro-trial-plan-id' THEN 2
         WHEN product_rate_plan_id = 'saas-gitlab-duo-enterprise-trial-plan-id' THEN 3

@@ -13,7 +13,7 @@ WITH source AS (
     SELECT DISTINCT
       dbt_scd_id::VARCHAR                        AS trial_snapshot_id,
       id::NUMBER                                 AS trial_id,
-      NULLIF(gl_namespace_id, '')::VARCHAR       AS gitlab_namespace_id,
+      NULLIF(gl_namespace_id::VARCHAR, '')       AS gitlab_namespace_id,
       NULLIF(gl_namespace_name, '')::VARCHAR     AS gitlab_namespace_name,
       trial_account_id::NUMBER                   AS trial_account_id,
       quantity::NUMBER                           AS quantity,

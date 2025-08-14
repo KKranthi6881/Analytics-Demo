@@ -10,7 +10,7 @@ WITH source AS (
 
 ), renamed AS (
 
-    SELECT DISTINCT
+    SELECT
       dbt_scd_id::VARCHAR                        AS trial_snapshot_id,
       id::NUMBER                                 AS trial_id,
       NULLIF(gl_namespace_id::VARCHAR, '')       AS gitlab_namespace_id,

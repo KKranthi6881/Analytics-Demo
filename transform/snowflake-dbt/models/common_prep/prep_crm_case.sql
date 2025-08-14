@@ -16,6 +16,7 @@ WITH source AS (
       {{ dbt_utils.generate_surrogate_key(['source.case_id']) }} AS dim_crm_case_sk,
       --source.case_id AS dim_crm_case_pk,
       source.account_id                                          AS dim_crm_account_id,
+      source.account_owner,
       source.business_hours_id,
       source.case_number,
       source.contact_id,
@@ -54,6 +55,25 @@ WITH source AS (
       source.primary_deal_registration,
       source.case_close_reason,
       source.first_case_owner_name,
+
+      --Case Information product insight 
+      source.opportunity_id,
+      source.account_demographics_area,
+      source.account_demographics_region,
+      source.account_demographics_role_type,
+      source.account_demographics_upa_country,
+      source.case_age_in_days,
+      source.competitor,
+      source.current_hosting_environment,
+      source.customer_collaboration_project,
+      source.customer_meeting_notes,
+      source.escalation_exit_criteria,
+      source.general_description_additional_context,
+      source.predicted_risk_impact,
+      source.product_dri,
+      source.severity,
+      source.primary_use_case,
+      source.who_needs_to_be_involved,
 
       --Contact Information
       source.contact_email,

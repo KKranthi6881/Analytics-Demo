@@ -95,7 +95,7 @@ renamed AS (
     end_date__c::DATE                                         AS subscription_end_date,
     subscription_renewal_date__c::DATE                        AS subscription_renewal_date,
     true_up_value__c::FLOAT                                   AS true_up_value,
-    order_type_live__c::VARCHAR                               AS order_type_current,
+    order_type_test__c::VARCHAR                               AS order_type_current,
     order_type_test__c::VARCHAR                               AS order_type_stamped,
     arr_net__c::FLOAT                                         AS net_arr,
     arr_basis__c::FLOAT                                       AS arr_basis,

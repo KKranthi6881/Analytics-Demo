@@ -11,8 +11,10 @@ WITH source AS (
         decile::NUMBER(38,0)                   as decile,
         score_group::NUMBER(38,0)              as score_group,
         insights::VARCHAR                      as insights,
+        run_id::VARCHAR                        as run_id,
+        model_version::VARCHAR(50)             as model_version,
+        sub_model::VARCHAR                     as sub_model,
         uploaded_at::TIMESTAMP_NTZ             as uploaded_at,
-        model_version::VARCHAR(50)             as model_version
 
    FROM {{ source('data_science', 'ptpf_self_managed_scores') }}
 )

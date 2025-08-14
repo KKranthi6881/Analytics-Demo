@@ -797,8 +797,3 @@ models:
   description: usat survey result from FY.
 - name: sheetload_new_prod_adjusted_opportunities_source
   description: This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.
-  columns:
-    - name: calc_quotes_charge_amount
-      description: Quote charge amount converted to numeric data type for join compatibility
-    - name: total_users
-      description: Total users count converted to numeric data type for join compatibility

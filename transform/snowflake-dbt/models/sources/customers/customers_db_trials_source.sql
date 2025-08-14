@@ -11,7 +11,7 @@ renamed AS (
   SELECT
     id::NUMBER                              AS id,
     trial_account_id::NUMBER                AS trial_account_id,
-    NULLIF(gl_namespace_id, '')::VARCHAR    AS gitlab_namespace_id,
+    NULLIF(gl_namespace_id::VARCHAR, '')    AS gitlab_namespace_id,
     NULLIF(gl_namespace_name, '')::VARCHAR  AS gitlab_namespace_name,
     quantity::NUMBER                        AS quantity,
     product_rate_plan_id,

@@ -577,7 +577,9 @@ class SnowflakeManager:
             logging.info("Database doesn't exist, creating it first")
             # Create empty database with basic permissions
             empty_db_queries = self.generate_db_queries(create_db, "", "", database)
-            for query in empty_db_queries[1:4]:  # Create DB and grant ownership, skip usage grants for now
+            for query in empty_db_queries[
+                1:4
+            ]:  # Create DB and grant ownership, skip usage grants for now
                 try:
                     logging.info("Executing Query: {}".format(query))
                     connection = self.engine.connect()
@@ -619,7 +621,7 @@ class SnowflakeManager:
             usage_grant_query_with_params.format(create_db, role)
             for role in usage_roles
         ]
-        
+
         for query in usage_grant_queries:
             try:
                 logging.info("Executing Query: {}".format(query))
@@ -636,7 +638,7 @@ class SnowflakeManager:
             try:
                 # Clone the schema
                 clone_schema_query = f"""create or replace schema "{create_db}"."{schema_name}" clone {database}."{schema_name}"; """
-                
+
                 logging.info("Executing Query: {}".format(clone_schema_query))
                 connection = self.engine.connect()
                 [result] = execute_query_str(connection, clone_schema_query).fetchone()
@@ -649,7 +651,7 @@ class SnowflakeManager:
                     """grant create table, usage on schema "{0}"."{1}" to "{2}";"""
                 )
                 future_grant_on_tables_in_schema = """grant ALL PRIVILEGES on future tables in schema "{0}"."{1}" to role {2};"""
-                
+
                 for role in usage_roles:
                     # Grant schema permissions
                     schema_grant_query = grant_on_schema_query_with_params.format(
@@ -658,12 +660,14 @@ class SnowflakeManager:
                     future_grant_query = future_grant_on_tables_in_schema.format(
                         create_db, schema_name, role
                     )
-                    
+
                     for grant_query in [schema_grant_query, future_grant_query]:
                         try:
                             logging.info("Executing Query: {}".format(grant_query))
                             connection = self.engine.connect()
-                            [result] = execute_query_str(connection, grant_query).fetchone()
+                            [result] = execute_query_str(
+                                connection, grant_query
+                            ).fetchone()
                             logging.info("Query Result: {}".format(result))
                         finally:
                             connection.close()
@@ -671,7 +675,7 @@ class SnowflakeManager:
 
                 if include_stages:
                     self.clone_stages(create_db, database, schema_name)
-                    
+
             except Exception as exc:
                 logging.info(f"Schema {schema_name} didn't work")
                 logging.info(exc)

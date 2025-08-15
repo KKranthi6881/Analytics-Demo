@@ -635,7 +635,7 @@ class SnowflakeManager:
             schema_name = r[0]
             try:
                 # Clone the schema
-                clone_schema_query = f"""create or replace schema "{create_db}"."{schema_name}" clone "{database}"."{schema_name}"; """
+                clone_schema_query = f"""create or replace schema "{create_db}"."{schema_name}" clone {database}."{schema_name}"; """
                 
                 logging.info("Executing Query: {}".format(clone_schema_query))
                 connection = self.engine.connect()

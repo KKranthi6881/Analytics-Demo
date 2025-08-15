@@ -61,18 +61,18 @@ field_history_with_previous_value AS (
 
 final AS (
   SELECT
-        {{ dbt_utils.generate_surrogate_key([
-            'dim_support_ticket_id',
-            'field_name',
-            'updated_at'
-        ]) }} AS fct_support_ticket_field_change_id,
-    field_history_with_previous_value.dim_support_ticket_id,
-    field_history_with_previous_value.dim_support_user_id,
-    field_history_with_previous_value.updated_at,
-    field_history_with_previous_value.field_name,
-    field_history_with_previous_value.field_value,
-    field_history_with_previous_value.previous_non_null_field_value,
-    field_history_with_previous_value.previous_non_null_field_updated_at
+    {{ dbt_utils.generate_surrogate_key([
+        'dim_support_ticket_id',
+        'field_name',
+        'updated_at'
+    ]) }} AS fct_support_ticket_field_change_id,
+    dim_support_ticket_id,
+    dim_support_user_id,
+    updated_at,
+    field_name,
+    field_value,
+    previous_non_null_field_value,
+    previous_non_null_field_updated_at
   FROM field_history_with_previous_value
 )
 

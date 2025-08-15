@@ -127,10 +127,25 @@ class SnowflakeManager:
         clone_db = f"clone {database}" if not empty else ""
         queries = self.generate_db_queries(create_db, clone_db, schema, database)
 
-        db_exists = self.check_if_db_exists(create_db, force)
+        # Check if database exists without considering force flag for schema-only operations
+        db_exists = self.check_if_db_exists(create_db, force=False)
 
-        # If the DB doesn't exist or --force is true, create or replace the db
-        if not db_exists:
+        # If schema is specified and force=True, we want to add schema to existing DB
+        if schema != "" and force and db_exists:
+            logging.info("Adding schema to existing database with force=True")
+            # Skip database creation queries (indices 1-3) and run schema-specific queries
+            schema_queries = [q for q in queries if f'"{schema.upper()}"' in q]
+            for query in schema_queries:
+                try:
+                    logging.info("Executing Query: {}".format(query))
+                    connection = self.engine.connect()
+                    [result] = execute_query_str(connection, query).fetchone()
+                    logging.info("Query Result: {}".format(result))
+                finally:
+                    connection.close()
+                    self.engine.dispose()
+        # If the DB doesn't exist or force is true for full database recreation
+        elif not db_exists or (force and schema == ""):
             logging.info("Creating or replacing DBs")
             for query in queries[1:]:
                 try:
@@ -141,13 +156,8 @@ class SnowflakeManager:
                 finally:
                     connection.close()
                     self.engine.dispose()
-
-            if include_stages:
-                self.clone_stages(create_db, database, schema)
-
         else:
             logging.info("DB exists, running clone queries")
-
             for query in queries[3:]:
                 try:
                     logging.info("Executing Query: {}".format(query))
@@ -158,8 +168,8 @@ class SnowflakeManager:
                     connection.close()
                     self.engine.dispose()
 
-            if include_stages:
-                self.clone_stages(create_db, database, schema)
+        if include_stages:
+            self.clone_stages(create_db, database, schema)
 
     def get_roles(self) -> list:
         """
@@ -546,6 +556,7 @@ class SnowflakeManager:
         self,
         database: str,
         include_stages: bool = False,
+        force: bool = False,
     ):
         logging.info("Cloning database...")
         logging.info(f"Database: {database}")
@@ -561,7 +572,22 @@ class SnowflakeManager:
             force=False,
         )
 
-        if db_exists:
+        # Create database if it doesn't exist
+        if not db_exists:
+            logging.info("Database doesn't exist, creating it first")
+            # Create empty database with basic permissions
+            empty_db_queries = self.generate_db_queries(create_db, "", "", database)
+            for query in empty_db_queries[1:4]:  # Create DB and grant ownership, skip usage grants for now
+                try:
+                    logging.info("Executing Query: {}".format(query))
+                    connection = self.engine.connect()
+                    [result] = execute_query_str(connection, query).fetchone()
+                    logging.info("Query Result: {}".format(result))
+                finally:
+                    connection.close()
+                    self.engine.dispose()
+
+        if db_exists and not force:
             schema_query = f"""
                         SELECT DISTINCT table_schema AS table_schema
                         FROM {database}.INFORMATION_SCHEMA.TABLES
@@ -581,19 +607,73 @@ class SnowflakeManager:
         except ProgrammingError as prg:
             # Catches permissions errors
             logging.error(prg._sql_message(as_unicode=False))
+            return
 
         usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
-        for r in res:
+        # Grant database-level permissions first
+        usage_grant_query_with_params = (
+            """grant create schema, usage on database "{0}" to {1}"""
+        )
+        usage_grant_queries = [
+            usage_grant_query_with_params.format(create_db, role)
+            for role in usage_roles
+        ]
+        
+        for query in usage_grant_queries:
             try:
-                self.manage_clones(
-                    database=database,
-                    force=True,
-                    schema=r[0],
-                    include_stages=include_stages,
+                logging.info("Executing Query: {}".format(query))
+                connection = self.engine.connect()
+                [result] = execute_query_str(connection, query).fetchone()
+                logging.info("Query Result: {}".format(result))
+            finally:
+                connection.close()
+                self.engine.dispose()
+
+        # Clone each schema and grant permissions
+        for r in res:
+            schema_name = r[0]
+            try:
+                # Clone the schema
+                clone_schema_query = f"""create or replace schema "{create_db}"."{schema_name}" clone "{database}"."{schema_name}"; """
+                
+                logging.info("Executing Query: {}".format(clone_schema_query))
+                connection = self.engine.connect()
+                [result] = execute_query_str(connection, clone_schema_query).fetchone()
+                logging.info("Query Result: {}".format(result))
+                connection.close()
+                self.engine.dispose()
+
+                # Grant schema-level permissions to roles
+                grant_on_schema_query_with_params = (
+                    """grant create table, usage on schema "{0}"."{1}" to "{2}";"""
                 )
+                future_grant_on_tables_in_schema = """grant ALL PRIVILEGES on future tables in schema "{0}"."{1}" to role {2};"""
+                
+                for role in usage_roles:
+                    # Grant schema permissions
+                    schema_grant_query = grant_on_schema_query_with_params.format(
+                        create_db, schema_name, role
+                    )
+                    future_grant_query = future_grant_on_tables_in_schema.format(
+                        create_db, schema_name, role
+                    )
+                    
+                    for grant_query in [schema_grant_query, future_grant_query]:
+                        try:
+                            logging.info("Executing Query: {}".format(grant_query))
+                            connection = self.engine.connect()
+                            [result] = execute_query_str(connection, grant_query).fetchone()
+                            logging.info("Query Result: {}".format(result))
+                        finally:
+                            connection.close()
+                            self.engine.dispose()
+
+                if include_stages:
+                    self.clone_stages(create_db, database, schema_name)
+                    
             except Exception as exc:
-                logging.info(f"{r[0]} didn't work")
+                logging.info(f"Schema {schema_name} didn't work")
                 logging.info(exc)
 
 

@@ -13,6 +13,7 @@ WITH redis_clicks AS (
     behavior_structured_event_pk,
     behavior_at,
     gsc_pseudonymized_user_id,
+    gitlab_global_user_id,
     dim_namespace_id,
     dim_project_id,
     gsc_plan,
@@ -21,13 +22,13 @@ WITH redis_clicks AS (
     data_source
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE has_gitlab_service_ping_context = TRUE
-  AND is_staging_event = FALSE
-  AND deployment_type = 'GitLab.com'
-  AND behavior_at >= '2022-11-01' -- no events added to SP context before Nov 2022
+    AND is_staging_event = FALSE
+    AND deployment_type = 'GitLab.com'
+    AND behavior_at >= '2022-11-01' -- no events added to SP context before Nov 2022
 
   {% if is_incremental() %}
 
-    AND behavior_at >= (SELECT MAX(behavior_at) FROM {{this}})
+    AND behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
 
   {% endif %}
 
@@ -44,9 +45,10 @@ final AS (
     gitlab_dotcom_namespace_lineage_historical_daily.ultimate_parent_id AS ultimate_parent_namespace_id,
     redis_clicks.redis_event_name,
     redis_clicks.key_path,
-    redis_clicks.data_source
+    redis_clicks.data_source,
+    redis_clicks.gitlab_global_user_id
   FROM redis_clicks
-  LEFT JOIN {{ ref('gitlab_dotcom_namespace_lineage_historical_daily') }} 
+  LEFT JOIN {{ ref('gitlab_dotcom_namespace_lineage_historical_daily') }}
     ON redis_clicks.dim_namespace_id = gitlab_dotcom_namespace_lineage_historical_daily.namespace_id
       AND redis_clicks.behavior_at::DATE = gitlab_dotcom_namespace_lineage_historical_daily.snapshot_day
 )

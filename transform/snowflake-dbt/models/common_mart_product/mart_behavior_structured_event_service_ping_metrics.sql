@@ -12,13 +12,12 @@
 }}
 
 WITH service_ping_events AS (
-  SELECT
-    *
+  SELECT *
   FROM {{ ref('fct_behavior_structured_event_service_ping') }}
 
-   {% if is_incremental() %}
+  {% if is_incremental() %}
 
-    WHERE behavior_at > (SELECT MAX(behavior_at) FROM {{this}})
+    WHERE behavior_at > (SELECT MAX(behavior_at) FROM {{ this }})
 
   {% endif %}
 ),
@@ -47,7 +46,8 @@ joined AS (
     metric_bridge.metrics_path,
     metric_bridge.metrics_status,
     metric_bridge.time_frame,
-    metric_bridge.data_source
+    metric_bridge.data_source,
+    service_ping_events.gitlab_global_user_id
   FROM service_ping_events
   /*
     Inner join on redis event name only allows events to come through that have

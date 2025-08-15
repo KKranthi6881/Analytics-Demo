@@ -17,12 +17,12 @@ snapshot_times AS (
     start_hour_utc
   FROM
     VALUES
-      ('MORNING_APAC (00:00 UTC)', 0),
-      ('EVENING_AMER (04:00 UTC)', 4),
-      ('MORNING_EMEA (08:00 UTC)', 8),
-      ('MORNING_AMER (12:00 UTC)', 12),
-      ('EVENING_APAC (16:00 UTC)', 16),
-      ('EVENING_EMEA (20:00 UTC)', 20)
+    ('MORNING_APAC (00:00 UTC)', 0),
+    ('EVENING_AMER (04:00 UTC)', 4),
+    ('MORNING_EMEA (08:00 UTC)', 8),
+    ('MORNING_AMER (12:00 UTC)', 12),
+    ('EVENING_APAC (16:00 UTC)', 16),
+    ('EVENING_EMEA (20:00 UTC)', 20)
       AS t (period_name, start_hour_utc)
 
 ),
@@ -31,7 +31,7 @@ snapshot_times AS (
 date_spine AS (
   SELECT
     date_actual,
-    day_name                                                                                                    AS day_of_week
+    day_name AS day_of_week
   FROM dim_date
   WHERE date_actual >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
     AND date_actual <= CURRENT_DATE
@@ -43,9 +43,9 @@ snapshot_moments AS (
     date_spine.date_actual,
     date_spine.day_of_week,
     snapshot_times.period_name,
-    DATEADD('hour', snapshot_times.start_hour_utc, date_spine.date_actual)                                      AS snapshot_time,
+    DATEADD('hour', snapshot_times.start_hour_utc, date_spine.date_actual)  AS snapshot_time,
     LAG(DATEADD('hour', snapshot_times.start_hour_utc, date_spine.date_actual))
-      OVER (ORDER BY date_spine.date_actual, snapshot_times.start_hour_utc)                                     AS previous_snapshot_time
+      OVER (ORDER BY date_spine.date_actual, snapshot_times.start_hour_utc) AS previous_snapshot_time
   FROM date_spine
   CROSS JOIN snapshot_times
 ),
@@ -53,8 +53,8 @@ snapshot_moments AS (
 -- Get active engineers
 support_engineers AS (
   SELECT DISTINCT
-    fct_support_ticket_field_history.field_value::NUMBER                                                       AS agent_id,
-    dim_support_user.email                                                                                     AS agent_email
+    fct_support_ticket_field_history.field_value::NUMBER AS agent_id,
+    dim_support_user.email                               AS agent_email
   FROM fct_support_ticket_field_history
   INNER JOIN dim_support_user
     ON fct_support_ticket_field_history.field_value::NUMBER = dim_support_user.dim_support_user_id
@@ -82,7 +82,7 @@ ticket_attributes AS (
       WHEN dim_support_ticket_form.form_name = 'Support Internal Request' THEN 'SUPPORT_INTERNAL_REQUEST'
       WHEN dim_support_ticket_form.form_name = '2FA Removal' THEN 'TFA_REMOVAL'
       ELSE 'UNKNOWN_FORM'
-    END                                                                                                         AS form_category,
+    END AS form_category,
     dim_support_ticket.ticket_priority
   FROM fct_support_ticket
   LEFT JOIN dim_support_ticket
@@ -96,10 +96,10 @@ ticket_attributes AS (
 all_assignments AS (
   SELECT
     dim_support_ticket_id,
-    field_value::NUMBER                                                                                         AS engineer_id,
-    previous_non_null_field_value::NUMBER                                                                       AS previous_engineer_id,
-    updated_at                                                                                                  AS assignment_time,
-    previous_non_null_field_updated_at                                                                          AS previous_assignment_time
+    field_value::NUMBER                   AS engineer_id,
+    previous_non_null_field_value::NUMBER AS previous_engineer_id,
+    updated_at                            AS assignment_time,
+    previous_non_null_field_updated_at    AS previous_assignment_time
   FROM fct_support_ticket_field_history
   WHERE field_name = 'assignee_id'
     AND field_value IS NOT NULL
@@ -111,10 +111,10 @@ all_assignments AS (
 all_status_events AS (
   SELECT
     dim_support_ticket_id,
-    field_value                                                                                                 AS status_value,
-    previous_non_null_field_value                                                                               AS previous_status_value,
-    updated_at                                                                                                  AS status_time,
-    previous_non_null_field_updated_at                                                                          AS previous_status_time
+    field_value                        AS status_value,
+    previous_non_null_field_value      AS previous_status_value,
+    updated_at                         AS status_time,
+    previous_non_null_field_updated_at AS previous_status_time
   FROM fct_support_ticket_field_history
   WHERE field_name = 'status'
     AND updated_at >= CURRENT_DATE - INTERVAL '{{ lookback_days }} days'
@@ -124,7 +124,7 @@ all_status_events AS (
 first_closure_times AS (
   SELECT
     dim_support_ticket_id,
-    MIN(status_time)                                                                                            AS first_closure_time
+    MIN(status_time) AS first_closure_time
   FROM all_status_events
   WHERE status_value IN ('solved', 'closed')
   GROUP BY dim_support_ticket_id
@@ -137,27 +137,27 @@ ticket_assignment_and_status AS (
     all_assignments.dim_support_ticket_id,
     all_assignments.engineer_id,
     all_assignments.assignment_time,
-    all_status_events.status_value                                                                              AS current_status,
+    all_status_events.status_value AS current_status,
     all_status_events.status_time
 
   FROM snapshot_moments
   INNER JOIN all_assignments
-    ON all_assignments.assignment_time <= snapshot_moments.snapshot_time
+    ON snapshot_moments.snapshot_time >= all_assignments.assignment_time
   INNER JOIN all_status_events
     ON all_assignments.dim_support_ticket_id = all_status_events.dim_support_ticket_id
-    AND all_status_events.status_time <= snapshot_moments.snapshot_time
+      AND snapshot_moments.snapshot_time >= all_status_events.status_time
 
   WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
 
-      -- Get most recent assignment AND status for each ticket at each snapshot
-      QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY
-          snapshot_moments.snapshot_time,
-          all_assignments.dim_support_ticket_id
-        ORDER BY
-          all_assignments.assignment_time DESC,
-          all_status_events.status_time DESC
-      ) = 1
+  -- Get most recent assignment AND status for each ticket at each snapshot
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY
+      snapshot_moments.snapshot_time,
+      all_assignments.dim_support_ticket_id
+    ORDER BY
+      all_assignments.assignment_time DESC,
+      all_status_events.status_time DESC
+  ) = 1
 ),
 
 -- Get current ticket state with period tracking
@@ -179,19 +179,19 @@ current_ticket_state AS (
           snapshot_moments.snapshot_time - INTERVAL '4 hours'
         )
         AND ticket_assignment_and_status.assignment_time <= snapshot_moments.snapshot_time
-      THEN 1
+        THEN 1
       ELSE 0
-    END                                                                                                         AS newly_assigned_this_period,
+    END AS newly_assigned_this_period,
 
-        -- Was assigned before this period started?
-        CASE
-          WHEN ticket_assignment_and_status.assignment_time <= COALESCE(
-              snapshot_moments.previous_snapshot_time,
-              snapshot_moments.snapshot_time - INTERVAL '4 hours'
-            )
-          THEN 1
-          ELSE 0
-        END                                                                                                     AS baseline_this_period
+    -- Was assigned before this period started?
+    CASE
+      WHEN ticket_assignment_and_status.assignment_time <= COALESCE(
+          snapshot_moments.previous_snapshot_time,
+          snapshot_moments.snapshot_time - INTERVAL '4 hours'
+        )
+        THEN 1
+      ELSE 0
+    END AS baseline_this_period
 
   FROM snapshot_moments
   INNER JOIN ticket_assignment_and_status
@@ -228,15 +228,15 @@ active_assigned_tickets AS (
 reassignments_per_engineer_period AS (
   SELECT
     snapshot_moments.snapshot_time,
-    all_assignments.previous_engineer_id                                                                        AS from_engineer_id,
-    COUNT(DISTINCT all_assignments.dim_support_ticket_id)                                                       AS reassigned_tickets
+    all_assignments.previous_engineer_id                  AS from_engineer_id,
+    COUNT(DISTINCT all_assignments.dim_support_ticket_id) AS reassigned_tickets
   FROM snapshot_moments
   INNER JOIN all_assignments
     ON all_assignments.assignment_time > COALESCE(
         snapshot_moments.previous_snapshot_time,
         snapshot_moments.snapshot_time - INTERVAL '4 hours'
       )
-    AND all_assignments.assignment_time <= snapshot_moments.snapshot_time
+      AND snapshot_moments.snapshot_time >= all_assignments.assignment_time
   WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
     AND all_assignments.previous_engineer_id IS NOT NULL  -- Must have a previous assignee
     AND all_assignments.previous_engineer_id IN (SELECT agent_id FROM support_engineers)  -- Previous assignee must be a support engineer
@@ -251,7 +251,7 @@ closures_per_engineer_period AS (
   SELECT
     closure_assignments.snapshot_time,
     closure_assignments.engineer_id,
-    COUNT(DISTINCT closure_assignments.dim_support_ticket_id)                                                   AS closed_tickets
+    COUNT(DISTINCT closure_assignments.dim_support_ticket_id) AS closed_tickets
   FROM (
     SELECT
       snapshot_moments.snapshot_time,
@@ -264,12 +264,12 @@ closures_per_engineer_period AS (
           snapshot_moments.previous_snapshot_time,
           snapshot_moments.snapshot_time - INTERVAL '4 hours'
         )
-      AND first_closure_times.first_closure_time <= snapshot_moments.snapshot_time
+        AND snapshot_moments.snapshot_time >= first_closure_times.first_closure_time
 
     -- Find who was assigned when the ticket was closed
     INNER JOIN all_assignments AS current_assignments_at_closure
       ON first_closure_times.dim_support_ticket_id = current_assignments_at_closure.dim_support_ticket_id
-      AND current_assignments_at_closure.assignment_time <= first_closure_times.first_closure_time
+        AND first_closure_times.first_closure_time >= current_assignments_at_closure.assignment_time
 
     WHERE snapshot_moments.previous_snapshot_time IS NOT NULL
 
@@ -290,7 +290,7 @@ closures_per_engineer_period AS (
 -- Final aggregation
 final AS (
   SELECT
-    active_assigned_tickets.engineer_id                                                                         AS dim_support_user_id,
+    active_assigned_tickets.engineer_id                                                            AS dim_support_user_id,
     support_engineers.agent_email,
     active_assigned_tickets.snapshot_time,
     active_assigned_tickets.day_of_week,
@@ -303,97 +303,97 @@ final AS (
     -- before or at the snapshot time, hence we perform a COUNT(*) operation.
     -- Note that this includes tickets already considered in previous snapshots
     -- so the relationship is: current_active_ticket_count = baseline_ticket_count + newly_assigned_ticket_count.
-    COUNT(*)                                                                                                    AS current_active_ticket_count,
+    COUNT(*)                                                                                       AS current_active_ticket_count,
 
     -- baseline_ticket_count:  SUM(tickets where assignment_time <= previous_snapshot_time).
     -- we already have the count of all tickets assigned in and before this period, so
     -- we subtract the newly assigned tickets
-    COUNT(*) - SUM(active_assigned_tickets.newly_assigned_this_period)                                          AS baseline_ticket_count,
+    COUNT(*) - SUM(active_assigned_tickets.newly_assigned_this_period)                             AS baseline_ticket_count,
 
     -- newly_assigned_ticket_count: SUM(tickets where assignment_time > previous_snapshot_time
     -- AND assignment_time <= current_snapshot_time)
-    SUM(active_assigned_tickets.newly_assigned_this_period)                                                     AS newly_assigned_ticket_count,
+    SUM(active_assigned_tickets.newly_assigned_this_period)                                        AS newly_assigned_ticket_count,
 
     -- tickets that were closed in that snapshot period
-    COALESCE(closures_per_engineer_period.closed_tickets, 0)                                                    AS closed_ticket_count,
+    COALESCE(closures_per_engineer_period.closed_tickets, 0)                                       AS closed_ticket_count,
 
     -- tickets that the support engineer reassigned to other engineers in that period
-    COALESCE(reassignments_per_engineer_period.reassigned_tickets, 0)                                           AS reassigned_ticket_count,
+    COALESCE(reassignments_per_engineer_period.reassigned_tickets, 0)                              AS reassigned_ticket_count,
 
     -- Status breakdown (only active tickets)
     -- count the number of assigned tickets for each status
-    COUNT(CASE WHEN active_assigned_tickets.current_status = 'new' THEN 1 END)                                  AS status_new_count,
-    COUNT(CASE WHEN active_assigned_tickets.current_status = 'open' THEN 1 END)                                 AS status_open_count,
-    COUNT(CASE WHEN active_assigned_tickets.current_status = 'pending' THEN 1 END)                              AS status_pending_count,
-    COUNT(CASE WHEN active_assigned_tickets.current_status = 'hold' THEN 1 END)                                 AS status_hold_count,
+    COUNT(CASE WHEN active_assigned_tickets.current_status = 'new' THEN 1 END)                     AS status_new_count,
+    COUNT(CASE WHEN active_assigned_tickets.current_status = 'open' THEN 1 END)                    AS status_open_count,
+    COUNT(CASE WHEN active_assigned_tickets.current_status = 'pending' THEN 1 END)                 AS status_pending_count,
+    COUNT(CASE WHEN active_assigned_tickets.current_status = 'hold' THEN 1 END)                    AS status_hold_count,
 
     -- Priority breakdown (only active tickets)
     -- count the number of assigned tickets for each ticket priority
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'low' THEN 1 END)                                 AS priority_p4_count,
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'normal' THEN 1 END)                              AS priority_p3_count,
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'high' THEN 1 END)                                AS priority_p2_count,
-    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'urgent' THEN 1 END)                              AS priority_p1_count,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'low' THEN 1 END)                    AS priority_p4_count,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'normal' THEN 1 END)                 AS priority_p3_count,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'high' THEN 1 END)                   AS priority_p2_count,
+    COUNT(CASE WHEN active_assigned_tickets.ticket_priority = 'urgent' THEN 1 END)                 AS priority_p1_count,
 
     -- Form breakdown (only active tickets)
     -- count the number of assigned tickets for each ticket form
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'BILLING' THEN 1 END)                               AS form_billing_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SUPPORT_OPS' THEN 1 END)                           AS form_support_ops_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SAAS' THEN 1 END)                                  AS form_saas_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SELF_MANAGED' THEN 1 END)                          AS form_self_managed_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'L_R' THEN 1 END)                                   AS form_l_r_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SAAS_ACCOUNT' THEN 1 END)                          AS form_saas_account_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'ALLIANCE_PARTNERS' THEN 1 END)                     AS form_alliance_partners_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'EMERGENCIES' THEN 1 END)                           AS form_emergencies_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'GITLAB_INCIDENTS' THEN 1 END)                      AS form_gitlab_incidents_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'GITLAB_DEDICATED' THEN 1 END)                      AS form_gitlab_dedicated_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SUPPORT_INTERNAL_REQUEST' THEN 1 END)              AS form_support_internal_request_count,
-    COUNT(CASE WHEN active_assigned_tickets.form_category = 'TFA_REMOVAL' THEN 1 END)                           AS form_tfa_removal_count
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'BILLING' THEN 1 END)                  AS form_billing_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SUPPORT_OPS' THEN 1 END)              AS form_support_ops_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SAAS' THEN 1 END)                     AS form_saas_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SELF_MANAGED' THEN 1 END)             AS form_self_managed_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'L_R' THEN 1 END)                      AS form_l_r_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SAAS_ACCOUNT' THEN 1 END)             AS form_saas_account_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'ALLIANCE_PARTNERS' THEN 1 END)        AS form_alliance_partners_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'EMERGENCIES' THEN 1 END)              AS form_emergencies_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'GITLAB_INCIDENTS' THEN 1 END)         AS form_gitlab_incidents_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'GITLAB_DEDICATED' THEN 1 END)         AS form_gitlab_dedicated_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'SUPPORT_INTERNAL_REQUEST' THEN 1 END) AS form_support_internal_request_count,
+    COUNT(CASE WHEN active_assigned_tickets.form_category = 'TFA_REMOVAL' THEN 1 END)              AS form_tfa_removal_count
 
   FROM active_assigned_tickets
   LEFT JOIN support_engineers
     ON active_assigned_tickets.engineer_id = support_engineers.agent_id
   LEFT JOIN closures_per_engineer_period
     ON active_assigned_tickets.snapshot_time = closures_per_engineer_period.snapshot_time
-    AND active_assigned_tickets.engineer_id = closures_per_engineer_period.engineer_id
+      AND active_assigned_tickets.engineer_id = closures_per_engineer_period.engineer_id
   LEFT JOIN reassignments_per_engineer_period
     ON active_assigned_tickets.snapshot_time = reassignments_per_engineer_period.snapshot_time
-    AND active_assigned_tickets.engineer_id = reassignments_per_engineer_period.from_engineer_id
+      AND active_assigned_tickets.engineer_id = reassignments_per_engineer_period.from_engineer_id
   GROUP BY ALL
 
   UNION ALL
 
   -- Engineers with zero activity
   SELECT
-    support_engineers.agent_id                                                                                  AS dim_support_user_id,
+    support_engineers.agent_id AS dim_support_user_id,
     support_engineers.agent_email,
     snapshot_moments.snapshot_time,
     snapshot_moments.day_of_week,
     snapshot_moments.period_name,
-    0                                                                                                           AS current_active_ticket_count,
-    0                                                                                                           AS baseline_ticket_count,
-    0                                                                                                           AS newly_assigned_ticket_count,
-    0                                                                                                           AS closed_ticket_count,
-    0                                                                                                           AS reassigned_ticket_count,
-    0                                                                                                           AS status_new_count,
-    0                                                                                                           AS status_open_count,
-    0                                                                                                           AS status_pending_count,
-    0                                                                                                           AS status_hold_count,
-    0                                                                                                           AS priority_p4_count,
-    0                                                                                                           AS priority_p3_count,
-    0                                                                                                           AS priority_p2_count,
-    0                                                                                                           AS priority_p1_count,
-    0                                                                                                           AS form_billing_count,
-    0                                                                                                           AS form_support_ops_count,
-    0                                                                                                           AS form_saas_count,
-    0                                                                                                           AS form_self_managed_count,
-    0                                                                                                           AS form_l_r_count,
-    0                                                                                                           AS form_saas_account_count,
-    0                                                                                                           AS form_alliance_partners_count,
-    0                                                                                                           AS form_emergencies_count,
-    0                                                                                                           AS form_gitlab_incidents_count,
-    0                                                                                                           AS form_gitlab_dedicated_count,
-    0                                                                                                           AS form_support_internal_request_count,
-    0                                                                                                           AS form_tfa_removal_count
+    0                          AS current_active_ticket_count,
+    0                          AS baseline_ticket_count,
+    0                          AS newly_assigned_ticket_count,
+    0                          AS closed_ticket_count,
+    0                          AS reassigned_ticket_count,
+    0                          AS status_new_count,
+    0                          AS status_open_count,
+    0                          AS status_pending_count,
+    0                          AS status_hold_count,
+    0                          AS priority_p4_count,
+    0                          AS priority_p3_count,
+    0                          AS priority_p2_count,
+    0                          AS priority_p1_count,
+    0                          AS form_billing_count,
+    0                          AS form_support_ops_count,
+    0                          AS form_saas_count,
+    0                          AS form_self_managed_count,
+    0                          AS form_l_r_count,
+    0                          AS form_saas_account_count,
+    0                          AS form_alliance_partners_count,
+    0                          AS form_emergencies_count,
+    0                          AS form_gitlab_incidents_count,
+    0                          AS form_gitlab_dedicated_count,
+    0                          AS form_support_internal_request_count,
+    0                          AS form_tfa_removal_count
   FROM snapshot_moments
   CROSS JOIN support_engineers
   WHERE snapshot_moments.previous_snapshot_time IS NOT NULL

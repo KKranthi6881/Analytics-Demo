@@ -23,7 +23,7 @@ WITH source AS (
     net_arr::INTEGER                   AS net_arr,
     paid_ft::VARCHAR                   AS paid_ft,
     product_type::VARCHAR              AS product_type,
-    calc_quotes_charge_amount::INTEGER AS calc_quotes_charge_amount,
+    calc_quotes_charge_amount::FLOAT AS calc_quotes_charge_amount,
     total_users::INTEGER               AS total_users,
     _updated_at
   FROM {{ source('sheetload','new_prod_adjusted_opportunities') }}

@@ -162,7 +162,9 @@ prep AS (
             AS tt_timing
 
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN tt_label ELSE NULL END)
-            AS tt_label
+            AS tt_label,
+        , MAX(CASE WHEN last_page_view_in_session = 1 THEN gitlab_global_user_id ELSE NULL END)
+            AS gitlab_global_user_id
 
     from web_page_views
 
@@ -374,6 +376,9 @@ sessions AS (
 
         , a.tt_label AS first_tt_label
         , b.tt_label AS last_tt_label
+
+        , a.gitlab_global_user_id AS first_gitlab_global_user_id
+        , b.gitlab_global_user_id AS last_gitlab_global_user_id
 
     from web_page_views AS a
         inner join prep AS b on a.session_id = b.session_id

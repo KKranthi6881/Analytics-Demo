@@ -254,6 +254,10 @@ final AS (
     prep_crm_account.is_base_prospect_account,
     prep_crm_account.it_spend,
 
+    --Account Qualification Fields
+    prep_crm_account.is_do_not_do_business_account,
+    prep_crm_account.is_disqualified_account,
+
     --dates
     prep_crm_account.crm_account_created_date,
     prep_crm_account.abm_tier_1_date,

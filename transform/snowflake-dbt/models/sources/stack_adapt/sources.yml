@@ -1,0 +1,58 @@
+version: 2
+
+sources:
+  - name: stack_adapt
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: stack_adapt
+    loader: fivetran
+    loaded_at_field: _fivetran_synced
+    description: StackAdapt advertising platform data
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: advertiser
+      - name: advertiser_line_item
+      - name: audience
+      - name: campaign
+      - name: campaign_conversion_tracker
+      - name: campaign_creative
+      - name: campaign_custom_segment
+      - name: campaign_group
+      - name: campaign_supply_source_option
+      - name: conversion_tracker
+      - name: creative
+      - name: creative_data
+      - name: creative_display_js
+      - name: creative_icon
+      - name: creative_imp_tracker_url
+      - name: custom_segment_option
+      - name: deal_group
+      - name: deal_group_supported_channel
+      - name: group_all_campaign
+      - name: insight_campaign_audience
+      - name: insight_campaign_audience_ab
+      - name: insight_campaign_bid_factor
+      - name: insight_campaign_category
+      - name: insight_campaign_device
+      - name: insight_campaign_geo
+      - name: insight_campaign_group_audience
+      - name: insight_campaign_group_audience_ab
+      - name: insight_campaign_group_bid_factor
+      - name: insight_campaign_group_category
+      - name: insight_campaign_group_device
+      - name: insight_campaign_group_geo
+      - name: insight_campaign_group_retargeting_segment
+      - name: insight_campaign_group_supply_source
+      - name: insight_campaign_retargeting_segment
+      - name: insight_campaign_supply_source
+      - name: retargeting_audience
+      - name: stats_delivery_advertiser
+      - name: stats_delivery_campaign
+      - name: stats_delivery_campaign_group
+      - name: stats_delivery_conversion_tracker
+      - name: stats_delivery_native_ad
+      - name: supply_source_option

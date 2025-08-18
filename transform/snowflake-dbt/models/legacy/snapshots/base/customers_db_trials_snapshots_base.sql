@@ -19,14 +19,6 @@ WITH source AS (
       quantity::NUMBER                           AS quantity,
       product_rate_plan_id::VARCHAR              AS product_rate_plan_id,
       subscription_name::VARCHAR                 AS subscription_name,
-      -- Map trial types for all trials, including historical data per this mapping: https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping
-      -- Context:
-        -- 1. trial_type column was added to the customer_db_orders table on 2024-12-13, which was then added to the customer_db_trials table on 2025-08-12
-        -- 2. Engineering team performed a backfill for the trial_type column, but snapshot records still require manual mapping to map subsequent changes to the trial_type column
-        -- 3. For ex - Free trials (product_rate_plan_id = 'free-plan-id') initially had NULL trial_type
-        -- 4. When these trials converted to paid plans, the trial_type remained NULL in the snapshot
-        -- 5. This manual mapping ensures consistency across all historical and current data, addressing gaps left by the backfill process
-
       CASE 
         WHEN trial_type IS NOT NULL THEN trial_type::INTEGER  -- Preserve existing non-NULL trial_types first
         WHEN product_rate_plan_id = 'ultimate-saas-trial-plan-id' THEN 1
@@ -40,7 +32,7 @@ WITH source AS (
         ELSE NULL  -- Handle any other scenarios
       END::INTEGER                               AS trial_type,
 
-      CASE 
+      CASE
         WHEN product_rate_plan_id = 'ultimate-saas-trial-plan-id' THEN 'Ultimate/Premium'
         WHEN product_rate_plan_id = 'saas-gitlab-duo-pro-trial-plan-id' THEN 'DuoPro'
         WHEN product_rate_plan_id IN ('saas-gitlab-duo-enterprise-trial-plan-id', 

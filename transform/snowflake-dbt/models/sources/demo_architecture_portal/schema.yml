@@ -2,5 +2,145 @@ version: 2
 
 models:
   - name: labs_source
+    description: >
+      Source model for GitLab Demo Architecture Portal labs data. This model standardizes 
+      and cleans raw lab session data including attendance tracking, redemption counts, 
+      and GitLab group associations. The model handles various null value representations 
+      (empty strings, 'null', '""') and converts them to proper NULL values.
+    
+    columns:
+      - name: lab_id
+        description: "Unique identifier for each lab session"
+        tests:
+          - unique
+          - not_null
+      
+      - name: lab_date
+        description: "Date when the lab session was conducted"
+
+      - name: attendance
+        description: "Attendance information for the lab session. Empty strings converted to NULL."
+      
+      - name: region
+        description: "Geographic region where the lab was conducted"
+      
+      - name: topic
+        description: "Main topic or subject of the lab session. Empty strings converted to NULL."
+      
+      - name: sfdc_id
+        description: "Salesforce ID associated with the lab session. Empty strings converted to NULL."
+      
+      - name: delivery
+        description: "Delivery method or format of the lab session. Empty strings converted to NULL."
+      
+      - name: opp
+        description: "Opportunity information related to the lab session. Empty strings converted to NULL."
+      
+      - name: covered_topics
+        description: >
+          Detailed list of topics covered in the lab session. Handles multiple null representations 
+          ('', 'null', '""') and trims quotes from valid values.
+      
+      - name: host_users
+        description: >
+          Users who hosted or facilitated the lab session. Handles multiple null representations 
+          ('', 'null', '""') and trims quotes from valid values.
+      
+      - name: managers
+        description: >
+          Manager information associated with the lab session. Handles multiple null representations 
+          ('', 'null', '""') and trims quotes from valid values.
+      
+      - name: url
+        description: "URL or link associated with the lab session"
+      
+      - name: test_redemption_count
+        description: "Number of test redemptions for the lab session"
+
+      - name: import_status
+        description: "Status of the data import process for this lab record"
+      
+      - name: redemption_count
+        description: "Total number of redemptions for the lab session"
+      
+      - name: redemption_type
+        description: "Type or category of redemption for the lab session"
+      
+      - name: max_test_redemption_count
+        description: "Maximum allowed test redemptions for the lab session"
+      
+      - name: created_at
+        description: "Timestamp when the lab record was created"
+
+      - name: state
+        description: "Current state or status of the lab session"
+      
+      - name: redeem_end
+        description: "Timestamp when the redemption period ends"
+      
+      - name: test_id
+        description: "Identifier for the test environment associated with the lab"
+      
+      - name: requester_email
+        description: "Email address of the person who requested the lab session"
+      
+      - name: gitlab_user_id
+        description: "GitLab user ID associated with the lab session. Empty strings converted to NULL."
+      
+      - name: test_gitlab_group_id
+        description: "GitLab group ID for the test environment"
+      
+      - name: gitlab_group_id
+        description: "GitLab group ID associated with the lab session"
+      
+      - name: prod_id
+        description: "Production environment identifier for the lab"
+      
+      - name: max_redemption_count
+        description: "Maximum allowed redemptions for the lab session"
+      
+      - name: gitlab_username
+        description: "GitLab username associated with the lab session. Empty strings converted to NULL."
+      
+      - name: expires_at
+        description: "Timestamp when the lab session expires"
+      
+      - name: is_self_managed
+        description: "Boolean flag indicating if the lab is for self-managed GitLab instances"
+        tests:
+          - not_null
+      
+      - name: request_type
+        description: "Type of request that initiated the lab session"
+      
+      - name: sm_test_gitlab_group_id
+        description: "Self-managed test GitLab group ID"
+      
+      - name: sm_gitlab_group_id
+        description: "Self-managed GitLab group ID"
+      
+      - name: last_verification_message
+        description: "Last message from the verification process"
+      
+      - name: last_verified_at
+        description: "Timestamp of the last verification check"
+      
+      - name: additional_info
+        description: "Additional information about the lab session. Empty strings converted to NULL."
+      
+      - name: updated_at
+        description: "Timestamp when the lab record was last updated"
+      
+      - name: _sdc_batched_at
+        description: "Stitch Data Collector timestamp for when the record was batched"
+      
+      - name: _sdc_received_at
+        description: "Stitch Data Collector timestamp for when the record was received"
+      
+      - name: _sdc_sequence
+        description: "Stitch Data Collector sequence number for record ordering"
+      
+      - name: _sdc_table_version
+        description: "Stitch Data Collector table version number"
 
     

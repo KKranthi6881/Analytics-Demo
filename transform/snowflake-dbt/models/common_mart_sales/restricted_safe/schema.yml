@@ -842,6 +842,10 @@ models:
         description: Detailed explanation of the ML model's scoring factors, highlighting key usage patterns and behaviors that suggest likelihood to convert to paid tier. Helps understand the PTP score rationale
       - name: account_startup_type
         description: '{{ doc("account_startup_type") }}'
+      - name: is_do_not_do_business_account
+        description: Boolean field indicating accounts that should be excluded from business operations and reporting.
+      - name: is_disqualified_account
+        description: Boolean field identifying accounts that have been disqualified.
         
   - name: mart_crm_opportunity
     description:  >-

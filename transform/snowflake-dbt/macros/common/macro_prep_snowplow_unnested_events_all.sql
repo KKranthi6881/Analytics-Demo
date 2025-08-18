@@ -23,7 +23,7 @@ SELECT
   se_property                                                                                                       AS event_property,
   se_value                                                                                                          AS event_value,
   CASE
-    WHEN env_source = 'staging' THEN TRUE
+    WHEN COALESCE(env_source, '') = 'staging' THEN TRUE
     WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
     WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
     WHEN app_id ILIKE '%staging%' THEN TRUE

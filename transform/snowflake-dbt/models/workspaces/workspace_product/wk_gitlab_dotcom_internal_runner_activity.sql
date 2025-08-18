@@ -1,7 +1,7 @@
 {{ config({
-        "materialized": "table",
-        "tags": ["product", "mnpi_exception"]
-    })
+  "materialized": "table",
+  "tags": ["product", "mnpi_exception"]
+  })
 }}
 
 SELECT 

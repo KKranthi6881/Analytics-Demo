@@ -52,7 +52,8 @@ behavior_structured_event AS (
     dim_plan_id,
     plan_id_modified,
     plan_name,
-    plan_name_modified
+    plan_name_modified,
+    gitlab_global_user_id
   FROM mart_behavior_structured_event
   WHERE behavior_at::DATE >= DATEADD(DAY, -190, CURRENT_DATE::DATE)
     AND LOWER(event_category) LIKE '%registration%'

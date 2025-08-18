@@ -50,7 +50,8 @@ website_page_views AS (
     dim.url_namespace_id,
     dim.url_project_id,
     dim.url_path_category,
-    dim.is_url_interacting_with_security
+    dim.is_url_interacting_with_security,
+    fct.gitlab_global_user_id
   FROM fct_behavior_website_page_view AS fct
   INNER JOIN dim_behavior_website_page AS dim
     ON fct.dim_behavior_website_page_sk = dim.dim_behavior_website_page_sk

@@ -28,9 +28,3 @@
     GROUP BY ALL
 
 
-{{ dbt_audit(
-    created_by="@nhervas",
-    updated_by="@nhervas",
-    created_date="2025-08-12",
-    updated_date="2025-08-12"
-) }}

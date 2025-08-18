@@ -56,18 +56,18 @@ website_page_views AS (
   INNER JOIN dim_behavior_website_page AS dim
     ON fct.dim_behavior_website_page_sk = dim.dim_behavior_website_page_sk
   WHERE dim.clean_url_path IN ( -- all URLs involved in registration flow https://docs.google.com/presentation/d/1bb4vFu6Nd11itFJxNJO4eim-xnFbJw3pHCuknNPXk_g/edit?usp=sharing
-    'trial_registrations',
-    'trial_registrations/new',
-    'trials/new',
-    'users/sign_up',
-    'users/identity_verification',
-    'users/identity_verification/success',
-    'users/sign_up/welcome',
-    'users/sign_up/company',
-    'users/sign_up/company/new',
-    'users/sign_up/groups/new',
-    'namespace/project/learn_gitlab',
-    'namespace/project/learn_gitlab/onboarding'
+      'trial_registrations',
+      'trial_registrations/new',
+      'trials/new',
+      'users/sign_up',
+      'users/identity_verification',
+      'users/identity_verification/success',
+      'users/sign_up/welcome',
+      'users/sign_up/company',
+      'users/sign_up/company/new',
+      'users/sign_up/groups/new',
+      'namespace/project/learn_gitlab',
+      'namespace/project/learn_gitlab/onboarding'
     )
     AND fct.event_name = 'page_view'
     AND dim.app_id IN ('gitlab', 'gitlab_customers') -- production app_id

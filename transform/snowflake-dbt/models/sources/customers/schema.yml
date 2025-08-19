@@ -431,3 +431,12 @@ models:
           - customers_db
         data_tests:
           - not_null
+
+  - name: customers_db_trials_dedupe_source
+    description: Deduplicated source table for customer trials data. Ensures only the most recent record per ID is retained based on updated_at and _uploaded_at
+    columns:
+      - name: id
+        description: Unique identifier for the trial record
+        tests:
+          - unique
+          - not_null

@@ -10,15 +10,12 @@
     
     WITH source AS (
 
-      SELECT
-        *,
-        ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) AS trial_rank_in_key
-      FROM {{ source('customers', 'customers_db_trials') }}
+      SELECT *
+      FROM {{ ref('customers_db_trials_dedupe_source')}}
 
     )
 
     SELECT *
     FROM source
-    WHERE trial_rank_in_key = 1
     
 {% endsnapshot %}

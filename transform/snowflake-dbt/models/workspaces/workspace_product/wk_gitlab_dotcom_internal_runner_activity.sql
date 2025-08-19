@@ -4,6 +4,8 @@
   })
 }}
 
+WITH internal_runner_activity AS (
+  
 SELECT 
   DATE_TRUNC('day', ci_build_started_at)         AS reporting_day,
   mart_ci_runner.dim_project_id, 
@@ -27,4 +29,4 @@ WHERE mart_ci_runner.namespace_is_internal = TRUE
     AND reporting_month IS NOT NULL
 GROUP BY ALL
 
-
+)

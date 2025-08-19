@@ -1,0 +1,1886 @@
+version: 2
+
+models:
+  - name: wk_advertiser_line_item
+    description: "Advertiser line item data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: advertiser_id
+        description: "Unique identifier for the advertiser"
+      - name: line_item_id
+        description: "Unique identifier for the line item"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_advertiser
+    description: "Advertiser data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: advertiser_id
+        description: "Unique identifier for the advertiser"
+      - name: advertiser_name
+        description: "Name of the advertiser"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_audience
+    description: "Audience data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: audience_id
+        description: "Unique identifier for the audience"
+      - name: audience_name
+        description: "Name of the audience"
+      - name: audience_size
+        description: "Number of users in the audience"
+      - name: is_active
+        description: "Boolean flag indicating if the audience is currently active"
+      - name: audience_created_at
+        description: "Timestamp when the audience was created"
+      - name: audience_identifier
+        description: "External identifier for the audience"
+      - name: is_expandable
+        description: "Boolean flag indicating if the audience can be expanded"
+      - name: is_advertiser_permission_restricted
+        description: "Boolean flag indicating if advertiser permissions are restricted for this audience"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_campaign_conversion_tracker
+    description: "Campaign conversion tracker data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: conversion_tracker_id
+        description: "Unique identifier for the conversion tracker"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_campaign_creative
+    description: "Campaign creative data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: creative_id
+        description: "Unique identifier for the creative"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_campaign_custom_segment
+    description: "Campaign custom segment data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: custom_segment_id
+        description: "Unique identifier for the custom segment"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_campaign_group
+    description: "Campaign group data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_group_id
+        description: "Unique identifier for the campaign group"
+      - name: campaign_group_name
+        description: "Name of the campaign group"
+      - name: advertiser_id
+        description: "Unique identifier for the advertiser"
+      - name: campaign_group_status_description
+        description: "Human-readable description of campaign group status"
+      - name: campaign_group_status_code
+        description: "Numeric code representing campaign group status"
+      - name: campaign_group_black_list_options
+        description: "Blacklist options for the campaign group"
+      - name: is_pace_evenly
+        description: "Boolean flag indicating if budget pacing is even"
+      - name: campaign_group_purchase_order_number
+        description: "Purchase order number associated with the campaign group"
+      - name: campaign_group_budget
+        description: "Total budget allocated to the campaign group"
+      - name: campaign_group_start_date
+        description: "Start date and time of the campaign group"
+      - name: campaign_group_end_date
+        description: "End date and time of the campaign group"
+      - name: campaign_group_state
+        description: "Current state of the campaign group"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_campaign
+    description: "Campaign data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: campaign_uk_county_options
+        description: "UK county targeting options for the campaign"
+      - name: campaign_weekday_percents
+        description: "Percentage allocation for weekday targeting"
+      - name: campaign_us_state_options
+        description: "US state targeting options for the campaign"
+      - name: campaign_custom_segments_ids
+        description: "IDs of custom segments associated with the campaign"
+      - name: campaign_weekday_budgets
+        description: "Budget allocation for weekdays"
+      - name: campaign_supply_type_options
+        description: "Supply type targeting options"
+      - name: campaign_country_options
+        description: "Country targeting options for the campaign"
+      - name: campaign_canada_province_options
+        description: "Canadian province targeting options"
+      - name: campaign_category_options
+        description: "Category targeting options for the campaign"
+      - name: campaign_device_type_options
+        description: "Device type targeting options"
+      - name: campaign_other_state_options
+        description: "Other state targeting options"
+      - name: campaign_demo_and_interests_ids
+        description: "Demographics and interests targeting IDs"
+      - name: campaign_custom_segments_list
+        description: "List of custom segments for targeting"
+      - name: campaign_domain_options
+        description: "Domain targeting options"
+      - name: campaign_language_options
+        description: "Language targeting options"
+      - name: campaign_third_party_segments
+        description: "Third-party segments used for targeting"
+      - name: campaign_demo_and_interests_list
+        description: "List of demographics and interests for targeting"
+      - name: advertiser_id
+        description: "Unique identifier for the advertiser"
+      - name: line_item_id
+        description: "Unique identifier for the line item"
+      - name: campaign_optimize_value
+        description: "Target value for campaign optimization"
+      - name: campaign_bid_type
+        description: "Type of bidding strategy used"
+      - name: campaign_optimize_type
+        description: "Type of optimization strategy"
+      - name: campaign_state
+        description: "Current state of the campaign"
+      - name: campaign_budget
+        description: "Total budget allocated to the campaign"
+      - name: campaign_status_description
+        description: "Human-readable description of campaign status"
+      - name: campaign_bid_amount_total
+        description: "Total bid amount for the campaign"
+      - name: campaign_name
+        description: "Name of the campaign"
+      - name: campaign_freq_cap_time
+        description: "Time period for frequency capping"
+      - name: is_weekday_enabled
+        description: "Boolean flag indicating if weekday targeting is enabled"
+      - name: campaign_start_date
+        description: "Start date and time of the campaign"
+      - name: campaign_end_date
+        description: "End date and time of the campaign"
+      - name: campaign_status_code
+        description: "Numeric code representing campaign status"
+      - name: is_deal_id_strict
+        description: "Boolean flag indicating if deal ID enforcement is strict"
+      - name: campaign_freq_cap_limit
+        description: "Maximum number of impressions per user in the frequency cap period"
+      - name: campaign_domain_action
+        description: "Action to take for domain targeting (include/exclude)"
+      - name: is_use_dma
+        description: "Boolean flag indicating if DMA (Designated Market Area) targeting is used"
+      - name: campaign_engagement_tracking_type
+        description: "Type of engagement tracking enabled"
+      - name: is_pace_evenly
+        description: "Boolean flag indicating if budget pacing is even throughout the campaign"
+      - name: is_day_part_enabled
+        description: "Boolean flag indicating if day-part targeting is enabled"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_campaign_supply_source_option
+    description: "Campaign supply source option data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: supply_source_option_id
+        description: "Unique identifier for the supply source option"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_conversion_tracker
+    description: "Conversion tracker data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: conversion_tracker_id
+        description: "Unique identifier for the conversion tracker"
+      - name: conversion_tracker_name
+        description: "Name of the conversion tracker"
+      - name: conversion_tracker_user_id
+        description: "User ID associated with the conversion tracker"
+      - name: conversion_tracker_type
+        description: "Type of conversion being tracked"
+      - name: conversion_tracker_count_type
+        description: "Method for counting conversions (unique, total, etc.)"
+      - name: conversion_tracker_description
+        description: "Description of what the conversion tracker measures"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_creative_data
+    description: "Creative data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: creative_data_id
+        description: "Unique identifier for the creative data record"
+      - name: creative_id
+        description: "Unique identifier for the creative"
+      - name: creative_data_file_name
+        description: "File name of the creative asset"
+      - name: creative_data_width
+        description: "Width of the creative asset in pixels"
+      - name: creative_data_url
+        description: "URL where the creative asset is hosted"
+      - name: creative_data_height
+        description: "Height of the creative asset in pixels"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_creative_display_js
+    description: "Creative display JS data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: creative_id
+        description: "Unique identifier for the creative"
+      - name: creative_display_js_index
+        description: "Index position of the JavaScript display element"
+      - name: is_expandable
+        description: "Boolean flag indicating if the creative display element is expandable"
+      - name: creative_display_js_code_macro
+        description: "JavaScript code macro for the display element"
+      - name: creative_display_js_code
+        description: "JavaScript code for the display element"
+      - name: creative_display_js_width
+        description: "Width of the JavaScript display element in pixels"
+      - name: creative_display_js_height
+        description: "Height of the JavaScript display element in pixels"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_creative_icon
+    description: "Creative icon data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: creative_id
+        description: "Unique identifier for the creative"
+      - name: creative_icon_id
+        description: "Unique identifier for the creative icon"
+      - name: creative_icon_file_name
+        description: "File name of the creative icon"
+      - name: creative_icon_width
+        description: "Width of the creative icon in pixels"
+      - name: creative_icon_url
+        description: "URL where the creative icon is hosted"
+      - name: creative_icon_height
+        description: "Height of the creative icon in pixels"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_creative_imp_tracker_url
+    description: "Creative impression tracker URL data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: creative_id
+        description: "Unique identifier for the creative"
+      - name: creative_imp_tracker_url
+        description: "URL for tracking impressions of the creative"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_creative
+    description: "Creative data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: creative_id
+        description: "Unique identifier for the creative"
+      - name: creative_api_frameworks
+        description: "API frameworks supported by the creative"
+      - name: creative_cta_text
+        description: "Call-to-action text displayed in the creative"
+      - name: creative_status_description
+        description: "Human-readable description of creative status"
+      - name: creative_status_code
+        description: "Numeric code representing creative status"
+      - name: creative_input_tagline
+        description: "Tagline text input for the creative"
+      - name: creative_input_heading
+        description: "Heading text input for the creative"
+      - name: creative_channel
+        description: "Channel where the creative will be displayed"
+      - name: creative_created_at
+        description: "Timestamp when the creative was created"
+      - name: creative_audit_status
+        description: "Audit status of the creative"
+      - name: creative_brandname
+        description: "Brand name associated with the creative"
+      - name: creative_updated_at
+        description: "Timestamp when the creative was last updated"
+      - name: creative_name
+        description: "Name of the creative"
+      - name: creative_input_landing_url
+        description: "Landing page URL for the creative"
+      - name: creative_state
+        description: "Current state of the creative"
+      - name: creative_click_url
+        description: "URL that users are directed to when clicking the creative"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_custom_segment_option
+    description: "Custom segment option data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: custom_segment_option_identifier
+        description: "Identifier for the custom segment option"
+      - name: custom_segment_option_name
+        description: "Name of the custom segment option"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_deal_group
+    description: "Deal group data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: deal_group_id
+        description: "Unique identifier for the deal group"
+      - name: deal_group_name
+        description: "Name of the deal group"
+      - name: deal_group_description
+        description: "Description of the deal group"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_deal_group_supported_channel
+    description: "Deal group supported channel data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: deal_group_id
+        description: "Unique identifier for the deal group"
+      - name: deal_group_supported_channel_type
+        description: "Type of channel supported by the deal group"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_group_all_campaign
+    description: "Group all campaign data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: campaign_group_id
+        description: "Unique identifier for the campaign group"
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_audience_ab
+    description: "Insight campaign audience A/B data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_campaign
+        description: "Campaign name or identifier"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_conv_rev
+        description: "Revenue from conversions"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_audience
+    description: "Insight campaign audience data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_merged_segments
+        description: "Information about merged audience segments"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_campaign
+        description: "Campaign name or identifier"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_bid_factor
+    description: "Insight campaign bid factor data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_tactic_bid_id
+        description: "Unique identifier for the tactic bid"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_campaign
+        description: "Campaign name or identifier"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_conv_rev
+        description: "Revenue from conversions"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_category
+    description: "Insight campaign category data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_campaign
+        description: "Campaign name or identifier"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_categories
+        description: "Categories associated with the campaign performance"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_device
+    description: "Insight campaign device data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_device_type
+        description: "Type of device (mobile, desktop, tablet, etc.)"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_campaign
+        description: "Campaign name or identifier"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_conv_rev
+        description: "Revenue from conversions"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_geo
+    description: "Insight campaign geo data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_id
+        description: "Unique identifier for the campaign"
+      - name: insight_country
+        description: "Country where the campaign performance was measured"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_campaign
+        description: "Campaign name or identifier"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_region
+        description: "Region where the campaign performance was measured"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_conv_rev
+        description: "Revenue from conversions"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_group_audience_ab
+    description: "Insight campaign group audience A/B data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_group_id
+        description: "Unique identifier for the campaign group"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_conv_rev
+        description: "Revenue from conversions"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_group_audience
+    description: "Insight campaign group audience data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_group_id
+        description: "Unique identifier for the campaign group"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_merged_segments
+        description: "Information about merged audience segments"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_group_bid_factor
+    description: "Insight campaign group bid factor data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_group_id
+        description: "Unique identifier for the campaign group"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_tactic_bid_id
+        description: "Unique identifier for the tactic bid"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_conv_rev
+        description: "Revenue from conversions"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_group_category
+    description: "Insight campaign group category data from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique Fivetran identifier for the record"
+      - name: insight_campaign_custom_fields
+        description: "Custom fields associated with the campaign"
+      - name: campaign_group_id
+        description: "Unique identifier for the campaign group"
+      - name: insight_conv_click
+        description: "Number of conversions from clicks"
+      - name: insight_acomp_25
+        description: "Audio completion rate at 25%"
+      - name: insight_line_item
+        description: "Line item associated with the insight"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion in seconds"
+      - name: insight_page_start
+        description: "Number of page starts"
+      - name: insight_conv
+        description: "Total number of conversions"
+      - name: insight_ctr
+        description: "Click-through rate (clicks/impressions)"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser information"
+      - name: insight_s_conv
+        description: "Server-side conversions"
+      - name: insight_vcomp_0
+        description: "Video completion rate at 0%"
+      - name: insight_page_time_15_s
+        description: "Number of page views lasting at least 15 seconds"
+      - name: insight_vcomp_75
+        description: "Video completion rate at 75%"
+      - name: insight_conv_ip
+        description: "Conversions tracked by IP address"
+      - name: insight_time_on_site
+        description: "Average time users spend on site in seconds"
+      - name: insight_acomp_95
+        description: "Audio completion rate at 95%"
+      - name: insight_acomp_50
+        description: "Audio completion rate at 50%"
+      - name: insight_ecpm
+        description: "Effective cost per mille (thousand impressions)"
+      - name: insight_view_percent
+        description: "Percentage of ad that was viewed"
+      - name: insight_ecpe
+        description: "Effective cost per engagement"
+      - name: insight_ecpc
+        description: "Effective cost per click"
+      - name: insight_end_date
+        description: "End date of the reporting period"
+      - name: insight_vcomp_25
+        description: "Video completion rate at 25%"
+      - name: insight_imp
+        description: "Number of impressions served"
+      - name: insight_page_time
+        description: "Total time spent on page in seconds"
+      - name: insight_acomp_0
+        description: "Audio completion rate at 0%"
+      - name: insight_categories
+        description: "Categories associated with the campaign group performance"
+      - name: insight_cvr
+        description: "Conversion rate (conversions/clicks)"
+      - name: insight_start_date
+        description: "Start date of the reporting period"
+      - name: insight_conv_imp_derived
+        description: "Derived conversions from impressions"
+      - name: insight_cost
+        description: "Total cost of the campaign"
+      - name: insight_vcomp_50
+        description: "Video completion rate at 50%"
+      - name: insight_conv_cookie
+        description: "Conversions tracked by cookie"
+      - name: insight_vcomp_95
+        description: "Video completion rate at 95%"
+      - name: insight_engage_rate
+        description: "Engagement rate"
+      - name: insight_acomp_75
+        description: "Audio completion rate at 75%"
+      - name: insight_atos
+        description: "Average time on site"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran"
+
+  - name: wk_insight_campaign_group_device
+    description: "Campaign group performance broken down by device type from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this insight record from Fivetran"
+      - name: campaign_group_id
+        description: "Foreign key to the campaign group - identifies which campaign group this performance data belongs to"
+      - name: insight_device_type
+        description: "Device type for this performance breakdown (desktop, mobile, tablet, ctv)"
+      - name: insight_start_date
+        description: "Start date of the reporting period for this performance data"
+      - name: insight_end_date
+        description: "End date of the reporting period for this performance data"
+      - name: insight_campaign_custom_fields
+        description: "Custom field values associated with the campaign (JSON format)"
+      - name: insight_line_item
+        description: "Line item name associated with this performance data"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser name if applicable"
+      - name: insight_imp
+        description: "Number of impressions served on this device type"
+      - name: insight_ctr
+        description: "Click-through rate (CTR) for this device type as a percentage"
+      - name: insight_cost
+        description: "Total spend amount for this device type in dollars"
+      - name: insight_ecpm
+        description: "Effective cost per thousand impressions (eCPM) for this device type"
+      - name: insight_ecpc
+        description: "Effective cost per click (eCPC) for this device type"
+
+  - name: wk_insight_campaign_group_geo
+    description: "Campaign group performance broken down by geographic location from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this insight record from Fivetran"
+      - name: campaign_group_id
+        description: "Foreign key to the campaign group - identifies which campaign group this performance data belongs to"
+      - name: insight_country
+        description: "Country where the ads were served for this performance breakdown"
+      - name: insight_region
+        description: "Geographic region/state/province within the country where ads were served"
+      - name: insight_start_date
+        description: "Start date of the reporting period for this performance data"
+      - name: insight_end_date
+        description: "End date of the reporting period for this performance data"
+      - name: insight_campaign_custom_fields
+        description: "Custom field values associated with the campaign (JSON format)"
+      - name: insight_line_item
+        description: "Line item name associated with this performance data"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser name if applicable"
+      - name: insight_imp
+        description: "Number of impressions served in this geographic location"
+      - name: insight_ctr
+        description: "Click-through rate (CTR) for this geographic location as a percentage"
+      - name: insight_cost
+        description: "Total spend amount for this geographic location in dollars"
+      - name: insight_ecpm
+        description: "Effective cost per thousand impressions (eCPM) for this geographic location"
+   
+  - name: wk_insight_campaign_group_retargeting_segment
+    description: "Campaign group performance broken down by retargeting audience segments from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this insight record from Fivetran"
+      - name: campaign_group_id
+        description: "Foreign key to the campaign group - identifies which campaign group this performance data belongs to"
+      - name: insight_retargeting_segment
+        description: "Retargeting audience segment name for this performance breakdown"
+      - name: insight_start_date
+        description: "Start date of the reporting period for this performance data"
+      - name: insight_end_date
+        description: "End date of the reporting period for this performance data"
+      - name: insight_campaign_custom_fields
+        description: "Custom field values associated with the campaign (JSON format)"
+      - name: insight_line_item
+        description: "Line item name associated with this performance data"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser name if applicable"
+      - name: insight_imp
+        description: "Number of impressions served to this retargeting segment"
+      - name: insight_ctr
+        description: "Click-through rate (CTR) for this retargeting segment as a percentage"
+      - name: insight_cost
+        description: "Total spend amount for this retargeting segment in dollars"
+      - name: insight_ecpm
+        description: "Effective cost per thousand impressions (eCPM) for this retargeting segment"
+      - name: insight_ecpc
+        description: "Effective cost per click (eCPC) for this retargeting segment"
+   
+  - name: wk_insight_campaign_group_supply_source
+    description: "Campaign group performance broken down by supply source from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this insight record from Fivetran"
+      - name: campaign_group_id
+        description: "Foreign key to the campaign group - identifies which campaign group this performance data belongs to"
+      - name: insight_supply_source
+        description: "Supply source/inventory source name for this performance breakdown (e.g., specific ad exchange, SSP, or private marketplace)"
+      - name: insight_start_date
+        description: "Start date of the reporting period for this performance data"
+      - name: insight_end_date
+        description: "End date of the reporting period for this performance data"
+      - name: insight_campaign_custom_fields
+        description: "Custom field values associated with the campaign (JSON format)"
+      - name: insight_line_item
+        description: "Line item name associated with this performance data"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser name if applicable"
+      - name: insight_imp
+        description: "Number of impressions served from this supply source"
+      - name: insight_ctr
+        description: "Click-through rate (CTR) for this supply source as a percentage"
+      - name: insight_cost
+        description: "Total spend amount for this supply source in dollars"
+      - name: insight_ecpm
+        description: "Effective cost per thousand impressions (eCPM) for this supply source"
+      - name: insight_ecpc
+        description: "Effective cost per click (eCPC) for this supply source"
+      - name: insight_conv
+        description: "Total conversions attributed to this supply source"
+      - name: insight_cvr
+        description: "Conversion rate (CVR) for this supply source as a percentage"
+      - name: insight_ecpa
+        description: "Effective cost per acquisition/conversion (eCPA) for this supply source"
+      - name: insight_conv_rev
+        description: "Revenue attributed to conversions from this supply source"
+      - name: insight_conv_click
+        description: "Conversions attributed to clicks from this supply source"
+      - name: insight_conv_ip
+        description: "Conversions attributed by IP address from this supply source"
+      - name: insight_conv_cookie
+        description: "Conversions attributed by cookie from this supply source"
+      - name: insight_conv_imp_derived
+        description: "Conversions attributed to impressions (view-through) from this supply source"
+      - name: insight_conv_imp_time_avg
+        description: "Average time from impression to conversion for this supply source (in hours)"
+      - name: insight_view_percent
+        description: "Video view completion percentage for this supply source"
+      - name: insight_engage_rate
+        description: "Engagement rate percentage for this supply source"
+      - name: insight_vcomp_0
+        description: "Number of 0% video completion events for this supply source"
+      - name: insight_vcomp_25
+        description: "Number of 25% video completion events for this supply source"
+      - name: insight_vcomp_50
+        description: "Number of 50% video completion events for this supply source"
+      - name: insight_vcomp_75
+        description: "Number of 75% video completion events for this supply source"
+      - name: insight_vcomp_95
+        description: "Number of 95% video completion events for this supply source"
+      - name: insight_acomp_0
+        description: "Number of 0% audio completion events for this supply source"
+      - name: insight_acomp_25
+        description: "Number of 25% audio completion events for this supply source"
+      - name: insight_acomp_50
+        description: "Number of 50% audio completion events for this supply source"
+      - name: insight_acomp_75
+        description: "Number of 75% audio completion events for this supply source"
+      - name: insight_acomp_95
+        description: "Number of 95% audio completion events for this supply source"
+      - name: insight_page_start
+        description: "Number of landing page visits initiated from this supply source"
+      - name: insight_page_time
+        description: "Total time spent on landing pages from this supply source (in seconds)"
+      - name: insight_page_time_15_s
+        description: "Number of landing page visits lasting at least 15 seconds from this supply source"
+      - name: insight_time_on_site
+        description: "Average time spent on landing pages per visit from this supply source (in seconds)"
+      - name: insight_atos
+        description: "Average time on site per visit from this supply source (in seconds)"
+      - name: insight_s_conv
+        description: "Server-side conversions from this supply source"
+      - name: insight_ecpe
+        description: "Effective cost per engagement for this supply source"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+
+  - name: wk_insight_campaign_retargeting_segment
+    description: "Campaign performance broken down by retargeting audience segments from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this insight record from Fivetran"
+      - name: campaign_id
+        description: "Foreign key to the campaign - identifies which campaign this performance data belongs to"
+      - name: insight_retargeting_segment
+        description: "Retargeting audience segment name for this performance breakdown"
+      - name: insight_campaign
+        description: "Campaign name associated with this performance data"
+      - name: insight_start_date
+        description: "Start date of the reporting period for this performance data"
+      - name: insight_end_date
+        description: "End date of the reporting period for this performance data"
+      - name: insight_campaign_custom_fields
+        description: "Custom field values associated with the campaign (JSON format)"
+      - name: insight_line_item
+        description: "Line item name associated with this performance data"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser name if applicable"
+      - name: insight_imp
+        description: "Number of impressions served to this retargeting segment"
+      - name: insight_ctr
+        description: "Click-through rate (CTR) for this retargeting segment as a percentage"
+      - name: insight_cost
+        description: "Total spend amount for this retargeting segment in dollars"
+      - name: insight_ecpm
+        description: "Effective cost per thousand impressions (eCPM) for this retargeting segment"
+      
+  - name: wk_insight_campaign_supply_source
+    description: "Campaign performance broken down by supply source from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this insight record from Fivetran"
+      - name: campaign_id
+        description: "Foreign key to the campaign - identifies which campaign this performance data belongs to"
+      - name: insight_supply_source
+        description: "Supply source/inventory source name for this performance breakdown (e.g., specific ad exchange, SSP, or private marketplace)"
+      - name: insight_campaign
+        description: "Campaign name associated with this performance data"
+      - name: insight_start_date
+        description: "Start date of the reporting period for this performance data"
+      - name: insight_end_date
+        description: "End date of the reporting period for this performance data"
+      - name: insight_campaign_custom_fields
+        description: "Custom field values associated with the campaign (JSON format)"
+      - name: insight_line_item
+        description: "Line item name associated with this performance data"
+      - name: insight_sub_advertiser
+        description: "Sub-advertiser name if applicable"
+      - name: insight_imp
+        description: "Number of impressions served from this supply source"
+      - name: insight_ctr
+        description: "Click-through rate (CTR) for this supply source as a percentage"
+      - name: insight_cost
+        description: "Total spend amount for this supply source in dollars"
+      - name: insight_ecpm
+        description: "Effective cost per thousand impressions (eCPM) for this supply source"
+
+  - name: wk_retargeting_audience
+    description: "Retargeting audience segments from Stack Adapt for workspace_marketing"
+    columns:
+      - name: retargeting_audience_id
+        description: "Unique identifier for the retargeting audience segment"
+      - name: retargeting_audience_name
+        description: "Display name of the retargeting audience"
+      - name: is_advertiser_restricted
+        description: "Whether audience access is restricted to specific advertisers"
+      - name: retargeting_audience_required_frequency
+        description: "Minimum interaction frequency required for user inclusion in audience"
+      - name: retargeting_audience_post_time
+        description: "Time period (in hours) after user action for audience inclusion"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+
+  - name: wk_stats_delivery_advertiser
+    description: "Advertiser-level delivery statistics from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this delivery statistics record from Fivetran"
+      - name: advertiser_id
+        description: "Foreign key to the advertiser - identifies which advertiser this delivery data belongs to"
+      - name: stats_date
+        description: "Date for which the delivery statistics are reported"
+      - name: stats_hour
+        description: "Hour of the day (0-23) for which the delivery statistics are reported"
+      - name: stats_imp
+        description: "Number of impressions delivered for this advertiser during the time period"
+      - name: stats_click
+        description: "Number of clicks generated for this advertiser during the time period"
+      - name: stats_cost
+        description: "Total spend amount for this advertiser during the time period in dollars"
+      - name: stats_conv
+        description: "Total conversions attributed to this advertiser during the time period"
+      - name: stats_conv_rev
+        description: "Revenue attributed to conversions for this advertiser during the time period"
+      - name: stats_conv_click
+        description: "Conversions attributed to clicks for this advertiser during the time period"
+      - name: stats_conv_ip
+        description: "Conversions attributed by IP address for this advertiser during the time period"
+      - name: stats_conv_cookie
+        description: "Conversions attributed by cookie for this advertiser during the time period"
+      - name: stats_conv_imp_derived
+        description: "Conversions attributed to impressions (view-through) for this advertiser during the time period"
+      - name: stats_vcomp_0
+        description: "Number of 0% video completion events for this advertiser during the time period"
+      - name: stats_vcomp_25
+        description: "Number of 25% video completion events for this advertiser during the time period"
+      - name: stats_vcomp_50
+        description: "Number of 50% video completion events for this advertiser during the time period"
+      - name: stats_vcomp_75
+        description: "Number of 75% video completion events for this advertiser during the time period"
+      - name: stats_vcomp_95
+        description: "Number of 95% video completion events for this advertiser during the time period"
+      - name: stats_acomp_0
+        description: "Number of 0% audio completion events for this advertiser during the time period"
+      - name: stats_acomp_25
+        description: "Number of 25% audio completion events for this advertiser during the time period"
+      - name: stats_acomp_50
+        description: "Number of 50% audio completion events for this advertiser during the time period"
+      - name: stats_acomp_75
+        description: "Number of 75% audio completion events for this advertiser during the time period"
+      - name: stats_acomp_95
+        description: "Number of 95% audio completion events for this advertiser during the time period"
+      - name: stats_page_start
+        description: "Number of landing page visits initiated for this advertiser during the time period"
+      - name: stats_page_time
+        description: "Total time spent on landing pages for this advertiser during the time period (in seconds)"
+      - name: stats_page_time_15_s
+        description: "Number of landing page visits lasting at least 15 seconds for this advertiser during the time period"
+      - name: stats_s_conv
+        description: "Server-side conversions for this advertiser during the time period"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+
+  - name: wk_stats_delivery_campaign_group
+    description: "Campaign group-level delivery statistics from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this delivery statistics record from Fivetran"
+      - name: campaign_group_id
+        description: "Foreign key to the campaign group - identifies which campaign group this delivery data belongs to"
+      - name: stats_date
+        description: "Date for which the delivery statistics are reported"
+      - name: stats_hour
+        description: "Hour of the day (0-23) for which the delivery statistics are reported"
+      - name: stats_imp
+        description: "Number of impressions delivered for this campaign group during the time period"
+      - name: stats_click
+        description: "Number of clicks generated for this campaign group during the time period"
+      - name: stats_cost
+        description: "Total spend amount for this campaign group during the time period in dollars"
+      - name: stats_conv
+        description: "Total conversions attributed to this campaign group during the time period"
+      - name: stats_conv_rev
+        description: "Revenue attributed to conversions for this campaign group during the time period"
+      - name: stats_conv_click
+        description: "Conversions attributed to clicks for this campaign group during the time period"
+      - name: stats_conv_ip
+        description: "Conversions attributed by IP address for this campaign group during the time period"
+      - name: stats_conv_cookie
+        description: "Conversions attributed by cookie for this campaign group during the time period"
+      - name: stats_conv_imp_derived
+        description: "Conversions attributed to impressions (view-through) for this campaign group during the time period"
+      - name: stats_vcomp_0
+        description: "Number of 0% video completion events for this campaign group during the time period"
+      - name: stats_vcomp_25
+        description: "Number of 25% video completion events for this campaign group during the time period"
+      - name: stats_vcomp_50
+        description: "Number of 50% video completion events for this campaign group during the time period"
+      - name: stats_vcomp_75
+        description: "Number of 75% video completion events for this campaign group during the time period"
+      - name: stats_vcomp_95
+        description: "Number of 95% video completion events for this campaign group during the time period"
+      - name: stats_acomp_0
+        description: "Number of 0% audio completion events for this campaign group during the time period"
+      - name: stats_acomp_25
+        description: "Number of 25% audio completion events for this campaign group during the time period"
+      - name: stats_acomp_50
+        description: "Number of 50% audio completion events for this campaign group during the time period"
+      - name: stats_acomp_75
+        description: "Number of 75% audio completion events for this campaign group during the time period"
+      - name: stats_acomp_95
+        description: "Number of 95% audio completion events for this campaign group during the time period"
+      - name: stats_page_start
+        description: "Number of landing page visits initiated for this campaign group during the time period"
+      - name: stats_page_time
+        description: "Total time spent on landing pages for this campaign group during the time period (in seconds)"
+      - name: stats_page_time_15_s
+        description: "Number of landing page visits lasting at least 15 seconds for this campaign group during the time period"
+      - name: stats_s_conv
+        description: "Server-side conversions for this campaign group during the time period"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+   
+  - name: wk_stats_delivery_campaign
+    description: "Campaign-level delivery statistics from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this delivery statistics record from Fivetran"
+      - name: campaign_id
+        description: "Foreign key to the campaign - identifies which campaign this delivery data belongs to"
+      - name: stats_date
+        description: "Date for which the delivery statistics are reported"
+      - name: stats_hour
+        description: "Hour of the day (0-23) for which the delivery statistics are reported"
+      - name: stats_imp
+        description: "Number of impressions delivered for this campaign during the time period"
+      - name: stats_click
+        description: "Number of clicks generated for this campaign during the time period"
+      - name: stats_cost
+        description: "Total spend amount for this campaign during the time period in dollars"
+      - name: stats_conv
+        description: "Total conversions attributed to this campaign during the time period"
+      - name: stats_conv_rev
+        description: "Revenue attributed to conversions for this campaign during the time period"
+      - name: stats_conv_click
+        description: "Conversions attributed to clicks for this campaign during the time period"
+      - name: stats_conv_ip
+        description: "Conversions attributed by IP address for this campaign during the time period"
+      - name: stats_conv_cookie
+        description: "Conversions attributed by cookie for this campaign during the time period"
+      - name: stats_conv_imp_derived
+        description: "Conversions attributed to impressions (view-through) for this campaign during the time period"
+      - name: stats_vcomp_0
+        description: "Number of 0% video completion events for this campaign during the time period"
+      - name: stats_vcomp_25
+        description: "Number of 25% video completion events for this campaign during the time period"
+      - name: stats_vcomp_50
+        description: "Number of 50% video completion events for this campaign during the time period"
+      - name: stats_vcomp_75
+        description: "Number of 75% video completion events for this campaign during the time period"
+      - name: stats_vcomp_95
+        description: "Number of 95% video completion events for this campaign during the time period"
+      - name: stats_acomp_0
+        description: "Number of 0% audio completion events for this campaign during the time period"
+      - name: stats_acomp_25
+        description: "Number of 25% audio completion events for this campaign during the time period"
+      - name: stats_acomp_50
+        description: "Number of 50% audio completion events for this campaign during the time period"
+      - name: stats_acomp_75
+        description: "Number of 75% audio completion events for this campaign during the time period"
+      - name: stats_acomp_95
+        description: "Number of 95% audio completion events for this campaign during the time period"
+      - name: stats_page_start
+        description: "Number of landing page visits initiated for this campaign during the time period"
+      - name: stats_page_time
+        description: "Total time spent on landing pages for this campaign during the time period (in seconds)"
+      - name: stats_page_time_15_s
+        description: "Number of landing page visits lasting at least 15 seconds for this campaign during the time period"
+      - name: stats_s_conv
+        description: "Server-side conversions for this campaign during the time period"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+   
+  - name: wk_stats_delivery_conversion_tracker
+    description: "Conversion tracker-level delivery statistics from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this delivery statistics record from Fivetran"
+      - name: conversion_tracker_id
+        description: "Foreign key to the conversion tracker - identifies which conversion tracker this delivery data belongs to"
+      - name: stats_date
+        description: "Date for which the delivery statistics are reported"
+      - name: stats_hour
+        description: "Hour of the day (0-23) for which the delivery statistics are reported"
+      - name: stats_imp
+        description: "Number of impressions delivered for campaigns using this conversion tracker during the time period"
+      - name: stats_click
+        description: "Number of clicks generated for campaigns using this conversion tracker during the time period"
+      - name: stats_cost
+        description: "Total spend amount for campaigns using this conversion tracker during the time period in dollars"
+      - name: stats_conv
+        description: "Total conversions attributed to this conversion tracker during the time period"
+      - name: stats_conv_rev
+        description: "Revenue attributed to conversions for this conversion tracker during the time period"
+      - name: stats_conv_click
+        description: "Conversions attributed to clicks for this conversion tracker during the time period"
+      - name: stats_conv_ip
+        description: "Conversions attributed by IP address for this conversion tracker during the time period"
+      - name: stats_conv_cookie
+        description: "Conversions attributed by cookie for this conversion tracker during the time period"
+      - name: stats_conv_imp_derived
+        description: "Conversions attributed to impressions (view-through) for this conversion tracker during the time period"
+      - name: stats_vcomp_0
+        description: "Number of 0% video completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_vcomp_25
+        description: "Number of 25% video completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_vcomp_50
+        description: "Number of 50% video completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_vcomp_75
+        description: "Number of 75% video completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_vcomp_95
+        description: "Number of 95% video completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_acomp_0
+        description: "Number of 0% audio completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_acomp_25
+        description: "Number of 25% audio completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_acomp_50
+        description: "Number of 50% audio completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_acomp_75
+        description: "Number of 75% audio completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_acomp_95
+        description: "Number of 95% audio completion events for campaigns using this conversion tracker during the time period"
+      - name: stats_page_start
+        description: "Number of landing page visits initiated for campaigns using this conversion tracker during the time period"
+      - name: stats_page_time
+        description: "Total time spent on landing pages for campaigns using this conversion tracker during the time period (in seconds)"
+      - name: stats_page_time_15_s
+        description: "Number of landing page visits lasting at least 15 seconds for campaigns using this conversion tracker during the time period"
+      - name: stats_s_conv
+        description: "Server-side conversions for this conversion tracker during the time period"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+   
+  - name: wk_stats_delivery_native_ad
+    description: "Native ad-level delivery statistics from Stack Adapt for workspace_marketing"
+    columns:
+      - name: fivetran_id
+        description: "Unique identifier for this delivery statistics record from Fivetran"
+      - name: native_ad_id
+        description: "Foreign key to the native ad - identifies which native ad this delivery data belongs to"
+      - name: stats_date
+        description: "Date for which the delivery statistics are reported"
+      - name: stats_hour
+        description: "Hour of the day (0-23) for which the delivery statistics are reported"
+      - name: stats_imp
+        description: "Number of impressions delivered for this native ad during the time period"
+      - name: stats_click
+        description: "Number of clicks generated for this native ad during the time period"
+      - name: stats_cost
+        description: "Total spend amount for this native ad during the time period in dollars"
+      - name: stats_conv
+        description: "Total conversions attributed to this native ad during the time period"
+      - name: stats_conv_rev
+        description: "Revenue attributed to conversions for this native ad during the time period"
+      - name: stats_conv_click
+        description: "Conversions attributed to clicks for this native ad during the time period"
+      - name: stats_conv_ip
+        description: "Conversions attributed by IP address for this native ad during the time period"
+      - name: stats_conv_cookie
+        description: "Conversions attributed by cookie for this native ad during the time period"
+      - name: stats_conv_imp_derived
+        description: "Conversions attributed to impressions (view-through) for this native ad during the time period"
+      - name: stats_vcomp_0
+        description: "Number of 0% video completion events for this native ad during the time period"
+      - name: stats_vcomp_25
+        description: "Number of 25% video completion events for this native ad during the time period"
+      - name: stats_vcomp_50
+        description: "Number of 50% video completion events for this native ad during the time period"
+      - name: stats_vcomp_75
+        description: "Number of 75% video completion events for this native ad during the time period"
+      - name: stats_vcomp_95
+        description: "Number of 95% video completion events for this native ad during the time period"
+      - name: stats_acomp_0
+        description: "Number of 0% audio completion events for this native ad during the time period"
+      - name: stats_acomp_25
+        description: "Number of 25% audio completion events for this native ad during the time period"
+      - name: stats_acomp_50
+        description: "Number of 50% audio completion events for this native ad during the time period"
+      - name: stats_acomp_75
+        description: "Number of 75% audio completion events for this native ad during the time period"
+      - name: stats_acomp_95
+        description: "Number of 95% audio completion events for this native ad during the time period"
+      - name: stats_page_start
+        description: "Number of landing page visits initiated for this native ad during the time period"
+      - name: stats_page_time
+        description: "Total time spent on landing pages for this native ad during the time period (in seconds)"
+      - name: stats_page_time_15_s
+        description: "Number of landing page visits lasting at least 15 seconds for this native ad during the time period"
+      - name: stats_s_conv
+        description: "Server-side conversions for this native ad during the time period"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+   
+  - name: wk_supply_source_option
+    description: "Supply source targeting options from Stack Adapt for workspace_marketing"
+    columns:
+      - name: supply_source_option_id
+        description: "Unique identifier for the supply source option"
+      - name: supply_source_option_name
+        description: "Display name of the supply source (e.g., specific ad exchange, SSP, or private marketplace)"
+      - name: supply_source_option_description
+        description: "Description of the supply source and its characteristics"
+      - name: is_fivetran_deleted
+        description: "Boolean flag indicating if the record was deleted in Fivetran source system"
+      - name: fivetran_synced_at
+        description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"

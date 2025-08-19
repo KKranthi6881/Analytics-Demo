@@ -444,6 +444,9 @@ models:
         +tags: ["product"]
         +schema: snowplow
 
+      stack_adapt:
+        +schema: stack_adapt
+
       tableau_cloud:
         +schema: tableau_cloud
 

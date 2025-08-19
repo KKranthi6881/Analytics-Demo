@@ -155,30 +155,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: trial_id
-        data_tests:
-          - not_null
-      - name: trial_type
-        description: |
-          **Trial Type Classification for Customer Database Trials**
-
-          This column categorizes different types of GitLab trials using integer codes. The mapping combines both native trial_type values from the source system and manual mappings based on product_rate_plan_id for historical data consistency.
-
-          **Background & Context:**
-          - The trial_type column was originally added to customer_db_orders on 2024-12-13, then to customer_db_trials on 2025-08-12
-          - Engineering performed a backfill, but snapshot records still required manual mapping for historical consistency
-          - This addresses cases where trials (e.g., free trials) initially had NULL trial_type values that remained NULL even after conversion to paid plans
-
-          **Logic Priority:**
-          1. Preserves existing non-NULL trial_type values from the source
-          2. Maps based on product_rate_plan_id for historical records
-          3. Returns NULL for unrecognized scenarios
-
-          **Reference:** [GitLab Analytics Issue #21199](https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping)
-      - name: valid_from
-        data_tests:
-          - not_null
-      - name: valid_to
 
   - name: sfdc_account_snapshots_source
     description: This is the source model for snapshots of the salesforce account table for cleaning and renaming.

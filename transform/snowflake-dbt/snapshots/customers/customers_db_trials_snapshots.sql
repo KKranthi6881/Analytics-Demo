@@ -7,15 +7,14 @@
           updated_at='updated_at',
         )
     }}
-    
-    WITH source AS (
 
-      SELECT *
-      FROM {{ ref('customers_db_trials_dedupe_source')}}
+WITH source AS (
 
-    )
+  SELECT *
+  FROM {{ ref('customers_db_trials_dedupe_source') }}
 
-    SELECT *
-    FROM source
-    
+)
+
+SELECT *
+FROM source
 {% endsnapshot %}

@@ -10,7 +10,7 @@ SELECT
   DATE_TRUNC('day', ci_build_started_at)         AS reporting_day,
   mart_ci_runner.dim_project_id, 
   dim_project.project_name,
-  mart_ci_runner.dim_runner_id,
+  mart_ci_runner.dim_ci_runner_id,
   dim_ci_runner.ci_runner_machine_type,
   COUNT(DISTINCT dim_ci_pipeline_id)             AS count_of_pipelines,
   COUNT(DISTINCT dim_ci_build_id)                AS count_of_builds, 
@@ -26,7 +26,7 @@ INNER JOIN {{ ref('dim_project') }}
 WHERE mart_ci_runner.namespace_is_internal = TRUE
   -- filtering for only shared runners
   AND ci_runner_type_summary = 'shared'
-    AND reporting_month IS NOT NULL
+    AND reporting_day IS NOT NULL
 GROUP BY ALL
 
 )

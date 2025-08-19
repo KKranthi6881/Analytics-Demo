@@ -24,7 +24,6 @@ def upload_blob(storage_client, bucket_name, source_file_name, destination_blob_
     # If you don't specify credentials when constructing the client, the
     # client library will look for credentials in the environment.
 
-    destination_blob_name = source_file_name.replace("target", "dbt")
     bucket = storage_client.bucket(bucket_name)
     blob = bucket.blob(destination_blob_name)
 
@@ -48,7 +47,14 @@ if __name__ == "__main__":
     storage_client = storage.Client(credentials=scoped_credentials)
 
     if os.path.exists(file_name):
-        upload_blob(storage_client, "atlan-vcluster-gitlab05", file_name, file_name)
+        
+        # Upload to atlan prod tenant
+        destination_blob_name = source_file_name.replace("target", "dbt")
+        upload_blob(storage_client, "atlan-vcluster-gitlab05", file_name, file_name, destination_blob_name_new)
+
+        # Upload to atlan dev tenant
+        destination_blob_name_new = source_file_name.replace("target", "dbt-dev")
+        upload_blob(storage_client, "atlan-vcluster-gitlab06", file_name, destination_blob_name_new)
 
     else:
         logging.error(

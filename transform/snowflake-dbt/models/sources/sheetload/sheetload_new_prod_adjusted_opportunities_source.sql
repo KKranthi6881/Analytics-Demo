@@ -24,7 +24,7 @@ WITH source AS (
     paid_ft::VARCHAR                   AS paid_ft,
     product_type::VARCHAR              AS product_type,
     TRY_CAST(REGEXP_REPLACE(calc_quotes_charge_amount, '[^0-9.-]', '') AS FLOAT) AS calc_quotes_charge_amount,
-    total_users::INTEGER               AS total_users,
+    TRY_CAST(REGEXP_REPLACE(total_users, '[^0-9.-]', '') AS INTEGER)              AS total_users,
     _updated_at
   FROM {{ source('sheetload','new_prod_adjusted_opportunities') }}
 

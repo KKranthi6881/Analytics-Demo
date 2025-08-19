@@ -49,12 +49,12 @@ if __name__ == "__main__":
     if os.path.exists(file_name):
         
         # Upload to atlan prod tenant
-        destination_blob_name = source_file_name.replace("target", "dbt")
-        upload_blob(storage_client, "atlan-vcluster-gitlab05", file_name, file_name, destination_blob_name_new)
+        destination_blob_name_prod = source_file_name.replace("target", "dbt")
+        upload_blob(storage_client, "atlan-vcluster-gitlab05", file_name, destination_blob_name_prod)
 
         # Upload to atlan dev tenant
-        destination_blob_name_new = source_file_name.replace("target", "dbt-dev")
-        upload_blob(storage_client, "atlan-vcluster-gitlab06", file_name, destination_blob_name_new)
+        destination_blob_name_dev = source_file_name.replace("target", "dbt-dev")
+        upload_blob(storage_client, "atlan-vcluster-gitlab06", file_name, destination_blob_name_dev)
 
     else:
         logging.error(

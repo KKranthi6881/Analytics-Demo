@@ -30,3 +30,7 @@ WHERE mart_ci_runner.namespace_is_internal = TRUE
 GROUP BY ALL
 
 )
+
+SELECT  
+  *
+FROM internal_runner_activity

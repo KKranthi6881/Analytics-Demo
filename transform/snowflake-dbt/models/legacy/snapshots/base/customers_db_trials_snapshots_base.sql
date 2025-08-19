@@ -1,12 +1,7 @@
-{{ config({
-    "alias": "customers_db_trials_snapshots",
-    })
-}}
-
 WITH source AS (
 
     SELECT *
-    FROM {{ source('snapshots', 'customers_db_trials_snapshots') }}
+    FROM {{ref('customers_db_trials_snapshots') }}
 
 ), renamed AS (
 

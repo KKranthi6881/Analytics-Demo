@@ -15,6 +15,7 @@ starting_pipe_current_q AS (
       opportunity.report_role_level_3,
       opportunity.report_geo_pubsec_segment,
       opportunity.forecast_category_name,
+      opportunity.sales_qualified_source_name,
       DATEDIFF(
         'quarter', 
         opportunity.close_fiscal_quarter_date, 
@@ -41,6 +42,7 @@ summary_starting AS (
       report_role_level_3,
       report_geo_pubsec_segment,
       forecast_category_name,
+      sales_qualified_source_name,
       relative_quarter,
       SUM(open_pipe_net_arr)                                   AS open_pipe_net_arr
     FROM starting_pipe_current_q
@@ -84,6 +86,7 @@ full_spine AS (
       summary_starting.report_role_level_3,
       summary_starting.report_geo_pubsec_segment,
       summary_starting.forecast_category_name,
+      summary_starting.sales_qualified_source_name,
       summary_starting.relative_quarter,
       summary_starting.open_pipe_net_arr
     FROM summary_starting
@@ -102,6 +105,7 @@ ending_state_current_q_pushes AS (
       starting.report_role_level_3,
       starting.report_geo_pubsec_segment,
       starting.forecast_category_name,
+      starting.sales_qualified_source_name,
       starting.relative_quarter,
       dim_date.week_of_fiscal_quarter_normalised,
       opportunity.net_arr                                     AS pushed_pipe_net_arr
@@ -131,6 +135,7 @@ pushes_by_day AS (
       report_role_level_3,
       report_geo_pubsec_segment,
       forecast_category_name,
+      sales_qualified_source_name,
       relative_quarter,
       SUM(pushed_pipe_net_arr)                            AS pushed_qtd
     FROM ending_state_current_q_pushes
@@ -151,6 +156,7 @@ ending_state_current_q_bookings AS (
       starting.report_role_level_3,
       starting.report_geo_pubsec_segment,
       starting.forecast_category_name,
+      starting.sales_qualified_source_name,
       starting.relative_quarter,
       dim_date.week_of_fiscal_quarter_normalised,
       opportunity.net_arr                                AS booked_net_arr
@@ -181,6 +187,7 @@ bookings_by_day AS (
       report_role_level_3,
       report_geo_pubsec_segment,
       forecast_category_name,
+      sales_qualified_source_name,
       relative_quarter,
       SUM(booked_net_arr)                                  AS booked_qtd
     FROM ending_state_current_q_bookings
@@ -199,7 +206,9 @@ final AS (
     full_spine.report_role_level_1,
     full_spine.report_role_level_2,
     full_spine.report_role_level_3,
+    full_spine.report_geo_pubsec_segment,
     full_spine.forecast_category_name,
+    full_spine.sales_qualified_source_name,
     full_spine.open_pipe_net_arr                         AS starting_open_pipe,
     COALESCE(
       SUM(pushes_by_day.pushed_qtd), 0
@@ -218,6 +227,7 @@ final AS (
       AND full_spine.report_geo_pubsec_segment = pushes_by_day.report_geo_pubsec_segment
       AND full_spine.forecast_category_name = pushes_by_day.forecast_category_name
       AND full_spine.relative_quarter = pushes_by_day.relative_quarter
+      AND full_spine.sales_qualified_source_name = pushes_by_day.sales_qualified_source_name
   LEFT JOIN bookings_by_day
       ON full_spine.week_of_fiscal_quarter_normalised = bookings_by_day.week_of_fiscal_quarter_normalised
       AND full_spine.close_fiscal_quarter_date = bookings_by_day.close_fiscal_quarter_date
@@ -228,6 +238,7 @@ final AS (
       AND full_spine.report_geo_pubsec_segment = bookings_by_day.report_geo_pubsec_segment
       AND full_spine.forecast_category_name = bookings_by_day.forecast_category_name
       AND full_spine.relative_quarter = bookings_by_day.relative_quarter
+      AND full_spine.sales_qualified_source_name = bookings_by_day.sales_qualified_source_name
   GROUP BY ALL
 
 )

@@ -611,7 +611,7 @@ SELECT
   END                                                                                                                                    AS renewal_pipeline_correction_flag,
   CASE 
     WHEN combined_opportunities.data_source = 'Non - Pipeline'
-      THEN 'Non- Pipeline'
+      THEN 'Non - Pipeline'
     WHEN DATEDIFF('month', combined_opportunities.pipeline_created_fiscal_quarter_date, close_date_snapshot.first_day_of_fiscal_quarter) >= 0
       AND DATEDIFF('month', combined_opportunities.pipeline_created_fiscal_quarter_date, close_date_snapshot.first_day_of_fiscal_quarter) < 3
         THEN 'CQ'

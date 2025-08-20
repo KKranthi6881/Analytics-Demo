@@ -12,6 +12,14 @@ WITH flattened_metrics AS (
 	{% if is_incremental() %}
 	WHERE snapshot_month >= (SELECT MAX(snapshot_month) FROM {{ this }})
 	{% endif %}
+    QUALIFY ROW_NUMBER () OVER (
+        PARTITION BY
+        dim_namespace_id,
+        snapshot_month,
+        metrics_path
+        ORDER BY
+        ping_date DESC
+    ) = 1
 
 ), usage_ping_metrics AS (
   

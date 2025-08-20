@@ -9,16 +9,25 @@ WITH dates AS (
 		SELECT *
 		FROM {{ ref('dim_date') }}
   
-), saas_usage_ping AS (
+), usage_ping_metrics AS (
   
 		SELECT *
-		FROM {{ ref('prep_saas_usage_ping_namespace') }}
-		WHERE ping_date >= '2021-03-01'::DATE
-			AND ping_name LIKE 'usage_activity_by_stage%'
-			AND counter_value > 0 -- Filter out non-instances
-			AND ping_date <= CURRENT_DATE -- Return data for complete month and current month
+		FROM {{ ref('dim_ping_metric') }}
+
+), saas_usage_ping AS (
+  
+		SELECT prep_saas_usage_ping_namespace.*
+		FROM {{ ref('prep_saas_usage_ping_namespace') }} AS prep_saas_usage_ping_namespace
+		LEFT JOIN usage_ping_metrics
+  			ON prep_saas_usage_ping_namespace.metrics_path = usage_ping_metrics.metrics_path
+		WHERE prep_saas_usage_ping_namespace.ping_date >= '2021-03-01'::DATE
+			AND prep_saas_usage_ping_namespace.ping_date = '2025-08-01'::DATE
+			AND (ARRAY_SIZE(usage_ping_metrics.performance_indicator_type) > 0
+				OR prep_saas_usage_ping_namespace.metrics_path like '%usage_activity_by_stage%')
+			AND prep_saas_usage_ping_namespace.counter_value > 0 -- Filter out non-instances
+			AND prep_saas_usage_ping_namespace.ping_date <= CURRENT_DATE -- Return data for complete month and current month
 			{% if is_incremental() %}
-			AND ping_date > (SELECT MAX(ping_date) FROM {{ this }})
+			AND prep_saas_usage_ping_namespace.ping_date > (SELECT MAX(prep_saas_usage_ping_namespace.ping_date) FROM {{ this }})
 			{% endif %}
 
 ), saas_last_monthly_ping_per_account AS (

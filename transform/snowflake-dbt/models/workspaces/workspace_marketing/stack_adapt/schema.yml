@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: wk_advertiser_line_item
+  - name: wk_stack_adapt_advertiser_line_item
     description: "Advertiser line item data from Stack Adapt for workspace_marketing"
     columns:
       - name: advertiser_id
@@ -13,7 +13,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_advertiser
+  - name: wk_stack_adapt_advertiser
     description: "Advertiser data from Stack Adapt for workspace_marketing"
     columns:
       - name: advertiser_id
@@ -25,7 +25,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_audience
+  - name: wk_stack_adapt_audience
     description: "Audience data from Stack Adapt for workspace_marketing"
     columns:
       - name: audience_id
@@ -49,7 +49,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_campaign_conversion_tracker
+  - name: wk_stack_adapt_campaign_conversion_tracker
     description: "Campaign conversion tracker data from Stack Adapt for workspace_marketing"
     columns:
       - name: campaign_id
@@ -61,7 +61,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_campaign_creative
+  - name: wk_stack_adapt_campaign_creative
     description: "Campaign creative data from Stack Adapt for workspace_marketing"
     columns:
       - name: campaign_id
@@ -73,7 +73,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_campaign_custom_segment
+  - name: wk_stack_adapt_campaign_custom_segment
     description: "Campaign custom segment data from Stack Adapt for workspace_marketing"
     columns:
       - name: campaign_id
@@ -85,7 +85,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_campaign_group
+  - name: wk_stack_adapt_campaign_group
     description: "Campaign group data from Stack Adapt for workspace_marketing"
     columns:
       - name: campaign_group_id
@@ -117,7 +117,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_campaign
+  - name: wk_stack_adapt_campaign
     description: "Campaign data from Stack Adapt for workspace_marketing"
     columns:
       - name: campaign_id
@@ -205,7 +205,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_campaign_supply_source_option
+  - name: wk_stack_adapt_campaign_supply_source_option
     description: "Campaign supply source option data from Stack Adapt for workspace_marketing"
     columns:
       - name: campaign_id
@@ -217,7 +217,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_conversion_tracker
+  - name: wk_stack_adapt_conversion_tracker
     description: "Conversion tracker data from Stack Adapt for workspace_marketing"
     columns:
       - name: conversion_tracker_id
@@ -237,7 +237,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_creative_data
+  - name: wk_stack_adapt_creative_data
     description: "Creative data from Stack Adapt for workspace_marketing"
     columns:
       - name: creative_data_id
@@ -257,7 +257,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_creative_display_js
+  - name: wk_stack_adapt_creative_display_js
     description: "Creative display JS data from Stack Adapt for workspace_marketing"
     columns:
       - name: creative_id
@@ -279,7 +279,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_creative_icon
+  - name: wk_stack_adapt_creative_icon
     description: "Creative icon data from Stack Adapt for workspace_marketing"
     columns:
       - name: creative_id
@@ -299,7 +299,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_creative_imp_tracker_url
+  - name: wk_stack_adapt_creative_imp_tracker_url
     description: "Creative impression tracker URL data from Stack Adapt for workspace_marketing"
     columns:
       - name: creative_id
@@ -311,7 +311,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_creative
+  - name: wk_stack_adapt_creative
     description: "Creative data from Stack Adapt for workspace_marketing"
     columns:
       - name: creative_id
@@ -351,7 +351,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_custom_segment_option
+  - name: wk_stack_adapt_custom_segment_option
     description: "Custom segment option data from Stack Adapt for workspace_marketing"
     columns:
       - name: custom_segment_option_identifier
@@ -363,7 +363,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_deal_group
+  - name: wk_stack_adapt_deal_group
     description: "Deal group data from Stack Adapt for workspace_marketing"
     columns:
       - name: deal_group_id
@@ -377,7 +377,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_deal_group_supported_channel
+  - name: wk_stack_adapt_deal_group_supported_channel
     description: "Deal group supported channel data from Stack Adapt for workspace_marketing"
     columns:
       - name: deal_group_id
@@ -389,7 +389,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_group_all_campaign
+  - name: wk_stack_adapt_group_all_campaign
     description: "Group all campaign data from Stack Adapt for workspace_marketing"
     columns:
       - name: campaign_group_id
@@ -401,7 +401,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_audience_ab
+  - name: wk_stack_adapt_insight_campaign_audience_ab
     description: "Insight campaign audience A/B data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -491,7 +491,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_audience
+  - name: wk_stack_adapt_insight_campaign_audience
     description: "Insight campaign audience data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -581,7 +581,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_bid_factor
+  - name: wk_stack_adapt_insight_campaign_bid_factor
     description: "Insight campaign bid factor data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -673,7 +673,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_category
+  - name: wk_stack_adapt_insight_campaign_category
     description: "Insight campaign category data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -763,7 +763,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_device
+  - name: wk_stack_adapt_insight_campaign_device
     description: "Insight campaign device data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -855,7 +855,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_geo
+  - name: wk_stack_adapt_insight_campaign_geo
     description: "Insight campaign geo data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -949,7 +949,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_group_audience_ab
+  - name: wk_stack_adapt_insight_campaign_group_audience_ab
     description: "Insight campaign group audience A/B data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1037,7 +1037,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_group_audience
+  - name: wk_stack_adapt_insight_campaign_group_audience
     description: "Insight campaign group audience data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1125,7 +1125,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_group_bid_factor
+  - name: wk_stack_adapt_insight_campaign_group_bid_factor
     description: "Insight campaign group bid factor data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1215,7 +1215,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_group_category
+  - name: wk_stack_adapt_insight_campaign_group_category
     description: "Insight campaign group category data from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1303,7 +1303,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran"
 
-  - name: wk_insight_campaign_group_device
+  - name: wk_stack_adapt_insight_campaign_group_device
     description: "Campaign group performance broken down by device type from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1333,7 +1333,7 @@ models:
       - name: insight_ecpc
         description: "Effective cost per click (eCPC) for this device type"
 
-  - name: wk_insight_campaign_group_geo
+  - name: wk_stack_adapt_insight_campaign_group_geo
     description: "Campaign group performance broken down by geographic location from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1363,7 +1363,7 @@ models:
       - name: insight_ecpm
         description: "Effective cost per thousand impressions (eCPM) for this geographic location"
    
-  - name: wk_insight_campaign_group_retargeting_segment
+  - name: wk_stack_adapt_insight_campaign_group_retargeting_segment
     description: "Campaign group performance broken down by retargeting audience segments from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1393,7 +1393,7 @@ models:
       - name: insight_ecpc
         description: "Effective cost per click (eCPC) for this retargeting segment"
    
-  - name: wk_insight_campaign_group_supply_source
+  - name: wk_stack_adapt_insight_campaign_group_supply_source
     description: "Campaign group performance broken down by supply source from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1483,7 +1483,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
 
-  - name: wk_insight_campaign_retargeting_segment
+  - name: wk_stack_adapt_insight_campaign_retargeting_segment
     description: "Campaign performance broken down by retargeting audience segments from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1513,7 +1513,7 @@ models:
       - name: insight_ecpm
         description: "Effective cost per thousand impressions (eCPM) for this retargeting segment"
       
-  - name: wk_insight_campaign_supply_source
+  - name: wk_stack_adapt_insight_campaign_supply_source
     description: "Campaign performance broken down by supply source from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1543,7 +1543,7 @@ models:
       - name: insight_ecpm
         description: "Effective cost per thousand impressions (eCPM) for this supply source"
 
-  - name: wk_retargeting_audience
+  - name: wk_stack_adapt_retargeting_audience
     description: "Retargeting audience segments from Stack Adapt for workspace_marketing"
     columns:
       - name: retargeting_audience_id
@@ -1561,7 +1561,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
 
-  - name: wk_stats_delivery_advertiser
+  - name: wk_stack_adapt_stats_delivery_advertiser
     description: "Advertiser-level delivery statistics from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1623,7 +1623,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
 
-  - name: wk_stats_delivery_campaign_group
+  - name: wk_stack_adapt_stats_delivery_campaign_group
     description: "Campaign group-level delivery statistics from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1685,7 +1685,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
    
-  - name: wk_stats_delivery_campaign
+  - name: wk_stack_adapt_stats_delivery_campaign
     description: "Campaign-level delivery statistics from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1747,7 +1747,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
    
-  - name: wk_stats_delivery_conversion_tracker
+  - name: wk_stack_adapt_stats_delivery_conversion_tracker
     description: "Conversion tracker-level delivery statistics from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1809,7 +1809,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
    
-  - name: wk_stats_delivery_native_ad
+  - name: wk_stack_adapt_stats_delivery_native_ad
     description: "Native ad-level delivery statistics from Stack Adapt for workspace_marketing"
     columns:
       - name: fivetran_id
@@ -1871,7 +1871,7 @@ models:
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
    
-  - name: wk_supply_source_option
+  - name: wk_stack_adapt_supply_source_option
     description: "Supply source targeting options from Stack Adapt for workspace_marketing"
     columns:
       - name: supply_source_option_id

@@ -131,6 +131,7 @@ historical_opportunities AS (
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
     mart_crm_opportunity_daily_snapshot.order_type_grouped,
+    mart_crm_opportunity.dim_crm_user_hierarchy_sk,
     mart_crm_opportunity.report_geo,
     mart_crm_opportunity.report_region,
     mart_crm_opportunity.report_area,
@@ -241,6 +242,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
     mart_crm_opportunity.order_type_grouped,
+    mart_crm_opportunity.dim_crm_user_hierarchy_sk,
     mart_crm_opportunity.report_geo,
     mart_crm_opportunity.report_region,
     mart_crm_opportunity.report_area,
@@ -342,6 +344,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
     mart_crm_opportunity.order_type_grouped,
+    mart_crm_opportunity.dim_crm_user_hierarchy_sk,
     mart_crm_opportunity.report_geo,
     mart_crm_opportunity.report_region,
     mart_crm_opportunity.report_area,
@@ -474,6 +477,7 @@ SELECT
   combined_opportunities.order_type_live,
   combined_opportunities.order_type_grouped,
   IFF(combined_opportunities.order_type = '2. New - Connected', '3. Growth', combined_opportunities.order_type)                           AS order_type_target_match,
+  combined_opportunities.dim_crm_user_hierarchy_sk,
   combined_opportunities.report_geo,
   combined_opportunities.report_region,
   combined_opportunities.report_area,
@@ -606,6 +610,8 @@ SELECT
     ELSE TRUE
   END                                                                                                                                    AS renewal_pipeline_correction_flag,
   CASE 
+    WHEN combined_opportunities.data_source = 'Non - Pipeline'
+      THEN 'Non- Pipeline'
     WHEN DATEDIFF('month', combined_opportunities.pipeline_created_fiscal_quarter_date, close_date_snapshot.first_day_of_fiscal_quarter) >= 0
       AND DATEDIFF('month', combined_opportunities.pipeline_created_fiscal_quarter_date, close_date_snapshot.first_day_of_fiscal_quarter) < 3
         THEN 'CQ'

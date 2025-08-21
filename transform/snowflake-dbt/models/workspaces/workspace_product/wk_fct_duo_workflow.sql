@@ -76,7 +76,7 @@ dim_subscription_with_ultimate_parent AS (
     dim_namespace.ultimate_parent_namespace_id
   FROM dim_subscription
   INNER JOIN dim_namespace 
-    ON dim_subscription.dim_namespace_id = dim_namespace.namespace_id
+    ON dim_subscription.namespace_id = dim_namespace.namespace_id
 
 ),
 

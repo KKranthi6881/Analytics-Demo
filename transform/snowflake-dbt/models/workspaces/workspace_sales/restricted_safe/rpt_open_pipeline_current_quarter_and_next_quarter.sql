@@ -29,7 +29,8 @@ open_pipeline_metrics AS (
     forecast_category_name,
     sales_qualified_source_name,
     IFF(mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter, 'CQ', 'NQ') AS quarter_name_cq_or_nq,
-    SUM(net_arr)                                                                                                   AS open_pipeline_net_arr
+    SUM(net_arr)                                                                                                   AS open_pipeline_net_arr,
+    SUM(calculated_deal_count)                                                                                     AS open_deal_count 
 
   FROM mart_crm_opportunity
   LEFT JOIN dim_date

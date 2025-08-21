@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('customers_db_orders_source') }}
+    FROM {{ ref('prep_order_union') }}
 
 )
 
@@ -36,7 +36,8 @@ WITH source AS (
       last_extra_ci_minutes_sync_at,           
       increased_billing_rate_notified_at,
       order_source,
-      task_instance
+      task_instance,
+      data_source
 
     FROM source
 

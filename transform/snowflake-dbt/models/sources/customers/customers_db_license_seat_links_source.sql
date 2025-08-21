@@ -10,6 +10,7 @@ WITH source AS (
       zuora_subscription_name::VARCHAR   AS zuora_subscription_name,
       hostname::VARCHAR                  AS hostname,
       instance_identifier::VARCHAR       AS uuid,
+      -- This table only includes non-trial orders so we are safe to join other customers_db data using order_id
       order_id::NUMBER                   AS order_id,
       report_timestamp::TIMESTAMP        AS report_timestamp,
       report_timestamp::DATE             AS report_date,

@@ -14,6 +14,7 @@ models:
 
 
   - name: prep_charge
+    latest_version: 2
     description: '{{ doc("prep_charge") }}'
     versions:
       - v: 1
@@ -191,7 +192,6 @@ models:
             description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
           - name: type_of_arr_change
             description: Classification field that categorizes subscription changes as 'New', 'Churn', 'Contraction', 'Expansion', or 'No Impact' based on subscription version and ARR comparison logic
-    latest_version: 1
       
 
   - name: prep_charge_base

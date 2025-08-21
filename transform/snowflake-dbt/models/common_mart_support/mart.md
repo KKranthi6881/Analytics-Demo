@@ -12,3 +12,29 @@ Key filters applied:
 - Excludes confidential engineering issues
 
 {% enddocs %}
+
+{% docs rpt_tickets_per_engineer_per_timezone_interval %}
+
+Support engineer workload metrics captured at 6 daily snapshot intervals across global regions.
+Provides comprehensive tracking of ticket assignment patterns, workload distribution, and engineer
+productivity with precise time-based analysis for support operations management.
+
+## Snapshot Schedule (Daily)
+- **MORNING_APAC**: 00:00 UTC
+- **EVENING_AMER**: 04:00 UTC 
+- **MORNING_EMEA**: 08:00 UTC
+- **MORNING_AMER**: 12:00 UTC
+- **EVENING_APAC**: 16:00 UTC
+- **EVENING_EMEA**: 20:00 UTC
+
+## Key Metrics Tracked
+- **State Metrics**: Current workload composition (baseline + newly assigned = total active)
+- **Activity Metrics**: Period-specific actions (assignments, closures, reassignments)
+- **Breakdown Metrics**: Status, priority, and form categorization of active tickets
+
+## Data Sources
+- Assignment tracking via fct_support_ticket_field_history with IGNORE NULLS LAG functions
+- Status changes and closure tracking from ticket field history audit trail
+- Support engineer mapping from dim_support_user (GitLab email domains only)
+
+{% enddocs %}

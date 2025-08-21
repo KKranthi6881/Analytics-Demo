@@ -1,28 +1,30 @@
 WITH source AS (
 
-    SELECT *
-    FROM {{ source('xactly', 'xc_credit_adjustment') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'credit_summary') }}
 
 ), renamed AS (
 
-    SELECT
+	SELECT
 
-      amount::FLOAT                         AS amount,
-      amount_unit_type_id::FLOAT            AS amount_unit_type_id,
-      created_by_id::FLOAT                  AS created_by_id,
-      created_by_name::VARCHAR              AS created_by_name,
-      created_date::VARCHAR                 AS created_date,
-      credit_adjustment_id::FLOAT           AS credit_adjustment_id,
-      credit_id::FLOAT                      AS credit_id,
-      is_active::VARCHAR                    AS is_active,
-      modified_by_id::FLOAT                 AS modified_by_id,
-      modified_by_name::VARCHAR             AS modified_by_name,
-      modified_date::VARCHAR                AS modified_date,
-      period_id::FLOAT                      AS period_id,
-      reason_id::FLOAT                      AS reason_id
+		_fivetran_id::VARCHAR                                               AS credit_summary_id,
+		participant_id::NUMBER                                              AS participant_id,
+		position_id::NUMBER                                                 AS position_id,
+		eff_position_id::NUMBER                                             AS eff_position_id,
+		period_id::NUMBER                                                   AS period_id,
+		as_of_period_id::VARCHAR                                            AS as_of_period_id,
+		business_group_id::NUMBER                                           AS business_group_id,
+		name::VARCHAR                                                       AS name,
+		credit_type_name::VARCHAR                                           AS credit_type_name,
+		total_amount::FLOAT                                                 AS total_amount,
+		amount_unit_type_id::NUMBER                                         AS amount_unit_type_id,
+		is_held::NUMBER                                                     AS is_held,
+		ever_on_hold::NUMBER                                                AS ever_on_hold,
+		_fivetran_synced::TIMESTAMP_NTZ                                     AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN                                          AS _fivetran_deleted
 
-    FROM source
-    
+	FROM source
+	
 )
 
 SELECT *

@@ -18,7 +18,7 @@ renamed AS (
     merge_trains_enabled::BOOLEAN                          AS merge_trains_enabled,
     auto_rollback_enabled::BOOLEAN                         AS auto_rollback_enabled,
     keep_latest_artifact::BOOLEAN                          AS keep_latest_artifact,
-    restrict_user_defined_variables::BOOLEAN               AS restrict_user_defined_variables,
+    NULL                                                   AS restrict_user_defined_variables,
     job_token_scope_enabled::BOOLEAN                       AS job_token_scope_enabled,
     runner_token_expiration_interval::NUMBER               AS runner_token_expiration_interval,
     separated_caches::BOOLEAN                              AS separated_caches,

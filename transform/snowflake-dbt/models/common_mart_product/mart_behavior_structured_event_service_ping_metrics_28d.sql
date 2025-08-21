@@ -9,20 +9,22 @@
 
 WITH base AS (
 
-  SELECT ultimate_parent_namespace_id,
-         gsc_pseudonymized_user_id,
-         behavior_at,
-         metrics_path,
-         redis_event_name,
+  SELECT
+    ultimate_parent_namespace_id,
+    gsc_pseudonymized_user_id,
+    behavior_at,
+    metrics_path,
+    redis_event_name,
+    gitlab_global_user_id
   FROM {{ ref('mart_behavior_structured_event_service_ping_metrics') }}
   WHERE time_frame = '28d'
-  AND metrics_status = 'active'
-  AND data_source IN ('internal_events', 'redis', 'redis_hll')
-  AND behavior_at >= DATEADD(DAY, -29, current_date)
+    AND metrics_status = 'active'
+    AND data_source IN ('internal_events', 'redis', 'redis_hll')
+    AND behavior_at >= DATEADD(DAY, -29, CURRENT_DATE)
 
   {% if is_incremental() %}
 
-    AND behavior_at > (SELECT MAX(behavior_at) FROM {{this}})
+    AND behavior_at > (SELECT MAX(behavior_at) FROM {{ this }})
 
   {% endif %}
 

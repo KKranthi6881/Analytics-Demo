@@ -32,7 +32,6 @@ forecast_snapshots_for_opportunities AS (
   FROM prep_crm_opportunity_daily
   INNER JOIN prep_crm_opportunity
     ON prep_crm_opportunity_daily.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
-    WHERE prep_crm_opportunity_daily.dim_crm_opportunity_id = '006PL000009DkpSYAS'
 
 ),
 

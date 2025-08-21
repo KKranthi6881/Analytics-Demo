@@ -102,6 +102,7 @@ workflows_and_accounts_prep AS (
   LEFT JOIN mart_arr_all_weekly AS arr
     ON arr.dim_crm_account_id = subscription.dim_crm_account_id
     AND arr.arr_week = DATE_TRUNC('week', e.behavior_date)
+    AND arr.is_licensed_user = TRUE --only count seats in quantity
   GROUP BY 1,2,3,4,5,6,7
 
   UNION All
@@ -125,6 +126,7 @@ workflows_and_accounts_prep AS (
   LEFT JOIN mart_arr_all_weekly AS arr
     ON arr.dim_crm_account_id = map_installation_subscription_product.dim_crm_account_id
     AND arr.arr_week = DATE_TRUNC('week', e.behavior_date)
+    AND arr.is_licensed_user = TRUE --only count seats in quantity
   GROUP BY 1,2,3,4,5,6,7
 
 ), 

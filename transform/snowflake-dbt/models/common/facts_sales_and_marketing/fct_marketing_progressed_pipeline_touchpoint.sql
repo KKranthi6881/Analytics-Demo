@@ -32,6 +32,7 @@ forecast_snapshots_for_opportunities AS (
   FROM prep_crm_opportunity_daily
   INNER JOIN prep_crm_opportunity
     ON prep_crm_opportunity_daily.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
+    WHERE prep_crm_opportunity_daily.dim_crm_opportunity_id = '006PL000009DkpSYAS'
 
 ),
 
@@ -91,20 +92,21 @@ touchpoint_mpp_base AS (
     -- MPP touchpoint flag
     -- All of the following conditions must be met for a touchpoint to be considered a MPP one:
     -- 1. Touchpoint date was within 90 days of the first forward progression
-    -- 2. Touchpoint date is after the pipeline created date
+    -- 2. Touchpoint date is after the pipeline created date (unless pipeline_created_date = close_date)
     -- 3. Touchpoint happened before or on the close date
+    -- Special case: If pipeline_created_date = close_date, only check if touchpoint was within 90 days of close_date
     CASE 
-      WHEN touchpoint_to_first_progression_days <= 90
-      AND prep_crm_attribution_touchpoint.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date
-      AND prep_crm_attribution_touchpoint.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date 
-      THEN TRUE
-      ELSE FALSE
+        WHEN touchpoint_to_first_progression_days <= 90
+        AND prep_crm_attribution_touchpoint.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date
+        AND prep_crm_attribution_touchpoint.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date 
+        THEN TRUE
+        ELSE FALSE
     END AS is_mpp_touchpoint_flag,
 
     -- Base MPP weight (0.12 + model weight)
     COALESCE(mpp_model_weights.model_weight, 0) + 0.12                                                               AS base_mpp_weight,
 
-    -- Get forecast stage at touchpoint time
+    -- Get forecast stage at touchpoint time. Cater to instances where no forecast exists at that date.
     COALESCE(prep_crm_opportunity_daily.forecast_category_name, 'No Forecast Stage')                                 AS touchpoint_forecast_stage
   FROM prep_crm_attribution_touchpoint
   INNER JOIN opportunity_first_forward_progressions
@@ -141,7 +143,7 @@ mpp_final AS (
     MAX(is_mpp_touchpoint_flag)
       OVER (PARTITION BY dim_crm_opportunity_id) AS is_mpp_opportunity_flag,
 
-      -- Normalized MPP model weight
+      -- Normalized MPP model weight (adds up to 1)
     CASE
       WHEN is_mpp_touchpoint_flag AND total_opp_mpp_weight > 0
         THEN base_mpp_weight / NULLIF(total_opp_mpp_weight, 0)

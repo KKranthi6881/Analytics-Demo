@@ -8,7 +8,8 @@
     ('mart_crm_attribution_touchpoint', 'mart_crm_attribution_touchpoint'),
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
-    ('mart_crm_account', 'mart_crm_account')
+    ('mart_crm_account', 'mart_crm_account'),
+    ('pipe_gen_days_fy26_fy27', 'pipe_gen_days_fy26_fy27')
 ]) }}
 
 , third_business_days AS (
@@ -127,6 +128,7 @@ historical_opportunities AS (
     mart_crm_opportunity.days_since_last_activity,
     --Use snapshot values for key fields
     mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
+    mart_crm_opportunity_daily_snapshot.sales_qualified_source_name_simplified,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
@@ -238,6 +240,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.days_in_sao,
     mart_crm_opportunity.days_since_last_activity,
     mart_crm_opportunity.sales_qualified_source_name,
+    mart_crm_opportunity.sales_qualified_source_name_simplified,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
@@ -310,7 +313,8 @@ current_quarter_opportunities AS (
 ),
 
 non_pipeline_opportunities AS (
-    SELECT
+
+  SELECT
     'Non - Pipeline'                                                                                                                      AS data_source,
     mart_crm_opportunity.pipeline_created_fiscal_quarter_name                                                                             AS snapshot_fiscal_quarter_name_fy,
     mart_crm_opportunity.pipeline_created_fiscal_quarter_date                                                                             AS snapshot_fiscal_quarter_date,           
@@ -340,6 +344,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.days_in_sao,
     mart_crm_opportunity.days_since_last_activity,
     mart_crm_opportunity.sales_qualified_source_name,
+    mart_crm_opportunity.sales_qualified_source_name_simplified,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
@@ -471,6 +476,7 @@ SELECT
   combined_opportunities.days_in_sao,
   combined_opportunities.days_since_last_activity,
   combined_opportunities.sales_qualified_source_name,
+  combined_opportunities.sales_qualified_source_name_simplified,
   IFF(combined_opportunities.sales_qualified_source_name = 'SDR Generated','SDR Generated', 'Non-SDR Generated')                           AS sdr_sqs_or_not,                                                                                                                     
   combined_opportunities.report_segment,
   combined_opportunities.order_type,
@@ -654,7 +660,10 @@ SELECT
   combined_opportunities.net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_3,
-  combined_opportunities.revenue_play
+  combined_opportunities.revenue_play,
+
+  COALESCE(pipe_gen_days.is_pipe_gen_day, FALSE)                                                                                          AS is_pipe_gen_day,
+  IFF(pipe_gen_weeks.date_day IS NOT NULL, TRUE, FALSE)                                                                                   AS is_pipe_gen_week
 
 FROM combined_opportunities
 CROSS JOIN current_date_values
@@ -668,3 +677,8 @@ LEFT JOIN dim_date AS close_date_snapshot
   ON combined_opportunities.close_date_snapshot = close_date_snapshot.date_day
 LEFT JOIN mart_crm_account
   ON combined_opportunities.dim_crm_account_id = mart_crm_account.dim_crm_account_id
+LEFT JOIN pipe_gen_days_fy26_fy27 AS pipe_gen_days
+  ON combined_opportunities.pipeline_created_date = pipe_gen_days.date_day
+LEFT JOIN pipe_gen_days_fy26_fy27 AS pipe_gen_weeks
+  ON combined_opportunities.pipeline_created_date 
+    BETWEEN pipe_gen_weeks.week_start AND pipe_gen_weeks.week_end

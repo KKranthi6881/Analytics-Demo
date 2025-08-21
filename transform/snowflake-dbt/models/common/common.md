@@ -1899,15 +1899,17 @@ The grain of this table is one row per employee_id and valid_from combination
 
 {% docs dim_trial_latest %}
 
-This table summarizes all the trial Orders information for a specific namespace.
+This table summarizes the most recent trial information for each namespace. It combines data from two sources:
 
-We utilize the `customers_db_orders_snapshots_base` model in order to isolate/filter out all the trials.
+1. **Historical trials** (before 2025-08-12): From `customers_db_orders_snapshots_base`
+2. **New trials** (from 2025-08-12 onwards): From `customers_db_trials_snapshots_source`
 
-This model does the following:
+This model:
+* Selects only current records (where `valid_to IS NULL`) from the `prep_trial` model
+* For each namespace, selects the most recent trial based on trial start date
+* Includes source tracking to identify whether the trial data comes from the orders table or the trials table
 
-* It isolates the orders that are flagged with the column `is_trial = TRUE`
-* It deduplicates by taking the latest row created for a specific `gitlab_namespace_id`
-* We can join this model with `customers_db_customers` in the downstream models in order to get information about country, company_size of the User who started the trial
+The model provides a single, consistent view of trial data regardless of source, enabling analysis of trial usage patterns across namespaces.
 
 {% enddocs %}
 

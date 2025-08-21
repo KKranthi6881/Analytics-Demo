@@ -10049,53 +10049,33 @@ models:
   - name: dim_trial_latest
     description: '{{ doc("dim_trial_latest") }}'
     columns:
-      - name: dim_trial_latest_sk
-        description: '{{ doc("dim_trial_latest_sk") }}'
-        data_tests:
-          - not_null
-          - unique
-      - name: dim_trial_snapshot_id
-        description: A unique ID for each Snapshotted Order.
-        data_tests:
-          - not_null
-          - unique
-      - name: order_id
-        description: The unique ID of an Order. It can be used as a join key to join to CDot Orders only.
-        data_tests:
-          - not_null
-      - name: dim_namespace_id
-        description: The id of the namespace related to the subscription.
-        data_tests: 
-          - unique        
-      - name: customer_id
-        description: The unique ID of a customer. It can be used as a Join key to join to CDot Customers only.
-      - name: dim_product_rate_plan_id
-        description: The unique ID of a product rate plan
-      - name: dim_subscription_id
-        description: The unique identifier of a subscription
-      - name: subscription_name
-        description: The unique name of a subscription.
-      - name: subscription_name_slugify
-        description: The name of the subscription
-      - name: gitlab_namespace_name
-        description: The namespace related to the subscription.
-      - name: order_start_date
-        description: The start date of the Order
-      - name: order_end_date
-        description: The expiration date of the Order
-      - name: order_quantity
-      - name: order_created_at
-        description: The date when the Order was created
-      - name: order_updated_at
-        description: The date when the Order was updated
-      - name: amendment_type
-      - name: is_order_trial
-        description: Boolean flag to indicate if the Order started as a Trial or not
-      - name: last_extra_ci_minutes_sync_at
-      - name: valid_from
-        data_tests: 
-          - not_null
-      - name: valid_to
+    - name: trial_pk
+      description: '{{ doc("dim_trial_latest_sk") }}'
+      data_tests:
+        - not_null
+        - unique
+    - name: order_id
+      description: The unique identifier for a trial. For historical trials (before 2025-08-12), this is the order_id from the orders table. For new trials (from 2025-08-12 onwards), this is 'trial_' followed by the trial_id from the trials table.
+      data_tests:
+        - not_null
+    - name: dim_namespace_id
+      description: The id of the namespace related to the trial.
+      data_tests: 
+        - unique        
+    - name: customer_id
+      description: The unique ID of a customer. It can be used as a Join key to join to CDot Customers only.
+    - name: dim_product_rate_plan_id
+      description: The unique ID of a product rate plan associated with the trial
+    - name: order_source
+      description: Indicates the source of the trial data - 'orders' for historical trials before 2025-08-12, or 'trials' for new trials from 2025-08-12 onwards.
+    - name: order_start_date
+      description: The start date of the trial
+    - name: order_end_date
+      description: The expiration date of the trial
+    - name: order_created_at
+      description: The date when the trial was created
+    - name: order_updated_at
+      description: The date when the trial was last updated
 
 
   - name: fct_trial

@@ -8,7 +8,8 @@
     ('dim_subscription', 'dim_subscription'),
     ('dim_crm_account', 'dim_crm_account'),
     ('mart_arr_all_weekly', 'mart_arr_weekly_with_zero_dollar_charges'),
-    ('map_installation_subscription_product', 'map_installation_subscription_product')
+    ('map_installation_subscription_product', 'map_installation_subscription_product'),
+    ('dim_namespace', 'dim_namespace')
     ])
 }},
 
@@ -68,6 +69,17 @@ duo_workflow_events AS (
 
 ), 
 
+dim_subscription_with_ultimate_parent AS (
+
+  SELECT
+    dim_subscription.*,
+    dim_namespace.ultimate_parent_namespace_id
+  FROM dim_subscription
+  INNER JOIN dim_namespace 
+    ON dim_subscription.dim_namespace_id = dim_namespace.namespace_id
+
+),
+
 workflows_and_accounts_prep AS (
 
 -- dotcom
@@ -81,8 +93,8 @@ workflows_and_accounts_prep AS (
     e.deployment_type,
     ZEROIFNULL(MAX(arr.quantity)) AS seats -- used to give preference to show one account per namespace
   FROM duo_workflow_events AS e
-  INNER JOIN dim_subscription AS subscription
-    ON subscription.namespace_id = e.ultimate_parent_namespace_id
+  INNER JOIN dim_subscription_with_ultimate_parent AS subscription
+    ON subscription.ultimate_parent_namespace_id = e.ultimate_parent_namespace_id
     AND e.behavior_date BETWEEN subscription.term_start_date 
       AND subscription.term_end_date
   INNER JOIN dim_crm_account AS a

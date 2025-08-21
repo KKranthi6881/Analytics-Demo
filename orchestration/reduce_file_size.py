@@ -30,7 +30,7 @@ NODES_ACCEPTED_VALUES = {
     "test_metadata",
     "config",
     "depends_on",
-    "compiled_code"
+    "compiled_code",
 }
 
 

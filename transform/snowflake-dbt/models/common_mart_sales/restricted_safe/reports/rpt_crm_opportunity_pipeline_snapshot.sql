@@ -94,18 +94,6 @@ mgp_opportunities AS (
 
 ),
 
-pipe_gen_weeks AS (
-    SELECT DISTINCT
-        dim_date.fiscal_quarter_name_fy,
-        dim_date.first_day_of_fiscal_quarter,
-        dim_date.week_of_fiscal_quarter_normalised
-    FROM pipe_gen_days_fy26_fy27
-    INNER JOIN dim_date
-        ON pipe_gen_days_fy26_fy27.date_day = dim_date.date_day
-    WHERE pipe_gen_days_fy26_fy27.is_pipe_gen_day = TRUE
-
-),
-
 --Historical quarters from snapshots
 historical_opportunities AS (
 
@@ -674,8 +662,7 @@ SELECT
   combined_opportunities.xdr_net_arr_stage_3,
   combined_opportunities.revenue_play,
 
-  COALESCE(pipe_gen_days.is_pipe_gen_day, FALSE)                                                                                          AS is_pipe_gen_day,
-  IFF(pipe_gen_weeks.week_of_fiscal_quarter_normalised IS NOT NULL, TRUE, FALSE)                                                          AS is_pipe_gen_week
+  COALESCE(pipe_gen_days.is_pipe_gen_day, FALSE)                                                                                          AS is_pipe_gen_day
 
 FROM combined_opportunities
 CROSS JOIN current_date_values
@@ -691,6 +678,3 @@ LEFT JOIN mart_crm_account
   ON combined_opportunities.dim_crm_account_id = mart_crm_account.dim_crm_account_id
 LEFT JOIN pipe_gen_days_fy26_fy27 AS pipe_gen_days
   ON combined_opportunities.pipeline_created_date = pipe_gen_days.date_day
-LEFT JOIN pipe_gen_weeks
-  ON combined_opportunities.pipeline_created_fiscal_quarter_date = pipe_gen_weeks.first_day_of_fiscal_quarter
-  AND pipeline_date.week_of_fiscal_quarter_normalised = pipe_gen_weeks.week_of_fiscal_quarter_normalised

@@ -93,7 +93,6 @@ touchpoint_mpp_base AS (
     -- 1. Touchpoint date was within 90 days of the first forward progression
     -- 2. Touchpoint date is after the pipeline created date (unless pipeline_created_date = close_date)
     -- 3. Touchpoint happened before or on the close date
-    -- Special case: If pipeline_created_date = close_date, only check if touchpoint was within 90 days of close_date
     CASE 
         WHEN touchpoint_to_first_progression_days <= 90
         AND prep_crm_attribution_touchpoint.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date

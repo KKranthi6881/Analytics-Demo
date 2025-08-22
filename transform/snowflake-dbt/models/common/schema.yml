@@ -11390,7 +11390,7 @@ models:
     description: '{{ doc("fct_marketing_progressed_pipeline_touchpoint") }}'
     columns:
       - name: dim_crm_touchpoint_id
-        description: Unique identifier for the CRM touchpoint
+        description: Identifier for the CRM touchpoint
         data_tests:
           - not_null
       - name: dim_crm_opportunity_id

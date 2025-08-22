@@ -33,7 +33,6 @@ forecast_snapshots_for_opportunities AS (
   INNER JOIN prep_crm_opportunity
     ON prep_crm_opportunity_daily.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
   WHERE prep_crm_opportunity.is_net_arr_pipeline_created = TRUE -- only pipeline opportunities
-
 ),
 
 forecasts_with_computed_fields AS (
@@ -69,7 +68,7 @@ opportunity_first_forward_progressions AS (
     MIN(snapshot_date) AS first_forecast_progression_date
   FROM forecasts_with_computed_fields
   WHERE forward_progression_flag = TRUE
-  GROUP BY ALL
+  GROUP BY 1,2,3
 ),
 
 -- Touchpoint data with MPP calculations

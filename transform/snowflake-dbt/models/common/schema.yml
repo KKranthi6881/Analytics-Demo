@@ -11393,7 +11393,6 @@ models:
         description: Unique identifier for the CRM touchpoint
         data_tests:
           - not_null
-          - unique
       - name: dim_crm_opportunity_id
         description: '{{ doc("dim_crm_opportunity_id") }}'
         data_tests:

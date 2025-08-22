@@ -13,6 +13,7 @@ WITH live_actuals AS (
     report_role_level_3,
     report_role_level_4,
     report_role_level_5,
+    report_geo_pubsec_segment,
     close_fiscal_quarter_date,
     arr_created_fiscal_quarter_date,
     sales_qualified_source_name,
@@ -87,6 +88,7 @@ booked_arr AS (
     live_actuals.report_role_level_3,
     live_actuals.report_role_level_4,
     live_actuals.report_role_level_5,
+    live_actuals.report_geo_pubsec_segment,
     live_actuals.close_fiscal_quarter_date,
     live_actuals.sales_qualified_source_name,
     live_actuals.sales_qualified_source_grouped,
@@ -107,7 +109,7 @@ booked_arr AS (
     SUM(live_actuals.first_order_closed_won_opps) AS total_first_order_closed_won_opps,
     SUM(live_actuals.first_order_closed_net_arr) AS total_first_order_closed_net_arr
   FROM live_actuals
-  {{ dbt_utils.group_by(n=20) }}
+  {{ dbt_utils.group_by(n=21) }}
 
 ),
 
@@ -126,6 +128,7 @@ created_arr AS (
     live_actuals.report_role_level_3,
     live_actuals.report_role_level_4,
     live_actuals.report_role_level_5,
+    live_actuals.report_geo_pubsec_segment,
     live_actuals.arr_created_fiscal_quarter_date,
     live_actuals.sales_qualified_source_name,
     live_actuals.sales_qualified_source_grouped,
@@ -139,7 +142,7 @@ created_arr AS (
     SUM(live_actuals.first_order_pipeline_generated) AS total_first_order_pipeline_generated,
     SUM(live_actuals.first_order_saos_generated) AS total_first_order_saos_generated
   FROM live_actuals
-  {{ dbt_utils.group_by(n=20) }}
+  {{ dbt_utils.group_by(n=21) }}
 
 ),
 
@@ -158,6 +161,7 @@ base AS (
     booked_arr.report_role_level_3,
     booked_arr.report_role_level_4,
     booked_arr.report_role_level_5,
+    booked_arr.report_geo_pubsec_segment,
     booked_arr.close_fiscal_quarter_date AS snapshot_fiscal_quarter_date,
     booked_arr.sales_qualified_source_name,
     booked_arr.sales_qualified_source_grouped,
@@ -183,6 +187,7 @@ base AS (
     created_arr.report_role_level_3,
     created_arr.report_role_level_4,
     created_arr.report_role_level_5,
+    created_arr.report_geo_pubsec_segment,
     created_arr.arr_created_fiscal_quarter_date,
     created_arr.sales_qualified_source_name,
     created_arr.sales_qualified_source_grouped,
@@ -210,6 +215,7 @@ final AS (
     base.report_role_level_3,
     base.report_role_level_4,
     base.report_role_level_5,
+    base.report_geo_pubsec_segment,
     base.sales_qualified_source_name                                               AS sales_qualified_source_live,
     base.sales_qualified_source_grouped                                            AS sales_qualified_source_grouped_live,
     base.order_type                                                                AS order_type_live,

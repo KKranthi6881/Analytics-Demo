@@ -37,7 +37,7 @@ models:
       - name: salesforce_account_id
       - name: billable
   - name: customers_db_leads_source
-    description: '{{ doc("customers_db_leads_source") }}'  
+    description: '{{ doc("customers_db_leads_source") }}'
     columns:
       - name: leads_id
         tags:
@@ -59,10 +59,10 @@ models:
           sensitive: true
       - name: company_name
         meta:
-          sensitive: true    
+          sensitive: true
 
   - name: customers_db_license_seat_links_source
-    description: '{{ doc("customers_db_license_seat_links_source") }}' 
+    description: '{{ doc("customers_db_license_seat_links_source") }}'
     columns:
       - name: zuora_subscription_id
       - name: order_id
@@ -153,7 +153,7 @@ models:
         description: Timestamp when record is inserted in the RAW layer
 
   - name: customers_db_orders_source
-    description: '{{ doc("customers_db_orders_source") }}'  
+    description: '{{ doc("customers_db_orders_source") }}'
     columns:
       - name: order_id
         tags:
@@ -192,7 +192,7 @@ models:
       - name: task_instance
 
   - name: customers_db_trials_source
-    description: '{{ doc("customers_db_trials_source") }}'  
+    description: '{{ doc("customers_db_trials_source") }}'
     columns:
       - name: id
         tags:
@@ -226,9 +226,9 @@ models:
           - not_null
 
   - name: customers_db_reconciliations_source
-    description: '{{ doc("customers_db_reconciliations_source") }}'  
+    description: '{{ doc("customers_db_reconciliations_source") }}'
   - name: customers_db_trial_histories_source
-    description: '{{ doc("customers_db_trial_histories_source") }}'  
+    description: '{{ doc("customers_db_trial_histories_source") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -243,7 +243,7 @@ models:
           - not_null
 
   - name: customers_db_billing_accounts_source
-    description: '{{ doc("customers_db_billing_accounts_source") }}'  
+    description: '{{ doc("customers_db_billing_accounts_source") }}'
     columns:
       - name: billing_account_id
         tags:
@@ -277,7 +277,7 @@ models:
           - not_null
 
   - name: customers_db_billing_account_memberships_source
-    description: '{{ doc("customers_db_billing_account_memberships_source") }}'  
+    description: '{{ doc("customers_db_billing_account_memberships_source") }}'
     columns:
       - name: billing_account_membership_id
         tags:
@@ -308,7 +308,7 @@ models:
           - not_null
 
   - name: customers_db_cloud_activations_source
-    description: '{{ doc("customers_db_cloud_activations_source") }}'  
+    description: '{{ doc("customers_db_cloud_activations_source") }}'
     columns:
       - name: cloud_activation_id
         tags:
@@ -341,7 +341,7 @@ models:
           - not_null
 
   - name: customers_db_provisions_source
-    description: '{{ doc("customers_db_provisions_source") }}'  
+    description: '{{ doc("customers_db_provisions_source") }}'
     columns:
       - name: subscription_name
         tags:
@@ -356,7 +356,7 @@ models:
           - customers_db
         data_tests:
           - not_null
-          - unique 
+          - unique
         description: Zuora subscription id
       - name: subscription_version
         tags:
@@ -396,7 +396,7 @@ models:
         description: Contract effective date
 
   - name: customers_db_billing_account_contacts_source
-    description: '{{ doc("customers_db_billing_account_contacts_source") }}'  
+    description: '{{ doc("customers_db_billing_account_contacts_source") }}'
     columns:
       - name: billing_account_contact_id
         tags:
@@ -418,7 +418,7 @@ models:
         description: Zuora contact id associated with the Billing Account Contact
         data_tests:
           - not_null
-          - unique       
+          - unique
       - name: billing_account_contact_created_at
         tags:
           - tdf

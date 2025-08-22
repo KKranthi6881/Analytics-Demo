@@ -35,7 +35,9 @@ models:
      - name: tags_name
        description: Description of the testcase.
      - name: tags_product_group
-       description: Prdocut group under which the testcase falls under.
+       description: Product group under which the testcase falls under.
+     - name: tags_feature_category
+       description: Feature category under which the testcase falls under.
      - name: tags_stage
        description: Stage under which the testcase falls under.
      - name: job_id
@@ -80,7 +82,9 @@ models:
      - name: name
        description: Description of the testcase.
      - name: tags_product_group
-       description: Prdocut group under which the testcase falls under.
+       description: Product group under which the testcase falls under.
+     - name: tags_feature_category
+       description: Feature category under which the testcase falls under.
      - name: tags_stage
        description: Stage under which the testcase falls under.
      - name: job_id

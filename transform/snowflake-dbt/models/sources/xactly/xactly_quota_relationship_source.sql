@@ -1,24 +1,27 @@
 WITH source AS (
 
-    SELECT *
-    FROM {{ source('xactly', 'xc_quota_relationship') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'quota_relationship') }}
 
 ), renamed AS (
 
-    SELECT
+	SELECT
 
-      created_by_id::FLOAT              AS created_by_id,
-      created_date::VARCHAR             AS created_date,
-      description::VARCHAR              AS description,
-      is_active::VARCHAR                AS is_active,
-      label::VARCHAR                    AS label,
-      modified_by_id::FLOAT             AS modified_by_id,
-      modified_date::VARCHAR            AS modified_date,
-      name::VARCHAR                     AS name,
-      quota_relationship_id::VARCHAR    AS quota_relationship_id
+		id::VARCHAR                                                         AS quota_relationship_id,
+		name::VARCHAR                                                       AS name,
+		description::VARCHAR                                                AS description,
+		label::VARCHAR                                                      AS label,
+		is_active::NUMBER                                                   AS is_active,
+		version::NUMBER                                                     AS version,
+		created_date::TIMESTAMP_TZ                                          AS created_date,
+		created_by_id::NUMBER                                               AS created_by_id,
+		modified_date::TIMESTAMP_TZ                                         AS modified_date,
+		modified_by_id::NUMBER                                              AS modified_by_id,
+		_fivetran_synced::TIMESTAMP_NTZ                                     AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN                                          AS _fivetran_deleted
 
-    FROM source
-    
+	FROM source
+	
 )
 
 SELECT *

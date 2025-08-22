@@ -46,3 +46,10 @@ seeds:
       description: ''
     - name: dim_crm_current_account_set_hierarchy_sk
       description: ''
+  - name: pipe_gen_days_fy26_fy27
+    description: List of Pipe Gen days in FY26 and FY27
+    columns:
+    - name: date_day
+      description: ''
+    - name: is_pipe_gen_day
+      description: ''

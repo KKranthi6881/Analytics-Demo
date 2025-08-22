@@ -53,6 +53,7 @@ final AS (
     dim_crm_user_hierarchy.crm_user_role_level_3                                                          AS report_role_level_3,
     dim_crm_user_hierarchy.crm_user_role_level_4                                                          AS report_role_level_4,
     dim_crm_user_hierarchy.crm_user_role_level_5                                                          AS report_role_level_5,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment                                                    AS report_geo_pubsec_segment,
 
     --snapshot fields
     fct_crm_opportunity.sales_qualified_source,

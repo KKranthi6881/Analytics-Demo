@@ -17,7 +17,7 @@ WITH oppt_latest_date AS (
       forecasted_close_won_quarter AS forecasted_close_won_quarter,
       score_group AS forecasted_score_group,
       insights AS forecast_insights,
-      submodel AS forecast_submodel,
+      sub_model AS forecast_submodel,
       model_version AS forecast_model_version
     FROM PROD.workspace_data_science.opportunity_forecasting_scores
 

@@ -2,9 +2,6 @@ version: 2
 
 models:
 
-  - name: mart_product_usage_paid_user_metrics_monthly_report_view
-    description: '{{ doc("mart_product_usage_paid_user_metrics_monthly_report_view") }}'
-
   - name: mart_product_usage_paid_user_metrics_monthly
     description: '{{ doc("mart_product_usage_paid_user_metrics_monthly") }}'
     columns:
@@ -2084,7 +2081,6 @@ models:
       - name: dbt_created_at
         description: '{{ doc("dbt_created_at") }}'
 
-
   - name: mart_product_usage_health_score
     description: '{{ doc("mart_product_usage_health_score") }}'
     columns:
@@ -2385,3 +2381,159 @@ models:
         description: The date of the most recent update to this model
       - name: dbt_updated_at 
         description: The timestamp of when this model was last built/refreshed
+
+  - name: rpt_case_escalation
+    description: Comprehensive view of Salesforce cases enriched with account ARR data and product area mapping
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - case_id
+            - dim_crm_account_id
+    columns:
+      - name: dim_crm_account_id
+        description: Unique identifier for the Salesforce account associated with the case
+      - name: account_owner
+        description: Name of the account owner responsible for managing the account relationship
+      - name: case_number
+        description: Human-readable case number assigned by Salesforce for tracking purposes
+      - name: created_date
+        description: Date and time when the case was originally created in Salesforce
+      - name: case_id
+        description: Unique identifier for the Salesforce case record
+      - name: case_url
+        description: Salesforce case web url link
+      - name: created_by_user
+        description: Full name of the user who created the case
+      - name: created_by_email
+        description: Email address of the user who created the case
+      - name: status
+        description: Current status of the case (e.g., New, In Progress, Closed)
+      - name: subject
+        description: Brief subject line or title describing the case issue
+      - name: current_hosting_environment
+        description: Description of the customer hosting environment where the issue occurs
+      - name: account_demographics_region
+        description: Geographic region classification for the account
+      - name: account_demographics_upa_country
+        description: Ultimate parent account country for demographic analysis
+      - name: account_demographics_area
+        description: Broader geographic area classification for the account
+      - name: account_demographics_role_type
+        description: lassification of the account role or customer type
+      - name: opportunity_id
+        description: Salesforce opportunity identifier
+      - name: days_since_last_activity
+        description: Number of days since the last activity was recorded on the case
+      - name: primary_use_case
+        description: Primary GitLab use case or product category associated with the case
+      - name: competitor
+        description: Competitive context or competitor mentioned in relation to the case
+      - name: predicted_risk_impact
+        description: Predicted risk level or impact assessment for the case
+      - name: case_type
+        description: Classification or categorization of the case type
+      - name: general_description_additional_context
+        description: Additional context and detailed description of the case
+      - name: who_needs_to_be_involved
+        description: Stakeholders or team members identified as needing involvement
+      - name: severity
+        description: Severity level assigned to the case (e.g., High, Medium, Low)
+      - name: customer_meeting_notes
+        description: Notes and outcomes from customer meetings related to the case
+      - name: escalation_exit_criteria
+        description: Defined criteria for case escalation or de-escalation
+      - name: product_dri
+        description: Directly Responsible Individual (DRI) for the product area
+      - name: customer_collaboration_project
+        description: Associated customer collaboration project or initiative
+      - name: case_age_in_days
+        description: Total number of days since the case was created
+      - name: is_deleted
+        description: Boolean flag indicating whether the case has been soft-deleted
+      - name: product_area
+        description: Mapped product area based on primary use case (e.g., Core DevOps, Security, AI, Platforms & Infrastructure)
+      - name: account_total_arr
+        description: Total Annual Recurring Revenue (ARR) for the account from the previous month
+
+  - name: rpt_product_usage_health_score_account_roll_up
+    description: '{{ doc("rpt_product_usage_health_score_account_roll_up") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - reporting_month
+            - dim_crm_account_id  
+    columns:
+      - name: reporting_month
+        description: '{{ doc("reporting_month") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: max_ping_created_at
+        description: The latest timestamp from service ping data included in this account rollup.
+      - name: account_arr_reporting_usage_data
+        description: The Annual Recurring Revenue (ARR) for the account that is reporting usage data.
+      - name: account_ultimate_arr_reporting_usage_data
+        description: The ARR for Ultimate tier subscriptions within the account that are reporting usage data.
+      - name: pct_of_account_arr_reporting_usage_data
+        description: The percentage of total account ARR that is reporting usage data.
+      - name: pct_of_account_ultimate_arr_reporting_usage_data
+        description: The percentage of account's Ultimate tier ARR that is reporting usage data.
+      - name: account_weighted_license_utilization
+        description: The weighted average of license utilization across all installations for the account.
+      - name: account_weighted_user_engagement
+        description: The weighted average of user engagement scores across all installations for the account.
+      - name: account_weighted_scm_utilization
+        description: The weighted average of Source Code Management (SCM) utilization across all installations for the account.
+      - name: account_weighted_ci_utilization
+        description: The weighted average of Continuous Integration (CI) utilization across all installations for the account.
+      - name: account_weighted_ci_builds_per_billable_user
+        description: The weighted average of CI builds per billable user across all installations for the account.
+      - name: account_weighted_cd_utilization
+        description: The weighted average of Continuous Deployment (CD) utilization across all installations for the account.
+      - name: account_weighted_security_utilization
+        description: The weighted average of security feature utilization across all installations for the account.
+      - name: account_level_license_utilization_color
+        description: The color-coded health indicator (Red, Yellow, Green) for license utilization at the account level.
+      - name: account_level_user_engagement_color
+        description: The color-coded health indicator (Red, Yellow, Green) for user engagement at the account level.
+      - name: account_level_scm_color
+        description: The color-coded health indicator (Red, Yellow, Green) for SCM utilization at the account level.
+      - name: account_level_ci_color
+        description: The color-coded health indicator (Red, Yellow, Green) for CI utilization at the account level.
+      - name: account_level_ci_lighthouse_color
+        description: The color-coded health indicator (Red, Yellow, Green) for CI usage based on lighthouse metrics at the account level.
+      - name: account_level_cd_color
+        description: The color-coded health indicator (Red, Yellow, Green) for CD utilization at the account level.
+      - name: account_level_security_color
+        description: The color-coded health indicator (Red, Yellow, Green) for security feature utilization at the account level.
+      - name: gs_license_utilization_color_value
+        description: The numeric value representing license utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: gs_user_engagement_color_value
+        description: The numeric value representing user engagement health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: gs_scm_color_value
+        description: The numeric value representing SCM utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: gs_ci_color_value
+        description: The numeric value representing CI utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: gs_ci_lighthouse_color_value
+        description: The numeric value representing CI lighthouse metrics health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: gs_cd_color_value
+        description: The numeric value representing CD utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: gs_security_color_value
+        description: The numeric value representing security utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: account_level_duo_pro_license_user_count
+        description: The total number of licensed users for Duo Pro across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
+      - name: account_level_duo_pro_billable_user_count
+        description: The total number of billable users for Duo Pro across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
+      - name: account_level_duo_enterprise_license_user_count
+        description: The total number of licensed users for Duo Enterprise across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
+      - name: account_level_duo_enterprise_billable_user_count
+        description: The total number of billable users for Duo Enterprise across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.\
+      - name: account_level_duo_pro_license_utilization
+        description: The ratio of billable users to licensed users for Duo Pro across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
+      - name: account_level_duo_enterprise_license_utilization
+        description: The ratio of billable users to licensed users for Duo Enterprise across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
+      - name: account_level_duo_amazon_q_license_user_count
+        description: The total number of licensed users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
+      - name: account_level_duo_amazon_q_billable_user_count
+        description: The total number of billable users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
+      - name: account_level_duo_amazon_q_license_utilization
+        description: The ratio of billable users to licensed users for Duo with Amazon Q across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.

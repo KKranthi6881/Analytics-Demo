@@ -1,4 +1,4 @@
-{% set columns = ["dim_marketing_contact_id", "score_group", "ptp_source", "last_score_date", "submodel", "valid_from", "valid_to"] %}
+{% set columns = ["dim_marketing_contact_id", "score_group", "ptp_source", "last_score_date", "sub_model", "valid_from", "valid_to"] %}
 
 {{ simple_cte([
     ('prep_ptpf_scores_by_user', 'prep_ptpf_scores_by_user'),
@@ -79,9 +79,9 @@
     COALESCE(prep_ptpl_scores_by_user.score_date,
       LAG(prep_ptpl_scores_by_user.score_date, 1, NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))
                                                   AS latest_ptpl_score_date,
-    COALESCE(prep_ptpl_scores_by_user.submodel,
-      LAG(prep_ptpl_scores_by_user.submodel, 1, NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))
-                                                  AS latest_ptpl_submodel,
+    COALESCE(prep_ptpl_scores_by_user.sub_model,
+      LAG(prep_ptpl_scores_by_user.sub_model, 1, NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))
+                                                  AS latest_ptpl_sub_model,
     
     --Create Logic for which score source to use
     CASE
@@ -89,23 +89,23 @@
         THEN 'Trial'
       WHEN latest_ptpf = 5 AND DATEDIFF('DAY', latest_ptpf_score_date, score_date_combined) <= 45 -- Only use if score has been updated in last 45 days
         THEN 'Free'
-      WHEN latest_ptpl = 5 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_submodel = 'no_oppty_model'-- Only use if score has been updated in last 45 days
+      WHEN latest_ptpl = 5 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_sub_model = 'no_oppty_model'-- Only use if score has been updated in last 45 days
         THEN 'Lead - No Opps'
-      WHEN latest_ptpl = 5 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_submodel = 'oppty_model' -- Only use if score has been updated in last 45 days
+      WHEN latest_ptpl = 5 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_sub_model = 'oppty_model' -- Only use if score has been updated in last 45 days
         THEN 'Lead - Open Opps'
       WHEN latest_ptpf >= 4 AND DATEDIFF('DAY', latest_ptpf_score_date, score_date_combined) <= 45 -- Only use if score has been updated in last 45 days
         THEN 'Free'
-       WHEN latest_ptpl >= 4 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_submodel = 'no_oppty_model'-- Only use if score has been updated in last 45 days
+       WHEN latest_ptpl >= 4 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_sub_model = 'no_oppty_model'-- Only use if score has been updated in last 45 days
         THEN 'Lead - No Opps'
-      WHEN latest_ptpl >= 4 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_submodel = 'oppty_model' -- Only use if score has been updated in last 45 days
+      WHEN latest_ptpl >= 4 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 AND latest_ptpl_sub_model = 'oppty_model' -- Only use if score has been updated in last 45 days
         THEN 'Lead - Open Opps'
       WHEN prep_ptpt_scores_by_user.dim_marketing_contact_id IS NOT NULL
         THEN 'Trial'
       WHEN prep_ptpf_scores_by_user.dim_marketing_contact_id IS NOT NULL
         THEN 'Free'
-      WHEN prep_ptpl_scores_by_user.dim_marketing_contact_id IS NOT NULL AND latest_ptpl_submodel = 'no_oppty_model'
+      WHEN prep_ptpl_scores_by_user.dim_marketing_contact_id IS NOT NULL AND latest_ptpl_sub_model = 'no_oppty_model'
         THEN 'Lead - No Opps'
-      WHEN prep_ptpl_scores_by_user.dim_marketing_contact_id IS NOT NULL AND latest_ptpl_submodel = 'oppty_model'
+      WHEN prep_ptpl_scores_by_user.dim_marketing_contact_id IS NOT NULL AND latest_ptpl_sub_model = 'oppty_model'
         THEN 'Lead - Open Opps'
     END AS ptp_source,
     --Create logic for pulling in the appropriate score
@@ -169,7 +169,7 @@
       last_score_date,
       next_score_date,
       latest_score_date,
-      latest_ptpl_submodel,
+      latest_ptpl_sub_model,
       prev_group,
       score_group_rank,
       score_priority,
@@ -197,7 +197,7 @@ SELECT
   score_group,
   ptp_source,
   last_score_date,
-  latest_ptpl_submodel AS submodel,
+  latest_ptpl_sub_model AS sub_model,
   valid_from,
   valid_to
 FROM valid_to_from

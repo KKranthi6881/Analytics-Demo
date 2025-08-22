@@ -17,14 +17,6 @@ models:
         data_tests:
           - unique
           - not_null
-  - name: zuora_revenue_book_source
-    description: '{{ doc("zuora_revenue_book_source") }}'
-    columns:
-      - name: book_id
-        tags: ["tdf","zuora"]
-        data_tests:
-          - unique
-          - not_null
   - name: zuora_revenue_calendar_source
     description: '{{ doc("zuora_revenue_calendar_source") }}'
     columns:

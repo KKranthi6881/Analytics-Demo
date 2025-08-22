@@ -14,7 +14,7 @@ WITH source AS (
     AND domain_sessionid IS NOT NULL
     AND domain_sessionidx IS NOT NULL
     AND domain_userid IS NOT NULL
-    {% if is_incremental() %}
+  {% if is_incremental() %}
       AND derived_tstamp > DATEADD('day', -7, (SELECT MAX(max_tstamp) FROM {{ this }}))
     {% endif %}
 ),
@@ -110,7 +110,7 @@ page_view_aggrigation AS (
             WHEN LEFT(os_timezone, 13) = 'Europe/Zurich' THEN 'Europe/Zurich'
             WHEN os_timezone = 'Asia/Singaporegpad8vnkdm' THEN 'Asia/Singapore'
             WHEN os_timezone = 'Asia/Singaporere6mvs9sb0' THEN 'Asia/Singapore'
-            WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
+            WHEN NOT REGEXP_LIKE(os_timezone, '^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
           END,
           '%2F', '/'
@@ -126,6 +126,7 @@ page_view_aggrigation AS (
         'gsc_google_analytics_client_id', gsc_google_analytics_client_id,
         'gsc_project_id', gsc_project_id,
         'gsc_pseudonymized_user_id', gsc_pseudonymized_user_id,
+        'gitlab_global_user_id', gitlab_global_user_id,
         'gsc_source', gsc_source,
         'gsc_is_gitlab_team_member', gsc_is_gitlab_team_member,
         'page_referrer', page_referrer,
@@ -399,7 +400,7 @@ SELECT
   page_view_data[0]['os_manufacturer']::VARCHAR                AS os_manufacturer,
   page_view_data[0]['os_timezone']::VARCHAR                    AS os_timezone,
 
-  -- in previsou set up timing was only comming from struct events, 
+  -- in previsou set up timing was only comming from struct events,
   redirect_time_in_ms,
   unload_time_in_ms,
   app_cache_time_in_ms,
@@ -452,5 +453,6 @@ SELECT
   NULL                                                         AS tt_label,
   page_view_data[0]['page_referrer']::VARCHAR                  AS page_referrer,
   page_view_data[0]['page_url']::VARCHAR                       AS page_url_original,
-  IFF(is_last_page_view_in_session,1,0)                        AS last_page_view_in_session
+  IFF(is_last_page_view_in_session, 1, 0)                      AS last_page_view_in_session,
+  page_view_data[0]['gitlab_global_user_id']::VARCHAR          AS gitlab_global_user_id
 FROM session_index

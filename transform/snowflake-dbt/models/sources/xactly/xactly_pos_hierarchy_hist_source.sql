@@ -1,29 +1,32 @@
 WITH source AS (
 
-    SELECT *
-    FROM {{ source('xactly', 'xc_pos_hierarchy_hist') }}
+	SELECT *
+	FROM {{ source('xactly_fivetran', 'pos_hierarchy_history') }}
 
 ), renamed AS (
 
-    SELECT
+	SELECT
 
-      created_by_id::FLOAT                  AS created_by_id,
-      created_by_name::VARCHAR              AS created_by_name,
-      created_date::VARCHAR                 AS created_date,
-      from_pos_id::FLOAT                    AS from_pos_id,
-      from_pos_name::VARCHAR                AS from_pos_name,
-      is_active::VARCHAR                    AS is_active,
-      modified_by_id::FLOAT                 AS modified_by_id,
-      modified_by_name::VARCHAR             AS modified_by_name,
-      modified_date::VARCHAR                AS modified_date,
-      object_id::FLOAT                      AS object_id,
-      pos_hierarchy_id::FLOAT               AS pos_hierarchy_id,
-      pos_hierarchy_type_id::FLOAT          AS pos_hierarchy_type_id,
-      to_pos_id::FLOAT                      AS to_pos_id,
-      to_pos_name::VARCHAR                  AS to_pos_name
+		id::NUMBER                                                          AS pos_hierarchy_history_id,
+		object_id::NUMBER                                                   AS object_id,
+		from_pos_id::VARCHAR                                                AS from_pos_id,
+		from_pos_name::VARCHAR                                              AS from_pos_name,
+		to_pos_id::NUMBER                                                   AS to_pos_id,
+		to_pos_name::VARCHAR                                                AS to_pos_name,
+		pos_hierarchy_type_id::NUMBER                                       AS pos_hierarchy_type_id,
+		is_active::NUMBER                                                   AS is_active,
+		version::NUMBER                                                     AS version,
+		created_date::TIMESTAMP_TZ                                          AS created_date,
+		created_by_id::NUMBER                                               AS created_by_id,
+		created_by_name::VARCHAR                                            AS created_by_name,
+		modified_date::TIMESTAMP_TZ                                         AS modified_date,
+		modified_by_id::NUMBER                                              AS modified_by_id,
+		modified_by_name::VARCHAR                                           AS modified_by_name,
+		_fivetran_synced::TIMESTAMP_NTZ                                     AS _fivetran_synced,
+		_fivetran_deleted::BOOLEAN                                          AS _fivetran_deleted
 
-    FROM source
-    
+	FROM source
+	
 )
 
 SELECT *

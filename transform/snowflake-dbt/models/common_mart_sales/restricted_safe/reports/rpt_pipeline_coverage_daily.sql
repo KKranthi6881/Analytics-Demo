@@ -176,6 +176,7 @@ final AS (
     hierarchy.crm_user_role_level_3                                                          AS report_role_level_3,
     hierarchy.crm_user_role_level_4                                                          AS report_role_level_4,
     hierarchy.crm_user_role_level_5                                                          AS report_role_level_5,
+    hierarchy.crm_user_geo_pubsec_segment                                                    AS report_geo_pubsec_segment,
 
     --Dates
     dim_date.current_day_name,

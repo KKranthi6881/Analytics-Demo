@@ -1033,12 +1033,27 @@ On 2025-08-12, the Fulfillment Platform team [migrated](https://gitlab.com/gitla
 
 - The trials table was backfilled with active trials as of the migration date
 - Converted trials were not backfilled in the trials table
-- Trial IDs are prefixed with 'trial_' to distinguish them from order IDs and avoid conflicts
+- Trial IDs are offset by 10000000 to distinguish them from order IDs and avoid conflicts
 
 ## Behavioral Differences Between Data Sources
 
 - **Historical behavior (orders table)**: When a trial converted, the same order_id record was updated with `order_is_trial = FALSE` and populated with subscription information
-- **New behavior (trials table)**: The trials table doesn't create conversion records - it only tracks the trial itself. When a trial expires or converts, the product_rate_plan_id may change, but no new record is created to track conversion status.
+- **New behavior (trials table)**: The trials table doesn't create conversion records - it only tracks the trial itself. When a trial expires, the product_rate_plan_id may change, but no new record is created to track conversion status.
+
+## Trial Expiration Behavior
+
+When trials expire:
+- The `product_rate_plan_id` changes to 'free-plan-id'
+- The quantity is set to 0
+- This behavior applies to:
+  - Ultimate trials (`ultimate-saas-trial-plan-id`)
+  - Duo Enterprise trials (`saas-gitlab-duo-enterprise-trial-plan-id` and related plans)
+  
+This means that for each trial, you may see multiple records in the snapshot:
+1. The initial record with the original product_rate_plan_id (e.g., 'ultimate-saas-trial-plan-id')
+2. A subsequent record with 'free-plan-id' after expiration
+
+This pattern is consistent across both historical data (orders table) and new trials (trials table).
 
 ## Model Logic
 

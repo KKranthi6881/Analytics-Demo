@@ -115,6 +115,9 @@ touchpoint_mpp_base AS (
     ON prep_crm_attribution_touchpoint.opportunity_id = prep_crm_opportunity_daily.dim_crm_opportunity_id
       AND prep_crm_attribution_touchpoint.bizible_touchpoint_date::DATE = prep_crm_opportunity_daily.snapshot_date
   WHERE prep_crm_attribution_touchpoint.is_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (
+      PARTITION BY prep_crm_attribution_touchpoint.touchpoint_id 
+      ORDER BY prep_crm_opportunity_daily.snapshot_date DESC NULLS LAST) = 1
 
 ),
 

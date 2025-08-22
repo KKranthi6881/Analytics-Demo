@@ -15,7 +15,7 @@
 
     SELECT *
     FROM fct_trial
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_namespace_id ORDER BY order_updated_at DESC, internal_order_id DESC) = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_namespace_id ORDER BY valid_from DESC, internal_order_id DESC) = 1
 
 )
 , estimated_latest_trial_dates AS (
@@ -39,9 +39,6 @@
       COALESCE(latest_trial_per_namespace.trial_start_date,
       estimated_latest_trial_dates.estimated_latest_trial_start_date) AS latest_trial_start_date,
       estimated_latest_trial_dates.latest_trial_end_date,
-      latest_trial_per_namespace.subscription_start_date,
-      latest_trial_per_namespace.subscription_name,
-      latest_trial_per_namespace.subscription_name_slugify,
       latest_trial_per_namespace.internal_customer_id,
       latest_trial_per_namespace.country,
       latest_trial_per_namespace.company_size,
@@ -50,8 +47,7 @@
       latest_trial_per_namespace.user_created_at,
       latest_trial_per_namespace.namespace_created_at,
       latest_trial_per_namespace.order_created_at,
-      latest_trial_per_namespace.namespace_type,
-      latest_trial_per_namespace.is_trial_converted
+      latest_trial_per_namespace.namespace_type
 
     FROM estimated_latest_trial_dates
     LEFT JOIN latest_trial_per_namespace
@@ -73,16 +69,11 @@
       trials_joined.user_created_at                          AS user_created_at,
       trials_joined.namespace_created_at                     AS namespace_created_at,
       trials_joined.namespace_type,
-      trials_joined.is_trial_converted,
-      trials_joined.subscription_name,
-      trials_joined.subscription_name_slugify,
       trials_joined.order_created_at,
       trials_joined.latest_trial_start_date,
-      trials_joined.latest_trial_end_date,
-      MIN(trials_joined.subscription_start_date)             AS subscription_start_date
+      trials_joined.latest_trial_end_date
 
     FROM trials_joined
-    {{dbt_utils.group_by(16)}}
 
 ), final AS (
 
@@ -97,19 +88,15 @@
     dim_namespace_id,
     internal_customer_id,
     user_id,
-    subscription_name,
-    subscription_name_slugify,
 
     --Other Attributes
     is_gitlab_user,
     user_created_at,
-    is_trial_converted,
     country,
     company_size,
     namespace_created_at,
     namespace_type,
     order_created_at,
-    subscription_start_date,
     latest_trial_start_date,
     latest_trial_end_date
 
@@ -120,7 +107,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@snalamaru",
+    updated_by="@utkarsh060",
     created_date="2023-07-19",
-    updated_date="2023-07-19"
+    updated_date="2025-08-22"
 ) }}

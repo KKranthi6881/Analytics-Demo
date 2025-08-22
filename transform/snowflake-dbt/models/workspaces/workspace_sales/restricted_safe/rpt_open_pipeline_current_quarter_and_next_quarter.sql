@@ -13,14 +13,12 @@ open_pipeline_metrics AS (
       WHEN days_in_stage > 180 THEN '>= 180 days'
     END                                                                                                            AS days_in_stage_bucket,
     CASE
-    WHEN days_in_stage <= 90 
-      AND CURRENT_DATE() - sales_last_activity_date <= 30
-        THEN 'Healthy Pipeline'
     WHEN days_in_stage > 90 
       AND CURRENT_DATE() - sales_last_activity_date > 30
         THEN 'Stale'
     WHEN days_in_stage > 90
         THEN 'Stalled'
+    ELSE 'Healthy Pipeline'
     END                                                                                                            AS pipeline_health_bucket,
     report_role_level_1,
     report_role_level_2,

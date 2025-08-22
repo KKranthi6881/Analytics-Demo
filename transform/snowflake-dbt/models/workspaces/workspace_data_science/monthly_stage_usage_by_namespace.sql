@@ -9,8 +9,9 @@ WITH flattened_metrics AS (
 
 	SELECT *
 	FROM {{ ref('prep_saas_flattened_metrics') }}
+    WHERE metrics_path LIKE '%usage_activity_by_stage%'
 	{% if is_incremental() %}
-	WHERE snapshot_month >= (SELECT MAX(snapshot_month) FROM {{ this }})
+	 AND snapshot_month >= (SELECT MAX(snapshot_month) FROM {{ this }})
 	{% endif %}
     QUALIFY ROW_NUMBER () OVER (
         PARTITION BY

@@ -12,12 +12,17 @@ models:
   - name: monthly_stage_usage_by_account_ultimate
     description: monthly_stage_usage_by_account filtered to only show Ultimate namespaces / instances.
   - name: monthly_stage_usage_by_namespace
+    latest_version: 1
     description: Product stage usage metrics for free and paid ultimate parent namespaces by month
     columns:
       - name: primary_key
         data_tests:
           - not_null
           - unique
+    versions:
+      - v: 1
+      - v: 2
+        description: Product stage usage metrics for free and paid ultimate parent namespaces by month. Includes metrics with the path '%usage_activity_by_stage%' and with a tagged `performance_indicator_type`
   - name: monthly_stage_usage_by_subscription
     description: Product usage metrics by the original subscription_id
     data_tests:

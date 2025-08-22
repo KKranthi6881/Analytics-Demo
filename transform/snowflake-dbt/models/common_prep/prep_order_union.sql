@@ -8,7 +8,7 @@
 , enriched AS (
 
   SELECT DISTINCT
-    (trial.id + 10000000)::NUMBER                        AS order_id,                                       
+    (trial.id + 10000000)::NUMBER                        AS order_id,                                     
     customers.customer_id                                AS customer_id,
     trial_accounts.billing_account_id                    AS billing_account_id,
     trial.product_rate_plan_id                           AS product_rate_plan_id,
@@ -29,6 +29,7 @@
     NULL                                                 AS increased_billing_rate_notified_at,
     NULL                                                 AS source,
     NULL                                                 AS task_instance,
+    trial.id                                             AS trial_id,  -- Field can be used to join to orders data
     'trials'                                             AS data_source
   FROM trial
   LEFT JOIN trial_accounts
@@ -42,6 +43,7 @@
 
     SELECT 
       orders.*,
+      NULL AS trial_id,
       'orders' AS data_source 
     FROM orders
     -- Exclude GitLab.com trials from orders table to avoid duplicates with trials table

@@ -37,7 +37,8 @@ WITH source AS (
       increased_billing_rate_notified_at,
       order_source,
       task_instance,
-      data_source
+      data_source,
+      trial_id -- Links to trials data 
 
     FROM source
 

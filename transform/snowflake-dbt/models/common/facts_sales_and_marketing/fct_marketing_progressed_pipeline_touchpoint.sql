@@ -32,6 +32,7 @@ forecast_snapshots_for_opportunities AS (
   FROM prep_crm_opportunity_daily
   INNER JOIN prep_crm_opportunity
     ON prep_crm_opportunity_daily.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
+  WHERE prep_crm_opportunity.is_net_arr_pipeline_created = TRUE -- only pipeline opportunities
 
 ),
 
@@ -68,7 +69,6 @@ opportunity_first_forward_progressions AS (
     MIN(snapshot_date) AS first_forecast_progression_date
   FROM forecasts_with_computed_fields
   WHERE forward_progression_flag = TRUE
-    AND is_net_arr_pipeline_created = TRUE
   GROUP BY ALL
 ),
 
@@ -135,18 +135,18 @@ mpp_final AS (
 
     -- Sum of all MPP weights for this opportunity (only for MPP touchpoints)
     SUM(CASE WHEN is_mpp_touchpoint_flag THEN base_mpp_weight ELSE 0 END)
-      OVER (PARTITION BY dim_crm_opportunity_id) AS total_opp_mpp_weight,
+      OVER (PARTITION BY dim_crm_opportunity_id)                          AS total_opp_mpp_weight,
 
       -- MPP opportunity flag - opportunity level flag if any touchpoint qualifies
     MAX(is_mpp_touchpoint_flag)
-      OVER (PARTITION BY dim_crm_opportunity_id) AS is_mpp_opportunity_flag,
+      OVER (PARTITION BY dim_crm_opportunity_id)                          AS is_mpp_opportunity_flag,
 
       -- Normalized MPP model weight (adds up to 1)
     CASE
       WHEN is_mpp_touchpoint_flag AND total_opp_mpp_weight > 0
         THEN base_mpp_weight / NULLIF(total_opp_mpp_weight, 0)
       ELSE 0
-    END                                          AS mpp_model_weight
+    END                                                                   AS mpp_model_weight
   FROM touchpoint_mpp_base
 )
 

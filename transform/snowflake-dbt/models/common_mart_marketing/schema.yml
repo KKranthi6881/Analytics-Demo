@@ -138,6 +138,18 @@ models:
             - dbt_utils.accepted_range:
                 min_value: 0
                 max_value: 1
+        - name: first_forecast_progression_date
+          description: '{{ doc("first_forecast_progression_date") }}'
+        - name: touchpoint_to_first_progression_days
+          description: Number of days between the touchpoint date and the first forecast progression date
+        - name: touchpoint_forecast_stage
+          description: '{{ doc("touchpoint_forecast_stage") }}'
+        - name: total_opp_mpp_weight
+          description: Sum of all base MPP weights for qualifying touchpoints within the opportunity
+        - name: is_mpp_opportunity_flag
+          description: '{{ doc("is_mpp_opportunity_flag") }}'
+        - name: mpp_model_weight
+          description: '{{ doc("mpp_model_weight") }}'
 
     - name: mart_crm_touchpoint
       description: Model containing Bizible touchpoints (non-attribution) along with contact, lead, account, and campaign details.

@@ -47,12 +47,13 @@ duo_workflow_events AS (
     IFF(event_property = 'cancelled_by_user', TRUE, FALSE) 
       AS workflow_cancelled_by_user,
     -- Token usage metrics
-    input_tokens,
-    output_tokens,
-    total_tokens
+    PARSE_JSON(contexts):data[0]:data:extra:input_tokens AS input_tokens,
+    PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS output_tokens, 
+    input_tokens + output_tokens AS total_tokens
   FROM mart_behavior_structured_event
   WHERE 
      event_action IN (
+        'receive_start_duo_workflow',
         'request_duo_workflow', 
         'request_duo_workflow_success', 
         'request_duo_workflow_failure', 
@@ -376,8 +377,6 @@ SELECT DISTINCT
     ON t.workflow_id = w.workflow_id
   LEFT JOIN account_workflow AS a
     ON a.workflow_id = w.workflow_id
-  WHERE w.first_action = 'request_duo_workflow'  -- Filter out invalid workflows
-
 )
 
 SELECT *

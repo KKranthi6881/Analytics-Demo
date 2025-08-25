@@ -612,6 +612,8 @@ final AS (
     ON lto_date = dim_lto_date.date_day
   LEFT JOIN sixsense_6qa_lead_flag_base
     ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
+    LEFT JOIN ptp_lead_flag_base
+    ON mart_crm_person.dim_crm_person_id = ptp_lead_flag_base.dim_crm_person_id
   LEFT JOIN activity_final
     ON mart_crm_person.dim_crm_person_id = activity_final.dim_crm_person_id
   LEFT JOIN opp_to_lead

@@ -134,6 +134,16 @@ activity_final AS (
 
 ),
 
+last_activity_base AS (
+  SELECT 
+    activity_final.sfdc_record_id,
+    MAX(activity_final.activity_date)                                                                                      AS last_sales_dev_activity_date
+  FROM
+    activity_final  
+  GROUP BY 
+    {{ dbt_utils.group_by(1) }} 
+),
+
 opp_to_lead AS (
 
   SELECT
@@ -172,24 +182,21 @@ conversion_base AS (
 final AS (
     SELECT 
       prep_crm_person.dim_crm_person_id,
-      IFF(conversion_base.dim_crm_person_id IS NOT NULL, TRUE, FALSE) AS is_sales_dev_converted,
       conversion_base.dim_crm_opportunity_id,
       conversion_base.dim_crm_account_id,
       conversion_base.crm_business_dev_rep_id,
       conversion_base.crm_sales_dev_rep_id,
-      conversion_base.sdr_bdr_user_id,
-      MAX(activity_date) AS last_sales_dev_activity_date
+      IFF(conversion_base.dim_crm_person_id IS NOT NULL, TRUE, FALSE) AS is_sales_dev_converted,
+      last_activity_base.last_sales_dev_activity_date
     FROM 
       prep_crm_person
     LEFT JOIN conversion_base 
       ON prep_crm_person.dim_crm_person_id = conversion_base.dim_crm_person_id 
-    LEFT JOIN activity_base 
-      ON prep_crm_person.sfdc_record_id = activity_base.sfdc_record_id
-    GROUP BY 
-      {{ dbt_utils.group_by(7) }} 
+    LEFT JOIN last_activity_base 
+      ON prep_crm_person.sfdc_record_id = last_activity_base.sfdc_record_id
 )
 
 SELECT 
   *
 FROM 
-final 
+  final 

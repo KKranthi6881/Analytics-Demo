@@ -21,7 +21,6 @@ WITH dates AS (
 		LEFT JOIN usage_ping_metrics
   			ON prep_saas_usage_ping_namespace.ping_name = usage_ping_metrics.metrics_path
 		WHERE prep_saas_usage_ping_namespace.ping_date >= '2021-03-01'::DATE
-			AND DATE_TRUNC('month', prep_saas_usage_ping_namespace.ping_date) = '2025-08-01'::DATE -- TODO: For testing, remove before merging MR
 			AND (ARRAY_SIZE(usage_ping_metrics.performance_indicator_type) > 0
 				OR prep_saas_usage_ping_namespace.ping_name LIKE '%usage_activity_by_stage%')
 			AND prep_saas_usage_ping_namespace.counter_value > 0 -- Filter out non-instances

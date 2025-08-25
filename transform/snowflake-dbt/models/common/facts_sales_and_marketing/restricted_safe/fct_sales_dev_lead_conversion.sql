@@ -169,6 +169,8 @@ conversion_base AS (
     SELECT DISTINCT --Necessary due to 1:many join on the opp to lead due to multiple activities in the period
       dim_crm_opportunity_id,
       dim_crm_account_id,
+      crm_business_dev_rep_id,
+      crm_sales_dev_rep_id,
       sdr_bdr_user_id,
       waterfall_person_id AS dim_crm_person_id,
       arr_created_date,

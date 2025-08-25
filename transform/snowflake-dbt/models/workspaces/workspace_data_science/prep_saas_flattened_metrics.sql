@@ -27,7 +27,7 @@ WITH dates AS (
 			AND prep_saas_usage_ping_namespace.counter_value > 0 -- Filter out non-instances
 			AND prep_saas_usage_ping_namespace.ping_date <= CURRENT_DATE -- Return data for complete month and current month
 			{% if is_incremental() %}
-			AND prep_saas_usage_ping_namespace.ping_date > (SELECT MAX(prep_saas_usage_ping_namespace.ping_date) FROM {{ this }})
+			AND prep_saas_usage_ping_namespace.ping_date > (SELECT MAX(ping_date) FROM {{ this }})
 			{% endif %}
 
 ), saas_last_monthly_ping_per_account AS (

@@ -139,8 +139,7 @@ last_activity_base AS (
     activity_final.sfdc_record_id,
     MAX(activity_final.activity_date)                                                                                      AS last_sales_dev_activity_date
   FROM
-    activity_final  
-  GROUP BY 
+    activity_final   
     {{ dbt_utils.group_by(1) }} 
 ),
 

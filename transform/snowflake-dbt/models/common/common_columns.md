@@ -2599,13 +2599,6 @@ Provides a human-readable name corresponding to the trial_type. This field trans
 
 {% enddocs %}
 
-{% docs dim_trial_latest_sk %}
-
-The surrogate key of `dim_trial_latest` model. Currently identified by hashing the `order_snapshot_id` field that is being sourced from Snapshotted Orders model.
-
-{% enddocs %}
-
-
 {% docs dim_package_sk %}
 
 The surrogate key of `dim_package` model. Currently identified by hashing the `package_id` field.

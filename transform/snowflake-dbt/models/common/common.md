@@ -1897,22 +1897,6 @@ The grain of this table is one row per employee_id and valid_from combination
 
 {% enddocs %}
 
-{% docs dim_trial_latest %}
-
-This table summarizes the most recent trial information for each namespace. It combines data from two sources:
-
-1. **Historical trials** (before 2025-08-12): From `customers_db_orders_snapshots_base`
-2. **New trials** (from 2025-08-12 onwards): From `customers_db_trials_snapshots_source`
-
-This model:
-* Selects only current records (where `valid_to IS NULL`) from the `prep_trial` model
-* For each namespace, selects the most recent trial based on trial start date
-* Includes source tracking to identify whether the trial data comes from the orders table or the trials table
-
-The model provides a single, consistent view of trial data regardless of source, enabling analysis of trial usage patterns across namespaces.
-
-{% enddocs %}
-
 {% docs fct_trial %}
 
 This model is a direct pass-through of the `prep_trial` model, which combines trial data from both historical sources (orders_snapshots before 2025-08-12) and new sources (trials_snapshots from 2025-08-12 onwards).

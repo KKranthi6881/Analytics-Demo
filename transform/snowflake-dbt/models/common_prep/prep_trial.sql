@@ -19,6 +19,7 @@ historical_saas_trial_orders AS (
 
     SELECT
       order_id::NUMBER             AS order_id,
+      NULL                         AS trial_id,
       customer_id,
       gitlab_namespace_id::VARCHAR AS gitlab_namespace_id,
       product_rate_plan_id,
@@ -29,7 +30,7 @@ historical_saas_trial_orders AS (
       order_end_date::DATE         AS order_end_date,
       order_created_at,
       order_updated_at,
-      'orders'::VARCHAR            AS order_source,
+      'orders'::VARCHAR            AS data_source,
       trial_type,
       trial_type_name,
       valid_from,
@@ -45,6 +46,7 @@ historical_saas_trial_orders AS (
 
     SELECT DISTINCT
       (trial.trial_id + 10000000)::NUMBER                   AS order_id,  -- Add 10000000 to distinguish from order_ids and avoid conflicts
+      trial.trial_id                                        AS trial_id,  -- Field can be used to join to orders data
       customers.customer_id::NUMBER                         AS customer_id,
       trial.gitlab_namespace_id                             AS gitlab_namespace_id,
       trial.product_rate_plan_id                            AS product_rate_plan_id,
@@ -55,7 +57,7 @@ historical_saas_trial_orders AS (
       trial.end_date                                        AS order_end_date,
       trial.created_at                                      AS order_created_at,
       trial.updated_at                                      AS order_updated_at,
-      'trials'::VARCHAR                                     AS order_source, -- Indicate this comes from trials table
+      'trials'::VARCHAR                                     AS data_source, -- Indicate this comes from trials table
       trial_type                                            AS trial_type,
       trial_type_name                                       AS trial_type_name,
       valid_from,
@@ -89,6 +91,7 @@ joined AS (
   SELECT DISTINCT
 
     trials.order_id                                         AS internal_order_id, --Specific to Customer Dot Orders and can only be joined to CDot Orders
+    trials.trial_id                                         AS internal_trial_id, --Specific to Customer Dot Trials and can only be joined to CDot Trials
     trials.gitlab_namespace_id                              AS dim_namespace_id,
     trials.product_rate_plan_id,
     customers.customer_id                                   AS internal_customer_id, --Specific to Customer Dot Customers and can only be joined to CDot Customers
@@ -103,7 +106,7 @@ joined AS (
     trials.trial_type_name,
     trials.order_start_date                                 AS trial_start_date,
     trials.order_end_date                                   AS trial_end_date,
-    trials.order_source,
+    trials.data_source,
     customers.country,
     customers.company_size,
     valid_from,
@@ -130,6 +133,7 @@ final AS (
     joined.internal_order_id,
 
     --Foreign Keys--
+    joined.internal_trial_id,
     joined.dim_namespace_id,
     joined.product_rate_plan_id,
     joined.internal_customer_id,
@@ -145,7 +149,7 @@ final AS (
     joined.country,
     joined.company_size,
 
-    joined.order_source,
+    joined.data_source,
     joined.order_created_at,
     joined.order_updated_at,
     joined.trial_type,
@@ -164,5 +168,5 @@ final AS (
     created_by="@michellecooper",
     updated_by="@utkarsh060",
     created_date="2024-10-23",
-    updated_date="2025-08-21"
+    updated_date="2025-08-23"
 ) }}

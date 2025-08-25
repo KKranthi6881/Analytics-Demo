@@ -18,6 +18,7 @@ trials AS (
     prep_trial.internal_order_id,
 
     --Foreign Keys--
+    prep_trial.internal_trial_id,
     prep_trial.dim_namespace_id,
     prep_trial.product_rate_plan_id,
     prep_trial.internal_customer_id,
@@ -51,5 +52,5 @@ trials AS (
     created_by="@snalamaru",
     updated_by="@utkarsh060",
     created_date="2023-06-30",
-    updated_date="2025-08-22"
+    updated_date="2025-08-25"
 ) }}

@@ -3607,6 +3607,8 @@ models:
       description: The unique identifier for a trial. For historical trials (before 2025-08-12), this is the order_id from the orders table. For new trials (from 2025-08-12 onwards), this is the trial_id + 10000000 from the trials table.
       data_tests:
         - not_null
+    - name: internal_trial_id
+      description: The original trial ID from the trials table. NULL for historical trials from orders table.
     - name: dim_namespace_id
       description: The id of the namespace related to the trial.  
     - name: product_rate_plan_id

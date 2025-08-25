@@ -329,7 +329,7 @@ ptp_lead_flag_base AS (
     mart_crm_person.mql_date_first,
     mart_crm_person.mql_date_first_pt,
     wk_marketo_activity_change_score.new_value - IFNULL(wk_marketo_activity_change_score.old_value,0) AS score_change,
-    max(activity_date::date)                                                                          AS ptp_lead_score_date 
+    MAX(activity_date::date)                                                                          AS ptp_lead_score_date 
   FROM
     wk_marketo_activity_change_score
   LEFT JOIN mart_crm_person

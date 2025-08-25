@@ -107,7 +107,7 @@ exposures:
       - ref('gitlab_dotcom_users_xf') 
       - ref('map_gitlab_dotcom_xmau_metrics') 
       - ref('mart_product_usage_free_user_metrics_monthly') 
-      - ref('monthly_stage_usage_by_namespace') 
+      - ref('monthly_stage_usage_by_namespace', v=1) 
       - ref('prep_namespace_order_trial') 
     owner:
       name: Kevin Dietz
@@ -136,7 +136,7 @@ exposures:
       - ref('map_gitlab_dotcom_xmau_metrics') 
       - ef('mart_crm_attribution_touchpoint') 
       - ref('mart_product_usage_free_user_metrics_monthly') 
-      - ref('monthly_stage_usage_by_namespace') 
+      - ref('monthly_stage_usage_by_namespace', v=1) 
       - ref('prep_namespace_order_trial') 
     owner:
       name: Kevin Dietz

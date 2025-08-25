@@ -21,6 +21,7 @@ some_cte_1 AS (
       other_field_2
     ) OVER (PARTITION BY other_id, other_field_1 ORDER BY 5) AS previous_other_field_2
   FROM prod.my_other_data
+  WHERE filter_1 = 'first_cte_condition'
 
 ),
 
@@ -38,6 +39,7 @@ some_cte_2 AS (
       other_field_2
     ) OVER (PARTITION BY other_id, other_field_1 ORDER BY 5) AS previous_other_field_2
   FROM prod.my_other_data
+  WHERE filter_2 = 'second_cte_condition'
 
 ),
 
@@ -78,13 +80,12 @@ UNION ALL
 SELECT *
 FROM some_cte_2
 
-
 ),
 
 final AS (
 
   SELECT
-    -- This is a singel line comment
+    -- This is a single line comment
     my_data.field_1                                              AS detailed_field_1,
     my_data.field_2                                              AS detailed_field_2,
     my_data.detailed_field_3,
@@ -102,18 +103,26 @@ final AS (
     COUNT(*)                                                     AS number_of_records,
     SUM(some_cte.field_4)                                        AS field_4_sum,
     MAX(some_cte.field_5)                                        AS field_5_max
-  FROM my_data
+  FROM date_spine
+  LEFT JOIN my_data
+    ON date_spine.date_field_at = my_data.date_field_at
   LEFT JOIN unioned
     ON my_data.id = some_cte.id
   WHERE my_data.field_1 = 'abc'
     AND (my_data.field_2 = 'def' OR my_data.field_2 = 'ghi')
   GROUP BY 1, 2, 3, 4, 5, 6
+  -- we also use a dbt function for a high number of group bys. Example:
+  --  {{ dbt_utils.group_by(n=6) }}
   HAVING COUNT(*) > 1
   ORDER BY 8 DESC
 )
 
 SELECT *
 FROM final
+-- Incremental processing logic looks like the following
+-- This ensures that only new data (months not already in the target table) is processed during incremental runs,
+-- while still processing all data during the initial build or full refreshes.
+-- This approach significantly improves performance for large datasets that grow over time.
 {% if is_incremental() %}
   WHERE date_field_month > (SELECT MAX(date_field_month) FROM {{ this }})
 {% endif %}

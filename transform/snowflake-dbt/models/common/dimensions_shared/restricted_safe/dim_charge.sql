@@ -36,7 +36,6 @@ WITH prep_charge AS (
       prep_charge.rate_plan_charge_name,
       prep_charge.rate_plan_charge_description,
       prep_charge.is_last_segment,
-      prep_charge.discount_level,
       prep_charge.charge_type,
       prep_charge.rate_plan_charge_amendement_type,
       prep_charge.unit_of_measure,
@@ -53,5 +52,5 @@ WITH prep_charge AS (
     created_by="@iweeks",
     updated_by="@apiaseczna",
     created_date="2021-05-10",
-    updated_date="2024-09-25"
+    updated_date="2025-08-25"
 ) }}

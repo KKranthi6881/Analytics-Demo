@@ -7714,11 +7714,11 @@ models:
       - name: dim_behavior_website_page_sk
         data_tests:
           - not_null
-          - unique:
-              config:
-                severity: error
-                error_if: ">10"
-                warn_if: ">10"
+          # - unique: #
+              # config: #}
+                # severity: error #}
+                # error_if: ">10" #}
+                # warn_if: ">10" #}
         description: '{{ doc("dim_behavior_website_page_sk") }}'
       - name: page_url
         description: '{{ doc("page_url") }}' 

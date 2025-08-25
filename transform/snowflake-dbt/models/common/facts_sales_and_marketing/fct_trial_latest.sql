@@ -47,6 +47,7 @@
       latest_trial_per_namespace.user_created_at,
       latest_trial_per_namespace.namespace_created_at,
       latest_trial_per_namespace.order_created_at,
+      latest_trial_per_namespace.data_source,
       latest_trial_per_namespace.namespace_type
 
     FROM estimated_latest_trial_dates
@@ -70,6 +71,7 @@
       trials_joined.namespace_created_at                     AS namespace_created_at,
       trials_joined.namespace_type,
       trials_joined.order_created_at,
+      trials_joined.data_source,
       trials_joined.latest_trial_start_date,
       trials_joined.latest_trial_end_date
 
@@ -97,6 +99,7 @@
     namespace_created_at,
     namespace_type,
     order_created_at,
+    data_source,
     latest_trial_start_date,
     latest_trial_end_date
 

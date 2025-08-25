@@ -10081,7 +10081,7 @@ models:
       description: The country selected by the User during registration
     - name: company_size
       description: The size of the company as provided by the user during registration
-    - name: order_source
+    - name: data_source
       description: Indicates the source of the trial data - 'orders' for historical trials before 2025-08-12, or 'trials' for new trials from 2025-08-12 onwards.
     - name: order_created_at
       description: The date when the trial was created
@@ -10131,7 +10131,7 @@ models:
       description: The country selected by the User during registration
     - name: company_size
       description: The size of the company as provided by the user during registration
-    - name: order_source
+    - name: data_source
       description: Indicates the source of the trial data - 'orders' for historical trials before 2025-08-12, or 'trials' for new trials from 2025-08-12 onwards.
     - name: order_created_at
       description: The date when the trial was first created
@@ -10173,7 +10173,7 @@ models:
       description: The country selected by the User during registration
     - name: company_size
       description: The size of the company as provided by the user during registration
-    - name: order_source
+    - name: data_source
       description: Indicates the source of the trial data - 'orders' for historical trials before 2025-08-12, or 'trials' for new trials from 2025-08-12 onwards.
     - name: order_created_at
       description: The date when the trial was created

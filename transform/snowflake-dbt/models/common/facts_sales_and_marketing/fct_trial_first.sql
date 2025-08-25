@@ -27,6 +27,7 @@ WITH first_trial AS (
     user_created_at,
     order_created_at,
     order_updated_at,
+    data_source,
     trial_start_date,
     trial_end_date,
     valid_from
@@ -57,6 +58,7 @@ WITH first_trial AS (
     first_trial.user_created_at                                                                          AS user_created_at,
     first_trial.namespace_created_at                                                                     AS namespace_created_at,
     first_trial.order_created_at                                                                         AS order_created_at,
+    first_trial.data_source                                                                              AS data_source,
     first_trial.trial_start_date                                                                         AS trial_start_date,
     first_trial.trial_end_date                                                                           AS trial_end_date
 

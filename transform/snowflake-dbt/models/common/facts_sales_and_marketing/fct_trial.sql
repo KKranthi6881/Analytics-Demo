@@ -36,6 +36,7 @@ trials AS (
 
     prep_trial.order_created_at,
     prep_trial.order_updated_at,
+    prep_trial.data_source,
     prep_trial.trial_type,
     prep_trial.trial_type_name,
     prep_trial.trial_start_date,

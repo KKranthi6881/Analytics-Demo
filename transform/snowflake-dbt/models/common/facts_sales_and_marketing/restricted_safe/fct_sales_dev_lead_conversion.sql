@@ -95,7 +95,6 @@ activity_base AS (
     prep_crm_task.dim_crm_opportunity_id,
     prep_crm_task.dim_crm_account_id,
     prep_crm_task.sfdc_record_id,
- --   prep_crm_task.dim_crm_person_id,
     NULL                                        AS booked_by_user_id,
     DATE(prep_crm_task.task_completed_date)     AS activity_date,
     prep_date.day_of_fiscal_quarter_normalised  AS activity_day_of_fiscal_quarter,

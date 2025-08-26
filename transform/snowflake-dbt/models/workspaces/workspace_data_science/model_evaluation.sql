@@ -3,6 +3,8 @@
      on_schema_change='append_new_columns'
 ) }}
 
+--AUC Function 
+{{ calculate_auc() }}
 
 WITH 
 

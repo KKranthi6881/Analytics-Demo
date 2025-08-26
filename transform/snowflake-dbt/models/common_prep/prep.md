@@ -1022,14 +1022,14 @@ Grain: `internal_order_id` - `dim_namespace_id` - `order_updated_at`
 
 ## Overview
 
-This model collects all trials that start from the subscription portal. It combines data from two sources:
+This model collects all GitLab.com trials that start from the subscription portal. It combines data from two sources:
 
 1. **Historical trials** (before 2025-08-12): From `customers_db_orders_snapshots_base`
 2. **New trials** (from 2025-08-12 onwards): From `customers_db_trials_snapshots_source`
 
 ## Data Source Migration
 
-On 2025-08-12, the Fulfillment Platform team [migrated](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/12719) SaaS trials from the `customers_db_orders` table to `customers_db_trials` table. Important migration details:
+On 2025-08-12, the Fulfillment Platform team [migrated](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/12719) GitLab.com (SaaS) trials from the `customers_db_orders` table to `customers_db_trials` table. Important migration details:
 
 - The trials table was backfilled with active trials as of the migration date
 - Converted trials were not backfilled in the trials table

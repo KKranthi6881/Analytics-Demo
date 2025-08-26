@@ -1899,7 +1899,7 @@ The grain of this table is one row per employee_id and valid_from combination
 
 {% docs fct_trial %}
 
-This model is a direct pass-through of the `prep_trial` model, which combines trial data from both historical sources (orders_snapshots before 2025-08-12) and new sources (trials_snapshots from 2025-08-12 onwards).
+This model is a direct pass-through of the `prep_trial` model, which combines GitLab.com trial data from both historical sources (orders_snapshots before 2025-08-12) and new sources (trials_snapshots from 2025-08-12 onwards).
 
 The grain of this model is `internal_order_id` - `dim_namespace_id` - `order_updated_at`.
 
@@ -1935,7 +1935,7 @@ The grain of this model is `trial order per namespace`.
 
 To understand the context, the following information is important:
 * Before 2019-09-16, a namespace could subscribe to a trial several times. That was a bug corrected by the fulfillment team in September 2019.
-* On 2025-08-12, the Fulfillment Platform team migrated SaaS trials from the orders table to a dedicated trials table.
+* On 2025-08-12, the Fulfillment Platform team migrated GitLab.com (SaaS) trials from the orders table to a dedicated trials table.
 * Trial data now comes from two sources: historical data from orders_snapshots (before 2025-08-12) and new data from trials_snapshots (from 2025-08-12 onwards).
 
 ## Process

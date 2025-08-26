@@ -15,7 +15,7 @@
 ]) }},
 
 -- Historical trials from orders table (before 2025-08-12)
-historical_saas_trial_orders AS (
+historical_dotcom_trial_orders AS (
 
     SELECT
       order_id::NUMBER             AS order_id,
@@ -77,7 +77,7 @@ historical_saas_trial_orders AS (
 ), trials AS (
 
     SELECT *
-    FROM historical_saas_trial_orders
+    FROM historical_dotcom_trial_orders
 
     UNION ALL
 

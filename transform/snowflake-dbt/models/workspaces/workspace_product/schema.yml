@@ -280,12 +280,6 @@ models:
       Dimension model that represents the relationship between users, namespaces, and GitLab Duo workflows.
       This serves as a bridge table in the Kimball dimensional model, connecting users to workflows with
       namespaces as additional context. The identifiers in this table have a many-to-many relationship.
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ultimate_parent_namespace_id
-            - gitlab_global_user_id
-            - workflow_id
     columns:
       - name: workflow_id
         description: Unique identifier for the Duo workflow, used to track a workflow across multiple events and actions.

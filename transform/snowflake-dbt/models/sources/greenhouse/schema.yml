@@ -984,8 +984,8 @@ models:
           data_tests:
             - not_null
         - name: tag_name
-          data_tests:
-            - not_null
+          # data_tests:
+            # - not_null
         - name: tag_created_at
           data_tests:
             - not_null

@@ -1,11 +1,8 @@
 {{ config(
      materialized = "view",
      on_schema_change='append_new_columns',
-     pre_hook="{{ create_calculate_auc_function() }}"
+     pre_hook="{{ calculate_auc() }}"
 ) }}
-
---AUC Function 
-{{ calculate_auc() }}
 
 WITH 
 

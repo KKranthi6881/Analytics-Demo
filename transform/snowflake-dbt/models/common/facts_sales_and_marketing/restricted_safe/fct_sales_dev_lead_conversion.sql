@@ -6,7 +6,7 @@
     ('prep_crm_event', 'prep_crm_event'),
     ('sfdc_lead_source', 'sfdc_lead_source'),
     ('prep_crm_person', 'prep_crm_person'),
-    ('sfdc_opportunity_contact_role_source', 'sfdc_opportunity_contact_role_source'),
+    ('bdg_crm_opportunity_contact_role', 'bdg_crm_opportunity_contact_role'),
     ('prep_date', 'prep_date'),
     ('prep_crm_user', 'prep_crm_user')
   ]) 
@@ -51,17 +51,15 @@ merged_person_base AS (
 contacts_on_opps AS (
 
   SELECT
-    sfdc_opportunity_contact_role_source.contact_id AS sfdc_record_id,
-    prep_crm_person.dim_crm_person_id,
-    sfdc_opportunity_contact_role_source.contact_role,
-    sfdc_opportunity_contact_role_source.is_primary_contact,
+    bdg_crm_opportunity_contact_role.sfdc_record_id,
+    bdg_crm_opportunity_contact_role.dim_crm_person_id,
+    bdg_crm_opportunity_contact_role.contact_role,
+    bdg_crm_opportunity_contact_role.is_primary_contact,
     sales_dev_opps.dim_crm_opportunity_id,
     sales_dev_opps.sdr_bdr_user_id AS dim_crm_user_id
-  FROM sfdc_opportunity_contact_role_source
-  LEFT JOIN prep_crm_person
-    ON sfdc_opportunity_contact_role_source.contact_id = prep_crm_person.sfdc_record_id
+  FROM bdg_crm_opportunity_contact_role
   INNER JOIN sales_dev_opps
-    ON sfdc_opportunity_contact_role_source.opportunity_id = sales_dev_opps.dim_crm_opportunity_id
+    ON bdg_crm_opportunity_contact_role.dim_crm_opportunity_id = sales_dev_opps.dim_crm_opportunity_id
 
 ),
 
@@ -73,7 +71,6 @@ activity_base AS (
     prep_crm_event.dim_crm_opportunity_id,
     prep_crm_event.dim_crm_account_id,
     prep_crm_event.sfdc_record_id,
---    prep_crm_event.dim_crm_person_id,
     prep_crm_user.dim_crm_user_id               AS booked_by_user_id,
     prep_crm_event.event_date                   AS activity_date,
     prep_date.day_of_fiscal_quarter_normalised  AS activity_day_of_fiscal_quarter,
@@ -89,7 +86,9 @@ activity_base AS (
     ON prep_crm_event.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
       OR booked_by_user_id = sales_dev_opps.sdr_bdr_user_id
   WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
+
   UNION
+
   SELECT
     prep_crm_task.task_id                      AS activity_id,
     prep_crm_task.dim_crm_user_id,

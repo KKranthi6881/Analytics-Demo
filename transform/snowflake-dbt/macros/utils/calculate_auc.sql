@@ -1,13 +1,13 @@
 {% macro create_calculate_auc_function() %}
-  CREATE OR REPLACE FUNCTION {{ target.database }}.{{ target.schema }}.calculate_auc(score_outcome_array ARRAY)
+  CREATE OR REPLACE FUNCTION {{ target.database }}.{{ target.schema }}.calculate_auc(prediction_result_array ARRAY)
   RETURNS FLOAT
   LANGUAGE JAVASCRIPT
   AS
   $$
       // AUC calculation using trapezoidal rule on ROC curve
-      var pairs = SCORE_OUTCOME_ARRAY.map(item => [item.score, item.outcome]);
+      var pairs = PREDICTION_RESULT_ARRAY.map(item => [item.predictions, item.results]);
       
-      // Sort by score descending (highest scores first)
+      // Sort by predictions descending (highest predictions first)
       pairs.sort((a, b) => b[0] - a[0]);
       
       var positives = pairs.filter(p => p[1] === 1).length;

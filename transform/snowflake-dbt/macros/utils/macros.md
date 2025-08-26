@@ -343,3 +343,11 @@ This macro returns the start date of the month calculated by the `get_dates` mac
 {% docs get_end_date %}
 This macro returns the end date (which is actually the start of the next month) calculated by the `get_dates` macro.
 {% enddocs %}
+
+{% docs calculate_auc %}
+Calculates the Area Under the ROC Curve (AUC-ROC) for binary classification model performance evaluation. The following two parameters need passed: `predictions` (array of objects the predicted/scored probabilities) and `results` (actual binary result field). Returns an AUC value between 0 and 1, where 0.5 indicates random performance and 1.0 indicates perfect classification. Returns NULL if all outcomes are the same class.
+  
+  **Example Usage:**
+  ```sql
+  calculate_auc(ARRAY_AGG(OBJECT_CONSTRUCT('predictions', score, 'results', evaluation_outcome))) as auc
+{% enddocs %}

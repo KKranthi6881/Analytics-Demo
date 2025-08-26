@@ -130,3 +130,5 @@ macros:
     return_value:
       type: datetime
       description: The end date of the month (first day of the next month), as returned by the get_dates macro.
+  - name: calculate_auc
+    description: '{{ doc("calculate_auc") }}'

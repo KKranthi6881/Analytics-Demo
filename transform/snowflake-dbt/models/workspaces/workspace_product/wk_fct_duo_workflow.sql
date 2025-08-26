@@ -49,7 +49,7 @@ duo_workflow_events AS (
     -- Token usage metrics
     PARSE_JSON(contexts):data[0]:data:extra:input_tokens AS input_tokens,
     PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS output_tokens, 
-    input_tokens + output_tokens AS total_tokens
+    PARSE_JSON(contexts):data[0]:data:extra:input_tokens + PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS total_tokens
   FROM mart_behavior_structured_event
   WHERE 
      event_action IN (

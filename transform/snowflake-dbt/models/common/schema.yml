@@ -7714,11 +7714,11 @@ models:
       - name: dim_behavior_website_page_sk
         data_tests:
           - not_null
-          # - unique: #
-              # config: #}
-                # severity: error #}
-                # error_if: ">10" #}
-                # warn_if: ">10" #}
+          # # - unique: # #
+              # # config: #} #}
+                # # severity: error #} #}
+                # # error_if: ">10" #} #}
+                # # warn_if: ">10" #} #}
         description: '{{ doc("dim_behavior_website_page_sk") }}'
       - name: page_url
         description: '{{ doc("page_url") }}' 
@@ -11428,19 +11428,7 @@ models:
               max_value: 1
 
 
-  - name: fct_sales_dev_lead_conversion
-    description: Connects marketing leads and contacts with opportunities sourced by the Sales Development team
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_opportunity_id
-            - dim_crm_person_id
 
-    columns:
-      - name: is_sales_dev_converted
-        description: Boolean flag which indicates whether the lead has been converted to a sales dev opportunity or not 
-      - name: last_sales_dev_activity_date
-        description: Date of the last logged task or meeting on the lead or contact by a Sales Development team member
 
 
   - name: fct_marketing_progressed_pipeline_touchpoint

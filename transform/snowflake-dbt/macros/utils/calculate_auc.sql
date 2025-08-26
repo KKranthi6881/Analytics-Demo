@@ -1,5 +1,5 @@
-{% macro create_calculate_auc_function() %}
-  CREATE OR REPLACE FUNCTION {{ target.database }}.{{ target.schema }}.calculate_auc(prediction_result_array ARRAY)
+{% macro calculate_auc() %}
+  CREATE OR REPLACE FUNCTION calculate_auc(prediction_result_array ARRAY)
   RETURNS FLOAT
   LANGUAGE JAVASCRIPT
   AS

@@ -308,16 +308,37 @@ sixsense_6qa_lead_flag_base AS (
   SELECT
     mart_crm_person.dim_crm_person_id,
     mart_crm_person.sfdc_record_id,
-    wk_marketo_activity_change_score.new_value - wk_marketo_activity_change_score.old_value AS score_change,
-    MIN(activity_date)                                                                      AS first_6qa_score_date,
-    MAX(activity_date)                                                                      AS last_6qa_score_date
+    wk_marketo_activity_change_score.new_value - IFNULL(wk_marketo_activity_change_score.old_value,0) AS score_change,
+    MIN(activity_date)                                                                                AS first_6qa_score_date,
+    MAX(activity_date)                                                                                AS last_6qa_score_date
   FROM
     wk_marketo_activity_change_score
   LEFT JOIN mart_crm_person
     ON wk_marketo_activity_change_score.lead_id = mart_crm_person.marketo_lead_id
-  WHERE reason = 'Changed by Smart Campaign OP-Scoring_2020.6QA Identified action Change Score' AND primary_attribute_value = 'Behavior Score'
+  WHERE reason = 'Changed by Smart Campaign OP-Scoring_2020.6QA Identified action Change Score' 
+    AND primary_attribute_value = 'Behavior Score'
   GROUP BY ALL
 
+),
+
+ptp_lead_flag_base AS (
+
+  SELECT
+    mart_crm_person.dim_crm_person_id,
+    mart_crm_person.sfdc_record_id,
+    mart_crm_person.mql_date_first,
+    mart_crm_person.mql_date_first_pt,
+    wk_marketo_activity_change_score.new_value - IFNULL(wk_marketo_activity_change_score.old_value,0) AS score_change,
+    MAX(activity_date::DATE)                                                                          AS ptp_lead_score_date 
+  FROM
+    wk_marketo_activity_change_score
+  LEFT JOIN mart_crm_person
+    ON wk_marketo_activity_change_score.lead_id = mart_crm_person.marketo_lead_id
+  WHERE reason LIKE '%PTP%' AND score_change = 100 
+    AND primary_attribute_value = 'Behavior Score' 
+    AND activity_date::DATE <= mql_date_first
+    AND mart_crm_person.is_mql = TRUE 
+  GROUP BY ALL
 
 
 ),
@@ -384,13 +405,15 @@ final AS (
     mart_crm_person.last_worked_by_datetime,
     mart_crm_person.last_worked_by_user_manager_id,
     mart_crm_person.last_worked_by_user_id,
-    COALESCE (mart_crm_person.propensity_to_purchase_score_group, 'No PTP Score')                          AS propensity_to_purchase_score_group,
-    COALESCE (propensity_to_purchase_score_group = '4' OR propensity_to_purchase_score_group = '5', FALSE) AS is_high_ptp_lead,
+    COALESCE(mart_crm_person.propensity_to_purchase_score_group, 'No PTP Score')                          AS propensity_to_purchase_score_group,
+    COALESCE(propensity_to_purchase_score_group = '4' OR propensity_to_purchase_score_group = '5', FALSE) AS is_high_ptp_lead,
     mart_crm_person.marketo_last_interesting_moment,
     mart_crm_person.marketo_last_interesting_moment_date,
-    COALESCE (sixsense_6qa_lead_flag_base.dim_crm_person_id IS NOT NULL, FALSE)                            AS is_6qa_scored_lead,
+    COALESCE(sixsense_6qa_lead_flag_base.dim_crm_person_id IS NOT NULL, FALSE)                             AS is_6qa_scored_lead,
     sixsense_6qa_lead_flag_base.first_6qa_score_date,
     sixsense_6qa_lead_flag_base.last_6qa_score_date,
+    COALESCE(ptp_lead_flag_base.dim_crm_person_id IS NOT NULL, FALSE)                                      AS is_ptp_scored_mql,
+    ptp_lead_flag_base.ptp_lead_score_date,
     activity_final.dim_crm_user_id,
     activity_final.activity_date,
     activity_final.activity_type,
@@ -589,6 +612,8 @@ final AS (
     ON lto_date = dim_lto_date.date_day
   LEFT JOIN sixsense_6qa_lead_flag_base
     ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
+  LEFT JOIN ptp_lead_flag_base
+    ON mart_crm_person.dim_crm_person_id = ptp_lead_flag_base.dim_crm_person_id
   LEFT JOIN activity_final
     ON mart_crm_person.dim_crm_person_id = activity_final.dim_crm_person_id
   LEFT JOIN opp_to_lead
@@ -664,6 +689,8 @@ final AS (
     NULL                                                           AS is_6qa_scored_lead,
     NULL                                                           AS first_6qa_score_date,
     NULL                                                           AS last_6qa_score_date,
+    NULL                                                           AS is_ptp_scored_mql,
+    NULL                                                           AS ptp_lead_score_date,
     NULL                                                           AS dim_crm_user_id,
     NULL                                                           AS activity_date,
     NULL                                                           AS activity_type,

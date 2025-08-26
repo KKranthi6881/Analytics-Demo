@@ -15,6 +15,13 @@ eda_stage AS (
 
 ),
 
+dates AS (
+
+  SELECT *
+  FROM {{ ref('dim_date') }} 
+
+),
+
 start_to_end AS (
 
   SELECT *
@@ -182,17 +189,17 @@ performance_review AS (
 
 ),
 
-eda AS (
+eda_active AS (
   
   SELECT    
-    date_actual,
-    eda_stage.employee_id,
+    dates.date_actual,
+    start_to_end.employee_id,
     CASE
-      WHEN date_actual >= sup.cutover_date THEN sup.sup_name
+      WHEN dates.date_actual >= sup.cutover_date THEN sup.sup_name
       ELSE reports_to
     END                                                                                                             AS reports_to,
     CASE
-      WHEN date_actual >= sup.cutover_date THEN sup.sup_id
+      WHEN dates.date_actual >= sup.cutover_date THEN sup.sup_id
       ELSE reports_to_id
     END                                                                                                             AS reports_to_id,
     staff_hist.team_workday_id_current                                                                              AS team_id,
@@ -207,13 +214,13 @@ eda AS (
       ELSE COALESCE(staff_hist.region_current, region_modified)
     END                                                                                                             AS region,
     location_factor,
-    is_hire_date,
-    is_termination_date,
+    IFF(dates.date_actual = start_to_end.hire_date,TRUE,FALSE)                                                      AS is_hire_date,
+    IFF(dates.date_actual = start_to_end.term_date,TRUE,FALSE)                                                      AS is_termination_date,
     UPPER(IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'TRUE', eda_stage.is_promotion)) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                     AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
     IFF(eda_stage.job_title = 'Code2College Intern'
-      AND date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                          AS employee_type,
+      AND dates.date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                    AS employee_type,
     cost_center,
     team_member_job_history.job_title,
     team_member_job_history.business_title,
@@ -233,7 +240,7 @@ eda AS (
       ELSE division
       END                                                                                                           AS division,
     CASE
-      WHEN date_actual >= sup.cutover_date THEN COALESCE(sup.dr_total_direct_reports, 0)
+      WHEN dates.date_actual >= sup.cutover_date THEN COALESCE(sup.dr_total_direct_reports, 0)
       ELSE COALESCE(dr_bhr.total_direct_reports_bhr, 0)
     END                                                                                                             AS total_direct_reports,
     ''                                                                                                              AS termination_type,
@@ -248,162 +255,111 @@ eda AS (
     COALESCE(key_talent.is_key_talent, FALSE)                                                                       AS is_key_talent,
     performance_review.performance_rating,
     performance_review.growth_potential_rating                                                                      AS potential_rating        
-  FROM eda_stage
-  LEFT JOIN start_to_end
-    ON eda_stage.employee_id = start_to_end.employee_id
-      AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
+  FROM start_to_end
+  LEFT JOIN dates 
+    ON dates.date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
+  LEFT JOIN eda_stage
+    ON start_to_end.employee_id = eda_stage.employee_id
+      AND dates.date_actual = eda_stage.date_actual
   LEFT JOIN sup
-    ON eda_stage.employee_id = dr_id
-      AND sup_date = date_actual
+    ON start_to_end.employee_id = dr_id
+      AND sup_date = dates.date_actual
   LEFT JOIN dr_bhr
-    ON eda_stage.employee_id = dr_bhr.reports_to_id_bhr
-      AND date_actual = dr_bhr.sup_date_bhr
+    ON start_to_end.employee_id = dr_bhr.reports_to_id_bhr
+      AND dates.date_actual = dr_bhr.sup_date_bhr
   LEFT JOIN staff_hist_promo
-    ON eda_stage.employee_id = staff_hist_promo.employee_id
-      AND eda_stage.date_actual = staff_hist_promo.effective_date
+    ON start_to_end.employee_id = staff_hist_promo.employee_id
+      AND dates.date_actual = staff_hist_promo.effective_date
   LEFT JOIN transfer
-    ON eda_stage.employee_id = transfer.employee_id
-      AND eda_stage.date_actual = transfer.effective_date
+    ON start_to_end.employee_id = transfer.employee_id
+      AND dates.date_actual = transfer.effective_date
   LEFT JOIN staff_hist
-    ON eda_stage.employee_id = staff_hist.employee_id
-      AND eda_stage.date_actual >= staff_hist.effective_date
-      AND eda_stage.date_actual < staff_hist.next_effective_date
-      AND '2022-06-16' <= eda_stage.date_actual
+    ON start_to_end.employee_id = staff_hist.employee_id
+      AND dates.date_actual >= staff_hist.effective_date
+      AND dates.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= dates.date_actual
   LEFT JOIN bonus
-    ON eda_stage.employee_id = bonus.employee_id
-      AND eda_stage.date_actual = bonus.bonus_date
+    ON start_to_end.employee_id = bonus.employee_id
+      AND dates.date_actual = bonus.bonus_date
   LEFT JOIN team_member_job_history
-    ON eda_stage.employee_id = team_member_job_history.employee_id
-      AND eda_stage.date_actual >= team_member_job_history.valid_from
-      AND eda_stage.date_actual <= team_member_job_history.valid_to
+    ON start_to_end.employee_id = team_member_job_history.employee_id
+      AND dates.date_actual >= team_member_job_history.valid_from
+      AND dates.date_actual <= team_member_job_history.valid_to
   LEFT JOIN key_talent
-    ON eda_stage.employee_id = key_talent.employee_id
-      AND eda_stage.date_actual >= key_talent.effective_date
-      AND eda_stage.date_actual < key_talent.next_effective_date
+    ON start_to_end.employee_id = key_talent.employee_id
+      AND dates.date_actual >= key_talent.effective_date
+      AND dates.date_actual < key_talent.next_effective_date
   LEFT JOIN performance_review
-    ON eda_stage.employee_id = performance_review.employee_id
-      AND eda_stage.date_actual >= review_period_start_date
-      AND eda_stage.date_actual < review_end_date      
-  WHERE date_actual <= CURRENT_DATE()
+    ON start_to_end.employee_id = performance_review.employee_id
+      AND dates.date_actual >= review_period_start_date
+      AND dates.date_actual < review_end_date      
+  WHERE dates.date_actual <= CURRENT_DATE()
 
-  UNION
+),
 
-  SELECT    
-    date_actual + 1,
-    eda_stage.employee_id,
-    CASE
-      WHEN date_actual >= sup.cutover_date THEN sup.sup_name
-      ELSE reports_to
-    END                                                                                                             AS reports_to,
-    CASE
-      WHEN date_actual >= sup.cutover_date THEN sup.sup_id
-      ELSE reports_to_id
-    END                                                                                                             AS reports_to_id,
-    staff_hist.team_workday_id_current                                                                              AS team_id,
+eda AS (
+
+  SELECT *
+  FROM eda_active
+
+  UNION ALL
+
+  SELECT
+    date_actual + 1                        AS date_actual,
+    eda_active.employee_id,
+    reports_to,
+    reports_to_id,
+    team_id,
     full_name,
-    CASE COALESCE(staff_hist.country_current, country)
-      WHEN 'United States' THEN 'United States of America'
-      ELSE COALESCE(staff_hist.country_current,country)
-    END                                                                                                             AS country,
-    CASE COALESCE(staff_hist.region_current, region_modified)
-      WHEN 'NORAM' THEN 'Americas'
-      WHEN 'JAPAC' THEN 'APJ'
-      ELSE COALESCE(staff_hist.region_current, region_modified)
-    END                                                                                                             AS region,
+    country,
+    region,
     location_factor,
     is_hire_date,
     is_termination_date,
-    UPPER(IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'TRUE', eda_stage.is_promotion)) AS is_promotion,
-    IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                     AS is_transfer,
-    COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
-    IFF(eda_stage.job_title = 'Code2College Intern'
-      AND date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                          AS employee_type,
+    is_promotion,
+    is_transfer,
+    transfer_job_change,
+    employee_type,
     cost_center,
-    team_member_job_history.job_title,
-    team_member_job_history.business_title,
-    team_member_job_history.job_specialty_single                                                                    AS jobtitle_speciality,
-    team_member_job_history.job_profile_workday_id                                                                  AS job_id,
-    team_member_job_history.job_family,
-    team_member_job_history.job_role,
-    team_member_job_history.job_grade,
-    team_member_job_history.job_combination_id,
-    CASE
-      WHEN department IN ('TAM (inactive)',
-      'TAM') THEN 'CSM'
-      ELSE department
-    END                                                                                                             AS department,
-    CASE division
-      WHEN 'Legal' THEN 'LACA'
-      ELSE division
-    END                                                                                                             AS division,
-    CASE
-      WHEN date_actual >= sup.cutover_date THEN COALESCE(sup.dr_total_direct_reports, 0)
-      ELSE COALESCE(dr_bhr.total_direct_reports_bhr, 0)
-    END                                                                                                             AS total_direct_reports,
-    term_type.type_termination_type                                                                                 AS termination_type,
+    job_title,
+    business_title,
+    jobtitle_speciality,
+    job_id,
+    job_family,
+    job_role,
+    job_grade,
+    job_combination_id,
+    department,
+    division,
+    total_direct_reports,
+    term_type.type_termination_type        AS termination_type,
     term_reason.termination_reason,
     CASE term_reason.exit_impact
       WHEN 'Yes' THEN 'Regrettable'
       WHEN 'No' THEN 'Non-Regrettable'
     ELSE term_reason.exit_impact
-    END                                                                                                             AS exit_impact,
-    start_to_end.hire_date,
-    start_to_end.hire_rank_asc                                                                                      AS hire_rank,
-    start_to_end.term_date,
-    start_to_end.term_rank_asc                                                                                      AS term_rank,
-    start_to_end.last_date,
-    bonus.total_discretionary_bonuses,
-    COALESCE(key_talent.is_key_talent, FALSE)                                                                       AS is_key_talent,
-    performance_review.performance_rating,
-    performance_review.growth_potential_rating                                                                      AS potential_rating
-  FROM eda_stage
-  LEFT JOIN start_to_end
-    ON eda_stage.employee_id = start_to_end.employee_id
-      AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
+    END                                    AS exit_impact,
+    hire_date,
+    hire_rank,
+    term_date,
+    term_rank,
+    last_date,
+    total_discretionary_bonuses,
+    is_key_talent,
+    performance_rating,
+    potential_rating
+  FROM eda_active
   LEFT JOIN term_type
-    ON eda_stage.employee_id = type_id
+    ON eda_active.employee_id = type_id
       AND date_actual = type_date
       AND 1 = type_rank
   LEFT JOIN term_reason
-    ON eda_stage.employee_id = term_reason.employee_id
+    ON eda_active.employee_id = term_reason.employee_id
       AND date_actual = effective_date
       AND 1 = term_reason_rank
-  LEFT JOIN sup
-    ON eda_stage.employee_id = dr_id
-      AND sup_date = date_actual
-  LEFT JOIN dr_bhr
-    ON eda_stage.employee_id = dr_bhr.reports_to_id_bhr
-      AND date_actual = dr_bhr.sup_date_bhr
-  LEFT JOIN staff_hist_promo
-    ON eda_stage.employee_id = staff_hist_promo.employee_id
-      AND eda_stage.date_actual = staff_hist_promo.effective_date
-  LEFT JOIN transfer
-    ON eda_stage.employee_id = transfer.employee_id
-      AND eda_stage.date_actual = transfer.effective_date
-  LEFT JOIN staff_hist
-    ON eda_stage.employee_id = staff_hist.employee_id
-      AND eda_stage.date_actual >= staff_hist.effective_date
-      AND eda_stage.date_actual < staff_hist.next_effective_date
-      AND '2022-06-16' <= eda_stage.date_actual
-  LEFT JOIN bonus
-    ON eda_stage.employee_id = bonus.employee_id
-      AND eda_stage.date_actual = bonus.bonus_date
-  LEFT JOIN team_member_job_history
-    ON eda_stage.employee_id = team_member_job_history.employee_id
-      AND eda_stage.date_actual >= team_member_job_history.valid_from
-      AND eda_stage.date_actual <= team_member_job_history.valid_to
-  LEFT JOIN key_talent
-    ON eda_stage.employee_id = key_talent.employee_id
-      AND eda_stage.date_actual >= key_talent.effective_date
-      AND eda_stage.date_actual < key_talent.next_effective_date
-  LEFT JOIN performance_review
-    ON eda_stage.employee_id = performance_review.employee_id
-      AND eda_stage.date_actual >= review_period_start_date
-      AND eda_stage.date_actual < review_end_date      
-  WHERE is_termination_date
-    AND date_actual <= CURRENT_DATE() 
+  WHERE is_termination_date    
 
-), 
+),
 
 pr AS (
 

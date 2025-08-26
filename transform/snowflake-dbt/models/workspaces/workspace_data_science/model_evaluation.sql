@@ -15,10 +15,9 @@ scoring_windows AS (
         score_date,
         model_configuration:f1_threshold AS f1_threshold,
         
-        /* 
-           Eventually want to replace this with values for the model found in the model_configuration field just like f1_threshold
-           Fall back to hardcoded values when no value is found in the model_configuration field
-        */
+        
+        -- Eventually want to replace this with values for the model found in the model_configuration field just like f1_threshold
+        -- Fall back to hardcoded values when no value is found in the model_configuration field
         CASE 
             WHEN model_configuration:eval_unit IS NOT NULL THEN model_configuration:eval_unit
             WHEN model_name = 'Propensity to Expand' THEN 3
@@ -63,7 +62,7 @@ scoring_windows AS (
             ELSE DATEADD('DAY', -1, CURRENT_DATE)
         END AS current_evaluation_date
         
-    FROM prod.workspace_data_science.model_scoring_summary
+    FROM {{ ref('model_scoring_summary_source') }}
     WHERE score_date >= '2025-05-06' -- for testing purposes
        -- AND model_name = 'Propensity to Expand' and sub_model = 'expand'
 ),
@@ -79,7 +78,7 @@ arr_baseline AS (
         MAX(CASE WHEN b.product_tier_name LIKE '%Premium%' THEN 1 ELSE 0 END) AS is_premium_product_tier,
         MIN(b.subscription_end_month) AS subscription_end_month
     FROM (SELECT DISTINCT score_date FROM scoring_windows) a -- Get all baseline ARR values for all needed dates
-    LEFT JOIN PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_ARR_SNAPSHOT_MODEL b
+    LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.score_date
         AND b.arr_month = DATE_TRUNC('month', DATEADD('month', -1, a.score_date)) -- baseline ARR is always the month prior
     GROUP BY baseline_date, baseline_arr_month, dim_crm_account_id
@@ -94,7 +93,7 @@ evaluation_arr AS (
         SUM(b.arr) AS arr,
         SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS new_tier
     FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows) a
-    LEFT JOIN PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_ARR_SNAPSHOT_MODEL b
+    LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.current_evaluation_date
         AND b.arr_month = a.evaluation_arr_month
     GROUP BY current_evaluation_date, evaluation_arr_month, dim_crm_account_id
@@ -145,7 +144,7 @@ joined_data AS (
             WHEN b.prev_arr > 0 AND (COALESCE(c.arr, 0) / b.prev_arr) - 1 > 0.1 THEN 1 
             ELSE 0 
         END AS evaluation_outcome -- expanded_flag
-    FROM PROD.WORKSPACE_DATA_SCIENCE.PTE_SCORES a 
+    FROM {{ ref('pte_scores_source') }}   a 
     INNER JOIN scoring_windows scoring_windows
         ON a.score_date = scoring_windows.score_date -- can eventually replace these ONs with run_id and sub_model
         AND scoring_windows.model_name = 'Propensity to Expand'
@@ -369,7 +368,7 @@ calibration AS (
         ) AS performance_metrics
         
     FROM joined_data a
-    LEFT JOIN prod.workspace_data_science.model_scoring_summary b
+    LEFT JOIN {{ ref('model_scoring_summary_source') }} b
         ON a.run_id = b.run_id
     WHERE score IS NOT NULL 
         AND evaluation_status = 'Complete'

@@ -1,7 +1,6 @@
 {{ config(
      materialized = "view",
-     on_schema_change='append_new_columns',
-     pre_hook="{{ calculate_auc() }}"
+     on_schema_change='append_new_columns'
 ) }}
 
 WITH 
@@ -233,6 +232,15 @@ star_lift AS (
     GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status, star
 ),
 
+, joined_data_with_ranks AS (
+    SELECT *,
+        ROW_NUMBER() OVER (PARTITION BY run_id ORDER BY score ASC) as score_rank,
+        COUNT(*) OVER (PARTITION BY run_id) as total_records_per_run,
+        SUM(evaluation_outcome) OVER (PARTITION BY run_id) as total_pos,
+        SUM(CASE WHEN evaluation_outcome = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY run_id) as total_neg
+    FROM joined_data
+)
+
 performance AS (
     SELECT 
         run_id, 
@@ -288,11 +296,25 @@ performance AS (
                 WHEN evaluation_outcome = 1 THEN -LN(GREATEST(score, 0.000001))
                 ELSE -LN(GREATEST(1 - score, 0.000001))
             END)::DECIMAL(10,4),
-            'auc', calculate_auc(ARRAY_AGG(OBJECT_CONSTRUCT('predictions', score, 'results', evaluation_outcome)))::DECIMAL(10,4),
+            'auc', (
+                    CASE 
+                        WHEN SUM(CASE WHEN evaluation_outcome = 1 THEN 1 ELSE 0 END) > 0 
+                         AND SUM(CASE WHEN evaluation_outcome = 0 THEN 1 ELSE 0 END) > 0
+                        THEN (
+                            SUM(CASE WHEN evaluation_outcome = 1 THEN score_rank ELSE 0 END) - 
+                            (SUM(CASE WHEN evaluation_outcome = 1 THEN 1 ELSE 0 END) * 
+                             (SUM(CASE WHEN evaluation_outcome = 1 THEN 1 ELSE 0 END) + 1) / 2)
+                        ) / (
+                            SUM(CASE WHEN evaluation_outcome = 1 THEN 1 ELSE 0 END) * 
+                            SUM(CASE WHEN evaluation_outcome = 0 THEN 1 ELSE 0 END)
+                        )
+                        ELSE NULL 
+                    END
+                )::DECIMAL(10,4),
             'baseline_rate', AVG(evaluation_outcome)
         ) AS performance_metrics
             
-    FROM joined_data
+    FROM joined_data_with_ranks
     GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status
 ),
 

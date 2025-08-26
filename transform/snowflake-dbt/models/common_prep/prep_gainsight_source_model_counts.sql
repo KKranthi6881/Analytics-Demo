@@ -38,7 +38,7 @@ WITH filtered_seats AS (
    SELECT 
     'customers_db_orders_source' AS model_name,
     COUNT(*) AS row_count
-   FROM  {{ ref('customers_db_orders_source') }}
+   FROM  {{ ref('prep_order_union') }}
        
    UNION ALL
 

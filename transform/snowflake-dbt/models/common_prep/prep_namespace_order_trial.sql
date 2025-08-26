@@ -37,7 +37,7 @@ trial_orders AS (
     product_rate_plan_id,
     'orders'        AS record_source
 
-  FROM {{ ref('customers_db_orders_source') }}
+  FROM {{ ref('prep_order_union') }}
 
   WHERE order_is_trial = TRUE
     AND gitlab_namespace_id IS NOT NULL

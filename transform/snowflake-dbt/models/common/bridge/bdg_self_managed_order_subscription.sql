@@ -5,7 +5,7 @@
 
 {{ simple_cte([
     ('subscriptions', 'prep_subscription'),
-    ('orders', 'customers_db_orders_source'),
+    ('orders', 'prep_order_union'),
     ('product_tiers', 'prep_product_tier'),
     ('product_details', 'dim_product_detail'),
     ('fct_mrr_with_zero_dollar_charges', 'fct_mrr_with_zero_dollar_charges'),

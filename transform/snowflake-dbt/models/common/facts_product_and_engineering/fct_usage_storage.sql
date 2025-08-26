@@ -100,7 +100,7 @@ WITH namespace_current AS (
       gitlab_namespace_id::INT                                                  AS namespace_id,
       month_spine.first_day_of_month                                            AS snapshot_month,
       SUM(order_quantity * 10)                                                  AS purchased_storage_gib
-    FROM {{ ref('customers_db_orders_source') }}
+    FROM {{ ref('prep_order_union') }}
     INNER JOIN month_spine
       ON month_spine.first_day_of_month BETWEEN DATE_TRUNC('month', order_start_date)
                                           AND DATEADD(MONTH, -1, DATE_TRUNC('month', order_end_date))

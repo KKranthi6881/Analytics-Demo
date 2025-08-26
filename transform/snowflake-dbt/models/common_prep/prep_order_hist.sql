@@ -9,7 +9,7 @@
 
 {{ simple_cte([
     ('versions', 'customers_db_versions_source'),
-    ('current_orders', 'customers_db_orders_source'),
+    ('current_orders', 'prep_order_union'),
     ('dim_date', 'dim_date'),
     ('namespaces', 'prep_namespace'),
     ('subscriptions', 'dim_subscription'),

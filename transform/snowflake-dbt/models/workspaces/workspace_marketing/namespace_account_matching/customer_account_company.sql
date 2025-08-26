@@ -6,7 +6,7 @@
 WITH 
 customer_orders AS (
   SELECT *
-  FROM {{ ref('customers_db_orders_source') }}
+  FROM {{ ref('prep_order_union') }}
 ),
 namespace_lineage AS (
   SELECT *

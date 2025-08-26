@@ -241,3 +241,13 @@ models:
           - not_null
       - name: insights
         description: Additional insights and analysis from the PtPF scoring system
+  - name: model_feature_drift
+    description: Feature drift metrics for each scoring run of each model
+  - name: model_scoring_summary
+    description: >-
+      Prediction drift, calibration metrics, fature drift summary, and other important metrics for each scoring run of each model and how 
+      the results compare to the baseline training data
+  - name: model_evaluation
+    description: >-
+      Performance metrics (auc, logloss, accuracy, etc), lift analysis, and calibration statistics for each scoring run of each model. Calculated 
+      based on prediction window for each model. 

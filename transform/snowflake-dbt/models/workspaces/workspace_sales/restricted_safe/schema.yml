@@ -2,9 +2,6 @@ version: 2
 
 models:
 
-  - name: rpt_first_orders_aggregate_targets_actuals
-    description: This model is an aggregated look at First Order Targets and Actuals, filtered to 'Mid-Market Plus' as that is what we are looking at when talking about first orders.
-
   - name: rpt_base_prospect_information_aggregate
     description: An aggregate look at booked base prospects at the grain of close date, order type id, hierarchy sk, and sales qualified source name. This can be joined onto actuals for YoY reporting on 'what would have been' base prospects from FY25 to FY26+.
 

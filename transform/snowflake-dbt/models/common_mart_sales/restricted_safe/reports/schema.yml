@@ -126,3 +126,7 @@ models:
             - dim_crm_opportunity_id
             - pipeline_created_date
 
+  - name: rpt_first_orders_aggregate_targets_actuals
+    description: This model is an aggregated look at First Order Targets and Actuals, filtered to 'Mid-Market Plus' as that is what we are looking at when talking about first orders.
+
+

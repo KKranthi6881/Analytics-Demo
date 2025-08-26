@@ -42,7 +42,7 @@ duo_workflow_events AS (
     gsc_is_gitlab_team_member,  
     namespace_is_internal,
     -- Derived fields for workflow analysis
-    IFF(event_action = 'request_duo_workflow', event_category, NULL) 
+    IFF(event_action = 'request_duo_workflow' OR event_action = 'receive_start_duo_workflow', event_category, NULL) 
       AS duo_workflow_request_category,
     IFF(event_property = 'cancelled_by_user', TRUE, FALSE) 
       AS workflow_cancelled_by_user,
@@ -66,6 +66,7 @@ duo_workflow_events AS (
         'message_duo_workflow'  -- seems to be broken - not firing frequently enough
     )
     AND app_id = 'gitlab_duo_workflow'
+    AND event_value IS NOT NULL --workflow_id calculation concatenating instance_id requires excluding events without a session ID in event_value
 
 
 ), 
@@ -148,10 +149,11 @@ account_workflow AS (
 ), 
 
 first_actions AS ( -- first event in the duo workflow 
-/* Only workflows starting with a request_duo_workflow event are
+/* Only workflows starting with a request_duo_workflow or receive_start_duo_workflow should be
  included in the final result as valid workflows.
  An uncommon edgecase exists in the data where a unique workflow_id 
  starts with a request_duo_workflow_failure event. This scenario is not a valid workflow. 
+ All workflows are currently included in this model for flexibility as Beta progresses.
 */
 
   SELECT 
@@ -345,6 +347,7 @@ SELECT DISTINCT
     w.count_flow_failures, 
     w.count_messages,
     w.last_action,
+    w.first_action,
     w.total_unique_interactions,
     w.total_api_calls,
     -- Workflow Efficiency Metrics

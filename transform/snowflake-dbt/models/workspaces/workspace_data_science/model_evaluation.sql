@@ -230,7 +230,7 @@ star_lift AS (
     FROM joined_data
     WHERE star IS NOT NULL
     GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status, star
-),
+)
 
 , joined_data_with_ranks AS (
     SELECT *,
@@ -241,7 +241,7 @@ star_lift AS (
     FROM joined_data
 )
 
-performance AS (
+, performance AS (
     SELECT 
         run_id, 
         model_name, 

@@ -4,7 +4,6 @@
 
 {{ simple_cte([
     ('prep_crm_opportunity','prep_crm_opportunity'),
-    ('prep_crm_opportunity_daily','prep_crm_opportunity_daily'),
     ('prep_crm_attribution_touchpoint','prep_crm_attribution_touchpoint'),
     ('mpp_model_weights','marketing_progressed_pipeline_touchpoint_model_weights')
 ]) }},
@@ -23,18 +22,17 @@ stage_ranks AS (
 
 forecast_snapshots_for_opportunities AS (
   SELECT
-    prep_crm_opportunity_daily.dim_crm_opportunity_id,
-    prep_crm_opportunity_daily.forecast_category_name,
-    prep_crm_opportunity_daily.snapshot_date,
-    prep_crm_opportunity.arr_created_date AS pipeline_created_date,
-    prep_crm_opportunity.close_date,
-    prep_crm_opportunity.is_net_arr_pipeline_created
-  FROM prep_crm_opportunity_daily
-  INNER JOIN prep_crm_opportunity
-    ON prep_crm_opportunity_daily.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
-  WHERE prep_crm_opportunity.is_net_arr_pipeline_created = TRUE -- only pipeline opportunities
-    AND prep_crm_opportunity.is_live = TRUE
-
+    opportunity_forecast_snapshots.dim_crm_opportunity_id,
+    opportunity_forecast_snapshots.forecast_category_name,
+    opportunity_forecast_snapshots.snapshot_date,
+    opportunity_live_dates.arr_created_date AS pipeline_created_date,
+    opportunity_live_dates.close_date,
+    opportunity_live_dates.is_net_arr_pipeline_created
+  FROM prep_crm_opportunity                 AS opportunity_forecast_snapshots 
+  INNER JOIN prep_crm_opportunity           AS opportunity_live_dates
+    ON opportunity_forecast_snapshots.dim_crm_opportunity_id = opportunity_live_dates.dim_crm_opportunity_id
+  WHERE opportunity_live_dates.is_net_arr_pipeline_created = TRUE -- only pipeline opportunities
+    AND opportunity_live_dates.is_live = TRUE
 ),
 
 forecasts_with_computed_fields AS (
@@ -106,18 +104,17 @@ touchpoint_mpp_base AS (
     COALESCE(mpp_model_weights.model_weight, 0) + 0.12                                                               AS base_mpp_weight,
 
     -- Get forecast stage at touchpoint time. Cater to instances where no forecast exists at that date.
-    COALESCE(prep_crm_opportunity_daily.forecast_category_name, 'No Forecast Stage')                                 AS touchpoint_forecast_stage
+    COALESCE(forecast_snapshots_for_opportunities.forecast_category_name, 'No Forecast Stage')                                 AS touchpoint_forecast_stage
   FROM prep_crm_attribution_touchpoint
   INNER JOIN opportunity_first_forward_progressions
     ON prep_crm_attribution_touchpoint.opportunity_id = opportunity_first_forward_progressions.dim_crm_opportunity_id
   LEFT JOIN mpp_model_weights
     ON prep_crm_attribution_touchpoint.touchpoint_offer_type = mpp_model_weights.touchpoint_offer_type
     -- Join to get forecast stage at touchpoint time
-  LEFT JOIN prep_crm_opportunity_daily
-    ON prep_crm_attribution_touchpoint.opportunity_id = prep_crm_opportunity_daily.dim_crm_opportunity_id
-      AND prep_crm_attribution_touchpoint.bizible_touchpoint_date::DATE = prep_crm_opportunity_daily.snapshot_date
+  LEFT JOIN forecast_snapshots_for_opportunities
+    ON prep_crm_attribution_touchpoint.opportunity_id = forecast_snapshots_for_opportunities.dim_crm_opportunity_id
+      AND prep_crm_attribution_touchpoint.bizible_touchpoint_date::DATE = forecast_snapshots_for_opportunities.snapshot_date
   WHERE prep_crm_attribution_touchpoint.is_deleted = FALSE
-
 ),
 
 -- Normalize MPP weights per opportunity

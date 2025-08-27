@@ -3,9 +3,9 @@
     ('trial', 'customers_db_trials_source'),
     ('trial_accounts', 'customers_db_trial_accounts_source'),
     ('customers','customers_db_customers_source')
-]) }}
+]) }},
 
-, enriched AS (
+enriched AS (
 
   SELECT DISTINCT
     (trial.id + 10000000)::NUMBER                        AS order_id,                                     
@@ -35,30 +35,31 @@
   LEFT JOIN trial_accounts
     ON trial.trial_account_id = trial_accounts.id
   LEFT JOIN customers
-    ON trial_accounts.email = customers.customer_email   
-      AND trial_accounts.company = customers.company
+    ON trial_accounts.email = customers.customer_email
 ),
 
- non_trial_orders AS (
+non_trial_orders AS (
 
-    SELECT 
-      orders.*,
-      NULL AS trial_id,
-      'orders' AS data_source 
-    FROM orders
-    -- Exclude GitLab.com trials from orders table to avoid duplicates with trials table
-    -- Keep other trials (no gl_namespace_id) in orders table
-    WHERE order_is_trial = FALSE
+  SELECT
+    orders.*,
+    NULL     AS trial_id,
+    'orders' AS data_source
+  FROM orders
+  -- Exclude GitLab.com trials from orders table to avoid duplicates with trials table
+  -- Keep other trials (no gl_namespace_id) in orders table
+  WHERE order_is_trial = FALSE
 
-), unioned AS (
+),
+
+unioned AS (
 
   -- UNION all sources: non-trial orders + trials
-  SELECT * 
+  SELECT *
   FROM non_trial_orders
 
   UNION ALL
 
-  SELECT * 
+  SELECT *
   FROM enriched
 
 )

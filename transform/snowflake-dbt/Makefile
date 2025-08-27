@@ -148,3 +148,11 @@ run-grants:
 	@echo granting to roles: $(GRANT_TO_ROLES)
 	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $(role) --file upstream_models.json;)
 	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(role) --file upstream_models.json;)
+
+row-counts:
+	@echo "\n***** Generating Row Count Comparison Queries *******\n"
+	@if [ ! -f target/build_results.json ]; then \
+		echo "Error: target/build_results.json not found. Run 'make build-changes' first."; \
+		exit 1; \
+	fi
+	@python3 row_counts.py

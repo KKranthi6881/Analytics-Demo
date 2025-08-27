@@ -4,114 +4,160 @@ Script flow:
 2. Read your DB root name from ~/.dbt/profiles.yml (gitlab-snowflake target)
 3. Load reference_state/manifest.json to know prod models
 4. Collect successful models from the results file, only from your DB
-5. Print SQL row-count queries:
+5. Print SQL row-count queries to row_counts.sql and automatically open the file:
    - If model exists in prod → dev vs prod comparison
    - If new → dev-only count
 """
-import json
-import yaml
-import sys
-import os
+import json, yaml, sys, os, argparse
 
 BUILD_RESULTS = "target/build_results.json"
-RUN_RESULTS   = "target/run_results.json"
-REF_MANIFEST  = "reference_state/manifest.json"
-PROFILES_YML  = os.path.expanduser("~/.dbt/profiles.yml")
-PROFILE_NAME  = "gitlab-snowflake"
+RUN_RESULTS = "target/run_results.json"
+CUR_MANIFEST = "target/manifest.json"
+REF_MANIFEST = "reference_state/manifest.json"
+PROFILES_YML = os.path.expanduser("~/.dbt/profiles.yml")
+PROFILE_NAME = "gitlab-snowflake"
 
-def pick_results_path():
-    if os.path.exists(BUILD_RESULTS):
-        return BUILD_RESULTS
-    if os.path.exists(RUN_RESULTS):
-        return RUN_RESULTS
-    print("Error: no results file found.", file=sys.stderr)
-    sys.exit(1)
 
 def load_user_db_root():
     with open(PROFILES_YML, "r") as f:
         profiles = yaml.safe_load(f)
-    outputs = profiles[PROFILE_NAME]["outputs"]
-    return list(outputs.values())[0]["database"]
+    return list(profiles[PROFILE_NAME]["outputs"].values())[0]["database"]
 
-def load_prod_model_ids():
-    if not os.path.exists(REF_MANIFEST):
-        return set()
-    with open(REF_MANIFEST, "r") as f:
-        manifest = json.load(f)
-    return {nid for nid in manifest.get("nodes", {}) if nid.startswith("model.")}
 
 def parse_relation(rel: str):
-    parts = rel.replace('"', "").split(".")
-    return parts if len(parts) == 3 else (None, None, None)
+    p = rel.replace('"', "").split(".")
+    return p if len(p) == 3 else (None, None, None)
+
 
 def is_user_db(dev_db: str, root: str):
-    return dev_db.upper().startswith(root.upper() + "_")
+    return dev_db and dev_db.upper().startswith(root.upper() + "_")
+
 
 def derive_prod_db(dev_db: str):
     return dev_db.split("_", 1)[1]
 
-def print_compare(dev_db, schema, table):
+
+def sql_compare(dev_db, schema, table):
     prod_db = derive_prod_db(dev_db)
-    print(f"-- {table}")
-    print(
-f"""SELECT '{table}' AS model,
+    return f"""-- {table}
+SELECT '{table}' AS model,
        (SELECT COUNT(*) FROM "{dev_db}".{schema}.{table}) AS dev_count,
        (SELECT COUNT(*) FROM "{prod_db}".{schema}.{table}) AS prod_count,
-       (SELECT COUNT(*) FROM "{dev_db}".{schema}.{table})
-     - (SELECT COUNT(*) FROM "{prod_db}".{schema}.{table}) AS diff;"""
+       (SELECT COUNT(*) FROM "{dev_db}".{schema}.{table}) - (SELECT COUNT(*) FROM "{prod_db}".{schema}.{table}) AS diff;
+
+"""
+
+
+def sql_new(dev_db, schema, table):
+    return f"""-- {table}
+SELECT '{table}' AS model,
+       (SELECT COUNT(*) FROM "{dev_db}".{schema}.{table}) AS dev_count;
+
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument(
+        "-o", "--out", default="target/row_counts.sql"
+    )  # use "-" for stdout
+    args = ap.parse_args()
+
+    results_path = (
+        BUILD_RESULTS
+        if os.path.exists(BUILD_RESULTS)
+        else RUN_RESULTS
+        if os.path.exists(RUN_RESULTS)
+        else None
     )
-    print()
+    if not results_path:
+        sys.exit(
+            "No results file at target/build_results.json or target/run_results.json"
+        )
 
-def print_new(dev_db, schema, table):
-    print(f"-- {table}")
-    print(
-f"""SELECT '{table}' AS model,
-       (SELECT COUNT(*) FROM "{dev_db}".{schema}.{table}) AS dev_count;"""
-    )
-    print()
+    user_root = load_user_db_root()
 
-results_path = pick_results_path()
-user_root = load_user_db_root()
-prod_model_ids = load_prod_model_ids()
+    cur_nodes = {}
+    if os.path.exists(CUR_MANIFEST):
+        with open(CUR_MANIFEST, "r") as f:
+            cur_nodes = json.load(f).get("nodes", {})
 
-with open(results_path, "r") as f:
-    data = json.load(f)
+    prod_model_ids = set()
+    if os.path.exists(REF_MANIFEST):
+        with open(REF_MANIFEST, "r") as f:
+            prod_model_ids = {
+                nid for nid in json.load(f).get("nodes", {}) if nid.startswith("model.")
+            }
 
-models_with_prod, models_without_prod = [], []
+    with open(results_path, "r") as f:
+        data = json.load(f)
 
-for r in data.get("results", []):
-    if r.get("status") != "success":
-        continue
-    uid = r.get("unique_id", "")
-    if not uid.startswith("model."):
-        continue
+    with_prod, without_prod = [], []
+    for r in data.get("results", []):
+        if r.get("status") != "success":
+            continue
+        uid = r.get("unique_id", "")
+        if not uid.startswith("model."):
+            continue
 
-    dev_db, schema, table = parse_relation(r.get("relation_name", ""))
-    if not dev_db or not is_user_db(dev_db, user_root):
-        continue
+        dev_db = schema = table = None
+        rel = r.get("relation_name", "")
+        if rel:
+            dev_db, schema, table = parse_relation(rel)
+        if not dev_db and uid in cur_nodes:
+            n = cur_nodes[uid]
+            dev_db, schema, table = (
+                n.get("database"),
+                n.get("schema"),
+                (n.get("alias") or n.get("name")),
+            )
+        if not (dev_db and schema and table) or not is_user_db(dev_db, user_root):
+            continue
 
-    if not prod_model_ids or uid in prod_model_ids:
-        models_with_prod.append((dev_db, schema, table))
+        (
+            with_prod if (not prod_model_ids or uid in prod_model_ids) else without_prod
+        ).append((dev_db, schema, table))
+
+    if not with_prod and not without_prod:
+        sys.exit(
+            f"No successful models for your DB in {os.path.basename(results_path)}"
+        )
+
+    out = []
+    if with_prod:
+        out.append(
+            f"""-- Row Count Comparison Queries (Models in Production)
+-- User DB root: {user_root}
+-- {len(with_prod)} models
+{"-"*60}
+
+"""
+        )
+        for t in sorted(with_prod, key=lambda x: x[2]):
+            out.append(sql_compare(*t))
+
+    if without_prod:
+        out.append(
+            f"""-- Row Count Queries (New Models - Not in Production)
+-- {len(without_prod)} models
+{"-"*60}
+
+"""
+        )
+        for t in sorted(without_prod, key=lambda x: x[2]):
+            out.append(sql_new(*t))
+
+    sql_text = "".join(out)
+    if args.out == "-":
+        sys.stdout.write(sql_text)
     else:
-        models_without_prod.append((dev_db, schema, table))
+        os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+        with open(args.out, "w") as f:
+            f.write(sql_text)
+        print(f"Wrote SQL to {args.out}")
 
-if not models_with_prod and not models_without_prod:
-    print(f"No successful models found in {os.path.basename(results_path)}", file=sys.stderr)
-    sys.exit(1)
+        os.system(f"open {args.out}")
 
-if models_with_prod:
-    print("-- Row Count Comparison Queries (Models in Production)")
-    print(f"-- User DB root: {user_root}")
-    print(f"-- {len(models_with_prod)} models")
-    print("-" * 60)
-    print()
-    for tup in sorted(models_with_prod, key=lambda x: x[2]):
-        print_compare(*tup)
 
-if models_without_prod:
-    print("-- Row Count Queries (New Models - Not in Production)")
-    print(f"-- {len(models_without_prod)} models")
-    print("-" * 60)
-    print()
-    for tup in sorted(models_without_prod, key=lambda x: x[2]):
-        print_new(*tup)
+if __name__ == "__main__":
+    main()

@@ -17,7 +17,7 @@ final AS (
     payload:fields.job_id::VARCHAR              AS job_id,
     payload:fields.import_time::VARCHAR         AS import_time,
     payload:fields.job_url::VARCHAR             AS job_url,
-    payload:fields.job_status::VARCHAR        AS job_status,
+    payload:fields.job_status::VARCHAR          AS job_status,
     payload:fields.pipeline_id::VARCHAR         AS pipeline_id,
     payload:fields.pipeline_url::VARCHAR        AS pipeline_url,
     payload:fields.run_time::NUMBER             AS run_time,

@@ -8239,6 +8239,13 @@ Boolean flag indicating if the account is a JiHu account.
 
 {% enddocs %}
 
+{% docs account_startup_type %}
+
+Indicates what type of startup Account (Seed vs. Early Stage)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00NPL00000001c1/view)
+
+{% enddocs %}
+
 {% docs admin_manual_source_number_of_employees %}
 
 Based on `admin_manual_source_number_of_employees` from SFDC Account Object

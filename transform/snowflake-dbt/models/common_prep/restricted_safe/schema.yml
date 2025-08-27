@@ -791,6 +791,8 @@ models:
         description: The name of the manager for the tehchnical account manager who manages the account
       - name: executive_sponsor
         description: executive sponsor of this account
+      - name: account_startup_type
+        description: '{{ doc("account_startup_type") }}'
 
 
   - name: prep_crm_opportunity

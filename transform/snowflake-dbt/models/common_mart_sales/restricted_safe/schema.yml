@@ -840,6 +840,8 @@ models:
         description: The domain name of the self-managed GitLab instance. This is the URL where the GitLab instance is hosted.
       - name: ptp_insight
         description: Detailed explanation of the ML model's scoring factors, highlighting key usage patterns and behaviors that suggest likelihood to convert to paid tier. Helps understand the PTP score rationale
+      - name: account_startup_type
+        description: '{{ doc("account_startup_type") }}'
         
   - name: mart_crm_opportunity
     description:  >-

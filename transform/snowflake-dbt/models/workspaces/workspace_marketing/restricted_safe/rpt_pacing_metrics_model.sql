@@ -7,8 +7,7 @@
   ]) 
 }}
 
-
-WITH date_spine AS (
+, date_spine AS (
   --Create a daily spine for all dates we want to track pacing
   SELECT
     date_day                           AS snapshot_date,

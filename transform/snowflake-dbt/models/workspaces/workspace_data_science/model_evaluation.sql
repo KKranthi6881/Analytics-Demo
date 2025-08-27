@@ -213,7 +213,7 @@ joined_data AS (
     WHERE b.prev_arr > 0
       AND a.score IS NOT NULL
 
-),
+)
 
 , decile_lift AS (
     -- Decile metrics

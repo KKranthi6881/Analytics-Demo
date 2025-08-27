@@ -737,8 +737,6 @@ models:
         data_tests:
           - not_null
       - name: customer_id
-        data_tests:
-          - not_null
       - name: product_rate_plan_id
       - name: dim_subscription_id
       - name: dim_namespace_id

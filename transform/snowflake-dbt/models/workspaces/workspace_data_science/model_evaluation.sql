@@ -67,7 +67,7 @@ scoring_windows AS (
         END AS current_evaluation_date
         
     FROM {{ ref('model_scoring_summary_source') }}
-    WHERE score_date >= '2025-05-06' -- for testing purposes remove before merging
+    --WHERE score_date >= '2025-05-06' -- for testing purposes remove before merging
 ),
 
 -- Determine each account's ARR at time of scoring
@@ -196,11 +196,11 @@ joined_data AS (
         ELSE 0
       END AS evaluation_outcome -- contracted_flag
       
-    FROM PROD.WORKSPACE_DATA_SCIENCE.PTC_SCORES a 
+    FROM {{ ref('ptc_scores_source') }} a 
     LEFT JOIN arr_baseline b 
        ON a.crm_account_id = b.dim_crm_account_id 
        AND a.score_date = b.baseline_date
-    LEFT JOIN scoring_windows scoring_windows
+    INNER JOIN scoring_windows scoring_windows
        ON a.score_date = scoring_windows.score_date -- can eventually replace these ONs with run_id and sub_model
        AND scoring_windows.model_name = 'Propensity to Churn/Contract'
        AND CASE WHEN a.sub_model IS NOT NULL THEN a.sub_model 

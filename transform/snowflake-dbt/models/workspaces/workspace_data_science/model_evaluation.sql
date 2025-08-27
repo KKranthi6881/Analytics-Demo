@@ -16,27 +16,30 @@ scoring_windows AS (
         score_date,
         model_configuration:f1_threshold AS f1_threshold,
         
-        
         -- Eventually want to replace this with values for the model found in the model_configuration field just like f1_threshold
         -- Fall back to hardcoded values when no value is found in the model_configuration field
         CASE 
             WHEN model_configuration:eval_unit IS NOT NULL THEN model_configuration:eval_unit
             WHEN model_name = 'Propensity to Expand' THEN 3
             WHEN model_name = 'Propensity to Churn/Contract' THEN 6
+            /* Needs updated when new models are added
             WHEN model_name = 'Propensity to Purchase - Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Trials' THEN 45
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 6
+            */
         END AS eval_unit,
              
         CASE 
             WHEN model_configuration:eval_period IS NOT NULL THEN model_configuration:eval_period
             WHEN model_name = 'Propensity to Expand' THEN 'month'
             WHEN model_name = 'Propensity to Churn/Contract' THEN 'month'
+            /* Needs updated when new models are added
             WHEN model_name = 'Propensity to Purchase - Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Trials' THEN 'day'
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 'month'
+            */
         END AS eval_period,
              
         CASE 
@@ -64,7 +67,7 @@ scoring_windows AS (
         END AS current_evaluation_date
         
     FROM {{ ref('model_scoring_summary_source') }}
-    WHERE score_date >= '2025-05-06' -- for testing purposes
+    WHERE score_date >= '2025-05-06' -- for testing purposes remove before merging
 ),
 
 -- Determine each account's ARR at time of scoring
@@ -74,9 +77,10 @@ arr_baseline AS (
         b.arr_month AS baseline_arr_month,
         b.dim_crm_account_id,
         SUM(b.arr) AS prev_arr,
-        SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS prev_tier,
-        MAX(CASE WHEN b.product_tier_name LIKE '%Premium%' THEN 1 ELSE 0 END) AS is_premium_product_tier,
-        MIN(b.subscription_end_month) AS subscription_end_month
+        MAX(parent_crm_account_sales_segment) AS account_sales_segment,
+        --SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS prev_tier,
+        --MAX(CASE WHEN b.product_tier_name LIKE '%Premium%' THEN 1 ELSE 0 END) AS is_premium_product_tier,
+        --MIN(b.subscription_end_month) AS subscription_end_month
     FROM (SELECT DISTINCT score_date FROM scoring_windows) a -- Get all baseline ARR values for all needed dates
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.score_date
@@ -125,6 +129,8 @@ joined_data AS (
             WHEN a.score_group = 5 THEN '*****' 
             ELSE NULL 
         END AS star,
+
+        /*
         a.uptier_likely,
         CASE 
             WHEN COALESCE(c.new_tier, 0) > COALESCE(b.prev_tier, 0) THEN 'Uptiered' 
@@ -140,6 +146,8 @@ joined_data AS (
             WHEN b.prev_arr > 0 THEN (COALESCE(c.arr, 0) / b.prev_arr) - 1
             ELSE NULL 
         END AS expansion_pct,
+        */
+
         CASE 
             WHEN b.prev_arr > 0 AND (COALESCE(c.arr, 0) / b.prev_arr) - 1 > 0.1 THEN 1 
             ELSE 0 
@@ -158,73 +166,107 @@ joined_data AS (
         AND scoring_windows.evaluation_arr_month = c.evaluation_arr_month
     WHERE b.prev_arr > 0
         AND a.score IS NOT NULL
+
+   UNION ALL
+
+    -- PTC
+    SELECT
+      a.crm_account_id,
+      scoring_windows.run_id, -- change to a. once populated on that table
+      scoring_windows.model_name,
+      a.model_version, 
+      scoring_windows.sub_model, -- change to a. once populated on that table
+      a.score_date,
+      scoring_windows.current_evaluation_date,
+      scoring_windows.evaluation_arr_month,
+      scoring_windows.evaluation_status,
+      scoring_windows.f1_threshold,
+      a.score,
+      a.decile,
+      a.importance,
+      a.score_group,
+      CASE WHEN a.score_group = 1 THEN '*' 
+           WHEN a.score_group = 2 THEN '**' 
+           WHEN a.score_group = 3 THEN '***' 
+           WHEN a.score_group = 4 THEN '****' 
+           WHEN a.score_group = 5 THEN '*****' 
+           ELSE NULL END AS star,
+      CASE
+        WHEN b.prev_arr > 0 AND (((COALESCE(c.arr,0) / b.prev_arr) - 1 < -0.1)  OR (c.arr - b.prev_arr < -1000)) THEN 1 -- Contracted by at least 10% or $1000
+        ELSE 0
+      END AS evaluation_outcome -- contracted_flag
+      
+    FROM PROD.WORKSPACE_DATA_SCIENCE.PTC_SCORES a 
+    LEFT JOIN arr_baseline b 
+       ON a.crm_account_id = b.dim_crm_account_id 
+       AND a.score_date = b.baseline_date
+    LEFT JOIN scoring_windows scoring_windows
+       ON a.score_date = scoring_windows.score_date -- can eventually replace these ONs with run_id and sub_model
+       AND scoring_windows.model_name = 'Propensity to Churn/Contract'
+       AND CASE WHEN a.sub_model IS NOT NULL THEN a.sub_model 
+                WHEN a.sub_model IS NULL AND b.account_sales_segment = 'SMB' THEN 'smb'
+                ELSE 'non-smb' END = scoring_windows.sub_model --Prior to 2025-09-01 sub_model was not included in the scoring file
+    LEFT JOIN evaluation_arr c 
+      ON a.crm_account_id = c.dim_crm_account_id 
+      AND scoring_windows.current_evaluation_date = c.current_evaluation_date
+      AND scoring_windows.evaluation_arr_month = c.evaluation_arr_month
+    WHERE b.prev_arr > 0
+      AND a.score IS NOT NULL
+
 ),
 
-decile_lift AS (
+, decile_lift AS (
     -- Decile metrics
     SELECT 
-        run_id, 
-        model_name, 
-        model_version, 
-        sub_model, 
-        score_date, 
-        evaluation_status,
-        'decile' AS metric_type,
-        decile::VARCHAR AS metric_group,
+        run_id, model_name, model_version, sub_model, score_date, evaluation_status,
+        'decile' as metric_type,
+        decile::VARCHAR as metric_group,
         
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(
             'population_count', COUNT(*),
-            'population_pct', COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (PARTITION BY run_id),
+            'population_pct', COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model),
             'outcome_rate', AVG(evaluation_outcome),
-            'lift', CASE 
-                WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id) > 0 
-                THEN ROUND(AVG(evaluation_outcome) / 
-                          (SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id) / 
-                           SUM(COUNT(*)) OVER (PARTITION BY run_id)) * 100, 0)
-                ELSE NULL 
-            END,
-            'positive_capture_pct', SUM(evaluation_outcome) * 100.0 / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id), 0),
+            'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 
+                         THEN ROUND(AVG(evaluation_outcome) / 
+                                (SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
+                                  SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)) * 100, 0)
+                         ELSE NULL END,
+            'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
             'min_score', MIN(score),
             'max_score', MAX(score),
-            'baseline_rate', SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id) / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY run_id), 0)
-        ) AS performance_metrics
+            'baseline_rate', SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model), 0)
+        ) as performance_metrics
         
     FROM joined_data
     GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status, decile
-),
+)
  
-star_lift AS (
+, star_lift AS (
+    
     SELECT 
-        run_id, 
-        model_name, 
-        model_version, 
-        sub_model, 
-        score_date, 
-        evaluation_status,
-        'star' AS metric_type,
-        star AS metric_group,
+        run_id, model_name, model_version, sub_model, score_date, evaluation_status,
+        'star' as metric_type,
+        star as metric_group,
         
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(
             'population_count', COUNT(*),
-            'population_pct', COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (PARTITION BY run_id),
+            'population_pct', COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model),
             'outcome_rate', AVG(evaluation_outcome),
-            'lift', CASE 
-                WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id) > 0 
-                THEN ROUND(AVG(evaluation_outcome) / 
-                          (SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id) / 
-                           SUM(COUNT(*)) OVER (PARTITION BY run_id)) * 100, 0)
-                ELSE NULL 
-            END,
-            'positive_capture_pct', SUM(evaluation_outcome) * 100.0 / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id), 0),
+            'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 
+                    THEN ROUND(AVG(evaluation_outcome) / 
+                           (SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
+                             SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)) * 100, 0)
+                    ELSE NULL END,
+            'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
             'min_score', MIN(score),
             'max_score', MAX(score),
-            'baseline_rate', SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id) / 
-                           NULLIF(SUM(COUNT(*)) OVER (PARTITION BY run_id), 0)
-        ) AS performance_metrics
+            'baseline_rate', SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
+                 NULLIF(SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model), 0)
+        ) as performance_metrics
         
     FROM joined_data
     WHERE star IS NOT NULL
@@ -233,23 +275,18 @@ star_lift AS (
 
 , joined_data_with_ranks AS (
     SELECT *,
-        ROW_NUMBER() OVER (PARTITION BY run_id ORDER BY score ASC) as score_rank,
-        COUNT(*) OVER (PARTITION BY run_id) as total_records_per_run,
-        SUM(evaluation_outcome) OVER (PARTITION BY run_id) as total_pos,
-        SUM(CASE WHEN evaluation_outcome = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY run_id) as total_neg
+        ROW_NUMBER() OVER (PARTITION BY run_id, sub_model ORDER BY score ASC) as score_rank,
+        COUNT(*) OVER (PARTITION BY run_id, sub_model) as total_records_per_run,
+        SUM(evaluation_outcome) OVER (PARTITION BY run_id, sub_model) as total_pos,
+        SUM(CASE WHEN evaluation_outcome = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY run_id, sub_model) as total_neg
     FROM joined_data
 )
 
 , performance AS (
     SELECT 
-        run_id, 
-        model_name, 
-        model_version, 
-        sub_model, 
-        score_date, 
-        evaluation_status,
-        'performance' AS metric_type,
-        NULL AS metric_group,
+        run_id, model_name, model_version, sub_model, score_date, evaluation_status,
+        'performance' as metric_type,
+        NULL as metric_group,
         
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(
@@ -311,21 +348,16 @@ star_lift AS (
                     END
                 )::DECIMAL(10,4),
             'baseline_rate', AVG(evaluation_outcome)
-        ) AS performance_metrics
+            ) as performance_metrics
             
     FROM joined_data_with_ranks
-    GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status
-),
+    GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status --, f1_threshold
+)
 
-calibration AS (
+, calibration AS (
     SELECT 
-        a.run_id, 
-        a.model_name, 
-        a.model_version, 
-        a.sub_model, 
-        a.score_date, 
-        a.evaluation_status,
-        'calibration' AS metric_type,
+        a.run_id, a.model_name, a.model_version, a.sub_model, a.score_date, a.evaluation_status,
+        'calibration' as metric_type,
         
         -- Create calibration bins
         CASE 
@@ -339,7 +371,7 @@ calibration AS (
             WHEN score >= 0.7 AND score < 0.8 THEN '0.7-0.8'
             WHEN score >= 0.8 AND score < 0.9 THEN '0.8-0.9'
             WHEN score >= 0.9 AND score <= 1.0 THEN '0.9-1.0'
-        END AS metric_group,
+        END as metric_group,
                 
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(
@@ -365,13 +397,13 @@ calibration AS (
                 WHEN ABS(AVG(score) - AVG(evaluation_outcome)) >= 0.075 THEN 'Warning'
                 ELSE 'Healthy'
             END
-        ) AS performance_metrics
+        ) as performance_metrics
         
     FROM joined_data a
-    LEFT JOIN {{ ref('model_scoring_summary_source') }} b
-        ON a.run_id = b.run_id
+    LEFT JOIN prod.workspace_data_science.model_scoring_summary b
+       ON a.run_id = b.run_id
     WHERE score IS NOT NULL 
-        AND evaluation_status = 'Complete'
+      AND evaluation_status = 'Complete'
     GROUP BY a.run_id, a.model_name, a.model_version, a.sub_model, a.score_date, a.evaluation_status, metric_group
     HAVING COUNT(*) >= 10  -- Only bins with sufficient samples
 )
@@ -390,4 +422,3 @@ SELECT * FROM performance
 UNION ALL
 
 SELECT * FROM calibration
-

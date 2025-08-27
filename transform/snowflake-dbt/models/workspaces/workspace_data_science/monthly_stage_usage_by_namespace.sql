@@ -32,7 +32,7 @@ base_metrics AS (
         dim_ping_metric.tier,
         dim_ping_metric.time_frame
     FROM source_metrics
-    INNER JOIN dim_ping_metric upm
+    INNER JOIN dim_ping_metric
         ON source_metrics.metrics_path = dim_ping_metric.metrics_path
     WHERE source_metrics.metrics_path LIKE '%usage_activity_by_stage%'
         AND dim_ping_metric.metrics_status = 'active'
@@ -75,61 +75,61 @@ pivoted_data AS (
         dim_namespace_id,
 
         -- NUMBER OF FEATURES USED BY PRODUCT STAGE
-        SUM(CASE WHEN stage_name = 'plan' AND time_frame = 'all' THEN feature_count END) AS stage_plan_alltime_features,
-        SUM(CASE WHEN stage_name = 'plan' AND time_frame = '28d' THEN feature_count END) AS stage_plan_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'plan' AND time_frame = 'all' THEN feature_count END), 0) AS stage_plan_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'plan' AND time_frame = '28d' THEN feature_count END), 0) AS stage_plan_28days_features,
         
-        SUM(CASE WHEN stage_name = 'create' AND time_frame = 'all' THEN feature_count END) AS stage_create_alltime_features,
-        SUM(CASE WHEN stage_name = 'create' AND time_frame = '28d' THEN feature_count END) AS stage_create_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'create' AND time_frame = 'all' THEN feature_count END), 0) AS stage_create_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'create' AND time_frame = '28d' THEN feature_count END), 0) AS stage_create_28days_features,
         
-        SUM(CASE WHEN stage_name = 'verify' AND time_frame = 'all' THEN feature_count END) AS stage_verify_alltime_features,
-        SUM(CASE WHEN stage_name = 'verify' AND time_frame = '28d' THEN feature_count END) AS stage_verify_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'verify' AND time_frame = 'all' THEN feature_count END), 0) AS stage_verify_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'verify' AND time_frame = '28d' THEN feature_count END), 0) AS stage_verify_28days_features,
         
-        SUM(CASE WHEN stage_name = 'package' AND time_frame = 'all' THEN feature_count END) AS stage_package_alltime_features,
-        SUM(CASE WHEN stage_name = 'package' AND time_frame = '28d' THEN feature_count END) AS stage_package_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = 'all' THEN feature_count END), 0) AS stage_package_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = '28d' THEN feature_count END), 0) AS stage_package_28days_features,
         
-        SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_count END) AS stage_monitor_alltime_features,
-        SUM(CASE WHEN stage_name = 'monitor' AND time_frame = '28d' THEN feature_count END) AS stage_monitor_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_count END), 0) AS stage_monitor_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = '28d' THEN feature_count END), 0) AS stage_monitor_28days_features,
         
-        SUM(CASE WHEN stage_name = 'secure' AND time_frame = 'all' THEN feature_count END) AS stage_secure_alltime_features,
-        SUM(CASE WHEN stage_name = 'secure' AND time_frame = '28d' THEN feature_count END) AS stage_secure_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'secure' AND time_frame = 'all' THEN feature_count END), 0) AS stage_secure_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'secure' AND time_frame = '28d' THEN feature_count END), 0) AS stage_secure_28days_features,
         
-        SUM(CASE WHEN stage_name = 'govern' AND time_frame = 'all' THEN feature_count END) AS stage_govern_alltime_features,
-        SUM(CASE WHEN stage_name = 'govern' AND time_frame = '28d' THEN feature_count END) AS stage_govern_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'govern' AND time_frame = 'all' THEN feature_count END), 0) AS stage_govern_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'govern' AND time_frame = '28d' THEN feature_count END), 0) AS stage_govern_28days_features,
         
-        SUM(CASE WHEN stage_name = 'deploy' AND time_frame = 'all' THEN feature_count END) AS stage_deploy_alltime_features,
-        SUM(CASE WHEN stage_name = 'deploy' AND time_frame = '28d' THEN feature_count END) AS stage_deploy_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'deploy' AND time_frame = 'all' THEN feature_count END), 0) AS stage_deploy_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'deploy' AND time_frame = '28d' THEN feature_count END), 0) AS stage_deploy_28days_features,
         
-        SUM(CASE WHEN stage_name = 'foundations' AND time_frame = 'all' THEN feature_count END) AS stage_foundations_alltime_features,
-        SUM(CASE WHEN stage_name = 'foundations' AND time_frame = '28d' THEN feature_count END) AS stage_foundations_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'foundations' AND time_frame = 'all' THEN feature_count END), 0) AS stage_foundations_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'foundations' AND time_frame = '28d' THEN feature_count END), 0) AS stage_foundations_28days_features,
 
         -- NUMBER OF FEATURES USED BY PRODUCT SECTION
-        SUM(CASE WHEN section_name = 'dev' AND time_frame = 'all' THEN feature_count END) AS section_dev_alltime_features,
-        SUM(CASE WHEN section_name = 'dev' AND time_frame = '28d' THEN feature_count END) AS section_dev_28days_features,
+        COALESCE(SUM(CASE WHEN section_name = 'dev' AND time_frame = 'all' THEN feature_count END), 0) AS section_dev_alltime_features,
+        COALESCE(SUM(CASE WHEN section_name = 'dev' AND time_frame = '28d' THEN feature_count END), 0) AS section_dev_28days_features,
         
-        SUM(CASE WHEN section_name = 'sec' AND time_frame = 'all' THEN feature_count END) AS section_sec_alltime_features,
-        SUM(CASE WHEN section_name = 'sec' AND time_frame = '28d' THEN feature_count END) AS section_sec_28days_features,
+        COALESCE(SUM(CASE WHEN section_name = 'sec' AND time_frame = 'all' THEN feature_count END), 0) AS section_sec_alltime_features,
+        COALESCE(SUM(CASE WHEN section_name = 'sec' AND time_frame = '28d' THEN feature_count END), 0) AS section_sec_28days_features,
         
-        SUM(CASE WHEN section_name = 'ci' AND time_frame = 'all' THEN feature_count END) AS section_ci_alltime_features,
-        SUM(CASE WHEN section_name = 'ci' AND time_frame = '28d' THEN feature_count END) AS section_ci_28days_features,
+        COALESCE(SUM(CASE WHEN section_name = 'ci' AND time_frame = 'all' THEN feature_count END), 0) AS section_ci_alltime_features,
+        COALESCE(SUM(CASE WHEN section_name = 'ci' AND time_frame = '28d' THEN feature_count END), 0) AS section_ci_28days_features,
         
-        SUM(CASE WHEN section_name = 'cd' AND time_frame = 'all' THEN feature_count END) AS section_cd_alltime_features,
-        SUM(CASE WHEN section_name = 'cd' AND time_frame = '28d' THEN feature_count END) AS section_cd_28days_features,
+        COALESCE(SUM(CASE WHEN section_name = 'cd' AND time_frame = 'all' THEN feature_count END), 0) AS section_cd_alltime_features,
+        COALESCE(SUM(CASE WHEN section_name = 'cd' AND time_frame = '28d' THEN feature_count END), 0) AS section_cd_28days_features,
         
-        SUM(CASE WHEN section_name = 'core_platform' AND time_frame = 'all' THEN feature_count END) AS section_core_platform_alltime_features,
-        SUM(CASE WHEN section_name = 'core_platform' AND time_frame = '28d' THEN feature_count END) AS section_core_platform_28days_features,
+        COALESCE(SUM(CASE WHEN section_name = 'core_platform' AND time_frame = 'all' THEN feature_count END), 0) AS section_core_platform_alltime_features,
+        COALESCE(SUM(CASE WHEN section_name = 'core_platform' AND time_frame = '28d' THEN feature_count END), 0) AS section_core_platform_28days_features,
         
-        SUM(CASE WHEN section_name = 'analytics' AND time_frame = 'all' THEN feature_count END) AS section_analytics_alltime_features,
-        SUM(CASE WHEN section_name = 'analytics' AND time_frame = '28d' THEN feature_count END) AS section_analytics_28days_features,
+        COALESCE(SUM(CASE WHEN section_name = 'analytics' AND time_frame = 'all' THEN feature_count END), 0) AS section_analytics_alltime_features,
+        COALESCE(SUM(CASE WHEN section_name = 'analytics' AND time_frame = '28d' THEN feature_count END), 0) AS section_analytics_28days_features,
 
         -- NUMBER OF FEATURES USED BY PRODUCT TIER
-        SUM(CASE WHEN CONTAINS(tier, 'free') AND time_frame = 'all' THEN feature_count END) AS tier_free_alltime_features,
-        SUM(CASE WHEN CONTAINS(tier, 'free') AND time_frame = '28d' THEN feature_count END) AS tier_free_28days_features,
+        COALESCE(SUM(CASE WHEN CONTAINS(tier, 'free') AND time_frame = 'all' THEN feature_count END), 0) AS tier_free_alltime_features,
+        COALESCE(SUM(CASE WHEN CONTAINS(tier, 'free') AND time_frame = '28d' THEN feature_count END), 0) AS tier_free_28days_features,
         
-        SUM(CASE WHEN CONTAINS(tier, 'premium') AND NOT CONTAINS(tier, 'free') AND time_frame = 'all' THEN feature_count END) AS tier_premium_alltime_features,
-        SUM(CASE WHEN CONTAINS(tier, 'premium') AND NOT CONTAINS(tier, 'free') AND time_frame = '28d' THEN feature_count END) AS tier_premium_28days_features,
+        COALESCE(SUM(CASE WHEN CONTAINS(tier, 'premium') AND NOT CONTAINS(tier, 'free') AND time_frame = 'all' THEN feature_count END), 0) AS tier_premium_alltime_features,
+        COALESCE(SUM(CASE WHEN CONTAINS(tier, 'premium') AND NOT CONTAINS(tier, 'free') AND time_frame = '28d' THEN feature_count END), 0) AS tier_premium_28days_features,
         
-        SUM(CASE WHEN CONTAINS(tier, 'ultimate') AND NOT CONTAINS(tier, 'premium') AND time_frame = 'all' THEN feature_count END) AS tier_ultimate_alltime_features,
-        SUM(CASE WHEN CONTAINS(tier, 'ultimate') AND NOT CONTAINS(tier, 'premium') AND time_frame = '28d' THEN feature_count END) AS tier_ultimate_28days_features,
+        COALESCE(SUM(CASE WHEN CONTAINS(tier, 'ultimate') AND NOT CONTAINS(tier, 'premium') AND time_frame = 'all' THEN feature_count END), 0) AS tier_ultimate_alltime_features,
+        COALESCE(SUM(CASE WHEN CONTAINS(tier, 'ultimate') AND NOT CONTAINS(tier, 'premium') AND time_frame = '28d' THEN feature_count END), 0) AS tier_ultimate_28days_features,
 
         -- NUMBER OF TIMES FEATURES ARE USED BY STAGE
         COALESCE(SUM(CASE WHEN stage_name = 'plan' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_plan_alltime_feature_sum,

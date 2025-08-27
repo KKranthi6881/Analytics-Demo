@@ -108,7 +108,7 @@ renamed AS (
     sequence_task_due_date__c::DATE AS sequence_task_due_date,
     sequence_status__c AS sequence_status,
     sequence_step_type2__c AS sequence_step_type,
-    outreach_actively_being_sequenced__c::BOOLEAN AS is_actively_being_sequenced,
+    actively_being_sequenced__c::BOOLEAN AS is_actively_being_sequenced,
     gaclientid__c AS ga_client_id,
     employee_buckets__c AS employee_bucket,
     fo_initial_mql__c AS is_first_order_initial_mql,

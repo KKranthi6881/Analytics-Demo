@@ -25,8 +25,6 @@ crm_account AS (
 
 customer_account_company AS (
   SELECT DISTINCT
-    --customer_orders.customer_id,
-    --customer_orders.gitlab_namespace_id,
     namespace_lineage.ultimate_parent_id,
     customers.sfdc_account_id,
     crm_account.crm_account_zoom_info_dozisf_zi_id                          AS company_id,

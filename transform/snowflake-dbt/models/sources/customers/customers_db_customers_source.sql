@@ -1,14 +1,23 @@
-WITH source AS (
+WITH dedup_id AS (
 
   SELECT
     *,
-    ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC)    AS rank_id,
+    ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) AS rank_id
+  FROM {{ source('customers', 'customers_db_customers') }}
+  QUALIFY rank_id = 1
+
+),
+
+dedup_email AS (
+
+  SELECT
+    *,
     -- Customers may request we delete their data and later create a new customer record with the same email.  
     -- While the database enforces email uniqueness, the WH retains deleted records until  
     -- the monthly full refresh, which can temporarily cause duplicates
     ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at DESC) AS rank_email
-  FROM {{ source('customers', 'customers_db_customers') }}
-  QUALIFY rank_id = 1 AND rank_email = 1
+  FROM dedup_id
+  QUALIFY rank_email = 1
 
 ),
 
@@ -37,7 +46,7 @@ renamed AS (
     billable::BOOLEAN               AS customer_is_billable,
     confirmed_at::TIMESTAMP         AS confirmed_at,
     confirmation_sent_at::TIMESTAMP AS confirmation_sent_at
-  FROM source
+  FROM dedup_email
 
 )
 

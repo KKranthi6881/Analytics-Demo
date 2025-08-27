@@ -50,5 +50,5 @@ counts AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM counts

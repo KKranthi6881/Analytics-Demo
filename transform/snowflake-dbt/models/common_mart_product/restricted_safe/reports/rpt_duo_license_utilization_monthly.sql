@@ -99,7 +99,8 @@ monthly_duo_seats AS (
           LOWER(mart_arr_all.product_rate_plan_charge_name) LIKE '%duo%'  -- Paid Duo add-ons
       OR (
           duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE  -- Only include if Duo Core is enabled
-          AND mart_arr_all.is_licensed_user_base_product = TRUE 
+          AND mart_arr_all.is_licensed_user_base_product = TRUE
+          AND mart_arr_all.is_arpu = TRUE  -- Exclude any EDU/OSS charges
           AND (LOWER(mart_arr_all.product_tier_name) LIKE '%premium%' OR LOWER(mart_arr_all.product_tier_name) LIKE '%ultimate%')
       )
     )

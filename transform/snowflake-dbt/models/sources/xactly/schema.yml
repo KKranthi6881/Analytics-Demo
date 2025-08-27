@@ -7,9 +7,6 @@ models:
   - name: xactly_attainment_measure_criteria
     description: Xactly attainment measure criteria definitions
     
-  - name: xactly_business_group
-    description: Xactly business group definitions
-    
   - name: xactly_commission
     description: Xactly commission calculations
     
@@ -66,9 +63,6 @@ models:
     
   - name: xactly_pos_part_assignment_hist
     description: Xactly position participant assignment history
-    
-  - name: xactly_pos_relation
-    description: Xactly position relationship definitions
     
   - name: xactly_pos_relations_hist
     description: Xactly position relationship historical data

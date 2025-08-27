@@ -139,12 +139,12 @@ models:
             - not_null
         - name: user_id
         - name: application_custom_field
-         # data_tests:
-           # - not_null
-        - name: application_custom_field_float_value
-        - name: application_custom_field_display_value
           data_tests:
             - not_null
+        - name: application_custom_field_float_value
+        - name: application_custom_field_display_value
+          #data_tests:
+            #- not_null
         - name: application_custom_field_unit
         - name: application_custom_field_min_value
         - name: application_custom_field_max_value

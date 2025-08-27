@@ -343,4 +343,3 @@ This macro returns the start date of the month calculated by the `get_dates` mac
 {% docs get_end_date %}
 This macro returns the end date (which is actually the start of the next month) calculated by the `get_dates` macro.
 {% enddocs %}
-

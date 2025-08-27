@@ -1,6 +1,7 @@
 {{ config(
      materialized = "view",
-     on_schema_change='append_new_columns'
+     on_schema_change='append_new_columns',
+     tags=["mnpi_exception"]
 ) }}
 
 WITH 
@@ -64,7 +65,6 @@ scoring_windows AS (
         
     FROM {{ ref('model_scoring_summary_source') }}
     WHERE score_date >= '2025-05-06' -- for testing purposes
-       -- AND model_name = 'Propensity to Expand' and sub_model = 'expand'
 ),
 
 -- Determine each account's ARR at time of scoring

@@ -252,7 +252,7 @@ joined_data AS (
     SELECT 
         run_id, model_name, model_version, sub_model, score_date, evaluation_status,
         'score_group' as metric_type,
-        score_group as metric_group,
+        score_group::VARCHAR as metric_group,
         
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(

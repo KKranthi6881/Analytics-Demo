@@ -156,4 +156,7 @@ sources:
       - name: new_prod_adjusted_opportunities
         description: >
           This sheetload is used for opportunity adjustments in the New Products Dashboard until an upstream solution is implemented in the source system.
+      - name: csat_open_text_themes_upload
+        description: >
+          CSAT Survey Themes Upload.
 

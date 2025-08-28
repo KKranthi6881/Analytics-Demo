@@ -233,6 +233,7 @@ models:
         description: Unique key for this model.
         data_tests:
           - not_null
+          - unique
 
   - name: rpt_pacing_metrics_model
     description: Pacing model that displays daily totals of key sales and marketing metrics, in order to drive fast insight and understanding of quarter-over-quarter trends. 

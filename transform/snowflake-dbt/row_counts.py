@@ -4,7 +4,7 @@ Script flow:
 2. Read your DB root name from ~/.dbt/profiles.yml (gitlab-snowflake target)
 3. Load reference_state/manifest.json to know prod models
 4. Collect successful models from the results file, only from your DB
-5. Print SQL row-count queries to row_counts.sql and automatically open the file:
+5. Print SQL row-count queries to row_count_queries.sql and automatically open the file:
    - If model exists in prod → dev vs prod comparison
    - If new → dev-only count
 """
@@ -59,7 +59,7 @@ SELECT '{table}' AS model,
 def main():
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument(
-        "-o", "--out", default="target/row_counts.sql"
+        "-o", "--out", default="target/row_count_queries.sql"
     )  # use "-" for stdout
     args = ap.parse_args()
 

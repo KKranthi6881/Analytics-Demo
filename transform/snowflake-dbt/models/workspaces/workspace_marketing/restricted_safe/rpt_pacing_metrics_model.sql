@@ -260,7 +260,7 @@ pipeline_metrics AS (
     )                                                          AS ytd_mgp_sao_net_arr
     
   FROM date_spine
-  CROSS JOIN restricted_safe_common_mart_sales.rpt_crm_opportunity_pipeline_snapshot rpt_crm_opportunity_pipeline_snapshot
+  CROSS JOIN rpt_crm_opportunity_pipeline_snapshot
   GROUP BY
     date_spine.snapshot_date,
     date_spine.snapshot_fiscal_year,
@@ -345,7 +345,7 @@ new_logos_metrics AS (
     )                                                          AS ytd_new_logos_net_arr
     
   FROM date_spine
-  CROSS JOIN restricted_safe_common_mart_sales.rpt_crm_opportunity_pipeline_snapshot rpt_crm_opportunity_pipeline_snapshot 
+  CROSS JOIN rpt_crm_opportunity_pipeline_snapshot 
   GROUP BY
     date_spine.snapshot_date,
     date_spine.snapshot_fiscal_year,

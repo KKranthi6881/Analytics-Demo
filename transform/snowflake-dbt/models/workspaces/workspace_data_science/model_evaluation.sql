@@ -120,7 +120,7 @@ evaluation_arr AS (
 joined_data AS (
     -- PTE
     SELECT
-        'crm_account_id'as entity_type,
+        'crm_account_id' as entity_type,
         a.crm_account_id as entity_id,
         scoring_windows.run_id, -- change to a. once populated on that table
         scoring_windows.model_name,
@@ -178,7 +178,8 @@ joined_data AS (
 
     -- PTC
     SELECT
-      a.crm_account_id,
+      'crm_account_id' as entity_type,
+      a.crm_account_id as entity_id,
       scoring_windows.run_id, -- change to a. once populated on that table
       scoring_windows.model_name,
       a.model_version, 

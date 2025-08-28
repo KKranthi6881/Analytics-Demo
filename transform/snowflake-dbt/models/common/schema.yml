@@ -63,6 +63,7 @@ models:
       - name: saas_trial_type_name
         description: '{{ doc("trial_type_name") }}'
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -108,6 +109,7 @@ models:
       - name: saas_trial_type_name
         description: '{{ doc("trial_type_name") }}'
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -140,6 +142,7 @@ models:
       - name: namespace_id_order
       - name: subscription_id_order
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -3131,6 +3134,7 @@ models:
         data_tests:
           - not_null
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: product_rate_plan_id
       - name: dim_subscription_id
       - name: dim_namespace_id

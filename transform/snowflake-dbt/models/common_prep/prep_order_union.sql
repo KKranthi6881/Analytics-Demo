@@ -9,7 +9,7 @@
 enriched AS (
 
   SELECT DISTINCT
-    (trial.id + 10000000)::NUMBER                        AS order_id,                                     
+    {{ generate_trial_order_id('trial.id') }}            AS order_id,                         
     customers.customer_id                                AS customer_id,
     trial_accounts.billing_account_id                    AS billing_account_id,
     trial.product_rate_plan_id                           AS product_rate_plan_id,

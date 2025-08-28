@@ -7,30 +7,23 @@
   ]) 
 }}
 
+-- Create a daily spine for all dates we want to track pacing
 , date_spine AS (
-  --Create a daily spine for all dates we want to track pacing
   SELECT
-    date_day                           AS snapshot_date,
-    fiscal_year                        AS snapshot_fiscal_year,
-    fiscal_quarter                     AS snapshot_fiscal_quarter,
-    fiscal_quarter_name_fy             AS snapshot_fiscal_quarter_name_fy,
-    day_of_fiscal_quarter_normalised   AS snapshot_day_of_fiscal_quarter,
-    day_of_fiscal_year                 AS snapshot_day_of_fiscal_year
+    date_day AS snapshot_date,
+    fiscal_year AS snapshot_fiscal_year,
+    fiscal_quarter AS snapshot_fiscal_quarter,
+    fiscal_quarter_name_fy AS snapshot_fiscal_quarter_name_fy,
+    day_of_fiscal_quarter_normalised AS snapshot_day_of_fiscal_quarter,
+    day_of_fiscal_year AS snapshot_day_of_fiscal_year
   FROM dim_date
-  WHERE date_day BETWEEN '2023-02-01' AND CURRENT_DATE-1
-    --AND day_of_fiscal_quarter_normalised > 0  --Exclude day 0
-
+  WHERE date_day BETWEEN '2023-02-01' AND CURRENT_DATE - 1
 ),
 
---Pipeline metrics joined to date spine on pipeline_created_date
-pipeline_metrics AS (
+-- Base opportunity data with pre-calculated conditions and date flags
+base_opportunities AS (
   SELECT
-    date_spine.snapshot_date,
-    date_spine.snapshot_fiscal_year,
-    date_spine.snapshot_fiscal_quarter,
-    date_spine.snapshot_fiscal_quarter_name_fy,
-    date_spine.snapshot_day_of_fiscal_quarter,
-    date_spine.snapshot_day_of_fiscal_year,
+    rpt_crm_opportunity_pipeline_snapshot.dim_crm_opportunity_id,
     rpt_crm_opportunity_pipeline_snapshot.report_geo,
     rpt_crm_opportunity_pipeline_snapshot.report_region,
     rpt_crm_opportunity_pipeline_snapshot.report_area,
@@ -38,397 +31,281 @@ pipeline_metrics AS (
     rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name,
     rpt_crm_opportunity_pipeline_snapshot.order_type,
     rpt_crm_opportunity_pipeline_snapshot.order_type_grouped,
+    rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr,
+    rpt_crm_opportunity_pipeline_snapshot.new_logo_count,
+    rpt_crm_opportunity_pipeline_snapshot.combined_deal_count_snapshot,
+    rpt_crm_opportunity_pipeline_snapshot.net_arr_live,
+    rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created,
+    rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr,
+    rpt_crm_opportunity_pipeline_snapshot.opp_row_num,
+    rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity,
+    rpt_crm_opportunity_pipeline_snapshot.opportunity_category,
+    rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name,
+    rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter,
+    rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year,
+    rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year,
+    rpt_crm_opportunity_pipeline_snapshot.close_fiscal_quarter_name,
+    rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter,
+    rpt_crm_opportunity_pipeline_snapshot.close_fiscal_year,
+    rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year,
     
-    --QTD Pipeline metrics
-    COUNT(DISTINCT 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.dim_crm_opportunity_id
-      END
-    )                                                          AS qtd_pipeline_generated_count,
+    -- Pre-calculate commonly used flags to avoid repetition
+    IFF(rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1, 1, 0) AS is_pipeline_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr = 1 AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1, 1, 0) AS is_booking_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0, 1, 0) AS is_new_logo,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE, 1, 0) AS is_mgp,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
+              AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit', 1, 0) AS is_sdr_generated,
     
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS qtd_pipeline_generated_net_arr,
-    
-    --YTD Pipeline metrics
-    COUNT(DISTINCT 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-      END
-    )                                                          AS ytd_pipeline_generated_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS ytd_pipeline_generated_net_arr,
-    
-    --First Order SAO metrics
-    SUM( 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count
-      END
-    )                                                          AS qtd_first_order_sao_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS qtd_first_order_sao_pipeline,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count
-      END
-    )                                                          AS ytd_first_order_sao_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS ytd_first_order_sao_pipeline,
-    
-    --Marketing Generated Pipeline metrics
-    SUM( 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.combined_deal_count_snapshot
-      END
-    )                                                          AS qtd_mgp_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS qtd_mgp_net_arr,
-    
-    COUNT(DISTINCT 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.dim_crm_opportunity_id
-      END
-    )                                                          AS ytd_mgp_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS ytd_mgp_net_arr,
-    
-    --SDR First Order SAO metrics
-    SUM(DISTINCT 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
-          AND rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0
-          AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit'
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count
-      END
-    )                                                          AS qtd_sdr_first_order_sao_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
-          AND rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0
-          AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit'
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS qtd_sdr_first_order_pipeline,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
-          AND rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0
-          AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit'
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count
-      END
-    )                                                          AS ytd_sdr_first_order_sao_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
-          AND rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0
-          AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit'
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS ytd_sdr_first_order_pipeline,
-    
-    --Marketing Generated Pipeline SAO metrics (same as MGP but showing SAO nomenclature)
-    SUM(DISTINCT 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.combined_deal_count_snapshot
-      END
-    )                                                          AS qtd_mgp_sao_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS qtd_mgp_sao_net_arr,
-    
-    SUM( 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.combined_deal_count_snapshot
-      END
-    )                                                          AS ytd_mgp_sao_count,
-    
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-        THEN rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr
-        ELSE 0
-      END
-    )                                                          AS ytd_mgp_sao_net_arr
-    
-  FROM date_spine
-  CROSS JOIN rpt_crm_opportunity_pipeline_snapshot
-  GROUP BY
+    -- Use date_spine columns for snapshot dates
     date_spine.snapshot_date,
     date_spine.snapshot_fiscal_year,
     date_spine.snapshot_fiscal_quarter,
     date_spine.snapshot_fiscal_quarter_name_fy,
     date_spine.snapshot_day_of_fiscal_quarter,
     date_spine.snapshot_day_of_fiscal_year,
-    rpt_crm_opportunity_pipeline_snapshot.report_geo,
-    rpt_crm_opportunity_pipeline_snapshot.report_region,
-    rpt_crm_opportunity_pipeline_snapshot.report_area,
-    rpt_crm_opportunity_pipeline_snapshot.report_segment,
-    rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name,
-    rpt_crm_opportunity_pipeline_snapshot.order_type,
-    rpt_crm_opportunity_pipeline_snapshot.order_type_grouped
-
+    
+    -- Pipeline date flags
+    IFF(rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
+        AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter, 1, 0) AS is_qtd_pipeline_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
+        AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 1, 0) AS is_ytd_pipeline_eligible,
+    
+    -- Close date flags  
+    IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
+        AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter, 1, 0) AS is_qtd_close_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_year = date_spine.snapshot_fiscal_year
+        AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 1, 0) AS is_ytd_close_eligible
+        
+  FROM rpt_crm_opportunity_pipeline_snapshot
+  CROSS JOIN date_spine
 ),
 
---New Logos metrics joined to date spine on close_date
-new_logos_metrics AS (
+-- Consolidated metrics calculation using pre-calculated flags
+consolidated_metrics AS (
   SELECT
-    date_spine.snapshot_date,
-    date_spine.snapshot_fiscal_year,
-    date_spine.snapshot_fiscal_quarter,
-    date_spine.snapshot_fiscal_quarter_name_fy,
-    date_spine.snapshot_day_of_fiscal_quarter,
-    date_spine.snapshot_day_of_fiscal_year,
-    rpt_crm_opportunity_pipeline_snapshot.report_geo,
-    rpt_crm_opportunity_pipeline_snapshot.report_region,
-    rpt_crm_opportunity_pipeline_snapshot.report_area,
-    rpt_crm_opportunity_pipeline_snapshot.report_segment,
-    rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name,
-    rpt_crm_opportunity_pipeline_snapshot.order_type,
-    rpt_crm_opportunity_pipeline_snapshot.order_type_grouped,
+    base_opportunities.snapshot_date,
+    base_opportunities.snapshot_fiscal_year,
+    base_opportunities.snapshot_fiscal_quarter,
+    base_opportunities.snapshot_fiscal_quarter_name_fy,
+    base_opportunities.snapshot_day_of_fiscal_quarter,
+    base_opportunities.snapshot_day_of_fiscal_year,
+    base_opportunities.report_geo,
+    base_opportunities.report_region,
+    base_opportunities.report_area,
+    base_opportunities.report_segment,
+    base_opportunities.sales_qualified_source_name,
+    base_opportunities.order_type,
+    base_opportunities.order_type_grouped,
     
-    --New Logos metrics (based on close date)
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.close_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-          AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1
-        THEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count
-        ELSE 0
-      END
-    )                                                          AS qtd_new_logos_count,
+    -- QTD Pipeline Metrics
+    COUNT(DISTINCT CASE 
+      WHEN base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.dim_crm_opportunity_id END) AS qtd_pipeline_generated_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS qtd_pipeline_generated_net_arr,
     
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.close_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
-          AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter
-          AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1
-        THEN rpt_crm_opportunity_pipeline_snapshot.net_arr_live
-        ELSE 0
-      END
-    )                                                          AS qtd_new_logos_net_arr,
+    -- YTD Pipeline Metrics
+    COUNT(DISTINCT CASE 
+      WHEN base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.dim_crm_opportunity_id END) AS ytd_pipeline_generated_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS ytd_pipeline_generated_net_arr,
     
-    SUM( 
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.close_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1
-        THEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count 
-        ELSE 0 
-      END
-    )                                                          AS ytd_new_logos_count,
+    -- QTD First Order SAO Metrics
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.new_logo_count ELSE 0 END) AS qtd_first_order_sao_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS qtd_first_order_sao_net_arr,
     
-    SUM(
-      CASE 
-        WHEN rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0 
-          AND rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr = 1
-          AND rpt_crm_opportunity_pipeline_snapshot.close_fiscal_year = date_spine.snapshot_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year
-          AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1
-        THEN rpt_crm_opportunity_pipeline_snapshot.net_arr_live
-        ELSE 0
-      END
-    )                                                          AS ytd_new_logos_net_arr
+    -- YTD First Order SAO Metrics
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.new_logo_count ELSE 0 END) AS ytd_first_order_sao_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS ytd_first_order_sao_pipeline,
     
-  FROM date_spine
-  CROSS JOIN rpt_crm_opportunity_pipeline_snapshot 
-  GROUP BY
-    date_spine.snapshot_date,
-    date_spine.snapshot_fiscal_year,
-    date_spine.snapshot_fiscal_quarter,
-    date_spine.snapshot_fiscal_quarter_name_fy,
-    date_spine.snapshot_day_of_fiscal_quarter,
-    date_spine.snapshot_day_of_fiscal_year,
-    rpt_crm_opportunity_pipeline_snapshot.report_geo,
-    rpt_crm_opportunity_pipeline_snapshot.report_region,
-    rpt_crm_opportunity_pipeline_snapshot.report_area,
-    rpt_crm_opportunity_pipeline_snapshot.report_segment,
-    rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name,
-    rpt_crm_opportunity_pipeline_snapshot.order_type,
-    rpt_crm_opportunity_pipeline_snapshot.order_type_grouped
-),
+    -- QTD MGP Metrics
+    SUM(CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.combined_deal_count_snapshot ELSE 0 END) AS qtd_mgp_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS qtd_mgp_net_arr,
+    
+    -- YTD MGP Metrics
+    COUNT(DISTINCT CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.dim_crm_opportunity_id END) AS ytd_mgp_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS ytd_mgp_net_arr,
+    
+    -- QTD MGP SAO Metrics (using SUM DISTINCT for count)
+    SUM(DISTINCT CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.combined_deal_count_snapshot END) AS qtd_mgp_sao_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS qtd_mgp_sao_net_arr,
+    
+    -- YTD MGP SAO Metrics (using SUM for count to match original)
+    SUM(CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.combined_deal_count_snapshot ELSE 0 END) AS ytd_mgp_sao_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_mgp = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS ytd_mgp_sao_net_arr,
+    
+    -- QTD SDR First Order SAO Metrics
+    SUM(CASE 
+      WHEN base_opportunities.is_sdr_generated = 1 
+        AND base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.new_logo_count ELSE 0 END) AS qtd_sdr_first_order_sao_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_sdr_generated = 1 
+        AND base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_qtd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS qtd_sdr_first_order_pipeline,
+    
+    -- YTD SDR First Order SAO Metrics
+    SUM(CASE 
+      WHEN base_opportunities.is_sdr_generated = 1 
+        AND base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.new_logo_count ELSE 0 END) AS ytd_sdr_first_order_sao_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_sdr_generated = 1 
+        AND base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_pipeline_eligible = 1 
+        AND base_opportunities.is_ytd_pipeline_eligible = 1
+      THEN base_opportunities.pipeline_net_arr ELSE 0 END) AS ytd_sdr_first_order_sao_net_arr,
+    
+    -- QTD New Logos (Closed) Metrics
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_booking_eligible = 1 
+        AND base_opportunities.is_qtd_close_eligible = 1
+      THEN base_opportunities.new_logo_count ELSE 0 END) AS qtd_new_logos_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_booking_eligible = 1 
+        AND base_opportunities.is_qtd_close_eligible = 1
+      THEN base_opportunities.net_arr_live ELSE 0 END) AS qtd_new_logos_net_arr,
+    
+    -- YTD New Logos (Closed) Metrics
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_booking_eligible = 1 
+        AND base_opportunities.is_ytd_close_eligible = 1
+      THEN base_opportunities.new_logo_count ELSE 0 END) AS ytd_new_logos_count,
+      
+    SUM(CASE 
+      WHEN base_opportunities.is_new_logo = 1 
+        AND base_opportunities.is_booking_eligible = 1 
+        AND base_opportunities.is_ytd_close_eligible = 1
+      THEN base_opportunities.net_arr_live ELSE 0 END) AS ytd_new_logos_net_arr
 
-final AS (
---Combine all metrics
-  SELECT
-    COALESCE(pipeline_metrics.snapshot_date, new_logos_metrics.snapshot_date)                                     AS snapshot_date,
-    COALESCE(pipeline_metrics.snapshot_fiscal_year, new_logos_metrics.snapshot_fiscal_year)                       AS snapshot_fiscal_year,
-    COALESCE(pipeline_metrics.snapshot_fiscal_quarter, new_logos_metrics.snapshot_fiscal_quarter)                 AS snapshot_fiscal_quarter,
-    COALESCE(pipeline_metrics.snapshot_fiscal_quarter_name_fy, new_logos_metrics.snapshot_fiscal_quarter_name_fy) AS snapshot_fiscal_quarter_name_fy,
-    COALESCE(pipeline_metrics.snapshot_day_of_fiscal_quarter, new_logos_metrics.snapshot_day_of_fiscal_quarter)   AS snapshot_day_of_fiscal_quarter,
-    COALESCE(pipeline_metrics.snapshot_day_of_fiscal_year, new_logos_metrics.snapshot_day_of_fiscal_year)         AS snapshot_day_of_fiscal_year,
-    COALESCE(pipeline_metrics.report_geo, new_logos_metrics.report_geo, 'UNKNOWN')                                AS report_geo,
-    COALESCE(pipeline_metrics.report_region, new_logos_metrics.report_region, 'UNKNOWN')                          AS report_region,
-    COALESCE(pipeline_metrics.report_area, new_logos_metrics.report_area, 'UNKNOWN')                              AS report_area,
-    COALESCE(pipeline_metrics.report_segment, new_logos_metrics.report_segment, 'UNKNOWN')                        AS report_segment,
-    COALESCE(pipeline_metrics.sales_qualified_source_name, new_logos_metrics.sales_qualified_source_name, 'UNKNOWN') AS sales_qualified_source_name,
-    COALESCE(pipeline_metrics.order_type, new_logos_metrics.order_type, 'UNKNOWN')                                AS order_type,
-    COALESCE(pipeline_metrics.order_type_grouped, new_logos_metrics.order_type_grouped, 'UNKNOWN')                AS order_type_grouped,
-    
-    --Pipeline metrics
-    COALESCE(pipeline_metrics.qtd_pipeline_generated_count, 0)                                                    AS qtd_pipeline_generated_count,
-    COALESCE(pipeline_metrics.qtd_pipeline_generated_net_arr, 0)                                                  AS qtd_pipeline_generated_net_arr,
-    COALESCE(pipeline_metrics.ytd_pipeline_generated_count, 0)      AS ytd_pipeline_generated_count,
-    COALESCE(pipeline_metrics.ytd_pipeline_generated_net_arr, 0)    AS ytd_pipeline_generated_net_arr,
-    
-    --First Order SAO metrics
-    COALESCE(pipeline_metrics.qtd_first_order_sao_count, 0)         AS qtd_first_order_sao_count,
-    COALESCE(pipeline_metrics.qtd_first_order_sao_pipeline, 0)      AS qtd_first_order_sao_net_arr,
-    COALESCE(pipeline_metrics.ytd_first_order_sao_count, 0)         AS ytd_first_order_sao_count,
-    COALESCE(pipeline_metrics.ytd_first_order_sao_pipeline, 0)      AS ytd_first_order_sao_pipeline,
-    
-    --Marketing Generated Pipeline metrics
-    COALESCE(pipeline_metrics.qtd_mgp_count, 0)                     AS qtd_mgp_count,
-    COALESCE(pipeline_metrics.qtd_mgp_net_arr, 0)                   AS qtd_mgp_net_arr,
-    COALESCE(pipeline_metrics.ytd_mgp_count, 0)                     AS ytd_mgp_count,
-    COALESCE(pipeline_metrics.ytd_mgp_net_arr, 0)                   AS ytd_mgp_net_arr,
-    
-    --SDR First Order SAO metrics
-    COALESCE(pipeline_metrics.qtd_sdr_first_order_sao_count, 0)     AS qtd_sdr_first_order_sao_count,
-    COALESCE(pipeline_metrics.qtd_sdr_first_order_pipeline, 0)      AS qtd_sdr_first_order_pipeline,
-    COALESCE(pipeline_metrics.ytd_sdr_first_order_sao_count, 0)     AS ytd_sdr_first_order_sao_count,
-    COALESCE(pipeline_metrics.ytd_sdr_first_order_pipeline, 0)      AS ytd_sdr_first_order_sao_net_arr,
-    
-    --Marketing Generated Pipeline SAO metrics
-    COALESCE(pipeline_metrics.qtd_mgp_sao_count, 0)                 AS qtd_mgp_sao_count,
-    COALESCE(pipeline_metrics.qtd_mgp_sao_net_arr, 0)               AS qtd_mgp_sao_net_arr,
-    COALESCE(pipeline_metrics.ytd_mgp_sao_count, 0)                 AS ytd_mgp_sao_count,
-    COALESCE(pipeline_metrics.ytd_mgp_sao_net_arr, 0)               AS ytd_mgp_sao_net_arr,
-    
-    --New Logos metrics
-    COALESCE(new_logos_metrics.qtd_new_logos_count, 0)              AS qtd_new_logos_count,
-    COALESCE(new_logos_metrics.qtd_new_logos_net_arr, 0)            AS qtd_new_logos_net_arr,
-    COALESCE(new_logos_metrics.ytd_new_logos_count, 0)              AS ytd_new_logos_count,
-    COALESCE(new_logos_metrics.ytd_new_logos_net_arr, 0)            AS ytd_new_logos_net_arr
-    
-  FROM pipeline_metrics
-  FULL OUTER JOIN new_logos_metrics
-    ON pipeline_metrics.snapshot_date = new_logos_metrics.snapshot_date
-    AND pipeline_metrics.report_geo = new_logos_metrics.report_geo
-    AND pipeline_metrics.report_region = new_logos_metrics.report_region
-    AND pipeline_metrics.report_area = new_logos_metrics.report_area
-    AND pipeline_metrics.report_segment = new_logos_metrics.report_segment
-    AND pipeline_metrics.sales_qualified_source_name = new_logos_metrics.sales_qualified_source_name
-    AND pipeline_metrics.order_type = new_logos_metrics.order_type
-    AND pipeline_metrics.order_type_grouped = new_logos_metrics.order_type_grouped
-
+  FROM base_opportunities
+  {{ dbt_utils.group_by(12) }}
 )
 
 SELECT 
-  *
-FROM 
-final
+  snapshot_date,
+  snapshot_fiscal_year,
+  snapshot_fiscal_quarter,
+  snapshot_fiscal_quarter_name_fy,
+  snapshot_day_of_fiscal_quarter,
+  snapshot_day_of_fiscal_year,
+  COALESCE(report_geo, 'UNKNOWN') AS report_geo,
+  COALESCE(report_region, 'UNKNOWN') AS report_region,
+  COALESCE(report_area, 'UNKNOWN') AS report_area,
+  COALESCE(report_segment, 'UNKNOWN') AS report_segment,
+  COALESCE(sales_qualified_source_name, 'UNKNOWN') AS sales_qualified_source_name,
+  COALESCE(order_type, 'UNKNOWN') AS order_type,
+  COALESCE(order_type_grouped, 'UNKNOWN') AS order_type_grouped,
+  
+  -- Pipeline metrics
+  qtd_pipeline_generated_count,
+  qtd_pipeline_generated_net_arr,
+  ytd_pipeline_generated_count,
+  ytd_pipeline_generated_net_arr,
+  
+  -- First Order SAO metrics
+  qtd_first_order_sao_count,
+  qtd_first_order_sao_net_arr,
+  ytd_first_order_sao_count,
+  ytd_first_order_sao_pipeline,
+  
+  -- MGP metrics
+  qtd_mgp_count,
+  qtd_mgp_net_arr,
+  ytd_mgp_count,
+  ytd_mgp_net_arr,
+  
+  -- MGP SAO metrics 
+  qtd_mgp_sao_count,
+  qtd_mgp_sao_net_arr,
+  ytd_mgp_sao_count,
+  ytd_mgp_sao_net_arr,
+  
+  -- SDR First Order SAO metrics
+  qtd_sdr_first_order_sao_count,
+  qtd_sdr_first_order_pipeline,
+  ytd_sdr_first_order_sao_count,
+  ytd_sdr_first_order_sao_net_arr,
+  
+  -- New Logos metrics
+  qtd_new_logos_count,
+  qtd_new_logos_net_arr,
+  ytd_new_logos_count,
+  ytd_new_logos_net_arr
+FROM consolidated_metrics

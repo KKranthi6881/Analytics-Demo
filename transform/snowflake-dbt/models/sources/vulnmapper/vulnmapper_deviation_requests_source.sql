@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('vulnmapper', 'deviation_requests') }}
+    FROM {{ ref('vulnmapper_deviation_requests_dedupe_source') }}
 
 ),
 

@@ -1,7 +1,9 @@
 {{ config(
-     materialized = "view",
+     materialized = "incremental",
+     unique_key=['run_id', 'model_name', 'model_version', 'sub_model', 'score_date', 'metric_type', 'metric_group'],
      on_schema_change='append_new_columns',
-     tags=["mnpi_exception"]
+     tags=["mnpi_exception"],
+     merge_exclude_columns=['created_at']
 ) }}
 
 WITH 
@@ -67,10 +69,15 @@ scoring_windows AS (
         END AS current_evaluation_date
         
     FROM {{ ref('model_scoring_summary_source') }}
-    --WHERE score_date >= '2025-05-06' -- for testing purposes remove before merging
+    
+    {% if is_incremental() %}
+    WHERE run_id NOT IN (
+        SELECT run_id FROM {{ this }} WHERE evaluation_status = 'Complete'
+        )
+    {% endif %}
 ),
 
--- Determine each account's ARR at time of scoring
+-- Account-level evalulation metrics (PtE, PtC)
 arr_baseline AS (
     SELECT 
         a.score_date AS baseline_date,
@@ -103,11 +110,18 @@ evaluation_arr AS (
     GROUP BY current_evaluation_date, evaluation_arr_month, dim_crm_account_id
 ),
 
+-- Namespace-level evaluation metrics (PtP)
+-- TBD
+
+-- Opportunity-level evaulation metrics (Oppty Forecasting)
+-- TBD
+
 -- Join ARR to score tables
 joined_data AS (
     -- PTE
     SELECT
-        a.crm_account_id,
+        'crm_account_id'as entity_type,
+        a.crm_account_id as entity_id,
         scoring_windows.run_id, -- change to a. once populated on that table
         scoring_windows.model_name,
         a.model_version, 
@@ -120,15 +134,8 @@ joined_data AS (
         a.score,
         a.decile,
         a.importance,
-        a.score_group AS pte_score_group,
-        CASE 
-            WHEN a.score_group = 1 THEN '*' 
-            WHEN a.score_group = 2 THEN '**' 
-            WHEN a.score_group = 3 THEN '***' 
-            WHEN a.score_group = 4 THEN '****' 
-            WHEN a.score_group = 5 THEN '*****' 
-            ELSE NULL 
-        END AS star,
+        a.score_group,
+
 
         /*
         a.uptier_likely,
@@ -185,13 +192,6 @@ joined_data AS (
       a.decile,
       a.importance,
       a.score_group,
-      CASE WHEN a.score_group = 1 THEN '*' 
-           WHEN a.score_group = 2 THEN '**' 
-           WHEN a.score_group = 3 THEN '***' 
-           WHEN a.score_group = 4 THEN '****' 
-           WHEN a.score_group = 5 THEN '*****' 
-           ELSE NULL END AS star,
-      CASE
         WHEN b.prev_arr > 0 AND (((COALESCE(c.arr,0) / b.prev_arr) - 1 < -0.1)  OR (c.arr - b.prev_arr < -1000)) THEN 1 -- Contracted by at least 10% or $1000
         ELSE 0
       END AS evaluation_outcome -- contracted_flag
@@ -212,6 +212,7 @@ joined_data AS (
       AND scoring_windows.evaluation_arr_month = c.evaluation_arr_month
     WHERE b.prev_arr > 0
       AND a.score IS NOT NULL
+
 
 )
 
@@ -234,6 +235,7 @@ joined_data AS (
                          ELSE NULL END,
             'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
+            'median_score', MEDIAN(score),
             'min_score', MIN(score),
             'max_score', MAX(score),
             'baseline_rate', SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model), 0)
@@ -243,12 +245,12 @@ joined_data AS (
     GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status, decile
 )
  
-, star_lift AS (
+, group_lift AS (
     
     SELECT 
         run_id, model_name, model_version, sub_model, score_date, evaluation_status,
-        'star' as metric_type,
-        star as metric_group,
+        'score_group' as metric_type,
+        score_group as metric_group,
         
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(
@@ -262,6 +264,7 @@ joined_data AS (
                     ELSE NULL END,
             'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
+            'median_score', MEDIAN(score),
             'min_score', MIN(score),
             'max_score', MAX(score),
             'baseline_rate', SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
@@ -269,8 +272,7 @@ joined_data AS (
         ) as performance_metrics
         
     FROM joined_data
-    WHERE star IS NOT NULL
-    GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status, star
+    GROUP BY run_id, model_name, model_version, sub_model, score_date, evaluation_status, score_group
 )
 
 , joined_data_with_ranks AS (
@@ -409,16 +411,15 @@ joined_data AS (
 )
 
 -- Final Table
-SELECT * FROM decile_lift
-
-UNION ALL
-
-SELECT * FROM star_lift  
-
-UNION ALL
-
-SELECT * FROM performance
-
-UNION ALL
-
-SELECT * FROM calibration
+SELECT *,
+    CURRENT_TIMESTAMP as created_at,
+    CURRENT_TIMESTAMP as updated_at
+FROM (
+    SELECT * FROM decile_lift
+    UNION ALL
+    SELECT * FROM group_lift  
+    UNION ALL
+    SELECT * FROM performance
+    UNION ALL
+    SELECT * FROM calibration
+) final_data

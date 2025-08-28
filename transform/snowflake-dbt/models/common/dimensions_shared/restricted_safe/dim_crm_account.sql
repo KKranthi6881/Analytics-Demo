@@ -173,6 +173,7 @@ final AS (
     prep_crm_account.groove_engagement_status,
     prep_crm_account.groove_inferred_status,
     prep_crm_account.compensation_target_account,
+    prep_crm_account.account_startup_type,
     prep_crm_account.pubsec_type,
 
     --measures (maintain for now to not break reporting)

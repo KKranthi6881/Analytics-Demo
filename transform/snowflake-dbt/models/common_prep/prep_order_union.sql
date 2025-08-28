@@ -37,6 +37,8 @@ enriched AS (
     ON trial.trial_account_id = trial_accounts.id
   LEFT JOIN customers
     ON trial_accounts.email = customers.customer_email
+  -- Only include GitLab.com trials
+  WHERE gitlab_namespace_id IS NOT NULL 
 ),
 
 orders_lag AS (
@@ -70,8 +72,6 @@ non_trial_orders AS (
     NULL     AS trial_id,
     'orders' AS data_source
   FROM orders
-  -- Exclude GitLab.com trials from orders table to avoid duplicates with trials table
-  -- Keep other trials (no gl_namespace_id) in orders table
   WHERE order_is_trial = FALSE
     OR order_id IN (SELECT order_id FROM orders_edge_cases)
 

@@ -2,7 +2,8 @@
     ('orders','customers_db_orders_source'),
     ('trial', 'customers_db_trials_source'),
     ('trial_accounts', 'customers_db_trial_accounts_source'),
-    ('customers','customers_db_customers_source')
+    ('customers','customers_db_customers_source'),
+    ('orders_snapshots', 'customers_db_orders_snapshots_base')
 ]) }},
 
 enriched AS (
@@ -38,6 +39,30 @@ enriched AS (
     ON trial_accounts.email = customers.customer_email
 ),
 
+orders_lag AS (
+
+  SELECT 
+    order_id, 
+    gitlab_namespace_id, 
+    valid_from,
+    order_is_trial,
+    LAG(order_is_trial, 1, NULL) OVER (PARTITION BY order_id ORDER BY valid_from)  AS lag_order_trial
+  FROM orders_snapshots
+  
+),
+
+orders_edge_cases AS (
+
+  -- customers can request extensions to subscriptions 
+  -- In those cases, a trial is started
+  -- The team didn't consider this edge case so currently these trials are being started in the orders data instead of the trials data
+  -- MR tracking this work: https://gitlab.com/gitlab-com/support/toolbox/console-training-wheels/-/merge_requests/148
+  SELECT order_id 
+  FROM orders_lag
+  WHERE order_is_trial = TRUE AND lag_order_trial = FALSE AND valid_from > '2025-08-12'
+
+),
+
 non_trial_orders AS (
 
   SELECT
@@ -48,8 +73,10 @@ non_trial_orders AS (
   -- Exclude GitLab.com trials from orders table to avoid duplicates with trials table
   -- Keep other trials (no gl_namespace_id) in orders table
   WHERE order_is_trial = FALSE
+    OR order_id IN (SELECT order_id FROM orders_edge_cases)
 
 ),
+
 
 unioned AS (
 

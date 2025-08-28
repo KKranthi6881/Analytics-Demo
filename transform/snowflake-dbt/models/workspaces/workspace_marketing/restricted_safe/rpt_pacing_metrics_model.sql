@@ -255,7 +255,7 @@ consolidated_metrics AS (
       THEN base_opportunities.net_arr_live ELSE 0 END) AS ytd_new_logos_net_arr
 
   FROM base_opportunities
-  {{ dbt_utils.group_by(12) }}
+  {{ dbt_utils.group_by(13) }}
 )
 
 SELECT 

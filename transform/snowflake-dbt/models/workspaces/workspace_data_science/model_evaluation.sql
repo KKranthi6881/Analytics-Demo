@@ -192,6 +192,7 @@ joined_data AS (
       a.decile,
       a.importance,
       a.score_group,
+      CASE
         WHEN b.prev_arr > 0 AND (((COALESCE(c.arr,0) / b.prev_arr) - 1 < -0.1)  OR (c.arr - b.prev_arr < -1000)) THEN 1 -- Contracted by at least 10% or $1000
         ELSE 0
       END AS evaluation_outcome -- contracted_flag

@@ -1,14 +1,17 @@
 """
 Script flow:
-1. Pick target/build_results.json (else target/run_results.json)
+1. Pick target/build_results.json or run_results.json. Prefer the most recently updated file (ie. if you 
+run build-changes and then dbt run afterwards, it should prefer the run_results.json over the build_results.json)
 2. Read your DB root name from ~/.dbt/profiles.yml (gitlab-snowflake target)
 3. Load reference_state/manifest.json to know prod models
-4. Collect successful models from the results file, only from your DB
+4. Collect successful models from the results file, only from your DB. 
 5. Print SQL row-count queries to row_count_queries.sql and automatically open the file:
    - If model exists in prod → dev vs prod comparison
    - If new → dev-only count
 """
+
 import json, yaml, sys, os, argparse
+from datetime import datetime
 
 BUILD_RESULTS = "target/build_results.json"
 RUN_RESULTS = "target/run_results.json"
@@ -16,6 +19,29 @@ CUR_MANIFEST = "target/manifest.json"
 REF_MANIFEST = "reference_state/manifest.json"
 PROFILES_YML = os.path.expanduser("~/.dbt/profiles.yml")
 PROFILE_NAME = "gitlab-snowflake"
+
+
+def _gen_at(path):
+    try:
+        with open(path, "r") as f:
+            s = json.load(f)["metadata"]["generated_at"]
+        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except Exception:
+        return datetime.fromtimestamp(os.path.getmtime(path))
+
+
+def pick_results_path():
+    candidates = []
+    for p in (BUILD_RESULTS, RUN_RESULTS):
+        if os.path.exists(p):
+            candidates.append((p, _gen_at(p)))
+    if not candidates:
+        sys.exit(
+            "No results file at target/build_results.json or target/run_results.json"
+        )
+    # newest first
+    candidates.sort(key=lambda x: x[1], reverse=True)
+    return candidates[0][0]
 
 
 def load_user_db_root():
@@ -63,18 +89,7 @@ def main():
     )  # use "-" for stdout
     args = ap.parse_args()
 
-    results_path = (
-        BUILD_RESULTS
-        if os.path.exists(BUILD_RESULTS)
-        else RUN_RESULTS
-        if os.path.exists(RUN_RESULTS)
-        else None
-    )
-    if not results_path:
-        sys.exit(
-            "No results file at target/build_results.json or target/run_results.json"
-        )
-
+    results_path = pick_results_path()
     user_root = load_user_db_root()
 
     cur_nodes = {}

@@ -3,8 +3,6 @@
 {{ simple_cte([
     ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot'),
     ('dim_date', 'dim_date')
-    ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot'),
-    ('dim_date', 'dim_date')
   ]) 
 }}
 

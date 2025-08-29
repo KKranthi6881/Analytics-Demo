@@ -9,18 +9,12 @@
 -- Create a daily spine for all dates we want to track pacing
 , date_spine AS (
   SELECT
-    date_day                                                                                                                                  AS snapshot_date,
-    fiscal_year                                                                                                                               AS snapshot_fiscal_year,
-    fiscal_quarter                                                                                                                            AS snapshot_fiscal_quarter,
-    fiscal_quarter_name_fy                                                                                                                    AS snapshot_fiscal_quarter_name_fy,
-    day_of_fiscal_quarter_normalised                                                                                                          AS snapshot_day_of_fiscal_quarter,
-    day_of_fiscal_year                                                                                                                        AS snapshot_day_of_fiscal_year
-    date_day                                                                                                                                  AS snapshot_date,
-    fiscal_year                                                                                                                               AS snapshot_fiscal_year,
-    fiscal_quarter                                                                                                                            AS snapshot_fiscal_quarter,
-    fiscal_quarter_name_fy                                                                                                                    AS snapshot_fiscal_quarter_name_fy,
-    day_of_fiscal_quarter_normalised                                                                                                          AS snapshot_day_of_fiscal_quarter,
-    day_of_fiscal_year                                                                                                                        AS snapshot_day_of_fiscal_year
+    date_day                                                    AS snapshot_date,
+    fiscal_year                                                 AS snapshot_fiscal_year,
+    fiscal_quarter                                              AS snapshot_fiscal_quarter,
+    fiscal_quarter_name_fy                                      AS snapshot_fiscal_quarter_name_fy,
+    day_of_fiscal_quarter_normalised                            AS snapshot_day_of_fiscal_quarter,
+    day_of_fiscal_year                                          AS snapshot_day_of_fiscal_year
   FROM dim_date
   WHERE date_day BETWEEN '2023-02-01' AND CURRENT_DATE - 1
 ),
@@ -61,37 +55,29 @@ base_opportunities AS (
     date_spine.snapshot_day_of_fiscal_year,
     
     -- Pre-calculate commonly used flags to avoid repetition
-    IFF(rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = TRUE, 1, 0)                                                          AS is_pipeline_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = TRUE, 1, 0) AS is_pipeline_eligible,
     IFF(rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr = TRUE 
-        AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1, TRUE, FALSE)                                                               AS is_booking_eligible,
-    IFF(rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0, TRUE, FALSE)                                                               AS is_new_logo,
-    rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity                                                                                  AS is_mgp,
+        AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1, TRUE, FALSE) AS is_booking_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0, TRUE, FALSE) AS is_new_logo,
+    rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity    AS is_mgp,
     IFF(rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
-        AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit', TRUE, FALSE)                                              AS is_sdr_generated,
+        AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit', TRUE, FALSE) AS is_sdr_generated,
     
     -- Pipeline date flags
     IFF(rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
         AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter,
-        TRUE, FALSE)                                                                                                                          AS is_qtd_pipeline_eligible,
-        AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter,
-        TRUE, FALSE)                                                                                                                          AS is_qtd_pipeline_eligible,
+        TRUE, FALSE)                                            AS is_qtd_pipeline_eligible,
     IFF(rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
         AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 
-        TRUE, FALSE)                                                                                                                          AS is_ytd_pipeline_eligible,
-        AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 
-        TRUE, FALSE)                                                                                                                          AS is_ytd_pipeline_eligible,
+        TRUE, FALSE)                                            AS is_ytd_pipeline_eligible,
     
     -- Close date flags  
     IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
         AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter, 
-        TRUE, FALSE)                                                                                                                          AS is_qtd_close_eligible,
-        AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter, 
-        TRUE, FALSE)                                                                                                                          AS is_qtd_close_eligible,
+        TRUE, FALSE)                                            AS is_qtd_close_eligible,
     IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_year = date_spine.snapshot_fiscal_year
         AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 
-        TRUE, FALSE)                                                                                                                          AS is_ytd_close_eligible
-        AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 
-        TRUE, FALSE)                                                                                                                          AS is_ytd_close_eligible
+        TRUE, FALSE)                                            AS is_ytd_close_eligible
         
   FROM rpt_crm_opportunity_pipeline_snapshot
   CROSS JOIN date_spine
@@ -281,20 +267,13 @@ SELECT
   snapshot_fiscal_quarter_name_fy,
   snapshot_day_of_fiscal_quarter,
   snapshot_day_of_fiscal_year,
-  COALESCE(report_geo, 'UNKNOWN')                                                                                                             AS report_geo,
-  COALESCE(report_region, 'UNKNOWN')                                                                                                          AS report_region,
-  COALESCE(report_area, 'UNKNOWN')                                                                                                            AS report_area,
-  COALESCE(report_segment, 'UNKNOWN')                                                                                                         AS report_segment,
-  COALESCE(sales_qualified_source_name, 'UNKNOWN')                                                                                            AS sales_qualified_source_name,
-  COALESCE(order_type, 'UNKNOWN')                                                                                                             AS order_type,
-  COALESCE(order_type_grouped, 'UNKNOWN')                                                                                                     AS order_type_grouped,
-  COALESCE(report_geo, 'UNKNOWN')                                                                                                             AS report_geo,
-  COALESCE(report_region, 'UNKNOWN')                                                                                                          AS report_region,
-  COALESCE(report_area, 'UNKNOWN')                                                                                                            AS report_area,
-  COALESCE(report_segment, 'UNKNOWN')                                                                                                         AS report_segment,
-  COALESCE(sales_qualified_source_name, 'UNKNOWN')                                                                                            AS sales_qualified_source_name,
-  COALESCE(order_type, 'UNKNOWN')                                                                                                             AS order_type,
-  COALESCE(order_type_grouped, 'UNKNOWN')                                                                                                     AS order_type_grouped,
+  COALESCE(report_geo, 'UNKNOWN')                               AS report_geo,
+  COALESCE(report_region, 'UNKNOWN')                            AS report_region,
+  COALESCE(report_area, 'UNKNOWN')                              AS report_area,
+  COALESCE(report_segment, 'UNKNOWN')                           AS report_segment,
+  COALESCE(sales_qualified_source_name, 'UNKNOWN')              AS sales_qualified_source_name,
+  COALESCE(order_type, 'UNKNOWN')                               AS order_type,
+  COALESCE(order_type_grouped, 'UNKNOWN')                       AS order_type_grouped,
   
   -- Pipeline metrics
   qtd_pipeline_generated_count,

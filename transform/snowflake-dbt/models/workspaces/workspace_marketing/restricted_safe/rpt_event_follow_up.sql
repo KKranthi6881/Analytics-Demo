@@ -344,7 +344,7 @@ final AS (
     END                                                         AS is_follow_up_completed,
     IFF(is_follow_up_requested = TRUE, 
         mart_crm_person.dim_crm_person_id, NULL)                AS follow_up_requested_person_id,
-    IFF(is_follow_up_requested = TRUE,
+    IFF(is_follow_up_completed = TRUE,
         mart_crm_person.dim_crm_person_id, NULL)                AS follow_up_completed_person_id,
     IFF(campaign_members_snapshot_base.campaign_member_has_responded, 
         mart_crm_person.dim_crm_person_id, FALSE)               AS attended_person_id

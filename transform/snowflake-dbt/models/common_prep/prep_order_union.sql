@@ -72,7 +72,10 @@ non_trial_orders AS (
     NULL     AS trial_id,
     'orders' AS data_source
   FROM orders
-  WHERE order_is_trial = FALSE
+-- Exclude GitLab.com trials from orders table to avoid duplicates with trials table
+-- Keep other trials (no gl_namespace_id) in orders table  
+WHERE order_is_trial = FALSE
+    OR (order_is_trial = TRUE AND gitlab_namespace_id IS NULL)
     OR order_id IN (SELECT order_id FROM orders_edge_cases)
 
 ),

@@ -300,8 +300,10 @@ final AS (
       ELSE mart_crm_person.persona_category
     END                                                         AS persona_category,
     mart_crm_person.status                                      AS lead_status_live,
-    event_lead_status.lead_status_snapshot                      AS lead_status_event,
-    snapshot_status.lead_status_snapshot                        AS lead_status_snapshot,
+    IFNULL(event_lead_status.lead_status_snapshot,
+           'Inquiry')                                           AS lead_status_event,
+    IFNULL(snapshot_status.lead_status_snapshot,
+           'Inquiry')                                           AS lead_status_snapshot,
     IFNULL(linear_mqls.pre_mql_weight,0)                        AS pre_mql_weight,
     IFF(
         mql_date_first_pt 
@@ -332,14 +334,16 @@ final AS (
         AND (is_mql_snapshot = TRUE OR 
             is_re_mql_snapshot = TRUE OR 
             is_high_priority_snapshot = TRUE)
+        AND campaign_members_snapshot_base.event_snapshot_date >= campaign_members_snapshot_base.last_interaction_date -- snapshot is after campaign association 
       THEN TRUE
       ELSE FALSE
     END                                                         AS is_follow_up_requested,
     CASE
       WHEN is_follow_up_requested = TRUE 
-        AND event_lead_status.lead_status_snapshot != snapshot_status.lead_status_snapshot
-        AND snapshot_status.snapshot_date >= event_lead_status.snapshot_date
+        AND IFNULL(event_lead_status.lead_status_snapshot, 'Inquiry') != IFNULL(snapshot_status.lead_status_snapshot, 'Inquiry')
       THEN TRUE
+      WHEN snapshot_status.lead_status_snapshot IN ('Qualifying','Qualified') 
+      THEN TRUE 
       ELSE FALSE
     END                                                         AS is_follow_up_completed,
     IFF(is_follow_up_requested = TRUE, 

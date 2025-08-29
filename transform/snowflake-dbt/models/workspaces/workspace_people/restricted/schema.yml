@@ -49,17 +49,20 @@ models:
       - name: job_change_reason
       - name: country
       - name: region
-      - name: location_factor
       - name: cost_center
       - name: division
       - name: department
+      - name: department_id
       - name: job_role
       - name: job_grade
       - name: job_title
       - name: jobtitle_speciality
+      - name: job_id
+      - name: job_family
       - name: employee_type
       - name: reports_to
       - name: reports_to_id
+      - name: team_id
       - name: total_direct_reports
       - name: hire_date
       - name: hire_rank
@@ -72,6 +75,13 @@ models:
       - name: job_start_date
       - name: job_end_date
       - name: discretionary_bonus_count
+      - name: is_key_talent
+      - name: performance_rating
+      - name: potential_rating
+      - name: prior_job_role
+      - name: prior_job_title
+      - name: prior_job_start_date
+      - name: prior_job_end_date
   - name: wk_talent_flow
     columns: 
       - name: employee_id

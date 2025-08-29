@@ -234,3 +234,6 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: rpt_event_follow_up
+    description: Model that enables measurement of lead follow up after marketing events.

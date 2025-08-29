@@ -136,7 +136,7 @@ linear_mqls AS (
     sfdc_record_id,
     SUM(pre_mql_weight)                                         AS pre_mql_weight
   FROM 
-    common_mart_marketing.mart_crm_touchpoint
+    mart_crm_touchpoint
   GROUP BY ALL
 ),
 

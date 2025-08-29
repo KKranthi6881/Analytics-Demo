@@ -55,12 +55,12 @@ base_opportunities AS (
     IFF(rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0, 1, 0) AS is_new_logo,
     IFF(rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE, 1, 0) AS is_mgp,
     IFF(rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
-              AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit', 1, 0) AS is_sdr_generated,
-    
-    -- Use date_spine columns for snapshot dates
-    date_spine.snapshot_date,
-    date_spine.snapshot_fiscal_year,
-    date_spine.snapshot_fiscal_quarter,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.is_net_arr_pipeline_created = 1, TRUE, FALSE) AS is_pipeline_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.is_booked_net_arr = 1 AND rpt_crm_opportunity_pipeline_snapshot.opp_row_num = 1, TRUE, FALSE) AS is_booking_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.new_logo_count != 0, TRUE, FALSE) AS is_new_logo,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.is_mgp_opportunity = TRUE, TRUE, FALSE) AS is_mgp,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = 'SDR Generated' 
+              AND rpt_crm_opportunity_pipeline_snapshot.opportunity_category != 'Credit', TRUE, FALSE) AS is_sdr_generated,
     date_spine.snapshot_fiscal_quarter_name_fy,
     date_spine.snapshot_day_of_fiscal_quarter,
     date_spine.snapshot_day_of_fiscal_year,
@@ -75,17 +75,17 @@ base_opportunities AS (
     IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
         AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter, 1, 0) AS is_qtd_close_eligible,
     IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_year = date_spine.snapshot_fiscal_year
-        AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 1, 0) AS is_ytd_close_eligible
-        
-  FROM rpt_crm_opportunity_pipeline_snapshot
-  CROSS JOIN date_spine
-),
-
--- Consolidated metrics calculation using pre-calculated flags
-consolidated_metrics AS (
-  SELECT
-    base_opportunities.snapshot_date,
-    base_opportunities.snapshot_fiscal_year,
+    -- Pipeline date flags
+    IFF(rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
+        AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter, TRUE, FALSE) AS is_qtd_pipeline_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.pipeline_created_fiscal_year = date_spine.snapshot_fiscal_year
+        AND rpt_crm_opportunity_pipeline_snapshot.pipeline_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, TRUE, FALSE) AS is_ytd_pipeline_eligible,
+    
+    -- Close date flags  
+    IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_quarter_name = date_spine.snapshot_fiscal_quarter_name_fy
+        AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_quarter <= date_spine.snapshot_day_of_fiscal_quarter, TRUE, FALSE) AS is_qtd_close_eligible,
+    IFF(rpt_crm_opportunity_pipeline_snapshot.close_fiscal_year = date_spine.snapshot_fiscal_year
+        AND rpt_crm_opportunity_pipeline_snapshot.close_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, TRUE, FALSE) AS is_ytd_close_eligible
     base_opportunities.snapshot_fiscal_quarter,
     base_opportunities.snapshot_fiscal_quarter_name_fy,
     base_opportunities.snapshot_day_of_fiscal_quarter,

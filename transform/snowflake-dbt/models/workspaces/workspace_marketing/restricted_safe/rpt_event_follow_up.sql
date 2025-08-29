@@ -148,6 +148,8 @@ campaign_member_prep AS (
     sfdc_campaign_member.campaign_member_response_date,
     sfdc_campaign_member.campaign_member_status,
     sfdc_campaign_member.campaign_member_created_date,
+    IFNULL(sfdc_campaign_member.campaign_member_response_date,
+    sfdc_campaign_member.campaign_member_created_date)          AS last_interaction_date,
     sfdc_campaign_member.utm_campaign,
     sfdc_campaign_member.utm_medium,
     sfdc_campaign_member.utm_source,
@@ -258,6 +260,7 @@ final AS (
     campaign_members_snapshot_base.campaign_member_response_date,
     campaign_members_snapshot_base.campaign_member_status,
     campaign_members_snapshot_base.campaign_member_created_date,
+    campaign_members_snapshot_base.last_interaction_date,
     campaign_members_snapshot_base.utm_campaign,
     campaign_members_snapshot_base.utm_medium,
     campaign_members_snapshot_base.utm_source,
@@ -289,7 +292,16 @@ final AS (
     mart_crm_person.bizible_mql_ad_campaign_name,
     mart_crm_person.bizible_mql_marketing_channel,
     mart_crm_person.is_first_order_person,
+    CASE 
+      WHEN mart_crm_person.persona_category IS NULL  
+        THEN 'UNKNOWN'
+      WHEN mart_crm_person.persona_category = 'Not Enough Info' 
+        THEN 'UNKNOWN'
+      ELSE mart_crm_person.persona_category
+    END                                                         AS persona_category,
     mart_crm_person.status                                      AS lead_status_live,
+    event_lead_status.lead_status_snapshot                      AS lead_status_event,
+    snapshot_status.lead_status_snapshot                        AS lead_status_snapshot,
     IFNULL(linear_mqls.pre_mql_weight,0)                        AS pre_mql_weight,
     IFF(
         mql_date_first_pt 
@@ -325,7 +337,8 @@ final AS (
     END                                                         AS is_follow_up_requested,
     CASE
       WHEN is_follow_up_requested = TRUE 
-        AND lead_status_snapshot != initial_lead_status 
+        AND event_lead_status.lead_status_snapshot != snapshot_status.lead_status_snapshot
+        AND snapshot_status.snapshot_date >= event_lead_status.snapshot_date
       THEN TRUE
       ELSE FALSE
     END                                                         AS is_follow_up_completed,
@@ -338,9 +351,12 @@ final AS (
   FROM campaign_members_snapshot_base
   LEFT JOIN mart_crm_person
     ON campaign_members_snapshot_base.sfdc_record_id = mart_crm_person.sfdc_record_id
-  LEFT JOIN lead_status_daily
+  LEFT JOIN lead_status_daily  snapshot_status
     ON campaign_members_snapshot_base.sfdc_record_id = lead_status_daily.sfdc_record_id
     AND campaign_members_snapshot_base.event_snapshot_date = lead_status_daily.snapshot_date
+  LEFT JOIN lead_status_daily event_lead_status
+    ON campaign_members_snapshot_base.sfdc_record_id = lead_status_daily.sfdc_record_id
+    AND campaign_members_snapshot_base.last_interaction_date = lead_status_daily.snapshot_date
   LEFT JOIN map_person_territory
     ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
   LEFT JOIN linear_mqls

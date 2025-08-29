@@ -352,10 +352,10 @@ final AS (
   LEFT JOIN mart_crm_person
     ON campaign_members_snapshot_base.sfdc_record_id = mart_crm_person.sfdc_record_id
   LEFT JOIN lead_status_daily  snapshot_status
-    ON campaign_members_snapshot_base.sfdc_record_id = lead_status_daily.sfdc_record_id
+    ON campaign_members_snapshot_base.sfdc_record_id = snapshot_status.sfdc_record_id
     AND campaign_members_snapshot_base.event_snapshot_date = lead_status_daily.snapshot_date
   LEFT JOIN lead_status_daily event_lead_status
-    ON campaign_members_snapshot_base.sfdc_record_id = lead_status_daily.sfdc_record_id
+    ON campaign_members_snapshot_base.sfdc_record_id = event_lead_status.sfdc_record_id
     AND campaign_members_snapshot_base.last_interaction_date = lead_status_daily.snapshot_date
   LEFT JOIN map_person_territory
     ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id

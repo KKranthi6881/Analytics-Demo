@@ -1468,6 +1468,24 @@ models:
     - name: metrics_path
       description: '{{ doc("metrics_path") }}'
 
+- name: rpt_internal_runner_activity
+  description: '{{ doc("rpt_internal_runner_activity") }}'
+  data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      combination_of_columns:
+        - reporting_day
+        - dim_project_id
+        - dim_ci_runner_id
+  columns:
+    - name: reporting_day
+    - name: dim_project_id
+    - name: project_name
+    - name: dim_ci_runner_id
+    - name: ci_runner_machine_type
+    - name: count_of_pipelines
+    - name: count_of_builds
+    - name: ci_job_minutes
+
 - name: rpt_zoekt_code_search_rollout_daily
   description: '{{ doc("rpt_zoekt_code_search_rollout_daily") }}'
   columns:

@@ -72,7 +72,7 @@ trials_prep AS ( -- Current trial data does not specify what type of trial was s
     fct_trial.trial_end_date                                                                                           AS trial_end_date,
     trials.trial_type,
     trials.trial_type_name,
-    DATEDIFF('days', namespace_created_date, trial_start_date)                                                         AS days_since_namespace_creation_at_trial,
+    DATEDIFF('days', namespaces.namespace_created_date, trials.order_start_date::DATE)                                 AS days_since_namespace_creation_at_trial,
     ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY trials.order_created_at) = 1      AS is_first_trial,
     ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY trials.order_created_at DESC) = 1 AS is_latest_trial
   FROM namespaces

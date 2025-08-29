@@ -8,16 +8,15 @@ WITH source AS (
 renamed AS (
 
     SELECT
-
         --ids
-        id                                                  AS ticket_custom_field_id,
+        id                 AS ticket_custom_field_id,
 
         --field properties  
-        title                                               AS field_title,
+        title              AS field_title,
 
         --flags
-        active                                              AS is_active,
-        
+        active             AS is_active,
+
         --dates
         _fivetran_synced
 

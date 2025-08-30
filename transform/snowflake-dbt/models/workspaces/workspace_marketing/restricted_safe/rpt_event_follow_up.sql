@@ -342,7 +342,8 @@ final AS (
       WHEN is_follow_up_requested = TRUE 
         AND IFNULL(event_lead_status.lead_status_snapshot, 'Inquiry') != IFNULL(snapshot_status.lead_status_snapshot, 'Inquiry')
       THEN TRUE
-      WHEN snapshot_status.lead_status_snapshot IN ('Qualifying','Qualified') 
+      WHEN is_follow_up_requested = TRUE 
+        AND snapshot_status.lead_status_snapshot IN ('Qualifying','Qualified', 'Recycle') 
       THEN TRUE 
       ELSE FALSE
     END                                                         AS is_follow_up_completed,

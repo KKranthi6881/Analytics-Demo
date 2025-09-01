@@ -231,7 +231,21 @@ To align the subscriptions in this table with `prep_recurring_charge`, filter on
 
 {% docs prep_charge %}
 
-Creates a base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+The prep_charge model serves as the foundation for analyzing Zuora subscription charges, integrating multiple discount types and billing scenarios to provide accurate net ARR calculations. 
+
+Data Sources - This model lineage is constructed from several key data sources:
+zuora_subscription_source: Live Zuora subscription data
+zuora_rate_plan_source: Rate plan configuration data
+zuora_rate_plan_charge_source: Individual charge details from rate plans
+zuora_revenue_manual_journal_entry_source: Manual adjustments and true-up entries
+zuora_query_api_order_delta_mrr_source: Order-level discount amounts (ecosystem discounts)
+zuora_query_api_charge_metrics_source: Charge-level gross and net amounts
+sfdc_account_source: Salesforce account mapping for CRM integration
+map_merged_crm_account: Account mapping between Zuora and Salesforce systems
+
+Modeling: The prep_charge data model transforms Zuora billing data through a modular three-stage architecture. Each stage serves a specific purpose in preparing and transforming subscription charge data, ensuring accurate discount application and maintaining data lineage. This document outlines each stage of the transformation process.
+
+This is the final model that calculates all financial metrics, subscription lifecycle tracking, and ARR change classification using the discount-adjusted amounts from the previous stage. The model performs comprehensive financial metric calculations using the final MRR and TCV values:
 
 {% enddocs %}
 

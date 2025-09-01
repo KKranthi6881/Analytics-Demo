@@ -48,6 +48,7 @@ most_recent_ping AS (
     dim_installation_id,
     ping_delivery_type,
     ping_deployment_type,
+    is_internal,
     is_staging
   FROM prep_ping_instance
   QUALIFY ROW_NUMBER() OVER(PARTITION BY dim_installation_id ORDER BY ping_created_at DESC) = 1
@@ -69,7 +70,7 @@ service_ping_installations AS (
     installation_agg.installation_creation_date,
     most_recent_ping.ping_delivery_type   AS product_delivery_type,
     most_recent_ping.ping_deployment_type AS product_deployment_type,
-    prep_ping_instance.is_internal,
+    most_recent_ping.is_internal,
     most_recent_ping.is_staging
 
   FROM prep_ping_instance

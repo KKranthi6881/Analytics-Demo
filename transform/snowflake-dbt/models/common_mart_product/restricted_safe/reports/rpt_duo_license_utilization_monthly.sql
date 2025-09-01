@@ -100,7 +100,6 @@ monthly_duo_seats AS (
       OR (
           duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE  -- Only include if Duo Core is enabled
           AND mart_arr_all.is_licensed_user_base_product = TRUE
-          AND mart_arr_all.is_arpu = TRUE  -- Exclude any EDU/OSS charges
           AND (LOWER(mart_arr_all.product_tier_name) LIKE '%premium%' OR LOWER(mart_arr_all.product_tier_name) LIKE '%ultimate%')
       )
     )
@@ -124,10 +123,14 @@ duo_with_tiers AS ( --tier occurring concurrently with paid duo pro subscription
         AND monthly_duo_seats.dim_crm_account_id = mart_arr_all.dim_crm_account_id
         AND monthly_duo_seats.dim_subscription_id = mart_arr_all.dim_subscription_id -- add on will be on the same subscription as the tier
         AND mart_arr_all.is_licensed_user_base_product = TRUE
-        AND mart_arr_all.is_arpu = TRUE  -- Exclude any EDU/OSS charges
     LEFT JOIN dim_product_detail
         ON mart_arr_all.dim_product_detail_id = dim_product_detail.dim_product_detail_id
     GROUP BY ALL
+    QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY monthly_duo_seats.reporting_month, monthly_duo_seats.dim_subscription_id, monthly_duo_seats.add_on_name 
+    -- ORDER BY mart_arr_all_weekly.is_arpu DESC -- Prioritize regular subscriptions over EDU/OSS
+    ORDER BY dim_product_detail.is_oss_or_edu_rate_plan ASC -- Prioritize regular subscriptions over EDU/OSS, this ensures that FALSE values (non-EDU/OSS) come first
+    ) = 1
 
 ),
 

@@ -1,5 +1,5 @@
 version: 2
- 
+
 models:
  - name: fabrication_stats_source
    description: Base model for fabrication_stats
@@ -46,6 +46,8 @@ models:
        description: Job name of the CI Job that triggered the test.
      - name: job_url
        description: Job URL of the CI Job that triggered the test.
+     - name: job_status
+       description: Job status of the CI Job that triggered the test.
      - name: pipeline_id
        description: Pipeline ID of the CI pipeline that triggered the test.
      - name: pipeline_url
@@ -93,6 +95,8 @@ models:
        description: job_name of the CI Job that triggered the test.
      - name: job_url
        description: job_url of the CI Job that triggered the test.
+     - name: job_status
+       description: Job status of the CI Job that triggered the test.
      - name: pipeline_id
        description: pipeline_id of the CI pipeline that triggered the test.
      - name: pipeline_url

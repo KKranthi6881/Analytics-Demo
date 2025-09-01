@@ -19,6 +19,10 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - abuse_top_storage_data
+  - name: adaptive
+    owner: '@rbacovic'
+    tabs:
+      - adaptive_headcount_reporting
   - name: gitlab_data_driven_attribution_weights
     owner: '@rkohnke'
     tabs: 
@@ -422,4 +426,8 @@ sheets:
     owner: '@mxiao-gitlab'
     tabs:
       - cocreate_status_pipeline
+  - name: all_usat_survey_summary
+    owner: '@mxiao-gitlab'
+    tabs:
+      - all_usat_survey_summary
 

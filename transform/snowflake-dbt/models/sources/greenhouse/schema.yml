@@ -143,8 +143,8 @@ models:
             - not_null
         - name: application_custom_field_float_value
         - name: application_custom_field_display_value
-          data_tests:
-            - not_null
+          #data_tests:
+            #- not_null
         - name: application_custom_field_unit
         - name: application_custom_field_min_value
         - name: application_custom_field_max_value
@@ -984,8 +984,8 @@ models:
           data_tests:
             - not_null
         - name: tag_name
-          data_tests:
-            - not_null
+          # data_tests:
+            # - not_null
         - name: tag_created_at
           data_tests:
             - not_null

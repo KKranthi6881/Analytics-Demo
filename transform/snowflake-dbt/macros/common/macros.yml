@@ -160,3 +160,7 @@ macros:
     arguments:
       - name: utm_column_name
         type: string
+  - name: generate_trial_order_id
+    description: ' {{ doc("generate_trial_order_id") }}'
+    arguments:
+      - name: column_name

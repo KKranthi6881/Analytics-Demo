@@ -7,8 +7,8 @@
     ('map_namespace_internal', 'map_namespace_internal'),
     ('prep_namespace', 'prep_namespace'),
     ('project', 'prep_project'),
-    ('zendesk_ticket', 'zendesk_tickets_source'),
-    ('zendesk_organization', 'zendesk_organizations_source'),
+    ('zendesk_ticket', 'zendesk_fivetran_ticket_source'),
+    ('zendesk_organization', 'zendesk_fivetran_organization_source'),
     ('map_moved_duplicated_issue', 'map_moved_duplicated_issue'),
     ('sfdc_opportunity_source', 'sfdc_opportunity_source')
 ]) }}
@@ -169,13 +169,13 @@
 
     SELECT
       gitlab_issue_notes_zendesk_link.*,
-      zendesk_organization.sfdc_account_id AS dim_crm_account_id
+      zendesk_organization.salesforce_account_id AS dim_crm_account_id
     FROM gitlab_issue_notes_zendesk_link
     LEFT JOIN zendesk_ticket
       ON zendesk_ticket.ticket_id = gitlab_issue_notes_zendesk_link.dim_ticket_id
     LEFT JOIN zendesk_organization
       ON zendesk_organization.organization_id = zendesk_ticket.organization_id
-    WHERE zendesk_organization.sfdc_account_id IS NOT NULL
+    WHERE zendesk_organization.salesforce_account_id IS NOT NULL
 
 ), gitlab_issue_description_zendesk_link AS (
 
@@ -193,13 +193,13 @@
 
     SELECT
       gitlab_issue_description_zendesk_link.*,
-      zendesk_organization.sfdc_account_id AS dim_crm_account_id
+      zendesk_organization.salesforce_account_id AS dim_crm_account_id
     FROM gitlab_issue_description_zendesk_link
     LEFT JOIN zendesk_ticket
       ON zendesk_ticket.ticket_id = gitlab_issue_description_zendesk_link.dim_ticket_id
     LEFT JOIN zendesk_organization
       ON zendesk_organization.organization_id = zendesk_ticket.organization_id
-    WHERE zendesk_organization.sfdc_account_id IS NOT NULL
+    WHERE zendesk_organization.salesforce_account_id IS NOT NULL
 
 ), union_links AS (
 

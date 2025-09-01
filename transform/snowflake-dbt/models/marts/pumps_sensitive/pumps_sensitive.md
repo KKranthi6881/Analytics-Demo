@@ -43,7 +43,7 @@ This table contains SMB event-based trigger data that will be automatically uplo
 
 {% enddocs %}
 
-{% docs mart_ptpf_sm_plus_pu_descriptions %}
+{% docs pump_ptpf_sm_plus_pu_descriptions %}
 
 PtPf scores ready to be uploaded to Salesforce.
 

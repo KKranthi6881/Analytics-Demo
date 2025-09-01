@@ -12,12 +12,17 @@ models:
   - name: monthly_stage_usage_by_account_ultimate
     description: monthly_stage_usage_by_account filtered to only show Ultimate namespaces / instances.
   - name: monthly_stage_usage_by_namespace
+    latest_version: 1
     description: Product stage usage metrics for free and paid ultimate parent namespaces by month
     columns:
       - name: primary_key
         data_tests:
           - not_null
           - unique
+    versions:
+      - v: 1
+      - v: 2
+        description: Product stage usage metrics for free and paid ultimate parent namespaces by month. Includes metrics with the path '%usage_activity_by_stage%' and with a tagged `performance_indicator_type`
   - name: monthly_stage_usage_by_subscription
     description: Product usage metrics by the original subscription_id
     data_tests:
@@ -236,3 +241,13 @@ models:
           - not_null
       - name: insights
         description: Additional insights and analysis from the PtPF scoring system
+  - name: model_feature_drift
+    description: Feature drift metrics for each scoring run of each model
+  - name: model_scoring_summary
+    description: >-
+      Prediction drift, calibration metrics, fature drift summary, and other important metrics for each scoring run of each model and how 
+      the results compare to the baseline training data
+  - name: model_evaluation
+    description: >-
+      Performance metrics (auc, logloss, accuracy, etc), lift analysis, and calibration statistics for each scoring run of each model. Calculated 
+      based on prediction window for each model. 

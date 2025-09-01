@@ -441,3 +441,21 @@ models:
       - name: gitlab_dotcom_email_opted_in
       - name: is_opted_in
       - name: is_opted_out
+  - name: bdg_contact_email_crm_account
+    description: Bridge table resolving many-to-many relationships between contact emails and CRM accounts across multiple source systems
+    columns:
+      - name: bdg_contact_email_crm_account_id
+        description: Surrogate key for the bridge table
+        tests:
+          - unique
+          - not_null
+      - name: dim_contact_email_id
+        description: Surrogate key for contact email dimension
+      - name: email
+        description: Contact email address (natural key from prep_contact_email)
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: dim_crm_account_id
+        description: Foreign key to CRM account dimension
+      - name: sfdc_record_id
+        description: SFDC identifier (contact_id or lead_id) that establishes the email-to-account relationship 

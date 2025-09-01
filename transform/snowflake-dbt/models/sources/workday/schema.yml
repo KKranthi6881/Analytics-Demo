@@ -538,8 +538,6 @@ models:
       - name: is_job_profile_active
       - name: job_workday_id
 
-  
-
   - name: blended_job_profiles_source
     description: This model blends the job_profiles_snapshot and job_profiles_historical tables. The unique organization identifier is job_workday_id.
     columns:
@@ -552,8 +550,6 @@ models:
       - name: is_job_profile_active
       - name: valid_from
       - name: valid_to
-
-
 
   - name: staffing_history_approved_source
     columns:
@@ -675,3 +671,31 @@ models:
       - name: country
         description: Country of the team member as of the time_off_date. Country is also part of the calculation for the scheduled_work_hours field
   
+  - name: blended_absence_source
+    desription: The combined Absence data from Workday (2024-01-01 forward) and Deel (2023-12-31 and earlier)
+    columns:
+      - name: employee_id
+        description: The unique employee ID in workday, excluding contractor IDs.
+      - name: worker_workday_id
+        description: The system generated ID for employees in the source system (Deel or Workday)
+      - name: absence_workday_id
+        description: The unique ID for each absence submission
+      - name: time_off_date
+        description: The date of absence
+      - name: time_off_type
+        description: The type of absence such as Paid Time Off or Public Holiday
+      - name: time_off_reason
+        description: The optional absence reason which is a sub-category of type
+      - name: hours_taken
+        description: The hours of absence taken per day
+      - name: scheduled_work_hours
+        description: The scheduled working hours of the team member per day
+      - name: fte_percent
+        description: Used as part of the calculation for the scheduled_work_hours field. 1 for full-time exempt team members and < 1 for part-time team members. 
+      - name: datetime_approved
+        description: The timestamp of the absence approval event
+      - name: country
+        description: Country of the team member as of the time_off_date. Country is also part of the calculation for the scheduled_work_hours field
+      - name: time_off_day_percent
+        description: The percentage of hours taken relative to scheduled work hours
+    

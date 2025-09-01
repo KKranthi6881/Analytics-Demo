@@ -26,12 +26,19 @@
             keyword_contains.title_keyword
         ) as title_keyword,
     FROM prep_crm_person
+
+    -- We match keywords in 3 ways, 
+    -- keyword_contains is a simple contains match on a set of strings
+    -- keyword_c_level works the same as keyword_contains but excludes any title with Vice, this is to remove VPs who are not c-level.
+    -- keyword_short_c_level is a regex match for titles like CEO, CMO but in larger titles like CMO / VP of Product
+    -- exact_c_level_titles match titles like CMO, CPO exactly
+
     LEFT JOIN sheetload_persona_mapping_keywords_source keyword_contains
         ON CONTAINS(lower_title, keyword_contains.title_keyword)
         AND keyword_contains.title_group IN ('security_titles', 'upper_management_titles', 
                             'release_change_mgmt_titles', 'edu_titles', 'program_mgmt_titles',
-                            'ic_developer_titles', 'non_dev_bakeyword_contains_office_titles', 'platform_ops_titles',
-                            'not_enough_info_titles', 'sales_exclusions')
+                            'ic_developer_titles', 'non_dev_bakeyword_contains_office_titles', 
+                            'platform_ops_titles', 'not_enough_info_titles', 'sales_exclusions')
     
     LEFT JOIN sheetload_persona_mapping_keywords_source keyword_c_level
         ON CONTAINS(lower_title, keyword_c_level.title_keyword)

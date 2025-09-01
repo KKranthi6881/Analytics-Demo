@@ -1,40 +1,113 @@
 version: 2
 
 models:
-    - name: xactly_participant_source
-      columns:
-        - name: name
-          meta:
-            sensitive: true
-        - name: first_name
-          meta:
-            sensitive: true
-        - name: middle_name
-          meta:
-            sensitive: true
-        - name: last_name
-          meta:
-            sensitive: true
-        - name: salary
-          meta:
-            sensitive: true
-        - name: employee_id
-          meta:
-            sensitive: true
-    - name: xactly_commission_source
-      columns:
-        - name: amount
-          meta:
-            sensitive: true
-        - name: rate_amount
-          meta:
-            sensitive: true
-        - name: released_amount
-          meta:
-            sensitive: true
-        - name: held_amount
-          meta:
-            sensitive: true
-        - name: pending_commission_amount
-          meta:
-            sensitive: true
+  - name: xactly_attainment_measure
+    description: Xactly attainment measure definitions
+    
+  - name: xactly_attainment_measure_criteria
+    description: Xactly attainment measure criteria definitions
+    
+  - name: xactly_commission
+    description: Xactly commission calculations
+    
+  - name: xactly_comp_order_item
+    description: Xactly compensation order item details
+    
+  - name: xactly_comp_order_item_detail
+    description: Xactly compensation order item detail assignments
+    
+  - name: xactly_credit
+    description: Xactly credit records (includes adjustments and holds)
+    
+  - name: xactly_credit_adjustment
+    description: Xactly credit adjustments and modifications
+    
+  - name: xactly_credit_held
+    description: Xactly credits that are held/suspended
+    
+  - name: xactly_credit_totals
+    description: Xactly credit totals and summaries
+    
+  - name: xactly_credit_type
+    description: Xactly credit type classifications
+    
+  - name: xactly_participant
+    description: Xactly plan participants
+    
+  - name: xactly_period
+    description: Xactly time periods
+    
+  - name: xactly_period_type
+    description: Xactly period type definitions
+    
+  - name: xactly_plan
+    description: Xactly compensation plans
+    
+  - name: xactly_plan_assignment
+    description: Xactly plan assignments to participants
+    
+  - name: xactly_planrules
+    description: Xactly plan rules and logic
+    
+  - name: xactly_pos_hierarchy
+    description: Xactly position hierarchy relationships
+    
+  - name: xactly_pos_hierarchy_type
+    description: Xactly position hierarchy type definitions
+    
+  - name: xactly_pos_hierarchy_type_hist
+    description: Xactly position hierarchy type historical data
+    
+  - name: xactly_pos_part_assignment
+    description: Xactly position participant assignments
+    
+  - name: xactly_pos_part_assignment_hist
+    description: Xactly position participant assignment history
+    
+  - name: xactly_pos_relations_hist
+    description: Xactly position relationship historical data
+    
+  - name: xactly_pos_rel_type
+    description: Xactly position relationship type definitions
+    
+  - name: xactly_pos_rel_type_hist
+    description: Xactly position relationship type historical data
+    
+  - name: xactly_pos_title_assignment
+    description: Xactly position title assignments
+    
+  - name: xactly_pos_title_assignment_hist
+    description: Xactly position title assignment history
+    
+  - name: xactly_position
+    description: Xactly position hierarchy
+    
+  - name: xactly_position_hist
+    description: Xactly position historical data
+    
+  - name: xactly_quota
+    description: Xactly quota assignments
+    
+  - name: xactly_quota_assignment
+    description: Xactly quota assignments to participants
+    
+  - name: xactly_quota_assignment_hist
+    description: Xactly quota assignment historical data
+    
+  - name: xactly_quota_hist
+    description: Xactly quota historical data
+    
+  - name: xactly_quota_relationship
+    description: Xactly quota relationship definitions
+    
+  - name: xactly_quota_totals
+    description: Xactly quota totals and summaries
+    
+  - name: xactly_role
+    description: Xactly user roles and permissions
+    
+  - name: xactly_rule
+    description: Xactly business rules and logic
+    
+  - name: xactly_user
+    description: Xactly user accounts

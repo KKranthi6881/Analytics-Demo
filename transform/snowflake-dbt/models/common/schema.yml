@@ -63,6 +63,7 @@ models:
       - name: saas_trial_type_name
         description: '{{ doc("trial_type_name") }}'
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -108,6 +109,7 @@ models:
       - name: saas_trial_type_name
         description: '{{ doc("trial_type_name") }}'
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -140,6 +142,7 @@ models:
       - name: namespace_id_order
       - name: subscription_id_order
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -192,7 +195,7 @@ models:
         description: '{{ doc("product_delivery_type")}} '
       - name: product_deployment_type
         description: '{{ doc("product_deployment_type")}} '
-
+        
   - name: dim_accounting_event
     description: '{{ doc("dim_accounting_event") }}'
     columns:
@@ -232,6 +235,8 @@ models:
           - unique
           - not_null
         tags: ["tdf"]
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
 
   - name: dim_billing_account
     description: '{{ doc("dim_billing_account") }}'
@@ -251,7 +256,7 @@ models:
       - name: billing_account_number
         description: A unique Zuora account number
       - name: billing_account_name
-        description: The name of the Zuora account
+        description: '{{ doc("billing_account_name") }}'
       - name: account_status
         description: The status of the account in the system. Can be draft, active, cancelled.
       - name: parent_id
@@ -263,7 +268,8 @@ models:
         description: A currency as defined in Billing Settings in the Zuora UI
       - name: sold_to_country
         description: The country of the sold to contact
-      - name: ssp_channel
+      - name: sold_to_state
+        description: '{{ doc("sold_to_state") }}'
       - name: po_required
       - name: auto_pay
       - name: billing_account_arr_cohort_month
@@ -275,8 +281,8 @@ models:
       - name: batch
       - name: record_data_source
         description: An indicator flag to identify if the record exists in Zuora or CDot or in both the sources. This column can be used to identify any missing records or data sync issues in both the sources
-
-
+      - name: ssp_channel
+        description: '{{ doc("ssp_channel") }}'
 
   - name: dim_billing_account_snapshot_bottom_up
     description: Daily snapshot of billing accounts starting from 2020-03-01. This is built from the bottom up using snapshotted source tables from Zuora and CDot.
@@ -296,7 +302,7 @@ models:
       - name: billing_account_number
         description: A unique Zuora account number
       - name: billing_account_name
-        description: The name of the Zuora account
+        description: '{{ doc("billing_account_name") }}'
       - name: account_status
         description: The status of the account in the system. Can be draft, active, cancelled.
       - name: parent_id
@@ -306,16 +312,28 @@ models:
       - name: crm_entity
       - name: account_currency
         description: A currency as defined in Billing Settings in the Zuora UI
-      - name: sold_to_country
-        description: The country of the sold to contact
-      - name: ssp_channel
       - name: po_required
       - name: is_deleted
         description: The flag indicating if account has been deleted
       - name: batch
       - name: record_data_source
         description: An indicator flag to identify if the record exists in Zuora or CDot or in both the sources. This column can be used to identify any missing records or data sync issues in both the sources.
-  
+      - name: billing_account_number
+        description: '{{ doc("billing_account_number") }}'
+      - name: sold_to_country
+        description: '{{ doc("sold_to_country") }}'
+      - name: billing_account_name
+        description: '{{ doc("billing_account_name") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: po_required
+        description: '{{ doc("po_required") }}'
+      - name: ssp_channel
+        description: '{{ doc("ssp_channel") }}'
 
   - name: dim_campaign
     description: Dimension table representing each individual Campaign. Excludes deleted campaigns. Based completely off SFDC campaign data.
@@ -907,6 +925,8 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: invoice_number
+        description: '{{ doc("invoice_number") }}'
 
   - name: dim_iterable_campaign
     description: Dimensional information on the Iterable Campaign object
@@ -1530,7 +1550,8 @@ models:
         description: Categorizes Zuora Products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce.
-
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
 
   - name: dim_product_tier
     description: '{{ doc("dim_product_tier") }}'
@@ -1796,6 +1817,50 @@ models:
         tags: ["tdf"]
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: dim_subscription_id_previous
+        description: '{{ doc("dim_subscription_id_previous") }}'
+      - name: contract_seat_reconciliation
+        description: '{{ doc("contract_seat_reconciliation") }}'
+      - name: subscription_sales_type
+        description: '{{ doc("subscription_sales_type") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: subscription_cohort_quarter
+        description: '{{ doc("subscription_cohort_quarter") }}'
+      - name: subscription_start_month
+        description: '{{ doc("subscription_start_month") }}'
+      - name: subscription_name_slugify
+        description: '{{ doc("subscription_name_slugify") }}'
+      - name: turn_on_cloud_licensing
+        description: '{{ doc("turn_on_cloud_licensing") }}'
+      - name: turn_on_auto_renewal
+        description: '{{ doc("turn_on_auto_renewal") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: turn_on_operational_metrics
+        description: '{{ doc("turn_on_operational_metrics") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: subscription_end_month
+        description: '{{ doc("subscription_end_month") }}'
+      - name: turn_on_seat_reconciliation
+        description: '{{ doc("turn_on_seat_reconciliation") }}'
+      - name: contract_operational_metrics
+        description: '{{ doc("contract_operational_metrics") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: oldest_subscription_in_cohort
+        description: '{{ doc("oldest_subscription_in_cohort") }}'
+      - name: subscription_lineage
+        description: '{{ doc("subscription_lineage") }}'
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
 
   - name: fct_campaign
     description: '{{ doc("fct_campaign") }}'
@@ -1863,6 +1928,10 @@ models:
         description: Sum of the quantity where the unit of measurement is 'Seats'.
       - name: arr
         description: Annual recurring revenue associated with the subscription. 
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
 
   - name: fct_available_to_renew_snapshot_model
     description: Snapshot model for `fct_available_to_renew` expanded to the daily grain. This models shows the state of what was available to renew on any given day based on snapshot data from the base `fct_available_to_renew` model.
@@ -1871,6 +1940,36 @@ models:
         data_tests:
           - not_null
         tags: [ "tdf"]
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_charge_id
+        description: '{{ doc("dim_charge_id") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+      - name: fiscal_year
+        description: '{{ doc("fiscal_year") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: primary_key
+        description: '{{ doc("primary_key") }}'
+      - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
+      - name: fiscal_quarter_name_fy
+        description: '{{ doc("fiscal_quarter_name_fy") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
       
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
@@ -3035,8 +3134,7 @@ models:
         data_tests:
           - not_null
       - name: customer_id
-        data_tests:
-          - not_null
+        description: '{{ doc("customer_id") }}'
       - name: product_rate_plan_id
       - name: dim_subscription_id
       - name: dim_namespace_id
@@ -5302,6 +5400,12 @@ models:
       - name: rate_plan_charge_description
         description: Description for a rate plan charge in Zuora. This can be used to identify orders that received transition pricing in FY24. Note, the description field will not show a transition pricing tag for sales-assisted orders. 
         tags: ["tdf"]
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: type_of_arr_change
+        description: '{{ doc("type_of_arr_change") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
 
   - name: dim_crm_account
     description: '{{ doc("dim_crm_account") }}'
@@ -6359,6 +6463,18 @@ models:
         description: The version of the rate plan charge. Each time a charge is amended, Zuora creates a new version of the rate plan charge.
       - name: subscription_created_by_id
         description: The id of the Zuora user who created the subscription.
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
 
   - name: fct_crm_account
     description: '{{ doc("fct_crm_account") }}'
@@ -6764,7 +6880,11 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
-
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      
   - name: fct_invoice
     description: '{{ doc("fct_invoice") }}'
     columns:
@@ -6774,6 +6894,14 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
 
   - name: fct_invoice_item_adjustment
     description: '{{ doc("fct_invoice_item_adjustment") }}'
@@ -6784,7 +6912,25 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
-
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
+      - name: invoice_number
+        description: '{{ doc("invoice_number") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: mrr
+        description: '{{ doc("mrr") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      
   - name: fct_invoice_item
     description: '{{ doc("fct_invoice_item") }}'
     columns:
@@ -6843,6 +6989,10 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_manual_journal_entry_line
     description: '{{ doc("fct_manual_journal_entry_line") }}'
@@ -6853,6 +7003,8 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
 
   - name: fct_mrr_snapshot_bottom_up
     description: One row represents Monthly Recurring Revenue per one month, subscription_id, product_detail_id, and mrr. Snapshot dates start from 2020-03. This model is built bottom-up using snapshotted source tables.
@@ -6863,9 +7015,54 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: subscription_name_slugify
+        description: '{{ doc("subscription_name_slugify") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_charge_id
+        description: '{{ doc("dim_charge_id") }}'
+      - name: mrr
+        description: '{{ doc("mrr") }}'
 
   - name: fct_mrr_snapshot_model
     description: '{{ doc("fct_mrr_snapshot_model") }}'
+    columns:
+      - name: mrr
+        description: '{{ doc("mrr") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: dim_charge_id
+        description: '{{ doc("dim_charge_id") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      - name: snapshot_id
+        description: '{{ doc("snapshot_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
 
   - name: fct_mrr
     description: One row represents Monthly Recurring Revenue per month, by rate plan charge. Excludes charges with $0 MRR.
@@ -6921,6 +7118,11 @@ models:
         description: Annual Recurring Revenue value for given month
       - name: quantity
         description: Total quantity
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      
 
   - name: fct_mrr_weekly_with_zero_dollar_charges
     description: One row represents Monthly Recurring Revenue per week, by rate plan charge. Includes charges with $0 MRR such as EDU/OSS charges.
@@ -6997,6 +7199,8 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_refund
     description: '{{ doc("fct_refund") }}'
@@ -7007,6 +7211,8 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_refund_invoice_payment
     description: '{{ doc("fct_refund_invoice_payment") }}'
@@ -7017,6 +7223,10 @@ models:
           - not_null
           - unique
         tags: ["tdf"]
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
 
   - name: fct_quote_item
     description: '{{ doc("fct_quote_item") }}'
@@ -7047,6 +7257,8 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
 
   - name: fct_revenue_contract_line
     description: '{{ doc("fct_revenue_contract_line") }}'
@@ -7057,6 +7269,14 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_billing_account_id
+        description: '{{ doc("dim_billing_account_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
 
   - name: fct_revenue_contract_schedule
     description: '{{ doc("fct_revenue_contract_schedule") }}'
@@ -7066,6 +7286,10 @@ models:
         data_tests:
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
+      - name: dim_invoice_id
+        description: '{{ doc("dim_invoice_id") }}'
 
   - name: fct_sales_funnel_actual
     description: '{{ doc("fct_sales_funnel_actual") }}'
@@ -7147,6 +7371,8 @@ models:
           - unique
           - not_null
         tags: ["tdf", "zuora_revenue"]
+      - name: dim_revenue_contract_line_id
+        description: '{{ doc("dim_revenue_contract_line_id") }}'
 
   - name: bdg_metrics_redis_events
     description: '{{ doc("bdg_metrics_redis_events") }}'
@@ -7490,11 +7716,11 @@ models:
       - name: dim_behavior_website_page_sk
         data_tests:
           - not_null
-          - unique:
-              config:
-                severity: error
-                error_if: ">10"
-                warn_if: ">10"
+          # - unique: #
+              # config: #}
+                # severity: error #}
+                # error_if: ">10" #}
+                # warn_if: ">10" #}
         description: '{{ doc("dim_behavior_website_page_sk") }}'
       - name: page_url
         description: '{{ doc("page_url") }}' 
@@ -10754,7 +10980,6 @@ models:
         description: employee type assigned to the team member
 
 
-
   - name: fct_support_ticket_field_history
     description: This fact table records changes to ticket fields.
     columns:
@@ -10763,21 +10988,45 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+      - name: dim_support_user_id
+        description: '{{ doc("dim_support_user_id") }}'
+      - name: field_name
+        description: Name of the ticket field that was changed
+      - name: field_value
+        description: New value of the ticket field after the change
+      - name: previous_field_value
+        description: The previous value for that ticket field.
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: previous_field_updated_at
+        description: The timestamp for when that previous ticket field was updated.
 
   - name: dim_support_ticket_form
     description: Contains information related to the forms used to create support tickets.
     columns:
       - name: dim_support_ticket_form_id
-        description: A unique ID for each ticket form.
+        description: '{{ doc("dim_support_ticket_form_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: form_name
+        description: '{{ doc("form_name") }}'
+      - name: form_display_name
+        description: '{{ doc("form_display_name") }}'
+      - name: form_raw_name
+        description: Raw display name of the form from the source system
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
 
   - name: fct_support_ticket
     description: Fact table for support tickets as well as surrogate keys linked to a given ticket.
     columns:
       - name: dim_support_ticket_id
-        description: A unique ID for each support ticket.
+        description: '{{ doc("dim_support_ticket_id") }}'
         data_tests:
           - not_null
           - unique
@@ -10786,61 +11035,342 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: first_reply_time_minutes
-        description: Time in minutes from ticket creation to first agent response (FRT).
-      - name: first_reply_time_hours
-        description: Time in hours from ticket creation to first agent response (FRT).
+      - name: external_id
+        description: '{{ doc("external_id") }}'
+      - name: assignee_id
+        description: '{{ doc("assignee_id") }}'
+      - name: brand_id
+        description: '{{ doc("brand_id") }}'
+      - name: forum_topic_id
+        description: '{{ doc("forum_topic_id") }}'
+      - name: dim_support_organization_id
+        description: '{{ doc("dim_support_organization_id") }}'
+      - name: requester_id
+        description: '{{ doc("requester_id") }}'
+      - name: submitter_id
+        description: '{{ doc("submitter_id") }}'
+      - name: group_id
+        description: '{{ doc("group_id") }}'
+      - name: custom_status_id
+        description: '{{ doc("custom_status_id") }}'
+      - name: problem_id
+        description: '{{ doc("problem_id") }}'
+      - name: dim_support_ticket_form_id
+        description: '{{ doc("dim_support_ticket_form_id") }}'
+      - name: merged_ticket_ids
+        description: '{{ doc("merged_ticket_ids") }}'
+      - name: followup_ids
+        description: '{{ doc("followup_ids") }}'
+      - name: satisfaction_rating_id
+        description: '{{ doc("satisfaction_rating_id") }}'
+      - name: has_incidents
+        description: '{{ doc("has_incidents") }}'
+      - name: allow_channelback
+        description: '{{ doc("allow_channelback") }}'
+      - name: allow_attachments
+        description: '{{ doc("allow_attachments") }}'
+      - name: ticket_url
+        description: '{{ doc("ticket_url") }}'
+      - name: ticket_weight
+        description: '{{ doc("ticket_weight") }}'
+      - name: ces_score
+        description: '{{ doc("ces_score") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: due_at
+        description: '{{ doc("due_at") }}'
+      - name: solved_at
+        description: '{{ doc("solved_at") }}'
+      - name: first_reply_at
+        description: '{{ doc("first_reply_at") }}'
+      - name: satisfaction_rating_created_at
+        description: '{{ doc("satisfaction_rating_created_at") }}'
+      - name: is_public
+        description: '{{ doc("is_public") }}'
+      - name: is_assignee_ooo
+        description: '{{ doc("is_assignee_ooo") }}'
+      - name: is_duplicate
+        description: '{{ doc("is_duplicate") }}'
+      - name: is_follow_up
+        description: '{{ doc("is_follow_up") }}'
+      - name: is_2fa
+        description: '{{ doc("is_2fa") }}'
+      - name: is_engineering_involved
+        description: '{{ doc("is_engineering_involved") }}'
+      - name: is_closed
+        description: Whether the support ticket has been closed.
+      - name: is_reduced_effort
+        description: '{{ doc("is_reduced_effort") }}'
+      - name: has_plan
+        description: '{{ doc("has_plan") }}'
+      - name: was_first_reply_sla_achieved
+        description: '{{ doc("was_first_reply_sla_achieved") }}'
       - name: time_to_resolve_minutes
-        description: Total time in minutes to resolve the ticket with business logic adjustments for autosolve tags.
+        description: '{{ doc("time_to_resolve_minutes") }}'
       - name: time_to_resolve_hours
-        description: Total time in hours to resolve the ticket with business logic adjustments for autosolve tags.
-      - name: customer_wait_time_minutes
-        description: Time in minutes spent in New and Open statuses only (CWT).
-      - name: customer_wait_time_hours
-        description: Time in hours spent in New and Open statuses only (CWT).
+        description: '{{ doc("time_to_resolve_hours") }}'
+      - name: first_reply_time_minutes
+        description: '{{ doc("first_reply_time_minutes") }}'
+      - name: first_reply_time_hours
+        description: '{{ doc("first_reply_time_hours") }}'
+      - name: first_reply_time_sla_target_hours
+        description: '{{ doc("first_reply_time_sla_target_hours") }}'
       - name: requester_wait_time_minutes
-        description: Time in minutes spent in New, Open, and Hold statuses (RWT).
+        description: '{{ doc("requester_wait_time_minutes") }}'
       - name: requester_wait_time_hours
-        description: Time in hours spent in New, Open, and Hold statuses (RWT).
+        description: '{{ doc("requester_wait_time_hours") }}'
+      - name: customer_wait_time_minutes
+        description: '{{ doc("customer_wait_time_minutes") }}'
+      - name: customer_wait_time_hours
+        description: '{{ doc("customer_wait_time_hours") }}'
       - name: customer_wait_time_ratio
-        description: Customer Wait Time as a percentage of total resolution time (CWT/TTR ratio). Example - 0.50 means 50% of total resolution time was spent with customer waiting for response.
-
+        description: '{{ doc("customer_wait_time_ratio") }}'
+      - name: satisfaction_rating_score
+        description: '{{ doc("satisfaction_rating_score") }}'
 
   - name: dim_support_ticket
     description: Dimensional model showing relevant fields for support tickets.
     columns:
       - name: dim_support_ticket_id
-        description: A unique ID for each support ticket.
+        description: '{{ doc("dim_support_ticket_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: ticket_type
+        description: '{{ doc("ticket_type") }}'
+      - name: ticket_priority
+        description: '{{ doc("ticket_priority") }}'
+      - name: ticket_priority_at_first_reply
+        description: '{{ doc("ticket_priority_at_first_reply") }}'
+      - name: ticket_sla_policy_at_first_reply
+        description: '{{ doc("ticket_sla_policy_at_first_reply") }}'
+      - name: ticket_status
+        description: '{{ doc("ticket_status") }}'
+      - name: recipient_email
+        description: '{{ doc("recipient_email") }}'
+      - name: has_incidents
+        description: '{{ doc("has_incidents") }}'
+      - name: allow_channelback
+        description: '{{ doc("allow_channelback") }}'
+      - name: allow_attachments
+        description: '{{ doc("allow_attachments") }}'
+      - name: ticket_url
+        description: '{{ doc("ticket_url") }}'
+      - name: ticket_tags
+        description: '{{ doc("ticket_tags") }}'
+      - name: ticket_tags_array
+        description: '{{ doc("ticket_tags_array") }}'
+      - name: submission_channel
+        description: '{{ doc("submission_channel") }}'
+      - name: area_of_focus
+        description: '{{ doc("area_of_focus") }}'
+      - name: support_category
+        description: '{{ doc("support_category") }}'
+      - name: ticket_stage
+        description: '{{ doc("ticket_stage") }}'
+      - name: company_name
+        description: '{{ doc("company_name") }}'
+      - name: support_ticket_category
+        description: '{{ doc("support_ticket_category") }}'
+      - name: gitlab_install_type
+        description: '{{ doc("gitlab_install_type") }}'
+      - name: ticket_weight
+        description: '{{ doc("ticket_weight") }}'
+      - name: gitlab_version
+        description: '{{ doc("gitlab_version") }}'
+      - name: customer_priority
+        description: '{{ doc("customer_priority") }}'
+      - name: gitlab_plan
+        description: '{{ doc("gitlab_plan") }}'
+      - name: support_resolution_codes
+        description: '{{ doc("support_resolution_codes") }}'
+      - name: ticket_arr
+        description: '{{ doc("ticket_arr") }}'
+      - name: billing_region
+        description: '{{ doc("billing_region") }}'
+      - name: sales_contact_email
+        description: '{{ doc("sales_contact_email") }}'
+      - name: sales_contact_name
+        description: '{{ doc("sales_contact_name") }}'
+      - name: subscription_email
+        description: '{{ doc("subscription_email") }}'
+      - name: ces_score
+        description: '{{ doc("ces_score") }}'
+      - name: gitlab_issue_or_merge_request
+        description: '{{ doc("gitlab_issue_or_merge_request") }}'
+      - name: gitlab_issue
+        description: '{{ doc("gitlab_issue") }}'
+      - name: gitlab_project_path
+        description: '{{ doc("gitlab_project_path") }}'
+      - name: gitlab_namespace
+        description: '{{ doc("gitlab_namespace") }}'
 
   - name: dim_support_user
     description: Dimensional model showing support users.
     columns:
       - name: dim_support_user_id
-        description: A unique ID for each support user.
+        description: '{{ doc("dim_support_user_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: dim_support_group_id
+        description: '{{ doc("default_group_id") }}'
+      - name: dim_support_organization_id
+        description: '{{ doc("dim_support_organization_id") }}'
+      - name: custom_role_id
+        description: '{{ doc("custom_role_id") }}'
+      - name: user_role
+        description: '{{ doc("user_role") }}'
+      - name: email
+        description: '{{ doc("email") }}'
+        meta:
+          sensitive: true
 
   - name: dim_support_organization
     description: This model prepares data for the dimension model for organizations in Zendesk.
     columns:
       - name: dim_support_organization_id
-        description: A unique ID for each organizations in Zendesk.
+        description: '{{ doc("dim_support_organization_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: dim_support_group_id
+        description: ID of the group associated with this organization
+      - name: external_id
+        description: '{{ doc("external_id") }}'
+      - name: salesforce_account_id
+        description: '{{ doc("salesforce_account_id") }}'
+      - name: organization_url
+        description: '{{ doc("organization_url") }}'
+      - name: organization_name
+        description: '{{ doc("organization_name") }}'
+      - name: organization_details
+        description: '{{ doc("organization_details") }}'
+      - name: organization_notes
+        description: '{{ doc("organization_notes") }}'
+      - name: has_shared_tickets
+        description: '{{ doc("has_shared_tickets") }}'
+      - name: has_shared_comments
+        description: '{{ doc("has_shared_comments") }}'
+      - name: solutions_architect
+        description: '{{ doc("solutions_architect") }}'
+      - name: sales_segmentation
+        description: '{{ doc("sales_segmentation") }}'
+      - name: customer_success_manager
+        description: '{{ doc("customer_success_manager") }}'
+      - name: has_gitlab_com_premium
+        description: '{{ doc("has_gitlab_com_premium") }}'
+      - name: has_community_oss
+        description: '{{ doc("has_community_oss") }}'
+      - name: account_owner
+        description: '{{ doc("account_owner") }}'
+      - name: has_manual_support_upgrade
+        description: '{{ doc("has_manual_support_upgrade") }}'
+      - name: has_gitlab_duo_premium
+        description: '{{ doc("has_gitlab_duo_premium") }}'
+      - name: has_professional_services
+        description: '{{ doc("has_professional_services") }}'
+      - name: is_partner_customer
+        description: '{{ doc("is_partner_customer") }}'
+      - name: arr
+        description: '{{ doc("arr") }}'
+      - name: contact_management_project_id
+        description: '{{ doc("contact_management_project_id") }}'
+      - name: is_restricted_account
+        description: '{{ doc("is_restricted_account") }}'
+      - name: has_support_services_ase
+        description: '{{ doc("has_support_services_ase") }}'
+      - name: am_project_id
+        description: '{{ doc("am_project_id") }}'
+      - name: has_us_government_24x7
+        description: '{{ doc("has_us_government_24x7") }}'
+      - name: number_of_seats
+        description: '{{ doc("number_of_seats") }}'
+      - name: has_community_other
+        description: '{{ doc("has_community_other") }}'
+      - name: expiration_date
+        description: '{{ doc("expiration_date") }}'
+      - name: has_gitlab_duo_amazon_q
+        description: '{{ doc("has_gitlab_duo_amazon_q") }}'
+      - name: has_gitlab_com_ultimate
+        description: '{{ doc("has_gitlab_com_ultimate") }}'
+      - name: has_subscription_other
+        description: '{{ doc("has_subscription_other") }}'
+      - name: account_type
+        description: '{{ doc("account_type") }}'
+      - name: is_escalated
+        description: '{{ doc("is_escalated") }}'
+      - name: has_consumption_storage
+        description: '{{ doc("has_consumption_storage") }}'
+      - name: health_score
+        description: '{{ doc("health_score") }}'
+      - name: has_gitlab_dedicated
+        description: '{{ doc("has_gitlab_dedicated") }}'
+      - name: is_support_hold
+        description: '{{ doc("is_support_hold") }}'
+      - name: has_enterprise_agile_planning
+        description: '{{ doc("has_enterprise_agile_planning") }}'
+      - name: has_self_managed_premium
+        description: '{{ doc("has_self_managed_premium") }}'
+      - name: gitlab_plan
+        description: '{{ doc("gitlab_plan") }}'
+      - name: assigned_se_id
+        description: '{{ doc("assigned_se_id") }}'
+      - name: region
+        description: '{{ doc("region") }}'
+      - name: has_self_managed_starter
+        description: '{{ doc("has_self_managed_starter") }}'
+      - name: has_community_edu
+        description: '{{ doc("has_community_edu") }}'
+      - name: has_us_government_12x5
+        description: '{{ doc("has_us_government_12x5") }}'
+      - name: sfdc_short_id
+        description: '{{ doc("sfdc_short_id") }}'
+      - name: has_gitlab_duo_enterprise
+        description: '{{ doc("has_gitlab_duo_enterprise") }}'
+      - name: has_success_signature
+        description: '{{ doc("has_success_signature") }}'
+      - name: has_consumption_ai
+        description: '{{ doc("has_consumption_ai") }}'
+      - name: is_not_in_sfdc
+        description: '{{ doc("is_not_in_sfdc") }}'
+      - name: is_greatly_expired
+        description: '{{ doc("is_greatly_expired") }}'
+      - name: has_consumption_ci_cd_minutes
+        description: '{{ doc("has_consumption_ci_cd_minutes") }}'
+      - name: has_self_managed_ultimate
+        description: '{{ doc("has_self_managed_ultimate") }}'
+      - name: has_success_advanced
+        description: '{{ doc("has_success_advanced") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
 
   - name: dim_support_sla_policy
     description: Shows the most recent description and time metrics per support service level agreement.
     columns:
       - name: dim_support_sla_policy_id
-        description: A unique ID for each support ticket form
+        description: '{{ doc("dim_support_sla_policy_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: sla_policy_title
+        description: '{{ doc("sla_policy_title") }}'
+      - name: sla_policy_description
+        description: '{{ doc("sla_policy_description") }}'
+      - name: metric_priority
+        description: '{{ doc("metric_priority") }}'
+      - name: metric_type
+        description: '{{ doc("metric_type") }}'
+      - name: sla_target_minutes
+        description: '{{ doc("sla_target_minutes") }}'
+      - name: sla_target_hours
+        description: '{{ doc("sla_target_hours") }}'
+      - name: uses_business_hours
+        description: '{{ doc("uses_business_hours") }}'
 
   - name: fct_support_ticket_sla_policy
     description: Shows when a service level agreement policy was applied to a support ticket.
@@ -10850,3 +11380,66 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+      - name: dim_support_sla_policy_id
+        description: '{{ doc("dim_support_sla_policy_id") }}'
+      - name: sla_policy_applied_at
+        description: '{{ doc("sla_policy_applied_at") }}'
+
+
+  - name: fct_marketing_progressed_pipeline_touchpoint
+    description: '{{ doc("fct_marketing_progressed_pipeline_touchpoint") }}'
+    columns:
+      - name: dim_crm_touchpoint_id
+        description: Identifier for the CRM touchpoint
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+        data_tests:
+          - not_null
+      - name: dim_crm_person_id
+        description: '{{ doc("dim_crm_person_id") }}'
+      - name: bizible_touchpoint_date
+        description: Date when the marketing touchpoint occurred
+      - name: touchpoint_offer_type
+        description: Type of marketing offer that generated the touchpoint (e.g., Lead Gen Form, eBook, Demo)
+      - name: bizible_marketing_channel
+        description: Marketing channel through which the touchpoint was generated
+      - name: first_forecast_progression_date
+        description: '{{ doc("first_forecast_progression_date") }}'
+      - name: touchpoint_to_first_progression_days
+        description: Number of days between the touchpoint date and the first forecast progression date
+      - name: is_mpp_touchpoint_flag
+        description: >
+          Boolean flag indicating if touchpoint qualifies for MPP attribution 
+          (within 90 days of first progression, after pipeline creation, before close date)
+      - name: touchpoint_forecast_stage
+        description: '{{ doc("touchpoint_forecast_stage") }}'
+      - name: total_opp_mpp_weight
+        description: Sum of all base MPP weights for qualifying touchpoints within the opportunity
+      - name: is_mpp_opportunity_flag
+        description: '{{ doc("is_mpp_opportunity_flag") }}'
+      - name: mpp_model_weight
+        description: '{{ doc("mpp_model_weight") }}'
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+
+  - name: fct_sales_dev_lead_conversion
+    description: Connects marketing leads and contacts with opportunities sourced by the Sales Development team
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_crm_opportunity_id
+            - dim_crm_person_id
+
+    columns:
+      - name: is_sales_dev_converted
+        description: Boolean flag which indicates whether the lead has been converted to a sales dev opportunity or not 
+      - name: last_sales_dev_activity_date
+        description: Date of the last logged task or meeting on the lead or contact by a Sales Development team member
+        

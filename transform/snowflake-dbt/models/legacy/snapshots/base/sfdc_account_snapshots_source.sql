@@ -282,6 +282,7 @@ renamed AS (
     ptp_insights__c                                                                   AS ptp_insights,
     ptp_score_value__c                                                                AS ptp_score_value,
     ptp_score__c                                                                      AS ptp_score,
+    startup_type__c                                                                   AS account_startup_type,
 
     -- NF: Added on 20220427 to support EMEA reporting
     key_account__c                                                                    AS is_key_account,

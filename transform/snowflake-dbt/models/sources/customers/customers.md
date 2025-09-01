@@ -22,6 +22,12 @@ This model is the data from tap-postgres for the orders table from customers.git
 
 {% enddocs %}
 
+{% docs customers_db_trials_source %}
+
+This model is the data from tap-postgres for the trials table from customers.gitlab.com. The schema of the database is defined in [this ruby code](https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb).
+
+{% enddocs %}
+
 {% docs customers_db_reconciliations_source %}
 
 This model is the data from tap-postgres for the reconciliations table from customers.gitlab.com. The schema of the database is defined in [this ruby code](https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb).

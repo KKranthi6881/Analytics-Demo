@@ -8,8 +8,9 @@ WITH source AS (
         forecasted_close_won_quarter,
         score_group,
         insights,
-        submodel,
+        run_id,
         model_version,
+        sub_model,
         uploaded_at::TIMESTAMP as uploaded_at
     FROM {{ source('data_science', 'opportunity_forecasting_scores') }}
 

@@ -40,7 +40,8 @@ total_targets AS (
     targets.sales_qualified_source_name,
     targets.sales_qualified_source_grouped,
     targets.dim_crm_user_hierarchy_sk,
-    SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target END)                                AS net_arr_total_quarter_target
+    SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target END)                                AS net_arr_total_quarter_target,
+    SUM(CASE WHEN kpi_name = 'New Logos' THEN daily_allocated_target END)                              AS new_logos_total_quarter_target
   FROM targets
   {{ dbt_utils.group_by(n=6) }}
 
@@ -68,14 +69,19 @@ open_pipeline AS (
     opportunity_snapshot_base.open_1plus_net_arr,
     opportunity_snapshot_base.open_3plus_net_arr,
     opportunity_snapshot_base.open_4plus_net_arr,
-    opportunity_snapshot_base.booked_net_arr
+    opportunity_snapshot_base.booked_net_arr,
+
+    opportunity_snapshot_base.first_order_open_1plus_saos,
+    opportunity_snapshot_base.first_order_open_3plus_saos,
+    opportunity_snapshot_base.first_order_open_4plus_saos,
+    opportunity_snapshot_base.first_order_booked_deals
 
   FROM opportunity_snapshot_base
   LEFT JOIN dim_date AS close_date
     ON opportunity_snapshot_base.close_date= close_date.date_actual
   WHERE
     -- filtering only relevant opportunities for coverage reporting
-    snapshot_date_normalised_180_days >=-92
+    snapshot_date_normalised_180_days >= -180
     AND snapshot_date_normalised_180_days <= 90
     AND opportunity_snapshot_base.close_date > DATEADD('year', -1, opportunity_snapshot_base.current_first_day_of_fiscal_year)
     AND opportunity_snapshot_base.close_date <= DATEADD('year', +2, opportunity_snapshot_base.current_first_day_of_fiscal_year)
@@ -94,10 +100,16 @@ daily_actuals AS (
     open_pipeline.order_type_live,
     open_pipeline.order_type_grouped_live,
     open_pipeline.dim_crm_current_account_set_hierarchy_sk,
+
     SUM(open_pipeline.booked_net_arr)                                                         AS booked_net_arr,
     SUM(open_pipeline.open_1plus_net_arr)                                                     AS open_1plus_net_arr,
     SUM(open_pipeline.open_3plus_net_arr)                                                     AS open_3plus_net_arr,
-    SUM(open_pipeline.open_4plus_net_arr)                                                     AS open_4plus_net_arr
+    SUM(open_pipeline.open_4plus_net_arr)                                                     AS open_4plus_net_arr,
+
+    SUM(open_pipeline.first_order_booked_deals)                                               AS first_order_booked_deals, 
+    SUM(open_pipeline.first_order_open_1plus_saos)                                            AS first_order_open_1plus_saos, 
+    SUM(open_pipeline.first_order_open_3plus_saos)                                            AS first_order_open_3plus_saos, 
+    SUM(open_pipeline.first_order_open_4plus_saos)                                            AS first_order_open_4plus_saos 
   FROM open_pipeline
   {{ dbt_utils.group_by(n=9) }}
 
@@ -113,7 +125,8 @@ quarterly_actuals AS (
     order_type,
     order_type_grouped,
     dim_crm_current_account_set_hierarchy_sk,
-    SUM(booked_net_arr)                                                                     AS quarterly_total_booked_net_arr
+    SUM(booked_net_arr)                                                                     AS quarterly_total_booked_net_arr,
+    SUM(first_order_booked_deals)                                                           AS quarterly_total_first_order_booked_deals
   FROM opportunity_live_base
   {{ dbt_utils.group_by(n=7) }}
 
@@ -231,9 +244,19 @@ final AS (
     today_date.current_day_of_fiscal_quarter_normalised,                                           
     DATEDIFF('quarter', today_date.current_first_day_of_fiscal_quarter, first_day_of_close_fiscal_quarter) AS quarter_diff_current_and_close,
     
-    -- This field facilitates the calculation of coverage for future quarters in Tableau
+    -- The following fields facilitate the calculation of coverage for future quarters in Tableau
+    -- latest normalized day in NQ: keeping the name `future_quarters_current_date_normalised_180_days` due to Tableau workbook dependencies
+    LAST_VALUE(
+      CASE
+        WHEN base.snapshot_date_normalised_180_days BETWEEN -92 AND 90
+        THEN base.snapshot_date_normalised_180_days
+        ELSE NULL
+      END IGNORE NULLS
+    ) OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
+
+    -- latest normalized day in NQ+1
     LAST_VALUE(base.snapshot_date_normalised_180_days) 
-      OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
+      OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS nq_plus1_current_date_normalised_180_days,
 
     -- The following fields facilitate selecting the most recent snapshot normalised day across multiple quarters
     FIRST_VALUE(base.snapshot_date_normalised_180_days) 
@@ -247,6 +270,14 @@ final AS (
     SUM(daily_actuals.open_3plus_net_arr)                                                                  AS coverage_open_3plus_net_arr,
     SUM(daily_actuals.open_4plus_net_arr)                                                                  AS coverage_open_4plus_net_arr,
     SUM(quarterly_actuals.quarterly_total_booked_net_arr)                                                  AS quarterly_total_booked_net_arr,
+
+    -- new logo count fields to support metrics pack workbook 
+    SUM(total_targets.new_logos_total_quarter_target)                                                      AS new_logos_total_quarter_target,
+    SUM(daily_actuals.first_order_booked_deals)                                                            AS first_order_booked_deals,
+    SUM(daily_actuals.first_order_open_1plus_saos)                                                         AS first_order_open_1plus_saos,
+    SUM(daily_actuals.first_order_open_3plus_saos)                                                         AS first_order_open_3plus_saos,
+    SUM(daily_actuals.first_order_open_4plus_saos)                                                         AS first_order_open_4plus_saos,
+    SUM(quarterly_actuals.quarterly_total_first_order_booked_deals)                                        AS quarterly_total_first_order_booked_deals,    
 
     /*
     Pipeline Coverage Calculation:
@@ -262,7 +293,12 @@ final AS (
       WHEN first_day_of_close_fiscal_quarter < today_date.current_first_day_of_fiscal_quarter
         THEN SUM(quarterly_actuals.quarterly_total_booked_net_arr)
       ELSE SUM(total_targets.net_arr_total_quarter_target)
-    END                                                                     AS target_or_actual_for_coverage_denominator 
+    END                                                                     AS target_or_actual_for_coverage_denominator,
+    CASE 
+      WHEN first_day_of_close_fiscal_quarter < today_date.current_first_day_of_fiscal_quarter
+        THEN SUM(quarterly_actuals.quarterly_total_first_order_booked_deals)
+      ELSE SUM(total_targets.new_logos_total_quarter_target)
+    END                                                                     AS first_order_target_or_actual_for_coverage_denominator 
 
   FROM base
   LEFT JOIN total_targets

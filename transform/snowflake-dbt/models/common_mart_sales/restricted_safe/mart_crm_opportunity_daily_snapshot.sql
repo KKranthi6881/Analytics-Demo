@@ -243,6 +243,7 @@ final AS (
     dim_crm_account.crm_account_focus_account,
     dim_crm_account.crm_account_zi_technologies,
     dim_crm_account.is_jihu_account,
+    dim_crm_account.compensation_target_account                     AS is_compensation_target_account,
 
     -- fields to deprecate
     dim_crm_user_hierarchy.crm_user_sales_segment                   AS crm_current_account_set_sales_segment,

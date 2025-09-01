@@ -6,8 +6,9 @@ WITH source AS (
         cluster_id,
         cluster_name,
         icp_group,
+        run_id,
         model_version,
-        submodel,
+        sub_model,
         uploaded_at::TIMESTAMP as uploaded_at
     FROM {{ source('data_science', 'icp_successful_accounts_scores') }}
 )

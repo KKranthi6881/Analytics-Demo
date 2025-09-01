@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('zendesk', 'users') }}
+    FROM {{ source('zendesk_fivetran', 'user') }}
 
 ),
 
@@ -19,11 +19,6 @@ renamed AS (
 
         --time
         time_zone,
-        user_fields__user_region::VARCHAR               AS user_region,
-        CASE WHEN tags = '[]'
-                THEN NULL
-            ELSE tags
-                END                                     AS tags,
         created_at,
         updated_at
 

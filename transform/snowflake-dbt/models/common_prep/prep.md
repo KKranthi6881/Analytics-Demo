@@ -1204,3 +1204,13 @@ For tickets without specific FRT policies, it applies Standard Support defaults 
 and ticket_sla_policy_at_first_reply for downstream SLA reporting and analysis.
 
 {% enddocs %}
+
+{% docs prep_order_union %}
+
+The Fulfillment team is working to align CustomersDot Orders with Zuora objects as part of their architecture improvement initiative. They identified that the existing Orders model in CDot was misleading and caused data accuracy problems.
+
+To address this, the team migrated trial data from the Orders model to a separate Trials model. However, this created a downstream issue since the data models still expect trial information to be included in orders data.
+
+As an interim solution, we're using this model to re-create the previous Orders object (which combined orders and trial data). This will unblock the Fulfillment team's current work until we have capacity to update downstream dependencies to properly consume Orders and Trials as separate entities.
+
+{% enddocs %}

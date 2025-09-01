@@ -26,7 +26,6 @@ WITH trial_histories AS (
 trial_orders AS (
 
   SELECT
-
     gitlab_namespace_id,
     order_start_date,
     order_end_date,
@@ -36,16 +35,13 @@ trial_orders AS (
     subscription_id AS dim_subscription_id,
     product_rate_plan_id,
     'orders'        AS record_source
-
-  FROM {{ ref('customers_db_orders_source') }}
-
+  FROM {{ ref('prep_order_union') }}
   WHERE order_is_trial = TRUE
     AND gitlab_namespace_id IS NOT NULL
     AND gitlab_namespace_id
     NOT IN
     (SELECT gl_namespace_id FROM {{ ref('customers_db_trial_histories_source') }})
   QUALIFY ROW_NUMBER() OVER (PARTITION BY TRY_TO_NUMBER(gitlab_namespace_id) ORDER BY order_updated_at DESC) = 1
-
 
 ),
 
@@ -79,10 +75,5 @@ final AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@snalamaru",
-    updated_by="@rakreddy",
-    created_date="2023-06-19",
-    updated_date="2024-12-13"
-) }}
+SELECT *
+FROM final

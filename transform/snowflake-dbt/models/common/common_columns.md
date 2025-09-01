@@ -11540,6 +11540,12 @@ Non-MPP touchpoints have a weight of 0.
 
 {% enddocs %}
 
+{% docs customer_id %}
+
+For GitLab.com trials, a customer record is always created. For Self-Managed (SM) trials, however, no customer record is created. In those cases, the email address serves as the identifier, and the database enforces a uniqueness constraint on it
+
+{% enddocs %}
+
 
 
 

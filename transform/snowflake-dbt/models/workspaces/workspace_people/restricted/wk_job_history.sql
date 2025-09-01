@@ -129,6 +129,13 @@ team_member_job_history AS (
 
 ),
 
+team_member_org_history AS (
+
+  SELECT *
+  FROM {{ ref('prep_team_member_org_history')}}
+
+),
+
 transfer AS (
   
   SELECT 
@@ -213,15 +220,14 @@ eda_active AS (
       WHEN 'JAPAC' THEN 'APJ'
       ELSE COALESCE(staff_hist.region_current, region_modified)
     END                                                                                                             AS region,
-    location_factor,
     IFF(dates.date_actual = start_to_end.hire_date,TRUE,FALSE)                                                      AS is_hire_date,
     IFF(dates.date_actual = start_to_end.term_date,TRUE,FALSE)                                                      AS is_termination_date,
     UPPER(IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'TRUE', eda_stage.is_promotion)) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                     AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
     IFF(eda_stage.job_title = 'Code2College Intern'
-      AND dates.date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                    AS employee_type,
-    cost_center,
+      AND dates.date_actual < '2022-06-16','Intern (Trainee)', team_member_org_history.employee_type)               AS employee_type,
+    team_member_org_history.cost_center,
     team_member_job_history.job_title,
     team_member_job_history.business_title,
     team_member_job_history.job_specialty_single                                                                    AS jobtitle_speciality,
@@ -231,14 +237,15 @@ eda_active AS (
     team_member_job_history.job_grade,
     team_member_job_history.job_combination_id,
     CASE
-      WHEN department IN ('TAM (inactive)',
+      WHEN eda_stage.department IN ('TAM (inactive)',
       'TAM') THEN 'CSM'
-      ELSE department
+      ELSE eda_stage.department
     END                                                                                                             AS department,
-    CASE division
-    WHEN 'Legal' THEN 'LACA'
-      ELSE division
-      END                                                                                                           AS division,
+    team_member_org_history.department_id,
+    CASE team_member_org_history.division
+      WHEN 'Legal' THEN 'LACA'
+      ELSE team_member_org_history.division
+    END                                                                                                           AS division,
     CASE
       WHEN dates.date_actual >= sup.cutover_date THEN COALESCE(sup.dr_total_direct_reports, 0)
       ELSE COALESCE(dr_bhr.total_direct_reports_bhr, 0)
@@ -285,6 +292,10 @@ eda_active AS (
     ON start_to_end.employee_id = team_member_job_history.employee_id
       AND dates.date_actual >= team_member_job_history.valid_from
       AND dates.date_actual <= team_member_job_history.valid_to
+  LEFT JOIN team_member_org_history
+    ON start_to_end.employee_id = team_member_org_history.employee_id
+      AND dates.date_actual >= team_member_org_history.valid_from
+      AND dates.date_actual <= team_member_org_history.valid_to     
   LEFT JOIN key_talent
     ON start_to_end.employee_id = key_talent.employee_id
       AND dates.date_actual >= key_talent.effective_date
@@ -313,7 +324,6 @@ eda AS (
     full_name,
     country,
     region,
-    location_factor,
     is_hire_date,
     is_termination_date,
     is_promotion,
@@ -330,6 +340,7 @@ eda AS (
     job_grade,
     job_combination_id,
     department,
+    department_id,
     division,
     total_direct_reports,
     term_type.type_termination_type        AS termination_type,
@@ -371,7 +382,6 @@ pr AS (
     team_id                     AS pr_team_id,
     country                     AS pr_country,
     region                      AS pr_region,
-    location_factor             AS pr_location_factor,
     cost_center                 AS pr_cost_center,
     employee_type               AS pr_employee_type,
     job_title                   AS pr_job_title,
@@ -382,6 +392,7 @@ pr AS (
     job_grade                   AS pr_job_grade,
     job_combination_id          AS pr_job_combination_id,
     department                  AS pr_department,
+    department_id               AS pr_department_id,
     division                    AS pr_division,
     total_direct_reports        AS pr_total_direct_reports,
     hire_rank                   AS pr_hire_rank,
@@ -410,8 +421,7 @@ hist_stage AS (
     reports_to_id        AS cur_reports_to_id,
     team_id              AS cur_team_id,
     country              AS cur_country,
-    region               AS cur_region,
-    location_factor      AS cur_location_factor,
+    region               AS cur_region,    
     cost_center          AS cur_cost_center,
     employee_type        AS cur_employee_type,
     is_promotion         AS cur_is_promotion,
@@ -425,6 +435,7 @@ hist_stage AS (
     job_family           AS cur_job_family,
     job_combination_id   AS cur_job_combination_id,
     department           AS cur_department,
+    department_id        AS cur_department_id,
     division             AS cur_division,
     total_direct_reports AS cur_total_direct_reports,
     hire_date,
@@ -451,13 +462,13 @@ hist_stage AS (
       WHEN COALESCE(cur_cost_center, '1') != COALESCE(pr_cost_center, '1') THEN 1
       WHEN COALESCE(cur_job_title, '1') != COALESCE(pr_job_title, '1') THEN 1
       WHEN COALESCE(cur_department, '1') != COALESCE(pr_department, '1') THEN 1
+      WHEN COALESCE(cur_department_id, '1') != COALESCE(pr_department_id, '1') THEN 1
       WHEN COALESCE(cur_division, '1') != COALESCE(pr_division, '1') THEN 1
       WHEN COALESCE(cur_total_direct_reports, 0) != COALESCE(pr_total_direct_reports, 0) THEN 1
       WHEN COALESCE(cur_job_role, '1') != COALESCE(pr_job_role, '1') THEN 1
       WHEN COALESCE(cur_jobtitle_speciality, '1') != COALESCE(pr_jobtitle_speciality, '1') THEN 1
       WHEN COALESCE(cur_job_id,'1') != COALESCE(pr_job_id,'1') THEN 1
       WHEN COALESCE(cur_job_family,'1') != COALESCE(pr_job_family,'1') THEN 1
-      WHEN COALESCE(cur_location_factor, '1') != COALESCE(pr_location_factor, '1') THEN 1
       WHEN COALESCE(cur_job_grade, '1') != COALESCE(pr_job_grade, '1') THEN 1
       WHEN COALESCE(cur_employee_type, '1') != COALESCE(pr_employee_type, '1') THEN 1
       WHEN cur_is_promotion = 'TRUE' THEN 1
@@ -543,6 +554,7 @@ SELECT
     WHEN COALESCE(hist_stage.cur_cost_center, '1') != COALESCE(pr_cost_center, '1') THEN 'Organization Change'
     WHEN COALESCE(hist_stage.cur_division, '1') != COALESCE(pr_division, '1') THEN 'Organization Change'
     WHEN COALESCE(hist_stage.cur_department, '1') != COALESCE(pr_department, '1') THEN 'Organization Change'
+    WHEN COALESCE(hist_stage.cur_department_id, '1') != COALESCE(pr_department_id, '1') THEN 'Organization Change'
     WHEN COALESCE(hist_stage.cur_job_title, '1') != COALESCE(pr_job_title, '1') THEN 'Job Title Change'
     WHEN COALESCE(hist_stage.cur_reports_to, '1') != COALESCE(pr_reports_to, '1') THEN 'Supervisor Change'
     WHEN COALESCE(hist_stage.cur_reports_to_id, '1') != COALESCE(pr_reports_to_id, '1') THEN 'Supervisor Change'
@@ -550,7 +562,6 @@ SELECT
     WHEN COALESCE(hist_stage.cur_total_direct_reports, '1') != COALESCE(pr_total_direct_reports, '1') THEN 'Span of Control Change'
     WHEN COALESCE(hist_stage.cur_job_role, '1') != COALESCE(pr_job_role, '1') THEN 'Job Role Change'
     WHEN COALESCE(hist_stage.cur_jobtitle_speciality, '1') != COALESCE(pr_jobtitle_speciality, '1') THEN 'Job Speciality Change'
-    WHEN COALESCE(hist_stage.cur_location_factor, '1') != COALESCE(pr_location_factor, '1') THEN 'Location Factor Change'
     WHEN COALESCE(hist_stage.cur_job_grade, '1') != COALESCE(pr_job_grade, '1') THEN 'Job Grade Change'
     WHEN COALESCE(hist_stage.cur_job_id,'1') != COALESCE(pr_job_id,'1') THEN 'Job Title Change'
     WHEN COALESCE(hist_stage.cur_job_family,'1') != COALESCE(pr_job_family,'1') THEN 'Job Family Change'
@@ -562,10 +573,10 @@ SELECT
   END                                AS job_change_reason,
   hist_stage.cur_country             AS country,
   hist_stage.cur_region              AS region,
-  hist_stage.cur_location_factor     AS location_factor,
   hist_stage.cur_cost_center         AS cost_center,
   hist_stage.cur_division            AS division,
   hist_stage.cur_department          AS department,
+  hist_stage.cur_department_id       AS department_id,
   hist_stage.cur_job_role            AS job_role,
   hist_stage.cur_job_grade           AS job_grade,
   hist_stage.cur_job_title           AS job_title,

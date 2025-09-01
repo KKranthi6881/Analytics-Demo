@@ -68,9 +68,6 @@ campaigns AS (
     fct_campaign.count_won_opportunities,
     dim_campaign.series_campaign_id,
     dim_campaign.series_campaign_name,
-    CASE
-      WHEN true_event_date > CURRENT_DATE
-      THEN TRUE
     IFF(true_event_date > CURRENT_DATE, TRUE, FALSE) AS future_event_flag
 
     -- dates
@@ -99,28 +96,36 @@ snapshot_dates AS (
     'Current Date'                                              AS event_snapshot_type
   FROM 
     campaigns
+
   UNION
+
   SELECT 
     dim_campaign_id,
     true_event_date                                             AS date_day,
     'Event Date'                                                AS event_snapshot_type
   FROM 
     campaigns
+
   UNION
+
   SELECT 
     dim_campaign_id,
     DATEADD(DAY, 14, true_event_date)                           AS date_day,
     '14 Days Post Event'                                        AS event_snapshot_type
   FROM 
     campaigns
+
   UNION
+
   SELECT 
     dim_campaign_id,
     DATEADD(DAY, 30, true_event_date)                           AS date_day,
     '30 Days Post Event'                                        AS event_snapshot_type
   FROM 
     campaigns
+
   UNION
+
   SELECT 
     dim_campaign_id,
     DATEADD(DAY, 90, true_event_date)                           AS date_day,
@@ -191,7 +196,9 @@ lead_status_snapshot_history AS (
     ON sfdc_lead_snapshots_source.lead_id = sfdc_lead.lead_id
   INNER JOIN campaign_member_prep
     ON COALESCE(sfdc_lead.converted_contact_id, sfdc_lead_snapshots_source.lead_id) = campaign_member_prep.sfdc_record_id
+
   UNION ALL
+
   SELECT
     sfdc_contact_snapshots_source.contact_id                    AS sfdc_record_id,
     contact_status                                              AS lead_status,

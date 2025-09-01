@@ -45,7 +45,7 @@ historical_dotcom_trial_orders AS (
 ), trials_snapshot_renamed AS (
 
     SELECT DISTINCT
-      (trial.trial_id + 10000000)::NUMBER                   AS order_id,  -- Add 10000000 to distinguish from order_ids and avoid conflicts
+      {{ generate_trial_order_id('trial.trial_id') }}       AS order_id,  -- Adds 10000000 to distinguish from order_ids and avoid conflicts
       trial.trial_id                                        AS trial_id,  -- Field can be used to join to orders data
       customers.customer_id::NUMBER                         AS customer_id,
       trial.gitlab_namespace_id                             AS gitlab_namespace_id,
@@ -68,7 +68,6 @@ historical_dotcom_trial_orders AS (
       ON trial.trial_account_id = trial_accounts.id
     LEFT JOIN customers
       ON trial_accounts.email = customers.customer_email
-      AND trial_accounts.company = customers.company
     -- Only include GitLab.com trials from 2025-08-12 onwards
     WHERE gitlab_namespace_id IS NOT NULL
       AND start_date >= '2025-08-12'

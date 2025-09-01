@@ -125,6 +125,7 @@ duo_tiers AS ( --tier occurring concurrently with paid duo pro subscription
         AND weekly_duo_seats.dim_crm_account_id = mart_arr_all_weekly.dim_crm_account_id
         AND weekly_duo_seats.dim_subscription_id = mart_arr_all_weekly.dim_subscription_id -- add on will be on the same subscription as the tier
         AND mart_arr_all_weekly.is_licensed_user_base_product = TRUE
+        AND mart_arr_all_weekly.is_arpu = TRUE  -- Exclude any EDU/OSS charges
     LEFT JOIN dim_product_detail
         ON mart_arr_all_weekly.dim_product_detail_id = dim_product_detail.dim_product_detail_id
     GROUP BY ALL

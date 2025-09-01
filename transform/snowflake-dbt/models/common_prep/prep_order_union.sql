@@ -68,7 +68,27 @@ orders_edge_cases AS (
 non_trial_orders AS (
 
   SELECT
-    orders.*,
+    orders.order_id,
+    orders.customer_id,
+    orders.billing_account_id,
+    orders.product_rate_plan_id,
+    orders.subscription_id,
+    orders.subscription_name,
+    orders.subscription_name_slugify,
+    orders.order_start_date,
+    orders.order_end_date,
+    orders.order_quantity,
+    orders.order_created_at,
+    orders.order_updated_at,
+    orders.gitlab_namespace_id,
+    orders.gitlab_namespace_name,
+    orders.amendment_type,
+    orders.order_is_trial,
+    orders.last_extra_ci_minutes_sync_at,
+    orders.zuora_account_id,
+    orders.increased_billing_rate_notified_at,
+    orders.order_source,
+    orders.task_instance,
     NULL     AS trial_id,
     'orders' AS data_source
   FROM orders

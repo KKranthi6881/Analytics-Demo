@@ -1,7 +1,7 @@
 sources:
   - name: xactly_fivetran
     description: Xactly data via Fivetran connector
-    database: raw
+    database: RAW
     schema: xactly_fivetran
 
     tables:

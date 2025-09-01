@@ -30,47 +30,47 @@ actuals AS (
     SUM(rpt_actuals.first_order_open_1plus_pipeline_closing_current_fiscal_year)    AS first_order_open_1plus_pipeline_closing_current_fiscal_year,
     SUM(rpt_actuals.first_order_open_3plus_pipeline_closing_current_fiscal_year)    AS first_order_open_3plus_pipeline_closing_current_fiscal_year
   FROM rpt_actuals AS rpt_actuals
-  LEFT JOIN opportunity as opportunity
-  ON rpt_actuals.dim_crm_opportunity_id = opportunity.dim_crm_opportunity_id
+  LEFT JOIN opportunity AS opportunity
+    ON rpt_actuals.dim_crm_opportunity_id = opportunity.dim_crm_opportunity_id
   WHERE rpt_actuals.new_logo_count != 0
-  AND opportunity.is_mid_market_plus = TRUE
-  GROUP BY 1,2,3,4
+    AND opportunity.is_mid_market_plus = TRUE
+  GROUP BY 1, 2, 3, 4
 
-)
+),
 
-, fo_targets AS (
+fo_targets AS (
 
   SELECT
     dim_order_type_id,
     dim_sales_qualified_source_id,
     targets.dim_crm_user_hierarchy_sk,
     target_date_id,
-    SUM(new_logos_daily_allocated_target) AS new_logos_daily_allocated_target,
-    SUM(new_logos_quarterly_allocated_target) AS new_logos_quarterly_allocated_target,
-    SUM(new_logos_yearly_allocated_target) AS new_logos_yearly_allocated_target,
-    SUM(new_logos_quarter_to_date_allocated_target) AS new_logos_quarter_to_date_allocated_target,
-    SUM(new_logos_year_to_date_allocated_target) AS new_logos_year_to_date_allocated_target,
-    SUM(saos_daily_allocated_target) AS saos_daily_allocated_target,
-    SUM(saos_quarterly_allocated_target) AS saos_quarterly_allocated_target,
-    SUM(saos_yearly_allocated_target) AS saos_yearly_allocated_target,
-    SUM(saos_quarter_to_date_allocated_target) AS saos_quarter_to_date_allocated_target,
-    SUM(saos_year_to_date_allocated_target) AS saos_year_to_date_allocated_target,
-    SUM(net_arr_daily_allocated_target) AS net_arr_daily_allocated_target,
-    SUM(net_arr_quarterly_allocated_target) AS net_arr_quarterly_allocated_target,
-    SUM(net_arr_yearly_allocated_target) AS net_arr_yearly_allocated_target,
-    SUM(net_arr_quarter_to_date_allocated_target) AS net_arr_quarter_to_date_allocated_target,
-    SUM(net_arr_year_to_date_allocated_target) AS net_arr_year_to_date_allocated_target,
-    SUM(net_arr_pipeline_created_daily_allocated_target) AS net_arr_pipeline_created_daily_allocated_target,
-    SUM(net_arr_pipeline_created_quarterly_allocated_target) AS net_arr_pipeline_created_quarterly_allocated_target,
-    SUM(net_arr_pipeline_created_yearly_allocated_target) AS net_arr_pipeline_created_yearly_allocated_target,
+    SUM(new_logos_daily_allocated_target)                          AS new_logos_daily_allocated_target,
+    SUM(new_logos_quarterly_allocated_target)                      AS new_logos_quarterly_allocated_target,
+    SUM(new_logos_yearly_allocated_target)                         AS new_logos_yearly_allocated_target,
+    SUM(new_logos_quarter_to_date_allocated_target)                AS new_logos_quarter_to_date_allocated_target,
+    SUM(new_logos_year_to_date_allocated_target)                   AS new_logos_year_to_date_allocated_target,
+    SUM(saos_daily_allocated_target)                               AS saos_daily_allocated_target,
+    SUM(saos_quarterly_allocated_target)                           AS saos_quarterly_allocated_target,
+    SUM(saos_yearly_allocated_target)                              AS saos_yearly_allocated_target,
+    SUM(saos_quarter_to_date_allocated_target)                     AS saos_quarter_to_date_allocated_target,
+    SUM(saos_year_to_date_allocated_target)                        AS saos_year_to_date_allocated_target,
+    SUM(net_arr_daily_allocated_target)                            AS net_arr_daily_allocated_target,
+    SUM(net_arr_quarterly_allocated_target)                        AS net_arr_quarterly_allocated_target,
+    SUM(net_arr_yearly_allocated_target)                           AS net_arr_yearly_allocated_target,
+    SUM(net_arr_quarter_to_date_allocated_target)                  AS net_arr_quarter_to_date_allocated_target,
+    SUM(net_arr_year_to_date_allocated_target)                     AS net_arr_year_to_date_allocated_target,
+    SUM(net_arr_pipeline_created_daily_allocated_target)           AS net_arr_pipeline_created_daily_allocated_target,
+    SUM(net_arr_pipeline_created_quarterly_allocated_target)       AS net_arr_pipeline_created_quarterly_allocated_target,
+    SUM(net_arr_pipeline_created_yearly_allocated_target)          AS net_arr_pipeline_created_yearly_allocated_target,
     SUM(net_arr_pipeline_created_quarter_to_date_allocated_target) AS net_arr_pipeline_created_quarter_to_date_allocated_target,
-    SUM(net_arr_pipeline_created_year_to_date_allocated_target) AS net_arr_pipeline_created_year_to_date_allocated_target
-  FROM targets as targets
+    SUM(net_arr_pipeline_created_year_to_date_allocated_target)    AS net_arr_pipeline_created_year_to_date_allocated_target
+  FROM targets AS targets
   LEFT JOIN user
-  ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
+    ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
-  AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
-  GROUP BY 1,2,3,4
+    AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
+  GROUP BY 1, 2, 3, 4
 
 )
 
@@ -133,12 +133,12 @@ SELECT
   targets.net_arr_pipeline_created_year_to_date_allocated_target
 FROM scaffold
 LEFT JOIN actuals
-ON scaffold.date_id = actuals.actual_date_id
-  AND scaffold.dim_order_type_id = actuals.dim_order_type_id
-  AND scaffold.dim_sales_qualified_source_id = actuals.dim_sales_qualified_source_id
-  AND scaffold.dim_crm_current_account_set_hierarchy_sk = actuals.dim_crm_current_account_set_hierarchy_sk
+  ON scaffold.date_id = actuals.actual_date_id
+    AND scaffold.dim_order_type_id = actuals.dim_order_type_id
+    AND scaffold.dim_sales_qualified_source_id = actuals.dim_sales_qualified_source_id
+    AND scaffold.dim_crm_current_account_set_hierarchy_sk = actuals.dim_crm_current_account_set_hierarchy_sk
 LEFT JOIN fo_targets AS targets
-ON scaffold.date_id = targets.target_date_id
-  AND scaffold.dim_order_type_id = targets.dim_order_type_id
-  AND scaffold.dim_sales_qualified_source_id = targets.dim_sales_qualified_source_id
-  AND scaffold.dim_crm_current_account_set_hierarchy_sk = targets.dim_crm_user_hierarchy_sk
+  ON scaffold.date_id = targets.target_date_id
+    AND scaffold.dim_order_type_id = targets.dim_order_type_id
+    AND scaffold.dim_sales_qualified_source_id = targets.dim_sales_qualified_source_id
+    AND scaffold.dim_crm_current_account_set_hierarchy_sk = targets.dim_crm_user_hierarchy_sk

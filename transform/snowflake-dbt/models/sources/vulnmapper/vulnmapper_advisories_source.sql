@@ -2,7 +2,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('vulnmapper', 'advisories') }}
+    FROM {{ ref('vulnmapper_advisories_dedupe_source') }}
 
 ),
 

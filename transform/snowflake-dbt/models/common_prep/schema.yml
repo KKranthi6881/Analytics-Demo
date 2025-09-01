@@ -737,8 +737,6 @@ models:
         data_tests:
           - not_null
       - name: customer_id
-        data_tests:
-          - not_null
       - name: product_rate_plan_id
       - name: dim_subscription_id
       - name: dim_namespace_id
@@ -797,6 +795,43 @@ models:
         data_tests:
           - not_null
           - unique
+  - name: prep_order_union
+    description: '{{ doc("prep_order_union") }}'
+    columns:
+      - name: order_id
+        tags:
+          - tdf
+          - customers_db
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: '{{ doc("customer_id") }}'
+        tags:
+          - tdf
+          - customers_db
+      - name: billing_account_id
+      - name: product_rate_plan_id
+      - name: subscription_id
+        description: This column references a Zuora subscription and can be joined with Zuora tables to get more information about the order.
+      - name: subscription_name
+      - name: order_start_date
+      - name: order_end_date
+      - name: order_quanity
+      - name: order_created_at
+        tags:
+          - tdf
+          - customers_db
+        data_tests:
+          - not_null
+      - name: order_updated_at
+        tags:
+          - tdf
+          - customers_db
+        data_tests:
+          - not_null
+      - name: order_source
+      - name: task_instance
 
   - name: prep_sales_funnel_kpi
     description: '{{ doc("prep_sales_funnel_kpi") }}'

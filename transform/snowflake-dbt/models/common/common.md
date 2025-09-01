@@ -2117,3 +2117,12 @@ Seat Link, Service Ping, GitLab.com add-on assignments, and GitLab.com subscript
 a unified view of license utilization across all GitLab deployment types and product features.
 
 {% enddocs %}
+
+{% docs fct_marketing_progressed_pipeline_touchpoint %}
+
+Fact table that tracks marketing touchpoints and their contribution to pipeline progression.
+This model identifies touchpoints that occur within 90 days of an opportunity's first 
+forecast stage progression (from Pipeline to Best Case/Commit or from Omitted to Pipeline)
+and calculates normalized MPP model weights for attribution analysis.
+
+{% enddocs %}

@@ -86,7 +86,10 @@ WITH source AS (
       underutilized_seats__c                    AS underutilized_seats
     
     FROM source
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY current_zuora_sub_id__c ORDER BY createddate DESC) = 1 -- remove duplicates
 )
 
 SELECT *
 FROM renamed
+
+

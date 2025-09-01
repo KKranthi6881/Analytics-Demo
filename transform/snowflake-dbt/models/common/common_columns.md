@@ -8232,6 +8232,13 @@ Boolean flag indicating if the account is a JiHu account.
 
 {% enddocs %}
 
+{% docs account_startup_type %}
+
+Indicates what type of startup Account (Seed vs. Early Stage)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00NPL00000001c1/view)
+
+{% enddocs %}
+
 {% docs admin_manual_source_number_of_employees %}
 
 Based on `admin_manual_source_number_of_employees` from SFDC Account Object
@@ -11491,3 +11498,47 @@ Name of the user (masked for non-GitLab users).
 Channel through which the comment was submitted.
 
 {% enddocs %}
+
+{% docs first_forecast_progression_date %}
+
+First date when the opportunity progressed forward in forecast stages 
+(Pipeline to Best Case/Commit/Closed or Omitted to Pipeline/Best Case/Commit)
+
+{% enddocs %}
+
+{% docs dim_crm_person_id %}
+
+A dbt generated surrogate key combining the Salesforce lead id and contact id.
+
+{% enddocs %}
+
+{% docs touchpoint_forecast_stage %}
+
+Forecast category stage of the opportunity at the time the touchpoint occurred
+(Pipeline, Best Case, Commit, Closed, or null if prior to opportunity creation)
+
+{% enddocs %}
+
+{% docs is_mpp_opportunity_flag %}
+
+Boolean flag indicating if the opportunity has any qualifying MPP touchpoints
+
+{% enddocs %}
+
+{% docs mpp_model_weight %}
+
+Normalized MPP attribution weight for the touchpoint. For qualifying MPP touchpoints,
+this represents the touchpoint's share of credit (sums to 1.0 per opportunity).
+Non-MPP touchpoints have a weight of 0.
+
+{% enddocs %}
+
+{% docs customer_id %}
+
+For GitLab.com trials, a customer record is always created. For Self-Managed (SM) trials, however, no customer record is created. In those cases, the email address serves as the identifier, and the database enforces a uniqueness constraint on it
+
+{% enddocs %}
+
+
+
+

@@ -343,3 +343,9 @@ This macro returns the start date of the month calculated by the `get_dates` mac
 {% docs get_end_date %}
 This macro returns the end date (which is actually the start of the next month) calculated by the `get_dates` macro.
 {% enddocs %}
+
+{% docs generate_trial_order_id %}
+
+Trials were moved from Orders to the Trials object, so trial IDs now collide with order IDs when we union them. This macro generates a unique order_id so we can safely combine orders and trials. 
+
+{% enddocs %}

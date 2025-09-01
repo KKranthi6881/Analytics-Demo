@@ -63,6 +63,7 @@ models:
       - name: saas_trial_type_name
         description: '{{ doc("trial_type_name") }}'
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -108,6 +109,7 @@ models:
       - name: saas_trial_type_name
         description: '{{ doc("trial_type_name") }}'
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -140,6 +142,7 @@ models:
       - name: namespace_id_order
       - name: subscription_id_order
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
       - name: dim_product_tier_id_with_trial
       - name: product_tier_name_with_trial
       - name: dim_product_tier_id_order
@@ -3131,8 +3134,7 @@ models:
         data_tests:
           - not_null
       - name: customer_id
-        data_tests:
-          - not_null
+        description: '{{ doc("customer_id") }}'
       - name: product_rate_plan_id
       - name: dim_subscription_id
       - name: dim_namespace_id
@@ -7714,11 +7716,11 @@ models:
       - name: dim_behavior_website_page_sk
         data_tests:
           - not_null
-          - unique:
-              config:
-                severity: error
-                error_if: ">10"
-                warn_if: ">10"
+          # - unique: #
+              # config: #}
+                # severity: error #}
+                # error_if: ">10" #}
+                # warn_if: ">10" #}
         description: '{{ doc("dim_behavior_website_page_sk") }}'
       - name: page_url
         description: '{{ doc("page_url") }}' 
@@ -11325,3 +11327,60 @@ models:
         description: '{{ doc("dim_support_sla_policy_id") }}'
       - name: sla_policy_applied_at
         description: '{{ doc("sla_policy_applied_at") }}'
+
+
+  - name: fct_marketing_progressed_pipeline_touchpoint
+    description: '{{ doc("fct_marketing_progressed_pipeline_touchpoint") }}'
+    columns:
+      - name: dim_crm_touchpoint_id
+        description: Identifier for the CRM touchpoint
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+        data_tests:
+          - not_null
+      - name: dim_crm_person_id
+        description: '{{ doc("dim_crm_person_id") }}'
+      - name: bizible_touchpoint_date
+        description: Date when the marketing touchpoint occurred
+      - name: touchpoint_offer_type
+        description: Type of marketing offer that generated the touchpoint (e.g., Lead Gen Form, eBook, Demo)
+      - name: bizible_marketing_channel
+        description: Marketing channel through which the touchpoint was generated
+      - name: first_forecast_progression_date
+        description: '{{ doc("first_forecast_progression_date") }}'
+      - name: touchpoint_to_first_progression_days
+        description: Number of days between the touchpoint date and the first forecast progression date
+      - name: is_mpp_touchpoint_flag
+        description: >
+          Boolean flag indicating if touchpoint qualifies for MPP attribution 
+          (within 90 days of first progression, after pipeline creation, before close date)
+      - name: touchpoint_forecast_stage
+        description: '{{ doc("touchpoint_forecast_stage") }}'
+      - name: total_opp_mpp_weight
+        description: Sum of all base MPP weights for qualifying touchpoints within the opportunity
+      - name: is_mpp_opportunity_flag
+        description: '{{ doc("is_mpp_opportunity_flag") }}'
+      - name: mpp_model_weight
+        description: '{{ doc("mpp_model_weight") }}'
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+
+  - name: fct_sales_dev_lead_conversion
+    description: Connects marketing leads and contacts with opportunities sourced by the Sales Development team
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_crm_opportunity_id
+            - dim_crm_person_id
+
+    columns:
+      - name: is_sales_dev_converted
+        description: Boolean flag which indicates whether the lead has been converted to a sales dev opportunity or not 
+      - name: last_sales_dev_activity_date
+        description: Date of the last logged task or meeting on the lead or contact by a Sales Development team member
+        

@@ -17,6 +17,7 @@ final AS (
     payload:fields.job_id::VARCHAR              AS job_id,
     payload:fields.import_time::VARCHAR         AS import_time,
     payload:fields.job_url::VARCHAR             AS job_url,
+    payload:fields.job_status::VARCHAR          AS job_status,
     payload:fields.pipeline_id::VARCHAR         AS pipeline_id,
     payload:fields.pipeline_url::VARCHAR        AS pipeline_url,
     payload:fields.run_time::NUMBER             AS run_time,
@@ -40,7 +41,7 @@ final AS (
     payload:tags.status::VARCHAR                AS tags_status,
     payload:tags.testcase::VARCHAR              AS tags_testcase,
     uploaded_at                                 AS uploaded_at,
-    {{ dbt_utils.generate_surrogate_key(['MAIN_TEST_STATS_ID', 'TAGS_TESTCASE', 'TAGS_FILE_PATH', 'NAME', 'TAGS_PRODUCT_GROUP', 'TAGS_FEATURE_CATEGORY', 'TAGS_STAGE', 'JOB_ID', 'TAGS_JOB_NAME', 'JOB_URL', 'PIPELINE_ID', 'PIPELINE_URL', 'IS_MERGE_REQUEST', 'IS_SMOKE', 'IS_QUARANTINED', 'RUN_TIME', 'TAGS_RUN_TYPE', 'TAGS_STATUS', 'UI_FABRICATION', 'API_FABRICATION', 'TOTAL_FABRICATION', 'UPLOADED_AT']) }} AS combined_composite_keys
+    {{ dbt_utils.generate_surrogate_key(['MAIN_TEST_STATS_ID', 'TAGS_TESTCASE', 'TAGS_FILE_PATH', 'NAME', 'TAGS_PRODUCT_GROUP', 'TAGS_FEATURE_CATEGORY', 'TAGS_STAGE', 'JOB_ID', 'TAGS_JOB_NAME', 'JOB_URL', 'JOB_STATUS', 'PIPELINE_ID', 'PIPELINE_URL', 'IS_MERGE_REQUEST', 'IS_SMOKE', 'IS_QUARANTINED', 'RUN_TIME', 'TAGS_RUN_TYPE', 'TAGS_STATUS', 'UI_FABRICATION', 'API_FABRICATION', 'TOTAL_FABRICATION', 'UPLOADED_AT']) }} AS combined_composite_keys
   FROM source
 )
 

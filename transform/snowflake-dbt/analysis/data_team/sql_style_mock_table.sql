@@ -7,7 +7,7 @@ WITH my_data AS (
 
 ),
 
-some_cte AS (
+some_cte_1 AS (
 
   SELECT DISTINCT
     id                                                       AS other_id,
@@ -21,8 +21,28 @@ some_cte AS (
       other_field_2
     ) OVER (PARTITION BY other_id, other_field_1 ORDER BY 5) AS previous_other_field_2
   FROM prod.my_other_data
+  WHERE filter_1 = 'first_cte_condition'
 
 ),
+
+some_cte_2 AS (
+
+  SELECT DISTINCT
+    id                                                       AS other_id,
+    other_field_1,
+    other_field_2,
+    date_field_at,
+    data_by_row,
+    field_4,
+    field_5,
+    LAG(
+      other_field_2
+    ) OVER (PARTITION BY other_id, other_field_1 ORDER BY 5) AS previous_other_field_2
+  FROM prod.my_other_data
+  WHERE filter_2 = 'second_cte_condition'
+
+),
+
 /*
 This is a very long comment: It is good practice to leave comments in code to
 explain complex logic in CTEs or business logic which may not be intuitive to
@@ -30,10 +50,42 @@ someone who does not have intimate knowledge of the data source. This can help
 new users familiarize themselves with the code quickly.
 */
 
+/* 
+Example of using macros and jinja templating in DBT
+*/
+
+date_spine AS (
+  
+  {{ dbt_utils.date_spine(
+      start_date="TO_DATE('2023-01-01')",
+      end_date="CURRENT_DATE()",
+      datepart="day"
+    ) 
+  }}
+
+),
+
+/* 
+Example of how to do a union.
+Make sure to never reorganize the order of the columns in prior queries before a union.
+*/
+
+unioned AS (
+
+SELECT *
+FROM some_cte_1
+
+UNION ALL 
+
+SELECT *
+FROM some_cte_2
+
+),
+
 final AS (
 
   SELECT
-    -- This is a singel line comment
+    -- This is a single line comment
     my_data.field_1                                              AS detailed_field_1,
     my_data.field_2                                              AS detailed_field_2,
     my_data.detailed_field_3,
@@ -51,15 +103,26 @@ final AS (
     COUNT(*)                                                     AS number_of_records,
     SUM(some_cte.field_4)                                        AS field_4_sum,
     MAX(some_cte.field_5)                                        AS field_5_max
-  FROM my_data
-  LEFT JOIN some_cte
+  FROM date_spine
+  LEFT JOIN my_data
+    ON date_spine.date_field_at = my_data.date_field_at
+  LEFT JOIN unioned
     ON my_data.id = some_cte.id
   WHERE my_data.field_1 = 'abc'
     AND (my_data.field_2 = 'def' OR my_data.field_2 = 'ghi')
   GROUP BY 1, 2, 3, 4, 5, 6
+  -- we also use a dbt function for a high number of group bys. Example:
+  --  {{ dbt_utils.group_by(n=6) }}
   HAVING COUNT(*) > 1
   ORDER BY 8 DESC
 )
 
 SELECT *
 FROM final
+-- Incremental processing logic looks like the following
+-- This ensures that only new data (months not already in the target table) is processed during incremental runs,
+-- while still processing all data during the initial build or full refreshes.
+-- This approach significantly improves performance for large datasets that grow over time.
+{% if is_incremental() %}
+  WHERE date_field_month > (SELECT MAX(date_field_month) FROM {{ this }})
+{% endif %}

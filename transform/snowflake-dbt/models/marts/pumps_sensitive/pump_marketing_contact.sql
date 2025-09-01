@@ -107,11 +107,3 @@ SELECT
 
 FROM {{ ref('mart_marketing_contact' )}}
 WHERE rlike(email_address, '^[A-Z0-9.+_%-]+@[A-Z0-9.-]+\\.[A-Z]+$','i')
-  AND ( is_pql_change = TRUE
-    OR ( is_paid_tier_change = TRUE
-      AND sfdc_record_id IS NOT NULL
-    )
-    OR is_ptpt_contact_change = TRUE
-    OR is_impacted_by_user_limit_change = TRUE
-    OR is_ptp_contact_change = TRUE
-  )

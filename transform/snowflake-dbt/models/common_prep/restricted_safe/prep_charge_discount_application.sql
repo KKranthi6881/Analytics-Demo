@@ -71,7 +71,6 @@ non_discount_charges AS (
 
   SELECT *
   FROM mrr_replacement
-  WHERE is_discount_charge = FALSE
 
 )
 

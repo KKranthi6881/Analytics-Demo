@@ -10,6 +10,9 @@ starting_pipe_current_q AS (
       opportunity.close_fiscal_quarter_date,
       opportunity.close_fiscal_quarter_name,
       opportunity.net_arr                              AS open_pipe_net_arr,
+
+      opportunity.professional_services_value          AS open_pipe_professional_services_value,
+      opportunity.investment_services_value            AS open_pipe_investment_services_value,
       opportunity.report_role_level_1,
       opportunity.report_role_level_2,
       opportunity.report_role_level_3,
@@ -44,7 +47,9 @@ summary_starting AS (
       forecast_category_name,
       sales_qualified_source_name,
       relative_quarter,
-      SUM(open_pipe_net_arr)                                   AS open_pipe_net_arr
+      SUM(open_pipe_net_arr)                                   AS open_pipe_net_arr,
+      SUM(open_pipe_professional_services_value)               AS open_pipe_professional_services_value,
+      SUM(open_pipe_investment_services_value)                 AS open_pipe_investment_services_value
     FROM starting_pipe_current_q
     GROUP BY ALL
 
@@ -88,7 +93,9 @@ full_spine AS (
       summary_starting.forecast_category_name,
       summary_starting.sales_qualified_source_name,
       summary_starting.relative_quarter,
-      summary_starting.open_pipe_net_arr
+      summary_starting.open_pipe_net_arr,
+      summary_starting.open_pipe_professional_services_value,
+      summary_starting.open_pipe_investment_services_value
     FROM summary_starting
     CROSS JOIN date_spine
 )
@@ -108,7 +115,9 @@ ending_state_current_q_pushes AS (
       starting.sales_qualified_source_name,
       starting.relative_quarter,
       dim_date.week_of_fiscal_quarter_normalised,
-      opportunity.net_arr                                     AS pushed_pipe_net_arr
+      opportunity.net_arr                                     AS pushed_pipe_net_arr,
+      opportunity.professional_services_value                 AS pushed_pipe_professional_services_value,
+      opportunity.investment_services_value                   AS pushed_pipe_investment_services_value
     FROM starting_pipe_current_q AS starting  -- Only opportunities from starting pipeline
     INNER JOIN opportunity
         ON starting.dim_crm_opportunity_id = opportunity.dim_crm_opportunity_id
@@ -137,7 +146,9 @@ pushes_by_day AS (
       forecast_category_name,
       sales_qualified_source_name,
       relative_quarter,
-      SUM(pushed_pipe_net_arr)                            AS pushed_qtd
+      SUM(pushed_pipe_net_arr)                            AS pushed_qtd,
+      SUM(pushed_pipe_professional_services_value)        AS pushed_pipe_professional_services_value_qtd,
+      SUM(pushed_pipe_investment_services_value)          AS pushed_pipe_investment_services_value_qtd
     FROM ending_state_current_q_pushes
     GROUP BY ALL
 
@@ -159,7 +170,9 @@ ending_state_current_q_bookings AS (
       starting.sales_qualified_source_name,
       starting.relative_quarter,
       dim_date.week_of_fiscal_quarter_normalised,
-      opportunity.net_arr                                AS booked_net_arr
+      opportunity.net_arr                                AS booked_net_arr,
+      opportunity.professional_services_value            AS booked_professional_services_value,
+      opportunity.investment_services_value              AS booked_investment_services_value
     FROM starting_pipe_current_q AS starting  -- Only opportunities from starting pipeline
     INNER JOIN opportunity
         ON starting.dim_crm_opportunity_id = opportunity.dim_crm_opportunity_id
@@ -189,7 +202,9 @@ bookings_by_day AS (
       forecast_category_name,
       sales_qualified_source_name,
       relative_quarter,
-      SUM(booked_net_arr)                                  AS booked_qtd
+      SUM(booked_net_arr)                                  AS booked_qtd,
+      SUM(booked_professional_services_value)              AS booked_professional_services_value_qtd,
+      SUM(booked_investment_services_value)                AS booked_investment_services_value_qtd
     FROM ending_state_current_q_bookings
     GROUP BY ALL
 
@@ -210,12 +225,26 @@ final AS (
     full_spine.forecast_category_name,
     full_spine.sales_qualified_source_name,
     full_spine.open_pipe_net_arr                         AS starting_open_pipe,
+    full_spine.open_pipe_professional_services_value     AS starting_open_pipe_professional_services_value,
+    full_spine.open_pipe_investment_services_value       AS starting_open_pipe_investment_services_value,
     COALESCE(
       SUM(pushes_by_day.pushed_qtd), 0
     )                                                    AS pushed_pipe_net_arr_qtd,
     COALESCE(
         SUM(bookings_by_day.booked_qtd), 0
-    )                                                    AS booked_pipe_net_arr_qtd
+    )                                                    AS booked_pipe_net_arr_qtd,
+    COALESCE(
+      SUM(pushes_by_day.pushed_pipe_professional_services_value_qtd), 0
+    )                                                    AS pushed_pipe_professional_services_value_qtd,
+    COALESCE(
+      SUM(bookings_by_day.booked_professional_services_value_qtd), 0
+    )                                                    AS booked_professional_services_value_qtd,
+    COALESCE(
+      SUM(pushes_by_day.pushed_pipe_investment_services_value_qtd), 0
+    )                                                    AS pushed_pipe_investment_services_value_qtd,
+    COALESCE(
+      SUM(bookings_by_day.booked_investment_services_value_qtd), 0
+    )                                                    AS booked_investment_services_value_qtd
   FROM full_spine
   LEFT JOIN pushes_by_day
       ON full_spine.week_of_fiscal_quarter_normalised = pushes_by_day.week_of_fiscal_quarter_normalised

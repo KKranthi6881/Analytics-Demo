@@ -71,7 +71,7 @@ campaigns AS (
     CASE
       WHEN true_event_date > CURRENT_DATE
       THEN TRUE
-    END                                                         AS future_event_flag,
+    IFF(true_event_date > CURRENT_DATE, TRUE, FALSE) AS future_event_flag
 
     -- dates
     campaign_start.fiscal_quarter_name_fy                       AS campaign_fiscal_quarter_name_fy,

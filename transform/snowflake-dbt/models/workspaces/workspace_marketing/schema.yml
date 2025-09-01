@@ -236,4 +236,4 @@ models:
           - unique
 
   - name: rpt_event_follow_up
-    description: Model that enables measurement of lead follow up after marketing events.
+    description: Model that enables measurement of lead follow up after marketing events. The report analyzes campaign members (people who attended or responded to marketing events) and tracks their journey at different time snapshots - at the event date, 14 days after, 30 days after, and 90 days after the event. It identifies when follow-up is needed (when attendees become qualified leads) and whether that follow-up actually happened (by checking if their status changed). 

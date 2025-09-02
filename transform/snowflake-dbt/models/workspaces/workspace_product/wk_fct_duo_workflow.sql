@@ -235,7 +235,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
     m.session_id,
     f.ultimate_parent_namespace_id, --namespace identifier associated with first workflow request event
     MAX(m.dim_installation_id) AS dim_installation_id, -- some situations where this column appears null and populated for a single workflow which then causes duplication in the data
-    MAX(m.dim_instnace_id) AS dim_instance_id, -- same resasoning to MAX() as dim_installation_id
+    MAX(m.dim_instance_id) AS dim_instance_id, -- same resasoning to MAX() as dim_installation_id
     MAX(m.host_name) AS host_name, -- same resasoning to MAX() as dim_installation_id
     m.deployment_type,
     f.first_timestamp,

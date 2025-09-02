@@ -15,7 +15,7 @@
     ('fct_sales_dev_lead_conversion','fct_sales_dev_lead_conversion'),
     ('sfdc_lead_snapshots_source','sfdc_lead_snapshots_source'),
     ('sfdc_contact_snapshots_source','sfdc_contact_snapshots_source'),
-    ('sfdc_lead','sfdc_lead'),
+    ('sfdc_lead','sfdc_lead_source'),
     ('mart_crm_touchpoint','mart_crm_touchpoint')
   ]) 
 }},
@@ -197,6 +197,7 @@ lead_status_snapshot_history AS (
     ON sfdc_lead_snapshots_source.lead_id = sfdc_lead.lead_id
   INNER JOIN campaign_member_prep
     ON COALESCE(sfdc_lead.converted_contact_id, sfdc_lead_snapshots_source.lead_id) = campaign_member_prep.sfdc_record_id
+  WHERE sfdc_lead.is_deleted = FALSE
 
   UNION ALL
 

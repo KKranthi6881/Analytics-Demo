@@ -235,6 +235,9 @@ models:
           - not_null
           - unique
 
+  - name: rpt_pacing_metrics_model
+    description: Pacing model that displays daily totals of key sales and marketing metrics, in order to drive fast insight and understanding of quarter-over-quarter trends. 
+
   - name: rpt_event_follow_up
     description: Model that enables measurement of lead follow up after marketing events.
 

@@ -98,7 +98,6 @@ quarterly_actuals_created_arr AS (
 
 ),
 
-
 combined_data AS (
 
   SELECT

@@ -79,6 +79,7 @@ true_up_lines AS (
     zuora_account.account_id                            AS dim_billing_account_id,
     map_merged_crm_account.dim_crm_account_id,
     MD5(revenue_contract_line.rate_plan_charge_id)      AS dim_charge_id,
+    MD5(revenue_contract_line.rate_plan_id)             AS rate_plan_id,
     active_zuora_subscription.subscription_id           AS dim_subscription_id,
     active_zuora_subscription.subscription_name,
     active_zuora_subscription.subscription_status,
@@ -133,6 +134,7 @@ true_up_lines_subscription_grain AS (
     lns.dim_billing_account_id,
     lns.dim_crm_account_id,
     lns.dim_charge_id,
+    lns.rate_plan_id,
     lns.dim_subscription_id,
     lns.subscription_name,
     lns.subscription_status,
@@ -147,7 +149,7 @@ true_up_lines_subscription_grain AS (
     ON lns.revenue_contract_line_id = manual_journal_entry_summed.revenue_contract_line_id
   WHERE adjustment IS NOT NULL
     AND ABS(ROUND(adjustment, 5)) > 0
-  {{ dbt_utils.group_by(n=7) }}
+  {{ dbt_utils.group_by(n=8) }}
 
 ),
 
@@ -156,6 +158,7 @@ manual_charges_prep AS (
     dim_billing_account_id,
     dim_crm_account_id,
     dim_charge_id,
+    rate_plan_id,
     dim_subscription_id,
     subscription_name,
     subscription_status,
@@ -182,6 +185,7 @@ manual_charges AS (
     NULL                                                                                 AS rate_plan_charge_version,
     NULL                                                                                 AS rate_plan_charge_segment,
     manual_charges_prep.dim_charge_id,
+    manual_charges_prep.rate_plan_id,
     manual_charges_prep.dim_product_detail_id,
     NULL                                                                                 AS dim_amendment_id_charge,
     active_zuora_subscription.subscription_id                                            AS dim_subscription_id,
@@ -260,6 +264,7 @@ non_manual_charges AS (
     zuora_rate_plan_charge.rate_plan_charge_id                                                                                           AS dim_charge_id,
 
     --Common Dimension Keys
+    zuora_rate_plan_charge.rate_plan_id,
     zuora_rate_plan_charge.product_rate_plan_charge_id                                                                                   AS dim_product_detail_id,
     zuora_rate_plan.amendement_id                                                                                                        AS dim_amendment_id_charge,
     zuora_rate_plan.subscription_id                                                                                                      AS dim_subscription_id,

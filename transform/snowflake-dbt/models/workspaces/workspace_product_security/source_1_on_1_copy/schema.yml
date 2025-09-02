@@ -51,3 +51,4 @@ models:
 
   - name: wk_vulnmapper_vulnerabilities_servers_mapping
     description: "Mapping between vulnerabilities and affected servers"
+  

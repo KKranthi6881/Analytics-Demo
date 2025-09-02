@@ -357,7 +357,7 @@ _Ensure you've set up your SSH configuration in the previous step as this is req
 Tableau is our enterprise standard data visualization application.
 
 - [ ] Review the [Data Team handbook page on Tableau](https://handbook.gitlab.com/handbook/enterprise-data/platform/tableau/).
-- [ ] If you need Creator License of Tableau and want to publish Tableau dashboards on Tableau Cloud, you can request the Yubi Key and request a reimbursement on Navan.  [Tableau Desktop Acccess](https://handbook.gitlab.com/handbook/enterprise-data/platform/tableau/#tableau-desktop-access) 
+- [ ] If you need Creator License of Tableau and want to publish Tableau dashboards on Tableau Cloud, you can request the Yubi Key following [the process described](https://handbook.gitlab.com/handbook/security/corporate/systems/yubikey/purchasing/) in the handbook. [Tableau Desktop Acccess](https://handbook.gitlab.com/handbook/enterprise-data/platform/tableau/#tableau-desktop-access) 
 
 </details>
 

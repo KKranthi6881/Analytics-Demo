@@ -81,7 +81,7 @@
 
   SELECT
    --Primary Key--
-     {{ dbt_utils.generate_surrogate_key(['internal_order_id','dim_namespace_id']) }} AS trial_latest_pk,
+    {{ dbt_utils.generate_surrogate_key(['dim_namespace_id']) }} AS trial_latest_pk,
 
    --Natural Key--
     internal_order_id,
@@ -112,5 +112,5 @@
     created_by="@snalamaru",
     updated_by="@utkarsh060",
     created_date="2023-07-19",
-    updated_date="2025-08-22"
+    updated_date="2025-09-02"
 ) }}

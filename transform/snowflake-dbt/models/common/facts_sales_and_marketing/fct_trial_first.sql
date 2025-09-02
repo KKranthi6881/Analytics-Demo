@@ -40,7 +40,7 @@ WITH first_trial AS (
   SELECT
 
    --Primary Key--
-     {{ dbt_utils.generate_surrogate_key(['first_trial.internal_order_id', 'first_trial.latest_namespace_id']) }} AS trial_first_pk,
+    {{ dbt_utils.generate_surrogate_key(['first_trial.latest_namespace_id']) }}                          AS trial_first_pk,
 
    --Natural Key--
     first_trial.internal_order_id                                                                        AS internal_order_id, --Can only be used to join to CDot Orders
@@ -72,5 +72,5 @@ WITH first_trial AS (
     created_by="@snalamaru",
     updated_by="@utkarsh060",
     created_date="2023-07-18",
-    updated_date="2025-08-22"
+    updated_date="2025-09-02"
 ) }}

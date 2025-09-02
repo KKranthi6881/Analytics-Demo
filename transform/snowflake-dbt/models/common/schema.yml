@@ -10107,7 +10107,7 @@ models:
     description: '{{ doc("fct_trial_first") }}'
     columns:
     - name: trial_first_pk
-      description: The composite primary key created by hashing `internal_order_id` and `dim_namespace_id` that uniquely represents a row, cannot be used as a join key
+      description: The primary key created by hashing `dim_namespace_id` that uniquely represents the first trial for a namespace, cannot be used as a join key.
       data_tests:
         - not_null
         - unique
@@ -10149,7 +10149,7 @@ models:
     description: '{{ doc("fct_trial_latest") }}'
     columns:
     - name: trial_latest_pk
-      description: The primary key created by hashing `internal_order_id` and `dim_namespace_id` that uniquely represents a row, cannot be used as a join key.
+      description: The primary key created by hashing `dim_namespace_id` that uniquely represents the latest trial for a namespace, cannot be used as a join key.
       data_tests:
         - not_null
         - unique

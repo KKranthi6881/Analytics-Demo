@@ -10,7 +10,7 @@
     ('dim_date', 'dim_date'),
     ('mart_crm_person','mart_crm_person'),
     ('mart_crm_opportunity','mart_crm_opportunity'),
-    ('sfdc_campaign_member','sfdc_campaign_member'),
+    ('sfdc_campaign_member','sfdc_campaign_member_source'),
     ('map_person_territory','map_person_territory'),
     ('fct_sales_dev_lead_conversion','fct_sales_dev_lead_conversion'),
     ('sfdc_lead_snapshots_source','sfdc_lead_snapshots_source'),
@@ -68,7 +68,7 @@ campaigns AS (
     fct_campaign.count_won_opportunities,
     dim_campaign.series_campaign_id,
     dim_campaign.series_campaign_name,
-    IFF(true_event_date > CURRENT_DATE, TRUE, FALSE) AS future_event_flag
+    IFF(true_event_date > CURRENT_DATE, TRUE, FALSE) AS future_event_flag,
 
     -- dates
     campaign_start.fiscal_quarter_name_fy                       AS campaign_fiscal_quarter_name_fy,
@@ -169,6 +169,7 @@ campaign_member_prep AS (
     ON sfdc_campaign_member.campaign_id = campaigns.dim_campaign_id
   INNER JOIN snapshot_dates 
     ON sfdc_campaign_member.campaign_id = snapshot_dates.dim_campaign_id
+  WHERE sfdc_campaign_member.is_deleted = FALSE
   QUALIFY ROW_NUMBER() OVER (
       PARTITION BY sfdc_campaign_member.lead_or_contact_id, sfdc_campaign_member.campaign_id
       ORDER BY sfdc_campaign_member.campaign_member_created_date DESC) = 1 -- There are duplicates in the campaign member table
@@ -378,9 +379,6 @@ final AS (
     ON mart_crm_person.dim_crm_person_id = sales_dev_activity.dim_crm_person_id
   WHERE mart_crm_person.email_domain != 'gitlab.com'
 )
-
-SELECT
-  *
-FROM
-  final
+SELECT *
+FROM final
 

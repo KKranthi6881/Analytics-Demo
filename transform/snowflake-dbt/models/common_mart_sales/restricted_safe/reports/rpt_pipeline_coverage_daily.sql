@@ -1,19 +1,20 @@
 {{ simple_cte([
     ('targets', 'mart_sales_funnel_target_daily'),
     ('actuals', 'mart_crm_opportunity_daily_snapshot'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('dim_date', 'dim_date'),
     ('hierarchy', 'dim_crm_user_hierarchy')
     ])
 }},
 
-live_actuals AS (
+live_actuals_closed AS (
 
   /* 
     Grab final numbers for the quarter from the live data to ensure
     we capture deals that are closed on the last day of the quarter
   */
   SELECT *
-  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
+  FROM mart_crm_opportunity
   INNER JOIN dim_date AS close_date
     ON mart_crm_opportunity.close_date = close_date.date_actual
   WHERE close_fiscal_quarter_date < current_first_day_of_fiscal_quarter
@@ -69,15 +70,15 @@ daily_actuals AS (
 quarterly_actuals_booked_net_arr AS (
 
   SELECT
-    live_actuals.close_fiscal_quarter_name,
-    live_actuals.close_fiscal_quarter_date,
-    live_actuals.sales_qualified_source_name,
-    live_actuals.sales_qualified_source_grouped,
-    live_actuals.order_type,
-    live_actuals.order_type_grouped,
-    live_actuals.dim_crm_current_account_set_hierarchy_sk,
-    SUM(live_actuals.booked_net_arr) AS total_booked_net_arr
-  FROM live_actuals
+    live_actuals_closed.close_fiscal_quarter_name,
+    live_actuals_closed.close_fiscal_quarter_date,
+    live_actuals_closed.sales_qualified_source_name,
+    live_actuals_closed.sales_qualified_source_grouped,
+    live_actuals_closed.order_type,
+    live_actuals_closed.order_type_grouped,
+    live_actuals_closed.dim_crm_current_account_set_hierarchy_sk,
+    SUM(live_actuals_closed.booked_net_arr) AS total_booked_net_arr
+  FROM live_actuals_closed
   {{ dbt_utils.group_by(n=7) }}
 
 ),
@@ -85,15 +86,15 @@ quarterly_actuals_booked_net_arr AS (
 quarterly_actuals_created_arr AS (
 
   SELECT
-    live_actuals.arr_created_fiscal_quarter_name,
-    live_actuals.arr_created_fiscal_quarter_date,
-    live_actuals.sales_qualified_source_name,
-    live_actuals.sales_qualified_source_grouped,
-    live_actuals.order_type,
-    live_actuals.order_type_grouped,
-    live_actuals.dim_crm_current_account_set_hierarchy_sk,
-    SUM(live_actuals.created_arr)    AS total_created_arr 
-  FROM live_actuals
+    mart_crm_opportunity.arr_created_fiscal_quarter_name,
+    mart_crm_opportunity.arr_created_fiscal_quarter_date,
+    mart_crm_opportunity.sales_qualified_source_name,
+    mart_crm_opportunity.sales_qualified_source_grouped,
+    mart_crm_opportunity.order_type,
+    mart_crm_opportunity.order_type_grouped,
+    mart_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    SUM(mart_crm_opportunity.created_arr)    AS total_created_arr 
+  FROM mart_crm_opportunity
   {{ dbt_utils.group_by(n=7) }}
 
 ),

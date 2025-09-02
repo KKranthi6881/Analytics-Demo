@@ -324,7 +324,6 @@ SELECT DISTINCT
     a.dim_parent_crm_account_id,
     a.crm_account_name,
     a.parent_crm_account_name,
-    a.parent_crm_account_name,
     a.account_owner,
     a.technical_account_manager,
     a.parent_crm_account_region,

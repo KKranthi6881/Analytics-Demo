@@ -85,6 +85,7 @@ dim_subscription_with_ultimate_parent AS (
 ),
 
 workflows_and_accounts_prep AS (
+-- result is unique to account+product entity+session(workflow_id)
 
 -- dotcom
   SELECT DISTINCT 
@@ -101,6 +102,9 @@ workflows_and_accounts_prep AS (
     e.workflow_id,
     e.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,    
     e.deployment_type,
+    -- Limiting to one tier <> add on pairing per account+product entity+session
+    MAX(IFF(arr.product_category = 'Base Products', SPLIT_PART(arr.product_tier_name, ' - ', 2), null)) AS tier, 
+    MIN(IFF(arr.product_rate_plan_category ILIKE '%duo%', SPLIT_PART(arr.product_rate_plan_category, ' - ', 2), null)) AS duo_add_on,
     ZEROIFNULL(MAX(arr.quantity)) AS seats -- used to give preference to show one account per namespace
   FROM duo_workflow_events AS e
   INNER JOIN dim_subscription_with_ultimate_parent AS subscription
@@ -113,7 +117,7 @@ workflows_and_accounts_prep AS (
     ON arr.dim_crm_account_id = subscription.dim_crm_account_id
     AND arr.arr_week = DATE_TRUNC('week', e.behavior_date)
     AND arr.is_licensed_user = TRUE --only count seats in quantity
-  GROUP BY 1,2,3,4,5,6,7
+  GROUP BY ALL
 
   UNION All
 
@@ -132,6 +136,9 @@ workflows_and_accounts_prep AS (
     e.workflow_id,
     e.dim_installation_id::VARCHAR AS product_entity_id,    
     e.deployment_type,
+    -- Limiting to one tier <> add on pairing per account+product entity+session
+    MAX(IFF(arr.product_category = 'Base Products', SPLIT_PART(arr.product_tier_name, ' - ', 2), null)) AS tier, 
+    MIN(IFF(arr.product_rate_plan_category ILIKE '%duo%', SPLIT_PART(arr.product_rate_plan_category, ' - ', 2), null)) AS duo_add_on,
     ZEROIFNULL(MAX(arr.quantity)) AS seats -- used to give preference to show one account per namespace
   FROM duo_workflow_events AS e
   INNER JOIN map_installation_subscription_product
@@ -143,7 +150,7 @@ workflows_and_accounts_prep AS (
     ON arr.dim_crm_account_id = map_installation_subscription_product.dim_crm_account_id
     AND arr.arr_week = DATE_TRUNC('week', e.behavior_date)
     AND arr.is_licensed_user = TRUE --only count seats in quantity
-  GROUP BY 1,2,3,4,5,6,7
+  GROUP BY ALL
 
 ), 
 
@@ -301,6 +308,15 @@ SELECT DISTINCT
     a.dim_parent_crm_account_id,
     a.crm_account_name,
     a.parent_crm_account_name,
+    a.parent_crm_account_name,
+    a.account_owner,
+    a.technical_account_manager,
+    a.parent_crm_account_region,
+    a.parent_crm_account_geo,
+    a.parent_crm_account_sales_segment,
+    a.parent_crm_account_industry,
+    a.tier,
+    a.duo_add_on,
     -- User information
     w.count_users,
     -- Workflow metadata

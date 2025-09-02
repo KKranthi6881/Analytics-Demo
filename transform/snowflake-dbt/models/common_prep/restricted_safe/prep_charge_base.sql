@@ -149,7 +149,7 @@ true_up_lines_subscription_grain AS (
     ON lns.revenue_contract_line_id = manual_journal_entry_summed.revenue_contract_line_id
   WHERE adjustment IS NOT NULL
     AND ABS(ROUND(adjustment, 5)) > 0
-  {{ dbt_utils.group_by(n=7) }}
+  {{ dbt_utils.group_by(n=8) }}
 
 ),
 

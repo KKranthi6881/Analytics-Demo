@@ -55,7 +55,7 @@ You will need access to several groups, applications, tools, and data sources fo
 |  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md). Additionally, for local db development, request `dbt_local_developer` role |
 |  Stitch |  No | No  | No | No | Yes |No | ? |
 |  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
-|  Airflow |  No | Analyst | Admin| Analyst | Admin |Analyst| |
+|  Airflow |  No | Analyst | Analytics_engineer | Analyst | Admin |Analyst| |
 |  GCP group: `analytics`| No | No | No | Yes  | Yes  |No| Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10306#note_622125437)  |
 |  Slack alias: `@datateam` | No | Yes | Yes | Yes | Yes |  PeopleOps Onboarding |
 |  Slack alias: `@data-analysts` | No | Yes | No | Yes | No | Yes |PeopleOps Onboarding |

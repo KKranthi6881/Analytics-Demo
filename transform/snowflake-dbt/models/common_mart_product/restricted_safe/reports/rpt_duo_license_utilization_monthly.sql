@@ -111,7 +111,8 @@ duo_with_tiers AS ( --tier occurring concurrently with paid duo pro subscription
 
     SELECT
         monthly_duo_seats.*,
-        dim_product_detail.is_oss_or_edu_rate_plan,
+        -- Explicitly selects FALSE values (non-EDU/OSS) over TRUE values (EDU/OSS) with MIN
+        MIN(dim_product_detail.is_oss_or_edu_rate_plan)                                                    AS is_oss_or_edu_rate_plan,
         -- multiple product tiers can show up within the same ARR reporting month
         ARRAY_TO_STRING(ARRAY_AGG(DISTINCT SPLIT_PART(mart_arr_all.product_tier_name, ' - ', 2)), ', ')    AS paired_tier_name,
         -- not able to sort within group while using SPLIT_PART function - using this method for standard results
@@ -126,11 +127,6 @@ duo_with_tiers AS ( --tier occurring concurrently with paid duo pro subscription
     LEFT JOIN dim_product_detail
         ON mart_arr_all.dim_product_detail_id = dim_product_detail.dim_product_detail_id
     GROUP BY ALL
-    QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY monthly_duo_seats.reporting_month, monthly_duo_seats.dim_subscription_id, monthly_duo_seats.add_on_name 
-    -- ORDER BY mart_arr_all_weekly.is_arpu DESC -- Prioritize regular subscriptions over EDU/OSS
-    ORDER BY dim_product_detail.is_oss_or_edu_rate_plan ASC -- Prioritize regular subscriptions over EDU/OSS, this ensures that FALSE values (non-EDU/OSS) come first
-    ) = 1
 
 ),
 

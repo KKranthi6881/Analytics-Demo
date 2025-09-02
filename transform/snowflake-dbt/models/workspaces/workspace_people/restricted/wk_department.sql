@@ -31,8 +31,8 @@ SELECT
       THEN 'Engineering'
     WHEN department = 'UX'
       THEN 'Product'
-    WHEN department in ('Data', 'Data (inactive)')
-      THEN 'Marketing' 
+    WHEN department in ('Enterprise Data', 'Enterprise Applications')
+      THEN 'CIO' 
     WHEN department = 'Security'
       THEN 'Security'
     WHEN department = 'Product'
@@ -76,8 +76,8 @@ SELECT
       THEN 'Regional Marketing'
     WHEN department in ('Account Based Marketing', 'Account Based Marketing (inactive)', 'Campaigns', 'Search Marketing', 'Search Marketing (inactive)')
       THEN 'Digital Marketing'
-    WHEN department in ('Data', 'Data (inactive)')
-      THEN 'Enterprise Data'
+    WHEN department = 'Enterprise Data'
+      THEN 'Data'
     WHEN department = 'Community Relations'
       THEN 'Developer Relations'
     WHEN department = 'Accounting'

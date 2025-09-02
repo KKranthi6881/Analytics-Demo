@@ -126,7 +126,7 @@ duo_with_tiers AS ( --tier occurring concurrently with paid duo pro subscription
         AND mart_arr_all.is_licensed_user_base_product = TRUE
     LEFT JOIN dim_product_detail
         ON mart_arr_all.dim_product_detail_id = dim_product_detail.dim_product_detail_id
-    GROUP BY ALL
+    {{ dbt_utils.group_by(n=23) }}
 
 ),
 

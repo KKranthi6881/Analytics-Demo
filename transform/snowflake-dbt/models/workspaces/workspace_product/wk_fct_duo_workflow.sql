@@ -247,7 +247,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
       WITHIN GROUP (ORDER BY m.event_action) AS event_action_array,      
     MAX(m.namespace_is_internal) AS namespace_is_internal,
     MAX(m.gsc_is_gitlab_team_member) AS gsc_is_gitlab_team_member,
-    CASE WHEN MAX(m.namespace_is_internal) = TRUE OR MAX(m.gsc_is_gitlab_team_member) = TRUE THEN TRUE 
+    CASE WHEN MAX(m.namespace_is_internal) = TRUE OR MAX(m.gsc_is_gitlab_team_member) = TRUE THEN TRUE
       WHEN MAX(m.namespace_is_internal) = FALSE OR MAX(m.gsc_is_gitlab_team_member) = FALSE THEN FALSE END 
       AS is_internal_usage_any,
     COUNT(DISTINCT IFF( m.event_action = 'duo_workflow_tool_success', gsc_correlation_id, null)) AS count_tool_successes,
@@ -303,6 +303,11 @@ SELECT DISTINCT
     w.count_namespaces,
     w.gsc_is_gitlab_team_member,
     w.is_internal_usage_any,
+    CASE 
+      WHEN w.is_internal_usage_any = TRUE THEN 'Internal'
+      WHEN w.is_internal_usage_any = FALSE THEN 'External'
+      WHEN w.is_internal_usage_any IS NULL THEN 'Unknown'
+    END AS user_affiliation,
     -- Account information 
     a.dim_crm_account_id,
     a.dim_parent_crm_account_id,
@@ -320,7 +325,13 @@ SELECT DISTINCT
     -- User information
     w.count_users,
     -- Workflow metadata
-    w.duo_workflow_request_category,
+    CASE 
+      WHEN w.duo_workflow_request_category = 'chat' THEN 'Agentic Chat'
+      WHEN w.duo_workflow_request_category = 'issue_to_merge_request' THEN 'Issue to MR' 
+      WHEN w.duo_workflow_request_category = 'software_development' THEN 'Software Development' 
+      WHEN w.duo_workflow_request_category = 'convert_to_gitlab_ci' THEN 'Convert to GitLab CI/CD' 
+      ELSE w.duo_workflow_request_category
+    END AS duo_workflow_category,
     w.event_action_array,
     -- Workflow status flags
     w.workflow_cancelled_by_user AS is_cancelled,

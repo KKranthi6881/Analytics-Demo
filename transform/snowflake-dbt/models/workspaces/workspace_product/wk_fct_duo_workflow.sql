@@ -53,22 +53,33 @@ duo_workflow_events AS (
     PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS output_tokens, 
     PARSE_JSON(contexts):data[0]:data:extra:input_tokens + PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS total_tokens
   FROM mart_behavior_structured_event
-  WHERE 
-     event_action IN (
+WHERE 
+  event_value IS NOT NULL
+  AND (
+    -- Flow events with app_id gitlab_duo_workflow
+    (
+      event_action IN (
         'receive_start_duo_workflow',
         'request_duo_workflow', 
         'request_duo_workflow_success', 
         'request_duo_workflow_failure', 
         'duo_workflow_tool_failure', 
+        'request_duo_workflow_aborted',
         'duo_workflow_tool_success',
         'resume_duo_workflow',
         'pause_duo_workflow',
         'retry_request_duo_workflow',
         'tokens_per_user_request_prompt',
-        'message_duo_workflow'  -- seems to be broken - not firing frequently enough
+        'message_duo_workflow'  -- seems to be broken - not firing frequently enough 
+      )
+      AND app_id = 'gitlab_duo_workflow'
     )
-    AND app_id = 'gitlab_duo_workflow'
-    AND event_value IS NOT NULL --workflow_id calculation concatenating instance_id requires excluding events without a session ID in event_value
+    OR 
+    -- events firing outside of 'gitlab_duo_workflow' app
+    (
+      event_action = 'cleanup_stuck_agent_platform_session'
+    )
+  )
 
 
 ), 
@@ -256,12 +267,12 @@ workflow_actions AS ( -- Grouping metrics for workflows
     COUNT(DISTINCT IFF( m.event_action = 'pause_duo_workflow', gsc_correlation_id, null)) AS count_pause_flow,
     COUNT(DISTINCT IFF( m.event_action = 'retry_request_duo_workflow', gsc_correlation_id, null)) AS count_retry_flow,
     COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_success', gsc_correlation_id, null)) AS count_flow_successes,
-    COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_failure', gsc_correlation_id, null)) AS count_flow_failures,
+    COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_failure' OR m.event_action = 'cleanup_stuck_agent_platform_session' OR m.event_action = 'request_duo_workflow_aborted', gsc_correlation_id, null)) AS count_flow_failures,
     COUNT(DISTINCT IFF( m.event_action = 'message_duo_workflow', gsc_correlation_id, null)) AS count_messages,
     COUNT(DISTINCT gsc_correlation_id) AS total_unique_interactions,
     COUNT(DISTINCT behavior_structured_event_pk) AS total_api_calls,
     MAX(IFF(m.event_action = 'request_duo_workflow_success', TRUE, FALSE)) AS has_flow_success,
-    MAX(IFF(m.event_action = 'request_duo_workflow_failure', TRUE, FALSE)) AS has_flow_failure,
+    MAX(IFF(m.event_action = 'request_duo_workflow_failure' OR m.event_action = 'cleanup_stuck_agent_platform_session' OR m.event_action = 'request_duo_workflow_aborted', TRUE, FALSE)) AS has_flow_failure,
     MAX(IFF(m.event_action = 'duo_workflow_tool_success', TRUE, FALSE)) AS has_tool_success,
     MAX(IFF(m.event_action = 'duo_workflow_tool_failure', TRUE, FALSE)) AS has_tool_failure,
     MAX(IFF(m.event_action = 'resume_duo_workflow', TRUE, FALSE)) AS has_flow_resume,
@@ -331,7 +342,7 @@ SELECT DISTINCT
       WHEN w.duo_workflow_request_category = 'software_development' THEN 'Software Development' 
       WHEN w.duo_workflow_request_category = 'convert_to_gitlab_ci' THEN 'Convert to GitLab CI/CD' 
       ELSE w.duo_workflow_request_category
-    END AS duo_workflow_category,
+    END AS duo_workflow_request_category,
     w.event_action_array,
     -- Workflow status flags
     w.workflow_cancelled_by_user AS is_cancelled,
@@ -357,6 +368,10 @@ SELECT DISTINCT
         THEN 'Complete'
       WHEN w.event_action_array LIKE '%request_duo_workflow_failure%' 
         THEN 'Failure'
+      WHEN w.event_action_array LIKE '%cleanup_stuck_agent_platform_session%' 
+        THEN 'Failure'
+      WHEN w.event_action_array LIKE '%request_duo_workflow_aborted%' 
+        THEN 'Failure'
       ELSE 'Incomplete' 
     END AS workflow_status,
      -- Flow status classification -- new methodology
@@ -367,6 +382,10 @@ SELECT DISTINCT
       WHEN w.event_action_array LIKE '%request_duo_workflow_success%' 
         THEN 'Complete'
       WHEN w.event_action_array LIKE '%request_duo_workflow_failure%' 
+        THEN 'Failure'
+      WHEN w.event_action_array LIKE '%cleanup_stuck_agent_platform_session%' 
+        THEN 'Failure'
+      WHEN w.event_action_array LIKE '%request_duo_workflow_aborted%' 
         THEN 'Failure'
       WHEN w.event_action_array LIKE '%duo_workflow_tool_success%' 
         THEN 'Tool Executed'

@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: wk_vulnmapper_advisories
+    description: "Security advisories with vulnerability details and remediation guidance"
+
+  - name: wk_vulnmapper_container_fix_statuses
+    description: "Container vulnerability fix status tracking and remediation progress"
+
+  - name: wk_vulnmapper_container_images
+    description: "Container image inventory with security scanning results and metadata"
+
+  - name: wk_vulnmapper_deviation_requests
+    description: "Security deviation requests for vulnerability exceptions and risk acceptance"
+
+  - name: wk_vulnmapper_operating_systems
+    description: "Operating system inventory with version tracking and security posture"
+
+  - name: wk_vulnmapper_package_fix_statuses
+    description: "Package vulnerability fix status tracking and update availability"
+
+  - name: wk_vulnmapper_packages
+    description: "Software package inventory with version details and vulnerability exposure"
+
+  - name: wk_vulnmapper_project_groups
+    description: "Project group organization and security management hierarchy"
+
+  - name: wk_vulnmapper_projects
+    description: "Project-level security configuration and vulnerability tracking"
+
+  - name: wk_vulnmapper_providers
+    description: "Security data providers and vulnerability intelligence sources"
+
+  - name: wk_vulnmapper_servers
+    description: "Server inventory with configuration details and security assessment"
+
+  - name: wk_vulnmapper_tracking_issues
+    description: "Security tracking issues for vulnerability remediation workflows"
+
+  - name: wk_vulnmapper_vulnerabilities
+    description: "Comprehensive vulnerability records with CVSS scores and impact assessment"
+
+  - name: wk_vulnmapper_tracking_issues_vulnerabilities_mapping
+    description: "Mapping between tracking issues and associated vulnerabilities"
+
+  - name: wk_vulnmapper_vulnerabilities_container_images_mapping
+    description: "Mapping between vulnerabilities and affected container images"
+
+  - name: wk_vulnmapper_vulnerabilities_packages_mapping
+    description: "Mapping between vulnerabilities and affected software packages"
+
+  - name: wk_vulnmapper_vulnerabilities_servers_mapping
+    description: "Mapping between vulnerabilities and affected servers"
+  

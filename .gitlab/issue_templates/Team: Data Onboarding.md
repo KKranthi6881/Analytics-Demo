@@ -56,7 +56,7 @@ You will need access to several groups, applications, tools, and data sources fo
 |  Stitch |  No | No  | No | No | Yes |No | ? |
 |  Atlan |  Data Analyst | Data Analyst | Data Analyst | Data Analyst | Data Analyst | Admin | Access using Lumos |
 |  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
-|  Airflow |  No | Analyst | Admin| Analyst | Admin |Analyst| |
+|  Airflow |  No | Analyst | Analytics_engineer | Analyst | Admin |Analyst| |
 |  GCP group: `analytics`| No | No | No | Yes  | Yes  |No| Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10306#note_622125437)  |
 |  Slack alias: `@datateam` | No | Yes | Yes | Yes | Yes |  PeopleOps Onboarding |
 |  Slack alias: `@data-analysts` | No | Yes | No | Yes | No | Yes |PeopleOps Onboarding |

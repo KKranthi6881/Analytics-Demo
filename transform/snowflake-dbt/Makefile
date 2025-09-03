@@ -96,6 +96,8 @@ help:
 		 - MODEL: overrides the list of changed files for the provided file name \n \
 		 - FIX: defaults to false, providing any value will set to true and make possible changes to files \n \
     - safe-check: will check for models downstream of SAFE data not properly tagged \n \
+    - row-counts: generates SQL queries to compare row counts between dev and prod \n \
+		 - OPEN: set to \"True\" to automatically open the generated SQL file \n \
 	- run-grants: runs grants to clone for selected user using varibale GRANT_TO_ROLE \n \
 	 \n \
 	------------------------------------------------------------"
@@ -148,3 +150,11 @@ run-grants:
 	@echo granting to roles: $(GRANT_TO_ROLES)
 	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $(role) --file upstream_models.json;)
 	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(role) --file upstream_models.json;)
+
+row-counts:
+	@echo "\n*** Generating Row Count Comparison Queries ***\n"
+	@if [ ! -f target/build_results.json ]; then \
+		echo "Error: target/build_results.json not found. Run 'make build-changes' first."; \
+		exit 1; \
+	fi
+	@python3 row_counts.py

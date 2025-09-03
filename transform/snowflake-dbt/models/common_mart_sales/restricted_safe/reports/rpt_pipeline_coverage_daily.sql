@@ -1,19 +1,20 @@
 {{ simple_cte([
     ('targets', 'mart_sales_funnel_target_daily'),
     ('actuals', 'mart_crm_opportunity_daily_snapshot'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('dim_date', 'dim_date'),
     ('hierarchy', 'dim_crm_user_hierarchy')
     ])
 }},
 
-live_actuals AS (
+live_actuals_closed AS (
 
   /* 
     Grab final numbers for the quarter from the live data to ensure
     we capture deals that are closed on the last day of the quarter
   */
   SELECT *
-  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
+  FROM mart_crm_opportunity
   INNER JOIN dim_date AS close_date
     ON mart_crm_opportunity.close_date = close_date.date_actual
   WHERE close_fiscal_quarter_date < current_first_day_of_fiscal_quarter
@@ -66,21 +67,35 @@ daily_actuals AS (
   {{ dbt_utils.group_by(n=7) }}
 ),
 
-quarterly_actuals AS (
+quarterly_actuals_booked_net_arr AS (
 
   SELECT
-    live_actuals.close_fiscal_quarter_name,
-    live_actuals.close_fiscal_quarter_date,
-    live_actuals.sales_qualified_source_name,
-    live_actuals.sales_qualified_source_grouped,
-    live_actuals.order_type,
-    live_actuals.order_type_grouped,
-    live_actuals.dim_crm_current_account_set_hierarchy_sk,
-    SUM(live_actuals.booked_net_arr) AS total_booked_net_arr,
-    SUM(live_actuals.created_arr)    AS total_created_arr 
-  FROM live_actuals
+    live_actuals_closed.close_fiscal_quarter_name,
+    live_actuals_closed.close_fiscal_quarter_date,
+    live_actuals_closed.sales_qualified_source_name,
+    live_actuals_closed.sales_qualified_source_grouped,
+    live_actuals_closed.order_type,
+    live_actuals_closed.order_type_grouped,
+    live_actuals_closed.dim_crm_current_account_set_hierarchy_sk,
+    SUM(live_actuals_closed.booked_net_arr) AS total_booked_net_arr
+  FROM live_actuals_closed
   {{ dbt_utils.group_by(n=7) }}
 
+),
+
+quarterly_actuals_created_arr AS (
+
+  SELECT
+    mart_crm_opportunity.arr_created_fiscal_quarter_name,
+    mart_crm_opportunity.arr_created_fiscal_quarter_date,
+    mart_crm_opportunity.sales_qualified_source_name,
+    mart_crm_opportunity.sales_qualified_source_grouped,
+    mart_crm_opportunity.order_type,
+    mart_crm_opportunity.order_type_grouped,
+    mart_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    SUM(mart_crm_opportunity.created_arr)    AS total_created_arr 
+  FROM mart_crm_opportunity
+  {{ dbt_utils.group_by(n=7) }}
 
 ),
 
@@ -115,7 +130,18 @@ combined_data AS (
     order_type,
     order_type_grouped,
     close_fiscal_quarter_name
-  FROM quarterly_actuals
+  FROM quarterly_actuals_booked_net_arr
+
+  UNION
+
+  SELECT
+    dim_crm_current_account_set_hierarchy_sk,
+    sales_qualified_source_name,
+    sales_qualified_source_grouped,
+    order_type,
+    order_type_grouped,
+    arr_created_fiscal_quarter_name
+  FROM quarterly_actuals_created_arr
 
 ),
 
@@ -244,14 +270,14 @@ final AS (
     SUM(total_targets.pipeline_created_total_quarter_target)                AS pipeline_created_total_quarter_target,
     SUM(total_targets.net_arr_total_quarter_target)                         AS net_arr_total_quarter_target,
     CASE WHEN base.snapshot_date = dim_date.last_day_of_fiscal_quarter
-        THEN SUM(quarterly_actuals.total_booked_net_arr)
+        THEN SUM(quarterly_actuals_booked_net_arr.total_booked_net_arr)
       ELSE SUM(daily_actuals.booked_net_arr_in_snapshot_quarter)
     END                                                                     AS coverage_booked_net_arr,
     SUM(daily_actuals.open_1plus_net_arr_in_snapshot_quarter)               AS coverage_open_1plus_net_arr,
     SUM(daily_actuals.open_3plus_net_arr_in_snapshot_quarter)               AS coverage_open_3plus_net_arr,
     SUM(daily_actuals.open_4plus_net_arr_in_snapshot_quarter)               AS coverage_open_4plus_net_arr,
-    SUM(quarterly_actuals.total_booked_net_arr)                             AS total_booked_net_arr,
-    SUM(quarterly_actuals.total_created_arr)                                AS total_created_arr
+    SUM(quarterly_actuals_booked_net_arr.total_booked_net_arr)                             AS total_booked_net_arr,
+    SUM(quarterly_actuals_created_arr.total_created_arr)                    AS total_created_arr
   FROM base
   LEFT JOIN total_targets
     ON base.snapshot_fiscal_quarter_name = total_targets.fiscal_quarter_name_fy
@@ -267,13 +293,20 @@ final AS (
       AND base.sales_qualified_source_grouped_live = daily_actuals.sales_qualified_source_grouped_live
       AND base.order_type_live = daily_actuals.order_type_live
       AND base.order_type_grouped_live = daily_actuals.order_type_grouped_live
-  LEFT JOIN quarterly_actuals
-    ON base.snapshot_fiscal_quarter_name = quarterly_actuals.close_fiscal_quarter_name
-      AND base.dim_crm_current_account_set_hierarchy_sk = quarterly_actuals.dim_crm_current_account_set_hierarchy_sk
-      AND base.sales_qualified_source_live = quarterly_actuals.sales_qualified_source_name
-      AND base.sales_qualified_source_grouped_live = quarterly_actuals.sales_qualified_source_grouped
-      AND base.order_type_live = quarterly_actuals.order_type
-      AND base.order_type_grouped_live = quarterly_actuals.order_type_grouped
+  LEFT JOIN quarterly_actuals_booked_net_arr
+    ON base.snapshot_fiscal_quarter_name = quarterly_actuals_booked_net_arr.close_fiscal_quarter_name
+      AND base.dim_crm_current_account_set_hierarchy_sk = quarterly_actuals_booked_net_arr.dim_crm_current_account_set_hierarchy_sk
+      AND base.sales_qualified_source_live = quarterly_actuals_booked_net_arr.sales_qualified_source_name
+      AND base.sales_qualified_source_grouped_live = quarterly_actuals_booked_net_arr.sales_qualified_source_grouped
+      AND base.order_type_live = quarterly_actuals_booked_net_arr.order_type
+      AND base.order_type_grouped_live = quarterly_actuals_booked_net_arr.order_type_grouped
+  LEFT JOIN quarterly_actuals_created_arr
+    ON base.snapshot_fiscal_quarter_name = quarterly_actuals_created_arr.arr_created_fiscal_quarter_name
+      AND base.dim_crm_current_account_set_hierarchy_sk = quarterly_actuals_created_arr.dim_crm_current_account_set_hierarchy_sk
+      AND base.sales_qualified_source_live = quarterly_actuals_created_arr.sales_qualified_source_name
+      AND base.sales_qualified_source_grouped_live = quarterly_actuals_created_arr.sales_qualified_source_grouped
+      AND base.order_type_live = quarterly_actuals_created_arr.order_type
+      AND base.order_type_grouped_live = quarterly_actuals_created_arr.order_type_grouped
   LEFT JOIN dim_date
     ON base.snapshot_date = dim_date.date_actual 
   LEFT JOIN hierarchy

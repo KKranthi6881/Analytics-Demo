@@ -73,7 +73,8 @@ def sql_compare(dev_db, schema, table):
 SELECT '{table}' AS model,
        (SELECT COUNT(*) FROM "{dev_db}".{schema}.{table}) AS dev_count,
        (SELECT COUNT(*) FROM "{prod_db}".{schema}.{table}) AS prod_count,
-       (SELECT COUNT(*) FROM "{dev_db}".{schema}.{table}) - (SELECT COUNT(*) FROM "{prod_db}".{schema}.{table}) AS diff;
+       dev_count - prod_count AS diff;
+
 
 """
 

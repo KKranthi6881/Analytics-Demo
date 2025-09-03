@@ -1032,18 +1032,54 @@ Directory of team_members' department, employee type, and entity changes.
 
 {% docs prep_trial %}
 
-Grain: `internal_order_id` - `dim_namespace_id` - `dim_subscription_id` - `order_updated_at`
+Grain: `internal_order_id` - `dim_namespace_id` - `order_updated_at`
 
-This model collects all trials that start from the subscription portal. For this we use the `customers_db_orders_snapshots_base` model in order to isolate them. This model does the following:
+## Overview
 
-* It isolates the orders that are flagged with the column `is_trial = TRUE`
-* It joins with customers, users and namespaces. 
+This model collects all GitLab.com trials that start from the subscription portal. It combines data from two sources:
 
-Finally, this model identifies if a trial has been converted or not. To achieve that, we join the trials to the `order_snapshots` by selecting only the orders that converted to subscription after the trial starting date (an example has been provided below). We exclude ci_minutes/compute_minutes orders from the `order_snapshots`.   
+1. **Historical trials** (before 2025-08-12): From `customers_db_orders_snapshots_base`
+2. **New trials** (from 2025-08-12 onwards): From `customers_db_trials_snapshots_source`
 
-In order to identify which subscriptions are actually valid and not refunded, we join to `zuora_rate_plan` and `zuora_base_mrr` models to filter out subscriptions that have (mrr <= 0 and tcv <=0). In this case, we also filter out those subscriptions that are cancelled instantly or fully refunded after a certain period.
+## Data Source Migration
 
-Examples:
+On 2025-08-12, the Fulfillment Platform team [migrated](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/12719) GitLab.com (SaaS) trials from the `customers_db_orders` table to `customers_db_trials` table. Important migration details:
+
+- The trials table was backfilled with active trials as of the migration date
+- Converted trials were not backfilled in the trials table
+- Trial IDs are offset by 10000000 to distinguish them from order IDs and avoid conflicts
+
+## Behavioral Differences Between Data Sources
+
+- **Historical behavior (orders table)**: When a trial converted, the same order_id record was updated with `order_is_trial = FALSE` and populated with subscription information
+- **New behavior (trials table)**: The trials table doesn't create conversion records - it only tracks the trial itself. When a trial expires, the product_rate_plan_id may change, but no new record is created to track conversion status.
+
+## Trial Expiration Behavior
+
+When trials expire:
+- The `product_rate_plan_id` changes to 'free-plan-id'
+- The quantity is set to 0
+- This behavior applies to:
+  - Ultimate trials (`ultimate-saas-trial-plan-id`)
+  - Duo Enterprise trials (`saas-gitlab-duo-enterprise-trial-plan-id` and related plans)
+  
+This means that for each trial, you may see multiple records in the snapshot:
+1. The initial record with the original product_rate_plan_id (e.g., 'ultimate-saas-trial-plan-id')
+2. A subsequent record with 'free-plan-id' after expiration
+
+This pattern is consistent across both historical data (orders table) and new trials (trials table).
+
+## Model Logic
+
+This model:
+
+* Combines historical trials from orders_snapshots (pre-2025-08-12) with new trials from trials_snapshots (post-2025-08-12)
+* Joins with customers, users, and namespaces to enrich trial data
+* Uses a primary key structure of (order_id, namespace_id, updated_at) since trials don't have subscription_id
+
+## Historical Example
+
+The example below shows how trials were tracked in the orders table before the migration:
 
 | ORDER_ID | ORDER_UPDATED_AT        | ORDER_START_DATE  | ORDER_END_DATE | ORDER_IS_TRIAL | SUBSCRIPTION_NAME_SLUGIFY |
 |----------|-------------------------|-------------------|----------------|----------------|---------------------------|
@@ -1056,8 +1092,7 @@ Examples:
 
 Note: The column `subscription_name_slugify` has been anonymised.
 
-This order exemplifies perfectly what is happening in the table `customers_db_orders`. When the order starts, 17th Aug, 2019, it is a trial. That means that the flag `order_is_trial` is set to TRUE. But it doesn't have either a subscription_id or a subscription_name (`subscription_name_slugify` is null). When it converts, 2nd Nov, 2019, the `order_is_trial` flag is set to `FALSE`, the order_start_date (and order_end_date) is changed and a `subscription_name` and `subscription_id` are set! (last row of the table)
-
+When a trial converted (as shown in the last row), the `order_is_trial` flag changed to `FALSE`, and subscription details were populated. This pattern is only present in historical data before 2025-08-12.
 
 {% enddocs %}
 

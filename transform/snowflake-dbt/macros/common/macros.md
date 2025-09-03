@@ -62,3 +62,45 @@ Parses the new Marketing utm_campaign parameter into its consituent pieces, to b
 Parses the new Marketing utm_content parameter into its consituent pieces, to be used in marketing reporting.
 
 {% enddocs %}
+
+{% docs map_trial_type %}
+
+Maps `product_rate_plan_id` to standardized `trial_type` integer values.
+This macro ensures consistent trial type mapping as per this: https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping
+
+CONTEXT:
+- trial_type column was added to the customer_db_orders table on `2024-12-13`
+- Engineering team performed a backfill for the trial_type column, but snapshot records 
+  still require manual mapping to map subsequent changes to the trial_type column
+- For ex - Free trials (product_rate_plan_id = 'free-plan-id') initially had NULL trial_type
+- When these trials converted to paid plans, the trial_type remained NULL in the snapshot
+- This mapping ensures consistency across all historical and current data
+
+PARAMETERS:
+- product_rate_plan_id: The column containing the product rate plan ID
+- trial_type_column: The existing trial_type column (preserved if not NULL)
+
+RETURNS:
+Integer value representing the standardized trial type
+
+{% enddocs %}
+
+{% docs map_trial_type_name %}
+
+Maps product_rate_plan_id to human-readable trial type names.
+This macro ensures consistent naming across orders and trials tables.
+
+RETURNS:
+String value representing the human-readable trial type name
+
+MAPPING:
+- 1: Ultimate/Premium
+- 2: DuoPro
+- 3, 5, 6: Duo Enterprise
+- 4: Ultimate on Premium
+- 7: Premium
+
+Note:
+- Premium was seperated out later, therefore trial_type 1 represets trials that could be either Ultimate or Premium
+
+{% enddocs %}

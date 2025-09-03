@@ -1897,70 +1897,64 @@ The grain of this table is one row per employee_id and valid_from combination
 
 {% enddocs %}
 
-{% docs dim_trial_latest %}
-
-This table summarizes all the trial Orders information for a specific namespace.
-
-We utilize the `customers_db_orders_snapshots_base` model in order to isolate/filter out all the trials.
-
-This model does the following:
-
-* It isolates the orders that are flagged with the column `is_trial = TRUE`
-* It deduplicates by taking the latest row created for a specific `gitlab_namespace_id`
-* We can join this model with `customers_db_customers` in the downstream models in order to get information about country, company_size of the User who started the trial
-
-{% enddocs %}
-
-
 {% docs fct_trial %}
 
-This model collects all trials that start from the subscription portal, then limits the model to the `internal_order_id`, `dim_namespace_id`, `subscription_name`, `order_updated_at` grain.
+This model is a direct pass-through of the `prep_trial` model, which combines GitLab.com trial data from both historical sources (orders_snapshots before 2025-08-12) and new sources (trials_snapshots from 2025-08-12 onwards).
+
+The grain of this model is `internal_order_id` - `dim_namespace_id` - `order_updated_at`.
+
+This model serves as the foundation for other trial-related fact tables like `fct_trial_first` and `fct_trial_latest`.
 
 {% enddocs %}
 
 {% docs fct_trial_first %}
 
-This model is a derived fact table that is built using the `fct_trial` model, which contains all trial orders that start from the subscription portal. This model additionally deduplicates by taking the first row that was created for customers, namespaces and users based on the `order_updated_at` column.
+This model is a derived fact table that is built using the `fct_trial` model. It identifies the first trial record for each namespace by deduplicating based on the `valid_from` column.
 
 The grain of this model is `trial order per namespace`.
 
-This model identifies if a trial order has been converted or not. We exclude ci_minutes/compute_minutes orders from this model.
+## Process
 
-Finally, only valid subscriptions that are not refunded are identified by filtering out subscriptions that have (mrr <= 0 and tcv <=0). The subscriptions that are cancelled instantly or fully refunded after a certain period are excluded.
+For each namespace, this model:
+- Groups records by namespace_id
+- Orders them by valid_from (earliest first) and internal_order_id
+- Selects only the first record using:
+  `QUALIFY ROW_NUMBER() OVER (PARTITION BY latest_namespace_id ORDER BY valid_from, internal_order_id) = 1`
 
-The `customers_db_orders_snapshots_base` model has reliable data from the 1st of September, 2019, therefore only the orders that have a `start_date` after this date are included this model.
-
+This provides a consistent view of when each namespace first started a trial, regardless of whether the trial data comes from the historical orders table or the new trials table.
 
 {% enddocs %}
 
-
 {% docs fct_trial_latest %}
 
-This model captures information about the latest trial Orders for a specific namespace.
+This model captures information about the latest trial for each namespace.
 
 The grain of this model is `trial order per namespace`.
 
 ## Context
 
 To understand the context, the following information is important:
-* Before 2019-09-16, a namespace could subscribe to a trial several times. That was a bug corrected by the fulfillment team in September 2019. More info [here](https://gitlab.com/gitlab-org/customers-gitlab-com/merge_requests/458).
-* All snapshots tables have also been created in September 2019. Before that we don't have historical information.
-* The Customers_db ETL was unstable before October 2019. We improved the logic at the end of October by changing from incremental model to a daily full "drop and create" to the raw database.
+* Before 2019-09-16, a namespace could subscribe to a trial several times. That was a bug corrected by the fulfillment team in September 2019.
+* On 2025-08-12, the Fulfillment Platform team migrated GitLab.com (SaaS) trials from the orders table to a dedicated trials table.
+* Trial data now comes from two sources: historical data from orders_snapshots (before 2025-08-12) and new data from trials_snapshots (from 2025-08-12 onwards).
 
 ## Process
 
-Trial Information is collected in 2 tables (one in the subscription portal database - customer_db, the other in the .com database - main app). These 2 tables don't talk to each other and have incomplete information. We join them together to create a more consistent and complete picture of trials started.
+Trial Information is collected from two primary sources:
+1. The subscription portal database (customer_db) - via orders_snapshots and trials_snapshots
+2. The GitLab.com database (main app) - via gitlab_dotcom_gitlab_subscriptions_snapshots
 
-For the gitlab_dotcom database, information is stored in `gitlab_dotcom_gitlab_subscriptions` table. As described [here](https://gitlab.com/gitlab-data/analytics/merge_requests/1983#note_249268694), rows can be deleted in this table, so we use the `gitlab_dotcom_gitlab_subscriptions_snapshot` for higher reporting accuracy.  In this model, we do the following operations:
-* We isolate trials by looking at a specific column `gitlab_subscription_trial_ends_on` which is filled only when a specific subscription was a trial before.
-* We then group by the namespace_id in order to only select the latest trials started for a specific namespace.
-* One weird behaviour of this table is the way it deals with expired orders. It is explained [here](/model.gitlab_snowflake.gitlab_dotcom_gitlab_subscriptions). That means that the `start_date` is NOT a reliable source for us in order to find the trial start date. We therefore use the `gitlab_subscription_trial_ends_on` column in order to estimate when the trial has been started (30 days before the end of the trials in most cases)
+For each namespace, this model selects the most recent trial record by:
+- Grouping records by namespace_id
+- Ordering them by valid_from (most recent first) and internal_order_id (descending)
+- Selecting only the first record using:
+  `QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_namespace_id ORDER BY valid_from DESC, internal_order_id DESC) = 1`
 
-The data for latest trial per namespace is derived from `fct_trial` model. We then join the 2 CTEs created on `gitlab_namespace_id`.
+For the gitlab_dotcom database, the same historical logic is maintained:
+* We isolate trials by looking at the `gitlab_subscription_trial_ends_on` column
+* We use `gitlab_subscription_trial_ends_on` to estimate the trial start date (typically 30 days before trial end)
 
-This model identifies if a trial has been converted or not. The logic for which has been included in `fct_trial` model. We exclude ci_minutes orders from this model.
-
-Finally, only valid subscriptions that are not refunded are identified by filtering out subscriptions that have (mrr <= 0 and tcv <=0). The subscriptions that are cancelled instantly or fully refunded after a certain period are excluded.
+The two data sources are then joined on `gitlab_namespace_id` to create a complete picture of the latest trials.
 
 {% enddocs %}
 

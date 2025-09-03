@@ -5,78 +5,83 @@
 
 {{ simple_cte([
     ('customers', 'customers_db_customers_source'),
+    ('trial_accounts' , 'customers_db_trial_accounts_source'),
     ('namespaces', 'gitlab_dotcom_namespaces'),
     ('orders_snapshots', 'customers_db_orders_snapshots_base'),
+    ('trials_snapshots', 'customers_db_trials_snapshots_source'),
     ('users', 'gitlab_dotcom_users')
 
 
 ]) }},
 
+-- Historical trials from orders table (before 2025-08-12)
+historical_dotcom_trial_orders AS (
 
-trials AS (
+    SELECT
+      order_id::NUMBER             AS order_id,
+      NULL                         AS trial_id,
+      customer_id,
+      gitlab_namespace_id::VARCHAR AS gitlab_namespace_id,
+      product_rate_plan_id,
+      subscription_id,
+      subscription_name,
+      subscription_name_slugify,
+      order_start_date::DATE       AS order_start_date,
+      order_end_date::DATE         AS order_end_date,
+      order_created_at,
+      order_updated_at,
+      'orders'::VARCHAR            AS data_source,
+      trial_type,
+      trial_type_name,
+      valid_from,
+      valid_to
+    FROM orders_snapshots
+    -- Include historical GitLab.com trial orders (before 2025-08-12) from orders table
+    WHERE order_is_trial = TRUE
+      AND gitlab_namespace_id IS NOT NULL
+      AND order_start_date < '2025-08-12'
 
-  SELECT *
-  FROM orders_snapshots
-  WHERE order_is_trial = TRUE
+-- New trials from trials table (2025-08-12 onwards)
+), trials_snapshot_renamed AS (
 
+    SELECT DISTINCT
+      {{ generate_trial_order_id('trial.trial_id') }}       AS order_id,  -- Adds 10000000 to distinguish from order_ids and avoid conflicts
+      trial.trial_id                                        AS trial_id,  -- Field can be used to join to orders data
+      customers.customer_id::NUMBER                         AS customer_id,
+      trial.gitlab_namespace_id                             AS gitlab_namespace_id,
+      trial.product_rate_plan_id                            AS product_rate_plan_id,
+      NULL::VARCHAR                                         AS subscription_id, -- Not available in trials table
+      trial.subscription_name                               AS subscription_name,
+      {{zuora_slugify("trial.subscription_name")}}::VARCHAR AS subscription_name_slugify,
+      trial.start_date                                      AS order_start_date,
+      trial.end_date                                        AS order_end_date,
+      trial.created_at                                      AS order_created_at,
+      trial.updated_at                                      AS order_updated_at,
+      'trials'::VARCHAR                                     AS data_source, -- Indicate this comes from trials table
+      trial_type                                            AS trial_type,
+      trial_type_name                                       AS trial_type_name,
+      valid_from,
+      valid_to
+    FROM trials_snapshots AS trial
+    -- Get customer_id for trials from customers table
+    LEFT JOIN trial_accounts
+      ON trial.trial_account_id = trial_accounts.id
+    LEFT JOIN customers
+      ON trial_accounts.email = customers.customer_email
+    -- Only include GitLab.com trials from 2025-08-12 onwards
+    WHERE gitlab_namespace_id IS NOT NULL
+      AND start_date >= '2025-08-12'
 
-),
+-- Combine all trials
+), trials AS (
 
-zuora_subscription_with_positive_mrr_tcv AS (
+    SELECT *
+    FROM historical_dotcom_trial_orders
 
-  SELECT DISTINCT
-    subscription_name,
-    subscription_name_slugify,
-    subscription_start_date
-  FROM {{ ref('prep_charge') }}
-  WHERE tcv > 0
-    OR mrr > 0
+    UNION ALL
 
-
-),
-
-ci_minutes_charges AS (
-
-  SELECT *
-  FROM {{ ref('zuora_rate_plan_source') }}
-  WHERE rate_plan_name IN ('1,000 CI Minutes', '1,000 Compute Minutes')
-
-
-),
-
-orders_shapshots_excluding_ci_minutes AS (
-
-  SELECT DISTINCT
-    orders_snapshots.order_id,
-    orders_snapshots.subscription_name_slugify,
-    orders_snapshots.subscription_name,
-    orders_snapshots.subscription_id AS dim_subscription_id
-  FROM orders_snapshots
-  LEFT JOIN ci_minutes_charges
-    ON orders_snapshots.subscription_id = ci_minutes_charges.subscription_id
-      AND orders_snapshots.product_rate_plan_id = ci_minutes_charges.product_rate_plan_id
-  WHERE ci_minutes_charges.subscription_id IS NULL
-
-),
-
-converted_trials AS (
-
-  SELECT DISTINCT
-    trials.order_id,
-    orders_shapshots_excluding_ci_minutes.dim_subscription_id,
-    orders_shapshots_excluding_ci_minutes.subscription_name_slugify,
-    orders_shapshots_excluding_ci_minutes.subscription_name,
-    subscription.subscription_start_date
-  FROM trials
-  INNER JOIN orders_shapshots_excluding_ci_minutes
-    ON trials.order_id = orders_shapshots_excluding_ci_minutes.order_id
-  INNER JOIN zuora_subscription_with_positive_mrr_tcv AS subscription
-    ON orders_shapshots_excluding_ci_minutes.subscription_name_slugify = subscription.subscription_name_slugify
-      AND orders_shapshots_excluding_ci_minutes.subscription_name = subscription.subscription_name
-      AND trials.order_start_date <= subscription.subscription_start_date
-  WHERE orders_shapshots_excluding_ci_minutes.subscription_name_slugify IS NOT NULL
-
-
+    SELECT *
+    FROM trials_snapshot_renamed
 
 ),
 
@@ -85,6 +90,7 @@ joined AS (
   SELECT DISTINCT
 
     trials.order_id                                         AS internal_order_id, --Specific to Customer Dot Orders and can only be joined to CDot Orders
+    trials.trial_id                                         AS internal_trial_id, --Specific to Customer Dot Trials and can only be joined to CDot Trials
     trials.gitlab_namespace_id                              AS dim_namespace_id,
     trials.product_rate_plan_id,
     customers.customer_id                                   AS internal_customer_id, --Specific to Customer Dot Customers and can only be joined to CDot Customers
@@ -93,31 +99,25 @@ joined AS (
     users.created_at                                        AS user_created_at,
     namespaces.created_at                                   AS namespace_created_at,
     namespaces.namespace_type,
-    IFF(converted_trials.order_id IS NOT NULL, TRUE, FALSE) AS is_trial_converted,
-    converted_trials.dim_subscription_id,
-    converted_trials.subscription_name_slugify,
-    converted_trials.subscription_name,
-    converted_trials.subscription_start_date,
     trials.order_created_at,
     trials.order_updated_at,
     trials.trial_type,
     trials.trial_type_name,
-    (trials.order_start_date)::DATE                         AS trial_start_date,
-    (trials.order_end_date)::DATE                           AS trial_end_date,
+    trials.order_start_date                                 AS trial_start_date,
+    trials.order_end_date                                   AS trial_end_date,
+    trials.data_source,
     customers.country,
-    customers.company_size
-
+    customers.company_size,
+    valid_from,
+    valid_to
 
   FROM trials
-  INNER JOIN customers
+  LEFT JOIN customers
     ON trials.customer_id = customers.customer_id
   LEFT JOIN namespaces
     ON trials.gitlab_namespace_id = namespaces.namespace_id
   LEFT JOIN users
     ON customers.customer_provider_user_id::VARCHAR = users.user_id::VARCHAR
-  LEFT JOIN converted_trials
-    ON trials.order_id = converted_trials.order_id
-
   WHERE trial_start_date IS NOT NULL
 
 ),
@@ -126,17 +126,17 @@ final AS (
 
   SELECT
     --Primary Key--
-    {{ dbt_utils.generate_surrogate_key(['joined.internal_order_id', 'joined.dim_namespace_id', 'joined.dim_subscription_id', 'joined.order_updated_at']) }} AS trial_pk,
+    {{ dbt_utils.generate_surrogate_key(['joined.internal_order_id', 'joined.dim_namespace_id', 'joined.order_updated_at']) }} AS trial_pk,
 
     --Natural Key--
     joined.internal_order_id,
 
     --Foreign Keys--
+    joined.internal_trial_id,
     joined.dim_namespace_id,
     joined.product_rate_plan_id,
     joined.internal_customer_id,
     joined.user_id,
-    joined.dim_subscription_id,
 
     --Other Attributes
     joined.is_gitlab_user,
@@ -145,19 +145,18 @@ final AS (
     joined.namespace_created_at,
     joined.namespace_type,
 
-    joined.is_trial_converted,
-    joined.subscription_name,
-    joined.subscription_name_slugify,
-    joined.subscription_start_date,
     joined.country,
     joined.company_size,
 
+    joined.data_source,
     joined.order_created_at,
     joined.order_updated_at,
     joined.trial_type,
     joined.trial_type_name,
     joined.trial_start_date,
-    joined.trial_end_date
+    joined.trial_end_date,
+    joined.valid_from,
+    joined.valid_to
 
   FROM joined
 
@@ -168,5 +167,5 @@ final AS (
     created_by="@michellecooper",
     updated_by="@utkarsh060",
     created_date="2024-10-23",
-    updated_date="2025-02-03"
+    updated_date="2025-08-23"
 ) }}

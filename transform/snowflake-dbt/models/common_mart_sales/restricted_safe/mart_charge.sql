@@ -128,7 +128,6 @@
 
       -- customer db info
       fct_trial_latest.internal_customer_id                                           AS internal_customer_id,
-      fct_trial_latest.is_trial_converted                                             AS is_trial_converted_namespace,
       unique_fct_trial_first.trial_start_date                                         AS first_trial_start_date,
       fct_trial_latest.latest_trial_start_date                                        AS latest_trial_start_date,
       CASE WHEN 
@@ -292,7 +291,7 @@
 {{ dbt_audit(
     cte_ref="mart_charge",
     created_by="@iweeks",
-    updated_by="@apiaseczna",
+    updated_by="@utkarsh060",
     created_date="2021-06-07",
-    updated_date="2025-04-05"
+    updated_date="2025-08-22"
 ) }}

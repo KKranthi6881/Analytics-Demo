@@ -842,6 +842,10 @@ models:
         description: Detailed explanation of the ML model's scoring factors, highlighting key usage patterns and behaviors that suggest likelihood to convert to paid tier. Helps understand the PTP score rationale
       - name: account_startup_type
         description: '{{ doc("account_startup_type") }}'
+      - name: is_do_not_do_business_account
+        description: Boolean field indicating accounts are located in embargoed countries where GitLab cannot currently conduct business due to trade control laws.
+      - name: is_disqualified_account
+        description: Boolean field indicating accounts are out of business, noted by our data enrichment providers, account team members, or billing teams.
         
   - name: mart_crm_opportunity
     description:  >-

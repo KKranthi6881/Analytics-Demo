@@ -244,6 +244,10 @@ final AS (
     dim_crm_account.is_zi_bit_bucket_present,
     dim_crm_account.is_base_prospect_account,
 
+    --Account Qualification Fields
+    dim_crm_account.is_do_not_do_business_account,
+    dim_crm_account.is_disqualified_account,
+
     --dates
     dim_crm_account.crm_account_created_date,
     dim_crm_account.abm_tier_1_date,

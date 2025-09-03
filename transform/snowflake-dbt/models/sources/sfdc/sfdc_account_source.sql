@@ -297,6 +297,10 @@ renamed AS (
     dascoopcomposer__groove_notes__c                                                  AS groove_notes,
     dascoopcomposer__inferred_status__c                                               AS groove_inferred_status,
 
+    -- Account Qualification Fields
+    do_not_do_business__c::BOOLEAN                                                    AS is_do_not_do_business_account,
+    disqualified_accounts__c::BOOLEAN                                                 AS is_disqualified_account,
+
     -- metadata
     createdbyid                                                                       AS created_by_id,
     createddate                                                                       AS created_date,

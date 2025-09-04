@@ -73,7 +73,6 @@ weekly_duo_seats AS (
         SUM(mart_arr_all_weekly.arr)                                         AS duo_arr,
         IFF((SUM(mart_arr_all_weekly.arr) > 0) 
             AND (is_duo_subscription = TRUE), TRUE, FALSE)                   AS is_duo_subscription_paid,
-        -- mart_arr_all_weekly.is_arpu,
         mart_arr_all_weekly.turn_on_cloud_licensing,
         CASE 
             WHEN mart_arr_all_weekly.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'

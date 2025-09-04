@@ -59,16 +59,18 @@ models:
           - not_null
       - name: source_company_id
         description: The current company_id for the IDs that have been merged together.
+      - name: company_name
+        description: Company name
       - name: company_revenue
-        description: '{{ doc("zi_c_revenue") }}'
+        description: Company revenue in USD
       - name: company_employee_count
-        description: '{{ doc("zi_c_company_employees") }}'
+        description: Number of employees at the company
       - name: company_industry
-        description: '{{ doc("zi_c_industry_primary") }}'
+        description: Primary industry of the company
       - name: company_country
-        description: '{{ doc("zi_c_company_country") }}'
+        description: Company's country
       - name: company_state_province
-        description: '{{ doc("zi_c_company_state") }}'
+        description: Company's state or province
       - name: has_crm_account
         description: A flag to indicate if the company id is matched to a CRM account
       - name: has_crm_lead

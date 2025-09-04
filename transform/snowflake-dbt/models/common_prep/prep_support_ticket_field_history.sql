@@ -70,7 +70,7 @@ field_history_base AS (
             PARTITION BY filtered.ticket_id, filtered.field_name
             ORDER BY filtered.updated_at, filtered.ticket_id
           )
-    END                AS assignment_sequence
+    END                                                     AS assignment_sequence
 
   FROM filtered
 ),
@@ -108,24 +108,24 @@ status_events AS (
     field_value,
     previous_non_null_field_value,
     previous_non_null_field_updated_at,
-    'status_change' AS event_type,
-    NULL            AS is_initial_assignment,
+    'status_change'                                                 AS event_type,
+    NULL                                                            AS is_initial_assignment,
     COALESCE(
       field_value IN ('solved', 'closed')
       AND previous_non_null_field_value NOT IN ('solved', 'closed'),
       FALSE
-    )               AS is_resolution_event,
+    )                                                               AS is_resolution_event,
     COALESCE(
       field_value IN ('new', 'open')
       AND previous_non_null_field_value IN ('solved', 'closed'),
       FALSE
-    )               AS is_reopen_event,
+    )                                                               AS is_reopen_event,
 
     -- Duration calculation for status changes
     COALESCE(
       DATEDIFF('minute', updated_at, next_field_change_at),
       DATEDIFF('minute', updated_at, CURRENT_TIMESTAMP())
-    )               AS status_duration_minutes
+    )                                                               AS status_duration_minutes
   FROM field_history_with_key
   WHERE field_name = 'status'
 ),

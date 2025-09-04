@@ -17,7 +17,7 @@ exposures:
       - ref('monthly_stage_usage_by_account')
       - ref('prep_snowplow_page_views_all')
       - ref('zendesk_tickets_xf')
-      - ref('zendesk_satisfaction_ratings_source')
+      - ref('zendesk_fivetran_satisfaction_rating_source')
       - source('salesforce', 'event')
       - source('salesforce', 'task')
       - source('snapshots', 'sfdc_account_snapshots')
@@ -47,7 +47,6 @@ exposures:
       - ref('mart_product_usage_paid_user_metrics_monthly')
       - ref('monthly_stage_usage_by_account')
       - ref('zendesk_tickets_xf')
-      - ref('zendesk_satisfaction_ratings_source')
       - ref('wk_gs_company_person')
       - ref('wk_gs_account_scorecard_history')
       - ref('wk_gs_activity_timeline')
@@ -174,10 +173,9 @@ exposures:
       - ref('mart_crm_opportunity_daily_snapshot') 
       - ref('mart_product_usage_free_user_metrics_monthly') 
       - ref('mart_product_usage_paid_user_metrics_monthly') 
-      - ref('monthly_stage_usage_by_account') 
-      #- ref('report_opportunity_stages_dates') 
+      - ref('monthly_stage_usage_by_account')  
       - ref('sfdc_opportunity_xf') 
-      - ref('zendesk_satisfaction_ratings_source') 
+      - ref('zendesk_fivetran_satisfaction_rating_source') 
       - ref('zendesk_tickets_xf')
       - source('salesforce', 'event')
       - source('salesforce', 'task')
@@ -205,7 +203,7 @@ exposures:
       - ref('mart_crm_opportunity_daily_snapshot')
       - ref('mart_product_usage_paid_user_metrics_monthly')
       - ref('monthly_stage_usage_by_subscription')
-      - ref('zendesk_satisfaction_ratings_source')
+      - ref('zendesk_fivetran_satisfaction_rating_source')
       - ref('zendesk_tickets_xf')
       - source('salesforce', 'event')
       - source('salesforce', 'task')
@@ -215,16 +213,57 @@ exposures:
       name: Klaudia Magda
       email: kmagda@gitlab.com
 
-  - name: icp_successful_clusters
+  - name: icp_successful_customer_segmentation
     type: ml
     maturity: high
-    url: https://gitlab.com/gitlab-data/data-science-projects/ideal-customer-profile/-/blob/main/prod/successful-customer-segmentation/base_query.sql
+    url: https://gitlab.com/gitlab-data/data-science-projects/ideal-customer-profile/-/blob/main/prod/successful-customer-segmentation/base_query.sql?ref_type=heads
     depends_on:
-      - ref('mart_arr_snapshot_model')
-      - ref('mart_product_usage_paid_user_metrics_monthly')
-      - ref('rpt_product_usage_health_score')
+      - ref('mart_arr_snapshot_model') 
+      - ref('mart_product_usage_paid_user_metrics_monthly') 
+      - ref('rpt_product_usage_health_score') 
       - source('salesforce', 'hg_insights_technographics') 
-      - source('snapshots', 'sfdc_account_snapshots')
+      - source('snapshots', 'sfdc_account_snapshots') 
+    owner:
+      name: Kevin Dietz
+      email: kdietz@gitlab.com
+
+  - name: icp_paid_account_classification
+    type: ml
+    maturity: high
+    url: https://gitlab.com/gitlab-data/data-science-projects/ideal-customer-profile/-/blob/main/prod/paid-account-classification/base_query.sql?ref_type=heads
+    depends_on:
+      - ref('bdg_namespace_order_subscription_monthly')
+      - ref('mart_arr_snapshot_bottom_up') 
+      - ref('mart_arr_snapshot_model') 
+      - ref('mart_crm_attribution_touchpoint') 
+      - ref('mart_crm_opportunity_daily_snapshot') 
+      - ref('mart_crm_task') 
+      - ref('mart_product_usage_paid_user_metrics_monthly') 
+      - ref('prep_snowplow_page_views_all')
+      - ref('rpt_product_usage_health_score')
+      - ref('zendesk_fivetran_satisfaction_rating_source') 
+      - ref('zendesk_tickets_xf') 
+      - source('salesforce', 'event') 
+      - source('salesforce', 'hg_insights_technographics') 
+      - source('salesforce', 'task') 
+      - source('snapshots', 'sfdc_account_snapshots') 
+    owner:
+      name: Kevin Dietz
+      email: kdietz@gitlab.com
+
+  - name: icp_lead_account_classification
+    type: ml
+    maturity: high
+    url: https://gitlab.com/gitlab-data/data-science-projects/ideal-customer-profile/-/blob/main/prod/lead-account-classification/account_base_query.sql?ref_type=heads
+    depends_on:
+      - ref('dim_crm_account_daily_snapshot') 
+      - ref('mart_arr_snapshot_model') 
+      - ref('mart_crm_attribution_touchpoint')  
+      - ref('mart_crm_opportunity_daily_snapshot')  
+      - ref('mart_crm_task') 
+      - ref('mart_product_usage_paid_user_metrics_monthly') 
+      - ref('mart_product_usage_free_user_metrics_monthly') 
+      - source('salesforce', 'hg_insights_technographics') 
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com

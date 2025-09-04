@@ -554,10 +554,10 @@ SELECT
   mart_crm_account.bdr_recycle_date,
   mart_crm_account.actively_working_start_date,
   CASE
-    WHEN combined_opportunities.new_logo_count <> 0
+    WHEN combined_opportunities.new_logo_count != 0
       AND combined_opportunities.is_booked_net_arr = TRUE
       AND combined_opportunities.sales_qualified_source_name = 'SDR Generated'
-      AND combined_opportunities.opportunity_category <> 'Credit'
+      AND combined_opportunities.opportunity_category != 'Credit'
       AND opp_row_num = 1
       THEN combined_opportunities.new_logo_count
     ELSE 0
@@ -577,7 +577,7 @@ SELECT
   combined_opportunities.is_sales_dev_qualified_opportunity,
   IFF(combined_opportunities.is_sales_dev_qualified_opportunity = TRUE, 
       combined_opportunities.dim_crm_opportunity_id, NULL)                                                                                AS sales_accepted_opportunity_id,
-  IFF(combined_opportunities.is_net_arr_pipeline_created = 1,
+  IFF(combined_opportunities.is_net_arr_pipeline_created = TRUE,
       combined_opportunities.dim_crm_opportunity_id, NULL)                                                                                AS pipeline_opportunity_id,
   CASE
     WHEN combined_opportunities.crm_sales_dev_rep_id IS NOT NULL
@@ -591,7 +591,7 @@ SELECT
       THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS bdr_first_order_sao_id,
   CASE
-    WHEN is_sdr_first_order_booked_deal <> 0
+    WHEN is_sdr_first_order_booked_deal != 0
       THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS sdr_fo_booked_opportunity_id,
   CASE
@@ -645,13 +645,19 @@ SELECT
   END                                                                                                                                     AS piped_stage_bucket,
 
   CASE
-    WHEN combined_opportunities.is_net_arr_pipeline_created = 1
-  AND renewal_pipeline_correction_flag = TRUE    
-  THEN combined_opportunities.net_arr
+    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE
+      AND renewal_pipeline_correction_flag = TRUE    
+      THEN combined_opportunities.net_arr
     ELSE 0
   END                                                                                                                                     AS pipeline_net_arr,
   CASE
-    WHEN combined_opportunities.new_logo_count <> 0 
+    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE
+      AND renewal_pipeline_correction_flag = TRUE    
+      THEN combined_opportunities.calculated_deal_count_snapshot
+    ELSE 0
+  END                                                                                                                                     AS pipeline_calculated_deal_count,
+  CASE
+    WHEN combined_opportunities.new_logo_count != 0 
       AND opp_row_num = 1 
       AND combined_opportunities.is_booked_net_arr = TRUE
       THEN combined_opportunities.net_arr

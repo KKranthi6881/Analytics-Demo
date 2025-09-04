@@ -84,7 +84,6 @@ report AS (
   SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['company_id_spine.company_id::INT']) }} AS dim_company_id,
     company_id_spine.company_id::INT AS company_id,
-    NULL AS source_company_id,
     COALESCE(
       salesforce_accounts.company_name,
       salesforce_leads.company_name,
@@ -117,9 +116,7 @@ report AS (
     ) AS has_crm_lead,
     IFF(
       salesforce_contacts.company_id IS NOT NULL, TRUE, FALSE
-    ) AS has_crm_contact,
-    FALSE AS is_company_hq,
-    FALSE AS is_merged_company_id
+    ) AS has_crm_contact
   FROM company_id_spine
   LEFT JOIN salesforce_accounts
     ON company_id_spine.company_id = salesforce_accounts.company_id

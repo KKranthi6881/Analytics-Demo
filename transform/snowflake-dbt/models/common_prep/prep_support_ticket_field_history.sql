@@ -46,7 +46,6 @@ field_history_base AS (
     filtered_events.field_name,
     filtered_events.field_value,
 
-    -- Previous value tracking with validation
     LAG(filtered_events.field_value) IGNORE NULLS OVER (
       PARTITION BY filtered_events.ticket_id, filtered_events.field_name
       ORDER BY filtered_events.updated_at, filtered_events.ticket_id
@@ -77,7 +76,6 @@ field_history_base AS (
   FROM filtered_events
 ),
 
--- Create the backward-compatible base fields + surrogate key
 field_history_with_key AS (
   SELECT
     {{ dbt_utils.generate_surrogate_key([
@@ -99,7 +97,6 @@ field_history_with_key AS (
   FROM field_history_base
 ),
 
--- Status events with enhanced business logic and validation
 status_events AS (
   SELECT
     fct_support_ticket_field_change_id,
@@ -112,31 +109,25 @@ status_events AS (
     previous_non_null_field_updated_at,
     'status_change'                                                 AS event_type,
     NULL                                                            AS is_initial_assignment,
-    
-    -- Enhanced resolution event detection
     COALESCE(
       field_value IN ('solved', 'closed')
       AND COALESCE(previous_non_null_field_value, 'new') NOT IN ('solved', 'closed'),
       FALSE
     )                                                               AS is_resolution_event,
-    
-    -- Enhanced reopen event detection
     COALESCE(
       field_value IN ('new', 'open')
       AND previous_non_null_field_value IN ('solved', 'closed'),
       FALSE
     )                                                               AS is_reopen_event,
-
- COALESCE(
-    DATEDIFF('minute', updated_at, next_field_change_at),
-    DATEDIFF('minute', updated_at, CURRENT_TIMESTAMP())
-    )                                                              AS status_duration_minutes
+    COALESCE(
+      DATEDIFF('minute', updated_at, next_field_change_at),
+      DATEDIFF('minute', updated_at, CURRENT_TIMESTAMP())
+    )                                                               AS status_duration_minutes
 
   FROM field_history_with_key
   WHERE field_name = 'status'
 ),
 
--- Assignment events with enhanced validation
 assignment_events AS (
   SELECT
     fct_support_ticket_field_change_id,
@@ -157,7 +148,6 @@ assignment_events AS (
     AND field_value IS NOT NULL
 ),
 
--- Group events with basic validation
 group_events AS (
   SELECT
     fct_support_ticket_field_change_id,
@@ -179,7 +169,6 @@ group_events AS (
     AND field_value IS NOT NULL
 ),
 
--- Union all events with data quality annotations
 final AS (
   SELECT *
   FROM status_events
@@ -194,8 +183,5 @@ final AS (
   SELECT *
   FROM group_events
 )
-
 SELECT * 
 FROM final
--- Add final ordering for deterministic results
-ORDER BY dim_support_ticket_id, updated_at, field_name

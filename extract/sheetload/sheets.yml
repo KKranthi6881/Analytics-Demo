@@ -434,7 +434,7 @@ sheets:
     owner: '@mxiao-gitlab'
     tabs:
       - csat_open_text_themes_upload
-  - name: ae_targets_sheetload
+  - name: ae_targets
     owner: '@melia'
     tabs:
       - ae_targets

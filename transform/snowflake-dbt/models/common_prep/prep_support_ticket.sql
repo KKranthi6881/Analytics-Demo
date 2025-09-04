@@ -377,6 +377,8 @@ ticket_enriched AS (
       ticket_resolution_time.solved_at,
       ticket_resolution_time.time_to_resolve_minutes,
       ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 2) AS time_to_resolve_hours,
+      {{ calculate_business_hours_from_calendar_duration('ticket_resolution_time.time_to_resolve_minutes', 'ticket_source.created_at') }} as time_to_resolve_minutes_business_hours,
+
 
       IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE)         AS is_closed,
 

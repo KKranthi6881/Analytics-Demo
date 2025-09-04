@@ -5,3 +5,4 @@ macros:
     description: '{{ doc("support_sla_met") }}'
 
   - name: calculate_business_hours_from_calendar_duration
+    description: '{{ doc("calculate_business_hours_from_calendar_duration") }}'

@@ -59,8 +59,6 @@ models:
           - not_null
       - name: source_company_id
         description: The current company_id for the IDs that have been merged together.
-      - name: company_name
-        description: '{{ doc("zi_c_company_name") }}'
       - name: company_revenue
         description: '{{ doc("zi_c_revenue") }}'
       - name: company_employee_count

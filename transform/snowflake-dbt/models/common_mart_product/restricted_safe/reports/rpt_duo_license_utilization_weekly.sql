@@ -101,7 +101,7 @@ weekly_duo_seats AS (
           LOWER(mart_arr_all_weekly.product_rate_plan_charge_name) LIKE '%duo%'  -- Paid Duo add-ons
       OR (
           duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE  -- Only include if Duo Core is enabled
-          AND mart_arr_all_weekly.is_licensed_user_base_product = TRUE 
+          AND mart_arr_all_weekly.is_licensed_user_base_product = TRUE
           AND (LOWER(mart_arr_all_weekly.product_tier_name) LIKE '%premium%' OR LOWER(mart_arr_all_weekly.product_tier_name) LIKE '%ultimate%')
       )
     )
@@ -113,7 +113,8 @@ duo_tiers AS ( --tier occurring concurrently with paid duo pro subscription
 
     SELECT
         weekly_duo_seats.*,
-        dim_product_detail.is_oss_or_edu_rate_plan,
+        -- Explicitly selects FALSE values (non-EDU/OSS) over TRUE values (EDU/OSS) with MIN
+        MIN(dim_product_detail.is_oss_or_edu_rate_plan)                                                             AS is_oss_or_edu_rate_plan,
         -- multiple product tiers can show up within the same ARR reporting week
         ARRAY_TO_STRING(ARRAY_AGG(DISTINCT SPLIT_PART(mart_arr_all_weekly.product_tier_name, ' - ', 2)), ', ')      AS paired_tier_name,
         -- not able to sort within group while using SPLIT_PART function - using this method for standard results
@@ -126,7 +127,7 @@ duo_tiers AS ( --tier occurring concurrently with paid duo pro subscription
         AND mart_arr_all_weekly.is_licensed_user_base_product = TRUE
     LEFT JOIN dim_product_detail
         ON mart_arr_all_weekly.dim_product_detail_id = dim_product_detail.dim_product_detail_id
-    GROUP BY ALL
+    {{ dbt_utils.group_by(n=24) }}
 
 ),
 

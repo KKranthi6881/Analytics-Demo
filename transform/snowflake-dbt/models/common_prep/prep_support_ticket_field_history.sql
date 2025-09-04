@@ -108,7 +108,7 @@ status_events AS (
     previous_non_null_field_value,
     previous_non_null_field_updated_at,
     'status_change'                                                 AS event_type,
-    NULL                                                            AS is_initial_assignment,
+    FALSE                                                           AS is_initial_assignment,
     COALESCE(
       field_value IN ('solved', 'closed')
       AND COALESCE(previous_non_null_field_value, 'new') NOT IN ('solved', 'closed'),
@@ -158,11 +158,11 @@ group_events AS (
     field_value,
     previous_non_null_field_value,
     previous_non_null_field_updated_at,
-    'group_change' AS event_type,
-    NULL           AS is_initial_assignment,
-    NULL           AS is_resolution_event,
-    NULL           AS is_reopen_event,
-    NULL           AS status_duration_minutes
+    'group_change'  AS event_type,
+    FALSE           AS is_initial_assignment,
+    FALSE           AS is_resolution_event,
+    FALSE           AS is_reopen_event,
+    NULL            AS status_duration_minutes
 
   FROM field_history_with_key
   WHERE field_name = 'group_id'

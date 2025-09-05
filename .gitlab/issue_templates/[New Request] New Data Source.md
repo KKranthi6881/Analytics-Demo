@@ -74,7 +74,8 @@ use contact the Data Engineer assigned below for confirmation.
 ## Data Engineer tasks
  
 **Triage**
-* [ ] Determine the extraction solution via decision [diagram](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#extraction-solution):
+* [ ] Review new source requirements and our [available solutions](https://handbook.gitlab.com/handbook/enterprise-data/platform/pipelines/#data-extraction-solutions) to select the most appropriate.
+    - [ ] Ask the requester for more information if needed
 * [ ] Estimate the [issue points](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-pointing), based on the current information* 
 * [ ] This new data source is listed in the [tech_stack.yml](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/tech_stack.yml) and does not have `data_classification: Red`. If the data source does have `data_classification: Red`, the following approvals are required:
     - [ ] BT/Data VP-level

@@ -161,6 +161,6 @@ sources:
           CSAT Survey Themes Upload.
       - name: ae_targets
         description: >
-          This data supports the calculation of the AE Success Formula, which is the number of meetings, opportunities created, opportunities progressed, and closed won opportunities that each sales rep needs to achieve each month in order to attain their quota and meet company goals. It also contains targets for how many calls, emails, meetings scheduled, and opps created each sales rep should do on each PipeGen Day.
+          AE Success Formula targets including meetings, opportunities, and PipeGen Day activities for sales reps to achieve quotas and company goals.
 
 

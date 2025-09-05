@@ -159,4 +159,8 @@ sources:
       - name: csat_open_text_themes_upload
         description: >
           CSAT Survey Themes Upload.
+      - name: ae_targets
+        description: >
+          AE Success Formula targets including meetings, opportunities, and PipeGen Day activities for sales reps to achieve quotas and company goals.
+
 

@@ -799,3 +799,5 @@ models:
   description: This sheetload is used for opportunity adjustments in the New Prod Dashboard until an upstream solution is implemented in the source system.
 - name: sheetload_csat_open_text_themes_upload_source
   description: This sheetload is CSAT customer product insight theme survey result.
+- name: sheetload_ae_targets_source
+  description: AE Success Formula targets including meetings, opportunities, and PipeGen Day activities for sales reps to achieve quotas and company goals.

@@ -14,6 +14,7 @@ token_aggregation AS (
 
   SELECT
     DATE_TRUNC('MONTH', behavior_date) AS month,
+    app_id,
     event_action,
     delivery_type,
     ''                                 AS feature_enablement_type,                              -- do not use - data is incomplete, but leaving column name to avoid breaking any dependencies
@@ -30,7 +31,8 @@ token_aggregation AS (
     SUM(contexts:data[0]:data:extra:cache_read::INT) AS cache_read
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
-  {{ dbt_utils.group_by(9) }}
+    AND app_id IN ('gitlab_duo_workflow', 'gitlab_ai_gateway')
+  {{ dbt_utils.group_by(10) }}
 
 ),
 
@@ -38,6 +40,7 @@ enriched_tokens AS (
 
   SELECT
     token_aggregation.month,
+    token_aggregation.app_id,
     token_aggregation.event_action,
     token_aggregation.delivery_type,
     token_aggregation.feature_enablement_type,
@@ -69,6 +72,7 @@ aggregated_report AS (
 
   SELECT
     month,
+    app_id,
     event_action,
     delivery_type,
     feature_enablement_type,                                    -- do not use - data is incomplete, but leaving column to avoid breaking any dependencies
@@ -88,7 +92,7 @@ aggregated_report AS (
     SUM(cache_read)                       AS cache_read,
     COUNT(DISTINCT gitlab_global_user_id) AS active_users
   FROM enriched_tokens
-  {{ dbt_utils.group_by(12) }}
+  {{ dbt_utils.group_by(13) }}
   HAVING active_users > 0
 
 ),
@@ -110,6 +114,7 @@ final AS (
 
   SELECT
     aggregated_report.month,
+    aggregated_report.app_id,
     aggregated_report.event_action,
     aggregated_report.delivery_type,
     aggregated_report.feature_enablement_type,

@@ -44,12 +44,10 @@ sheets:
     owner: '@kwiebers'
     tabs:
       - gitlab_product_mrs_size
-  - name: icp_scores
+  - name: icp_f500_accounts
     owner: '@kdietz'
     tabs:
-      - icp_non_successful_customer_predictions
-      - icp_non_successful_customer_lookalike
-      - icp_leads
+      - icp_f500_accounts
   - name: low_touch_targets_fy23
     owner: '@mfleisher'
     tabs:

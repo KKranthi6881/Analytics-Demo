@@ -38,3 +38,48 @@ field_alias_datatype_list=[
 In this example, `experiment`, would have all default settings applied (no additional formula logic, cast as VARCHAR, aliased as experiment). The other column, `migration_keys` would have additional logic applied to convert it from an array to a string, it would be cast as text (done for demonstration purposes in this example since it is synonymous with VARCHAR), and it is renamed as `experiment_migration_keys`.
 
 {% enddocs %}
+
+{% docs extract_snowplow_contexts %}
+
+This optimized macro efficiently extracts and flattens Snowplow context fields by directly querying the `snowplow_gitlab_context_columns` model at compile time. It provides a cleaner, more maintainable approach than the original multiple macro call pattern.
+
+**How it works:**
+1. **Direct Model Query**: Queries the `snowplow_gitlab_context_columns` model during compilation to get discovered context fields
+2. **Schema Processing**: Groups fields by schema and applies appropriate data type mappings and custom formulas
+3. **SQL Generation**: Generates optimized context extraction SQL for all discovered schemas in a single operation
+4. **Field Aliasing**: Creates properly typed and aliased columns for all context fields
+
+**Key Benefits:**
+- **Simplified Architecture**: Single macro call instead of complex CTE-based approach
+- **Better Performance**: Direct model query avoids circular dependency issues
+- **Automatic Discovery**: New context fields are automatically included when discovered
+- **Clean Naming**: Uses descriptive, consistent naming conventions
+- **Type Safety**: Preserves data types discovered during schema analysis
+
+**Data Type Mapping:**
+- `INTEGER` → `INT` (proper integer handling)
+- `BOOLEAN` → `BOOLEAN` (proper boolean handling)  
+- `VARIANT` → `VARIANT` (JSON/object data preservation)
+- `TIMESTAMP` → `TIMESTAMP` (proper timestamp casting)
+- `VARCHAR` → `VARCHAR` (default type)
+
+**Special Field Handling:**
+- **migration_keys** (gitlab_experiment): Array to comma-separated string conversion
+- **options_count** (code_suggestions_context): Null string handling with NULLIF
+- **Custom formulas**: Extensible system for complex field processing
+
+**Usage:**
+```sql
+-- In snowplow_events_source.sql context_flattening CTE
+{{ extract_snowplow_contexts() }}
+```
+
+**Performance Considerations:**
+- Executes a single query at compile time for minimal runtime overhead
+- Uses FILTER operations for efficient JSON context extraction
+- Optimized for Snowflake's JSON processing capabilities
+- Scales automatically with new schema discoveries
+
+This macro replaces the previous `get_snowplow_context_columns()` approach with a more direct, maintainable solution that avoids compilation complexity while providing the same dynamic discovery capabilities.
+
+{% enddocs %}

@@ -17,3 +17,5 @@ macros:
      - name: field_alias_datatype_list
        type: dictionary
        description: A dictionary of key value pairs that defines the logic for a given field in the Snowplow context. Default values can be applied in the macro, so only the `field` column is required. However, the user can choose to define a `formula`, `data_type`, and/or `alias` for each field in the context schema.
+  - name: extract_snowplow_contexts
+    description: '{{ doc("extract_snowplow_contexts") }}'

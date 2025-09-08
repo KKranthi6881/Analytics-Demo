@@ -15,6 +15,7 @@
 {% set link_click = ['elementId','elementClasses','elementTarget','targetUrl','elementContent'] %}
 {% set track_timing = ['category','variable','timing','label'] %}
 
+-- depends_on: {{ ref('snowplow_gitlab_context_columns') }}
 
 WITH clean_events as (
 
@@ -134,52 +135,7 @@ renaming AS (
     FROM filtered_source
 
 
-), 
-{# 
-schema_fields AS (
-    /*
-    Dynamic schema field discovery from the snowplow_gitlab_context_columns model.
-    This CTE queries the discovered context fields and prepares them for dynamic column generation.
-    
-    This approach eliminates the need for manual maintenance of context column definitions
-    by automatically discovering new fields from Snowplow events and generating the appropriate
-    SQL for context extraction and field aliasing.
-    */
-    SELECT
-      schema_name,
-      -- Remove version from schema URL and add wildcard for schema evolution compatibility
-      -- Example: 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-4' becomes 'iglu:com.gitlab/gitlab_standard/jsonschema/%'
-      REGEXP_REPLACE(discovery_schema_url, '/[0-9]+-[0-9]+-[0-9]+$', '/%') AS schema_url,
-      ARRAY_AGG(
-        OBJECT_CONSTRUCT(
-          'field', column_name,
-          'alias', field_name,
-          -- Map Snowflake data types to appropriate SQL types
-          -- VARCHAR is the default, so we only specify non-VARCHAR types
-          'data_type', CASE 
-            WHEN column_data_type = 'INTEGER' THEN 'INT'      -- Snowflake INTEGER -> INT
-            WHEN column_data_type = 'BOOLEAN' THEN 'BOOLEAN'  -- Snowflake BOOLEAN -> BOOLEAN
-            WHEN column_data_type = 'VARIANT' THEN 'VARIANT'  -- Snowflake VARIANT -> VARIANT
-            WHEN column_data_type = 'TIMESTAMP' THEN 'TIMESTAMP' -- Snowflake TIMESTAMP -> TIMESTAMP
-            WHEN column_data_type != 'VARCHAR' THEN column_data_type  -- Other types as-is
-            ELSE 'VARCHAR'  -- Default to VARCHAR
-          END,
-          -- Special handling for complex fields that require custom SQL logic
-          'formula', CASE
-            -- Convert migration_keys array to comma-separated string for gitlab_experiment context
-            WHEN column_name = 'migration_keys' AND schema_name = 'gitlab_experiment' 
-              THEN 'ARRAY_TO_STRING(gitlab_experiment_context[''migration_keys'']::VARIANT, '', '')'
-            -- Handle null string values in options_count for code_suggestions_context
-            WHEN column_name = 'options_count' AND schema_name = 'code_suggestions_context'
-              THEN 'NULLIF(code_suggestions_context[''options_count'']::VARCHAR, ''null'')'
-            ELSE NULL  -- Use default field extraction logic
-          END
-        )
-      ) AS field_list
-    FROM {{ ref('snowplow_gitlab_context_columns') }}
-    GROUP BY schema_name, schema_url
-    ORDER BY schema_name
-), #}
+),
 
 context_flattening AS (
 
@@ -195,7 +151,7 @@ context_flattening AS (
       The macro queries the model at compile time to generate the SQL,
       which works efficiently with the schema_fields CTE defined above.
       */
-      {{ extract_snowplow_contexts() }},
+      {{ snowplow_context_flattening() }},
       {{ unpack_unstructured_event('unstructured_event', change_form, 'change_form', 'change_form') }},
       {{ unpack_unstructured_event('unstructured_event', submit_form, 'submit_form', 'submit_form') }},
       {{ unpack_unstructured_event('unstructured_event', focus_form, 'focus_form', 'focus_form') }},
@@ -238,8 +194,8 @@ context_flattening AS (
           SPLIT_PART(gitlab_standard_google_analytics_id, '.', 3) || '.' || SPLIT_PART(gitlab_standard_google_analytics_id, '.', 4)
           )::VARCHAR                                                                                                                                                  AS google_analytics_client_id,
       COALESCE(
-        IFF(code_suggestions_context_gitlab_saas_duo_pro_namespace_ids = '[]', NULL, code_suggestions_context_gitlab_saas_duo_pro_namespace_ids),
-        IFF(code_suggestions_context_gitlab_saas_namespace_ids = '[]', NULL, code_suggestions_context_gitlab_saas_namespace_ids)
+        IFF(code_suggestions_context_duo_namespace_ids = '[]', NULL, code_suggestions_context_duo_namespace_ids),
+        IFF(code_suggestions_context_saas_namespace_ids = '[]', NULL, code_suggestions_context_saas_namespace_ids)
         )                                                                                                                                                              AS namespace_ids,
 
       IFF(REGEXP_LIKE(event_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),

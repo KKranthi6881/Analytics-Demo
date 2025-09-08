@@ -7,3 +7,5 @@ macros:
     description: '{{ doc("clean_url") }}'
   - name: snowplow_schema_field_aliasing
     description: '{{ doc("snowplow_schema_field_aliasing") }}'
+  - name: snowplow_context_flattening
+    description: '{{ doc("snowplow_context_flattening") }}'

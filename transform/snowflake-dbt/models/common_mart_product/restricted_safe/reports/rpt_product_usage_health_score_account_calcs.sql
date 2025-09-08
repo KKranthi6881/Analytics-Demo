@@ -121,12 +121,9 @@ subscription_level_calculations AS (
     production_usage_data.duo_enterprise_license_user_count,
     production_usage_data.duo_enterprise_billable_user_count,
     production_usage_data.duo_enterprise_license_utilization,
-
     production_usage_data.duo_amazon_q_license_user_count,
     production_usage_data.duo_amazon_q_billable_user_count,
     production_usage_data.duo_amazon_q_license_utilization,
-
-
     production_usage_data.duo_total_license_user_count,
     production_usage_data.duo_total_billable_user_count,
     production_usage_data.duo_total_license_utilization

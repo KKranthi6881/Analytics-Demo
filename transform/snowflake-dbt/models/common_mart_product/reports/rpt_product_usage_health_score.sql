@@ -430,6 +430,7 @@ joined AS (
       AND paid_user_metrics.delivery_type = mart_arr_all.product_delivery_type
       AND mart_arr_all.product_tier_name NOT IN ('Storage', 'Not Applicable')
   WHERE paid_user_metrics.license_user_count != 0
+      AND paid_user_metrics.ping_created_at IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY paid_user_metrics.snapshot_month, instance_identifier ORDER BY paid_user_metrics.ping_created_at DESC NULLS LAST) = 1
 
 ),

@@ -41,37 +41,30 @@ In this example, `experiment`, would have all default settings applied (no addit
 
 {% docs snowplow_context_flattening %}
 
-This optimized macro efficiently extracts and flattens Snowplow context fields by directly querying the `snowplow_gitlab_context_columns` model at compile time. It provides a cleaner, more maintainable approach than the original multiple macro call pattern.
+The snowplow_context_flattening macro dynamically generates SQL for extracting and flattening Snowplow context fields from JSON structures. It queries the `snowplow_gitlab_context_columns` model at compile time to discover all context schemas and their fields, then generates the appropriate SQL for context extraction and field aliasing.
 
-**How it works:**
-1. **Direct Model Query**: Queries the `snowplow_gitlab_context_columns` model during compilation to get discovered context fields
-2. **Schema Processing**: Groups fields by schema and applies appropriate data type mappings and custom formulas
-3. **SQL Generation**: Generates optimized context extraction SQL for all discovered schemas in a single operation
-4. **Field Aliasing**: Creates properly typed and aliased columns for all context fields
+**Key Features**
+1. Dynamic Schema Discovery: Automatically identifies all context schemas and fields from the snowplow_gitlab_context_columns model
+2. Schema Evolution Support: Uses regex pattern matching to handle schema versioning
+3. Type Mapping: Converts Snowflake data types to appropriate SQL types
+4. Special Field Handling: Provides custom formulas for complex fields that need special processing
+5. Optimized SQL Generation: Creates efficient SQL at compile time rather than runtime
 
-**Key Benefits:**
-- **Simplified Architecture**: Single macro call instead of complex CTE-based approach
-- **Better Performance**: Direct model query avoids circular dependency issues
-- **Automatic Discovery**: New context fields are automatically included when discovered
-- **Clean Naming**: Uses descriptive, consistent naming conventions
-- **Type Safety**: Preserves data types discovered during schema analysis
+**How It Works**
+1. Query Context Metadata:
 
-**Data Type Mapping:**
-- `INTEGER` → `INT` (proper integer handling)
-- `BOOLEAN` → `BOOLEAN` (proper boolean handling)  
-- `VARIANT` → `VARIANT` (JSON/object data preservation)
-- `TIMESTAMP` → `TIMESTAMP` (proper timestamp casting)
-- `VARCHAR` → `VARCHAR` (default type)
+Retrieves schema names, URLs, and field definitions from snowplow_gitlab_context_columns
+Groups fields by schema and constructs metadata objects with field properties
 
-**Special Field Handling:**
-- **migration_keys** (gitlab_experiment): Array to comma-separated string conversion
-- **options_count** (code_suggestions_context): Null string handling with NULLIF
-- **Custom formulas**: Extensible system for complex field processing
+2. Context Extraction:
 
-**Performance Considerations:**
-- Executes a single query at compile time for minimal runtime overhead
-- Uses FILTER operations for efficient JSON context extraction
-- Optimized for Snowflake's JSON processing capabilities
-- Scales automatically with new schema discoveries
+For each schema, generates SQL to extract the context data using Snowflake's FILTER function
+Creates context presence indicators (has_{schema_name}_context)
+
+3. Field Extraction:
+
+For each field in each context, generates SQL to extract and cast the field value
+Applies special handling for complex fields (e.g., arrays, nested objects)
+Properly aliases fields according to naming conventions
 
 {% enddocs %}

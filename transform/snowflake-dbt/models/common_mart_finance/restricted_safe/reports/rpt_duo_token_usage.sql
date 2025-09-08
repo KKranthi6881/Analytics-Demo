@@ -23,6 +23,11 @@ token_aggregation AS (
     model_name,
     gsc_correlation_id,                                         -- Keep this for joining to enriched data
     gitlab_global_user_id,
+    -- Newly added fields needed for Duo Agent Platforms specific AI adoption
+    contexts:data[0]:data:extra:agent_name::STRING 
+                                       AS agent_name,    
+    contexts:data[0]:data:extra:workflow_type::STRING 
+                                       AS workflow_type,
     SUM(input_tokens)                  AS input_tokens,
     SUM(output_tokens)                 AS output_tokens,
     SUM(total_tokens)                  AS total_tokens,
@@ -32,7 +37,7 @@ token_aggregation AS (
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
     AND app_id IN ('gitlab_duo_workflow', 'gitlab_ai_gateway')
-  {{ dbt_utils.group_by(10) }}
+  {{ dbt_utils.group_by(12) }}
 
 ),
 
@@ -49,6 +54,8 @@ enriched_tokens AS (
     token_aggregation.model_name,
     token_aggregation.gsc_correlation_id,
     token_aggregation.gitlab_global_user_id,
+    token_aggregation.agent_name,    
+    token_aggregation.workflow_type
     token_aggregation.input_tokens,
     token_aggregation.output_tokens,
     token_aggregation.total_tokens,
@@ -84,6 +91,8 @@ aggregated_report AS (
     is_internal_usage_any,
     dim_crm_account_id,
     tier,
+    agent_name,    
+    workflow_type,
     SUM(input_tokens)                     AS input_tokens,
     SUM(output_tokens)                    AS output_tokens,
     SUM(total_tokens)                     AS total_tokens,
@@ -92,7 +101,7 @@ aggregated_report AS (
     SUM(cache_read)                       AS cache_read,
     COUNT(DISTINCT gitlab_global_user_id) AS active_users
   FROM enriched_tokens
-  {{ dbt_utils.group_by(13) }}
+  {{ dbt_utils.group_by(15) }}
   HAVING active_users > 0
 
 ),
@@ -133,6 +142,8 @@ final AS (
     aggregated_report.ephemeral_1h_input_tokens,
     aggregated_report.cache_read,
     aggregated_report.active_users,
+    aggregated_report.agent_name,    
+    aggregated_report.workflow_type,
     MAX(license_data.duo_pro_enterprise_q_seats) AS duo_pro_enterprise_q_seats, -- only includes add on subscriptions - using max to avoid duplication
     MAX(dim_crm_account.parent_crm_account_name) AS parent_crm_account_name -- using max to avoid duplication
   FROM aggregated_report

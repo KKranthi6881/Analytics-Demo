@@ -8,14 +8,14 @@ macros:
   - name: snowplow_schema_field_aliasing
     description: '{{ doc("snowplow_schema_field_aliasing") }}'
     arguments:
-    - name: schema
-      type: string
-      description: Name of the context schema as defined in GitLab's documentation and found in the Snowplow context.
-    - name: context_name
-      type: string
-      description: Desired context name for modeling in the EDM. This name will be applied to the `[context_name]_context`, `[context_name]_context_schema`, and `has_[context_name]_context` columns.
-    - name: field_alias_datatype_list
-      type: dictionary
-      description: A dictionary of key value pairs that defines the logic for a given field in the Snowplow context. Default values can be applied in the macro, so only the `field` column is required. However, the user can choose to define a `formula`, `data_type`, and/or `alias` for each field in the context schema.
+      - name: schema
+        type: string
+        description: Name of the context schema as defined in GitLab's documentation and found in the Snowplow context.
+      - name: context_name
+        type: string
+        description: Desired context name for modeling in the EDM. This name will be applied to the `[context_name]_context`, `[context_name]_context_schema`, and `has_[context_name]_context` columns.
+      - name: field_alias_datatype_list
+        type: dictionary
+        description: A dictionary of key value pairs that defines the logic for a given field in the Snowplow context. Default values can be applied in the macro, so only the `field` column is required. However, the user can choose to define a `formula`, `data_type`, and/or `alias` for each field in the context schema.
   - name: snowplow_context_flattening
     description: '{{ doc("snowplow_context_flattening") }}'

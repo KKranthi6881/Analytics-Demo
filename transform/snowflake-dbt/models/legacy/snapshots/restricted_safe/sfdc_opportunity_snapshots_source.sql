@@ -245,6 +245,9 @@ renamed AS (
     intended_product_tier__c::VARCHAR                         AS intended_product_tier,
     parent_opportunity__c::VARCHAR                            AS parent_opportunity_id,
 
+    -- engagement manager field
+    engagement_manager__c::VARCHAR                            AS account_engagement_manager_user_id,
+
     -- ptc fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/19440
     ptc_predicted_arr__c::FLOAT                               AS ptc_predicted_arr,
     ptc_predicted_renewal_risk_category__c::VARCHAR           AS ptc_predicted_renewal_risk_category,

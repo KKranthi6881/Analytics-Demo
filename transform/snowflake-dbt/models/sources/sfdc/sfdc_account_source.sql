@@ -43,6 +43,7 @@ renamed AS (
     dedicated_service_engineer__c                                                     AS dedicated_service_engineer,
     sdr_assigned__c                                                                   AS crm_sales_dev_rep_id,
     executive_sponsor__c                                                              AS executive_sponsor_id,
+    engagement_manager__c                                                             AS account_engagement_manager_user_id,
 
     -- solutions_architect__c                     AS solutions_architect,
     technical_account_manager_lu__c                                                   AS technical_account_manager_id,

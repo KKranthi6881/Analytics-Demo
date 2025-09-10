@@ -194,6 +194,7 @@ final as (
     dim_crm_account.parent_crm_account_lam_dev_count,
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
+    dim_crm_account.engagement_manager_user_id                    AS account_engagement_manager_user_id,
 
     -- FY26 BASE and MM+ fields
     dim_crm_opportunity.base_prospect_report_segment,

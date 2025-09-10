@@ -234,6 +234,9 @@ renamed AS (
     intended_product_tier,
     parent_opportunity_id,
 
+    -- engagement manager field
+    account_engagement_manager_user_id,
+
     -- ptc fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/19440
     ptc_predicted_arr,
     ptc_predicted_renewal_risk_category,

@@ -60,6 +60,7 @@ final AS (
     prep_crm_account.technical_account_manager,
     prep_crm_account.tam_manager,
     prep_crm_account.executive_sponsor,
+    prep_crm_account.engagement_manager,
     prep_crm_account.owner_role,
     prep_crm_account.user_role_type,
 

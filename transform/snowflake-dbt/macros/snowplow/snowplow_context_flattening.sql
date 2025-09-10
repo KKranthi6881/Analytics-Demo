@@ -21,6 +21,7 @@
           OBJECT_CONSTRUCT(
             'field', column_name,
             'alias', field_name,
+            'is_extra', CASE WHEN cleaned_column_path LIKE 'extra_%' THEN TRUE ELSE FALSE END,
             -- Map Snowflake data types to appropriate SQL types
             'data_type', CASE 
               WHEN column_data_type = 'INTEGER' THEN 'INT'
@@ -35,7 +36,7 @@
               WHEN column_name = 'migration_keys' AND schema_name = 'gitlab_experiment' 
                 THEN 'ARRAY_TO_STRING(gitlab_experiment_context[''migration_keys'']::VARIANT, '', '')'
               WHEN column_name = 'options_count' AND schema_name = 'code_suggestions_context'
-                THEN 'NULLIF(code_suggestions_context_context[''options_count'']::VARCHAR, ''null'')'
+                THEN 'NULLIF(code_suggestions_context[''options_count'']::VARCHAR, ''null'')'
               ELSE NULL
             END
           )
@@ -59,14 +60,16 @@
       IFF({{ schema_name }}_context IS NOT NULL, TRUE, FALSE)::BOOLEAN                                      AS has_{{ schema_name }}_context,
 
       {%- for field_obj in field_list %}
-
         {%- set field = field_obj.get('field') -%}
         {%- set alias = field_obj.get('alias', field) -%}
+        {%- set is_extra = field_obj.get('is_extra', false) -%}
         {%- set data_type = field_obj.get('data_type', 'VARCHAR') | upper -%}
         {%- set custom_formula = field_obj.get('formula') -%}
 
         {%- if custom_formula -%}
           {%- set formula = custom_formula -%}
+        {%- elif is_extra -%}
+          {%- set formula = schema_name + "_context['extra']['" + field + "']" -%}
         {%- else -%}
           {%- set formula = schema_name + "_context['" + field + "']" -%}
         {%- endif -%}

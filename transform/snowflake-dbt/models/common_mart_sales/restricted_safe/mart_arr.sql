@@ -47,6 +47,13 @@ dim_crm_opportunity AS (
 
 ),
 
+is_arpu_charge_override AS (
+
+SELECT *
+FROM {{ref('is_arpu_charge_override')}}
+
+),
+
 fct_mrr AS (
 
   SELECT
@@ -168,7 +175,7 @@ joined AS (
     dim_product_detail.is_licensed_user,
     dim_product_detail.is_licensed_user_base_product,
     dim_product_detail.is_licensed_user_add_on,
-    dim_product_detail.is_arpu,
+    COALESCE(is_arpu_charge_override.is_arpu, dim_product_detail.is_arpu) AS is_arpu,
     dim_product_detail.is_oss_or_edu_rate_plan,
 
     --charge info
@@ -197,6 +204,8 @@ joined AS (
     ON fct_mrr.dim_date_id = dim_date.date_id
   LEFT JOIN dim_crm_account
     ON dim_billing_account.dim_crm_account_id = dim_crm_account.dim_crm_account_id
+  LEFT JOIN is_arpu_charge_override
+    ON dim_subscription.subscription_name = is_arpu_charge_override.subscription_name
   WHERE dim_crm_account.is_jihu_account != 'TRUE'
 
 ),
@@ -263,5 +272,5 @@ final_table AS (
     created_by="@msendal",
     updated_by="@apiaseczna",
     created_date="2020-09-04",
-    updated_date="2025-04-08"
+    updated_date="2025-09-11"
 ) }}

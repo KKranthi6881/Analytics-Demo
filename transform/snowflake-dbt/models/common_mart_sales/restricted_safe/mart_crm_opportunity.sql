@@ -58,6 +58,8 @@ final as (
     fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     fct_crm_opportunity.contract_reset_opportunity_id,
     fct_crm_opportunity.invoice_number,
+    fct_crm_opportunity.account_engagement_manager_user_id,
+    engagement_manager.user_name                                  AS account_engagement_manager,
 
     -- Opportunity details
     dim_crm_opportunity.opportunity_name,
@@ -194,7 +196,6 @@ final as (
     dim_crm_account.parent_crm_account_lam_dev_count,
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
-    dim_crm_account.engagement_manager_user_id                    AS account_engagement_manager_user_id,
 
     -- FY26 BASE and MM+ fields
     dim_crm_opportunity.base_prospect_report_segment,
@@ -573,6 +574,8 @@ final as (
     ON fct_crm_opportunity.dim_channel_type_id = dim_channel_type.dim_channel_type_id
   LEFT JOIN dim_crm_user
     ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+  LEFT JOIN dim_crm_user AS engagement_manager
+    ON fct_crm_opportunity.account_engagement_manager_user_id = engagement_manager.dim_crm_user_id
   LEFT JOIN dim_sales_dev_user_hierarchy
     ON fct_crm_opportunity.dim_crm_person_id = dim_sales_dev_user_hierarchy.dim_crm_user_id
     AND dates_fields_for_opportunities.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date

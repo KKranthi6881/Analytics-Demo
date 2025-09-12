@@ -47,6 +47,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.sfdc_contact_id,
     prep_crm_opportunity.crm_sales_dev_rep_id,
     prep_crm_opportunity.crm_business_dev_rep_id,
+    prep_crm_opportunity.account_engagement_manager_user_id,
     prep_crm_opportunity.record_type_id,
     prep_crm_opportunity.ssp_id,
     prep_crm_opportunity.ga_client_id,

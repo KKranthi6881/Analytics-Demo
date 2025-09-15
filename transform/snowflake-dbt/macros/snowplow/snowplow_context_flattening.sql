@@ -33,8 +33,6 @@
             END,
             -- Special handling for complex fields
             'formula', CASE
-              WHEN column_name = 'migration_keys' AND schema_name = 'gitlab_experiment' 
-                THEN 'ARRAY_TO_STRING(gitlab_experiment_context[''migration_keys'']::VARIANT, '', '')'
               WHEN column_name = 'options_count' AND schema_name = 'code_suggestions_context'
                 THEN 'NULLIF(code_suggestions_context[''options_count'']::VARCHAR, ''null'')'
               ELSE NULL

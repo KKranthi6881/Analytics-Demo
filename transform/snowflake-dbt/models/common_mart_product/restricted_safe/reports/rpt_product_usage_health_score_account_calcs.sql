@@ -221,25 +221,29 @@ account_rollup_calculations AS (
       WHEN account_weighted_security_utilization <= 50 THEN 'Red'
       ELSE 'No Data'
     END                                                                                                                                                              AS account_level_security_color,
-    CASE WHEN account_weighted_duo_pro_license_utilization IS NULL THEN NULL
+    CASE 
       WHEN account_weighted_duo_pro_license_utilization > 0.65 THEN 'Green'
-      WHEN account_weighted_duo_pro_license_utilization >= 0.25 AND account_weighted_duo_pro_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_pro_license_utilization >= 0.25 THEN 'Yellow'
       WHEN account_weighted_duo_pro_license_utilization < 0.25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                              AS account_level_duo_pro_license_utilization_color,
-    CASE WHEN account_weighted_duo_enterprise_license_utilization IS NULL THEN NULL
+    CASE 
       WHEN account_weighted_duo_enterprise_license_utilization > 0.65 THEN 'Green'
-      WHEN account_weighted_duo_enterprise_license_utilization >= 0.25 AND account_weighted_duo_enterprise_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_enterprise_license_utilization >= 0.25 THEN 'Yellow'
       WHEN account_weighted_duo_enterprise_license_utilization < 0.25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                              AS account_level_duo_enterprise_license_utilization_color,
-    CASE WHEN account_weighted_duo_amazon_q_license_utilization IS NULL THEN NULL
+    CASE 
       WHEN account_weighted_duo_amazon_q_license_utilization > 0.65 THEN 'Green'
-      WHEN account_weighted_duo_amazon_q_license_utilization >= 0.25 AND account_weighted_duo_amazon_q_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_amazon_q_license_utilization >= 0.25 THEN 'Yellow'
       WHEN account_weighted_duo_amazon_q_license_utilization < 0.25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                              AS account_level_duo_amazon_q_license_utilization_color,
-    CASE WHEN account_weighted_duo_total_license_utilization IS NULL THEN NULL
+    CASE 
       WHEN account_weighted_duo_total_license_utilization > 0.65 THEN 'Green'
-      WHEN account_weighted_duo_total_license_utilization >= 0.25 AND account_weighted_duo_total_license_utilization <= 0.65 THEN 'Yellow'
+      WHEN account_weighted_duo_total_license_utilization >= 0.25 THEN 'Yellow'
       WHEN account_weighted_duo_total_license_utilization < 0.25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                              AS account_level_duo_total_license_utilization_color,
     MAX(ping_created_at)                                                                                                                                             AS max_ping_created_at
   FROM subscription_level_calculations

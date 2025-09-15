@@ -108,45 +108,53 @@ joined AS (
       ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_amazon_q_license_user_count)
     END                                                                                                                                                                                                                                             AS duo_total_license_user_count,
     DIV0(duo_total_billable_user_count, duo_total_license_user_count)                                                                                                                                                                               AS duo_total_license_utilization,
-    CASE WHEN paid_user_metrics.duo_pro_license_utilization IS NULL THEN NULL
-      WHEN paid_user_metrics.duo_pro_license_utilization < 0.25 THEN 25
-      WHEN paid_user_metrics.duo_pro_license_utilization >= 0.25 AND paid_user_metrics.duo_pro_license_utilization <= 0.65 THEN 63
+    CASE 
       WHEN paid_user_metrics.duo_pro_license_utilization > 0.65 THEN 88
+      WHEN paid_user_metrics.duo_pro_license_utilization >= 0.25 THEN 63
+      WHEN paid_user_metrics.duo_pro_license_utilization < 0.25 THEN 25
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_pro_license_utilization_score,
-    CASE WHEN duo_pro_license_utilization_score IS NULL THEN NULL
-      WHEN duo_pro_license_utilization_score = 25 THEN 'Red'
-      WHEN duo_pro_license_utilization_score = 63 THEN 'Yellow'
+    CASE 
       WHEN duo_pro_license_utilization_score = 88 THEN 'Green'
+      WHEN duo_pro_license_utilization_score = 63 THEN 'Yellow'
+      WHEN duo_pro_license_utilization_score = 25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_pro_license_utilization_color,
-    CASE WHEN paid_user_metrics.duo_enterprise_license_utilization IS NULL THEN NULL
-      WHEN paid_user_metrics.duo_enterprise_license_utilization < 0.25 THEN 25
-      WHEN paid_user_metrics.duo_enterprise_license_utilization >= 0.25 AND paid_user_metrics.duo_enterprise_license_utilization <= 0.65 THEN 63
+    CASE 
       WHEN paid_user_metrics.duo_enterprise_license_utilization > 0.65 THEN 88
+      WHEN paid_user_metrics.duo_enterprise_license_utilization >= 0.25 THEN 63
+      WHEN paid_user_metrics.duo_enterprise_license_utilization < 0.25 THEN 25
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_enterprise_license_utilization_score,
-    CASE WHEN duo_enterprise_license_utilization_score IS NULL THEN NULL
-      WHEN duo_enterprise_license_utilization_score = 25 THEN 'Red'
-      WHEN duo_enterprise_license_utilization_score = 63 THEN 'Yellow'
+    CASE 
       WHEN duo_enterprise_license_utilization_score = 88 THEN 'Green'
+      WHEN duo_enterprise_license_utilization_score = 63 THEN 'Yellow'
+      WHEN duo_enterprise_license_utilization_score = 25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_enterprise_license_utilization_color,
-    CASE WHEN paid_user_metrics.duo_amazon_q_license_utilization IS NULL THEN NULL
-      WHEN paid_user_metrics.duo_amazon_q_license_utilization < 0.25 THEN 25
-      WHEN paid_user_metrics.duo_amazon_q_license_utilization >= 0.25 AND paid_user_metrics.duo_amazon_q_license_utilization <= 0.65 THEN 63
+    CASE 
       WHEN paid_user_metrics.duo_amazon_q_license_utilization > 0.65 THEN 88
+      WHEN paid_user_metrics.duo_amazon_q_license_utilization >= 0.25 THEN 63
+      WHEN paid_user_metrics.duo_amazon_q_license_utilization < 0.25 THEN 25
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_amazon_q_license_utilization_score,
-    CASE WHEN duo_amazon_q_license_utilization_score IS NULL THEN NULL
-      WHEN duo_amazon_q_license_utilization_score = 25 THEN 'Red'
-      WHEN duo_amazon_q_license_utilization_score = 63 THEN 'Yellow'
+    CASE 
       WHEN duo_amazon_q_license_utilization_score = 88 THEN 'Green'
+      WHEN duo_amazon_q_license_utilization_score = 63 THEN 'Yellow'
+      WHEN duo_amazon_q_license_utilization_score = 25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_amazon_q_license_utilization_color,
-    CASE WHEN duo_total_license_utilization IS NULL THEN NULL
-      WHEN duo_total_license_utilization < 0.25 THEN 25
-      WHEN duo_total_license_utilization >= 0.25 AND duo_total_license_utilization <= 0.65 THEN 63
+    CASE 
       WHEN duo_total_license_utilization > 0.65 THEN 88
+      WHEN duo_total_license_utilization >= 0.25 AND duo_total_license_utilization <= 0.65 THEN 63
+      WHEN duo_total_license_utilization < 0.25 THEN 25
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_total_license_utilization_score,
-    CASE WHEN duo_total_license_utilization_score IS NULL THEN NULL
-      WHEN duo_total_license_utilization_score = 25 THEN 'Red'
-      WHEN duo_total_license_utilization_score = 63 THEN 'Yellow'
+    CASE 
       WHEN duo_total_license_utilization_score = 88 THEN 'Green'
+      WHEN duo_total_license_utilization_score = 63 THEN 'Yellow'
+      WHEN duo_total_license_utilization_score = 25 THEN 'Red'
+      ELSE NULL
     END                                                                                                                                                                                                                                             AS duo_total_license_utilization_color,
 
     -- user engagement metrics --
@@ -404,24 +412,7 @@ joined AS (
       IFF(cd_adopted = 1, 'CD', NULL),
       IFF(security_adopted = 1, 'Security', NULL)
     )                                                                                                                                                                                                                                               AS adopted_use_case_names_array,
-    ARRAY_TO_STRING(adopted_use_case_names_array, ', ')                                                                                                                                                                                             AS adopted_use_case_names_string
-
-  -- -- overall duo adoption score --
-  -- IFF(duo_pro_license_utilization_score IS NULL, 0, 0.333)                                                                                                                                                                              AS duo_pro_license_utilization_weight,
-  -- IFF(duo_enterprise_license_utilization_score IS NULL, 0, 0.333)                                                                                                                                                                       AS duo_enterprise_license_utilization_weight,
-  -- IFF(duo_amazon_q_license_utilization_score IS NULL, 0, 0.333)                                                                                                                                                                         AS duo_amazon_q_license_utilization_weight,
-  -- duo_pro_license_utilization_weight + duo_enterprise_license_utilization_weight + duo_amazon_q_license_utilization_weight                                                                                                              AS remaining_duo_weight,
-  -- DIV0(duo_pro_license_utilization_weight, remaining_duo_weight)                                                                                                                                                                        AS adjusted_duo_pro_license_utilization_weight,
-  -- DIV0(duo_enterprise_license_utilization_weight, remaining_duo_weight)                                                                                                                                                                 AS adjusted_duo_enterprise_license_utilization_weight,
-  -- DIV0(duo_amazon_q_license_utilization_weight, remaining_duo_weight)                                                                                                                                                                   AS adjusted_duo_amazon_q_license_utilization_weight,
-  -- ZEROIFNULL(duo_pro_license_utilization_score) * adjusted_duo_pro_license_utilization_weight                                                                                                                                           AS adjusted_duo_pro_license_utilization_score,
-  -- ZEROIFNULL(duo_enterprise_license_utilization_score) * adjusted_duo_enterprise_license_utilization_weight                                                                                                                             AS adjusted_duo_enterprise_license_utilization_score,
-  -- ZEROIFNULL(duo_amazon_q_license_utilization_score) * adjusted_duo_amazon_q_license_utilization_weight                                                                                                                                 AS adjusted_duo_amazon_q_license_utilization_score,
-  -- adjusted_duo_pro_license_utilization_score + adjusted_duo_enterprise_license_utilization_score + adjusted_duo_amazon_q_license_utilization_score                                                                                      AS overall_duo_adoption_score,
-  -- CASE WHEN overall_duo_adoption_score <= 50 THEN 'Red'
-  --   WHEN overall_duo_adoption_score > 50 AND overall_duo_adoption_score <= 75 THEN 'Yellow'
-  --   WHEN overall_duo_adoption_score > 75 THEN 'Green'
-  -- END                                                                                                                                                                                                                                   AS overall_duo_adoption_color
+    ARRAY_TO_STRING(adopted_use_case_names_array, ', ')                                                                                                                                                                                             AS adopted_use_case_names_string                                                                                                                                                                                                                                  AS overall_duo_adoption_color
   FROM paid_user_metrics
   LEFT JOIN dim_crm_account
     ON paid_user_metrics.dim_crm_account_id = dim_crm_account.dim_crm_account_id

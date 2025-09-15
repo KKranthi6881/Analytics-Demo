@@ -1267,7 +1267,7 @@ models:
     - name: adopted_use_case_names_string 
       description: A string field that lists out the names of the Use Cases that are considered adopted
     - name: is_primary_instance_subscription
-      description: A flag to indicate if the subscription is being received from a primary production instance or not
+      description: A flag to indicate if the instance is the primary instance to be used for the associated subscription. The primary instance is the Production instance with the highest Billable User Count 
     - name: ci_color_previous_month
       description: CI use case adoption color on previous month 
     - name: ci_color_previous_3_month

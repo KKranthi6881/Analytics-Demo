@@ -412,7 +412,7 @@ joined AS (
       IFF(cd_adopted = 1, 'CD', NULL),
       IFF(security_adopted = 1, 'Security', NULL)
     )                                                                                                                                                                                                                                               AS adopted_use_case_names_array,
-    ARRAY_TO_STRING(adopted_use_case_names_array, ', ')                                                                                                                                                                                             AS adopted_use_case_names_string                                                                                                                                                                                                                                  AS overall_duo_adoption_color
+    ARRAY_TO_STRING(adopted_use_case_names_array, ', ')                                                                                                                                                                                             AS adopted_use_case_names_string
   FROM paid_user_metrics
   LEFT JOIN dim_crm_account
     ON paid_user_metrics.dim_crm_account_id = dim_crm_account.dim_crm_account_id

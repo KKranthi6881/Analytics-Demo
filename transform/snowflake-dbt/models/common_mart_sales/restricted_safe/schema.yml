@@ -884,6 +884,10 @@ models:
         description: '{{ doc("contract_reset_opportunity_id") }}'
       - name: invoice_number
         description: '{{ doc("invoice_number") }}'
+      - name: account_engagement_manager_user_id
+        description: The SFDC user ID of the engagement manager assigned to the opportunity
+      - name: account_engagement_manager
+        description: The name of the engagement manager assigned to the opportunity
       - name: opportunity_name
         description: '{{ doc("opportunity_name") }}'
       - name: forecast_category_name

@@ -5647,6 +5647,10 @@ models:
       - name: tam_manager
         description: The name of the manager for the tehchnical account manager who manages the account.
       - name: executive_sponsor
+      - name: engagement_manager
+        description: The name of the engagement manager assigned to the account
+      - name: engagement_manager_user_id
+        description: The SFDC user ID of the engagement manager assigned to the account
         description: executive sponsor of this account
       - name: bdr_next_steps
         description: Outlines the next steps that connect to the prospecting strategy for this account.

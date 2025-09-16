@@ -175,6 +175,8 @@ models:
         description: This is what the TAM thinks the health of this account should be - Formerly was just Health Score - Gainsight is the SSOT for this field and its value can only be updated in Gainsight.
       - name: executive_sponsor_id
         description: sfdc_user_id of an executive sponsor for this account
+      - name: account_engagement_manager_user_id
+        description: The SFDC user ID of the engagement manager assigned to this account
       - name: gs_csm_compensation_pool
         description: CSM compensation pool for the account
       - name: groove_notes
@@ -482,6 +484,8 @@ models:
         description: Amount on an opportunity that is from Investment Services only
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+      - name: account_engagement_manager_user_id
+        description: The SFDC user ID of the engagement manager from the associated account
 
   - name: sfdc_opportunity_product_source
     description: '{{ doc("sfdc_opportunity_product_source") }}'

@@ -24,24 +24,22 @@ scoring_windows AS (
             WHEN model_configuration:eval_unit IS NOT NULL THEN model_configuration:eval_unit
             WHEN model_name = 'Propensity to Expand' THEN 3
             WHEN model_name = 'Propensity to Churn/Contract' THEN 6
-            /* Needs updated when new models are added
             WHEN model_name = 'Propensity to Purchase - Free' THEN 6
-            WHEN model_name = 'Propensity to Purchase - Trials' THEN 45
+            WHEN model_name = 'Propensity to Purchase - Trials' THEN 40
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 6
-            */
+
         END AS eval_unit,
              
         CASE 
             WHEN model_configuration:eval_period IS NOT NULL THEN model_configuration:eval_period
             WHEN model_name = 'Propensity to Expand' THEN 'month'
             WHEN model_name = 'Propensity to Churn/Contract' THEN 'month'
-            /* Needs updated when new models are added
             WHEN model_name = 'Propensity to Purchase - Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Trials' THEN 'day'
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 'month'
-            */
+
         END AS eval_period,
              
         CASE 
@@ -77,7 +75,9 @@ scoring_windows AS (
     {% endif %}
 ),
 
--- Account-level evalulation metrics (PtE, PtC)
+/* Account-level evalulation metrics (PtE, PtC) */
+
+-- Determine each account's ARR baseline
 arr_baseline AS (
     SELECT 
         a.score_date AS baseline_date,
@@ -88,7 +88,7 @@ arr_baseline AS (
         --SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS prev_tier,
         --MAX(CASE WHEN b.product_tier_name LIKE '%Premium%' THEN 1 ELSE 0 END) AS is_premium_product_tier,
         --MIN(b.subscription_end_month) AS subscription_end_month
-    FROM (SELECT DISTINCT score_date FROM scoring_windows) a -- Get all baseline ARR values for all needed dates
+    FROM (SELECT DISTINCT score_date FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all baseline ARR values for all needed dates for PtE and PtC
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.score_date
         AND b.arr_month = DATE_TRUNC('month', DATEADD('month', -1, a.score_date)) -- baseline ARR is always the month prior
@@ -103,14 +103,28 @@ evaluation_arr AS (
         b.dim_crm_account_id,
         SUM(b.arr) AS arr,
         SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS new_tier
-    FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows) a
+    FROM (SELECT DISTINCT score_date FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all evaluation ARR values for all needed dates for PtE and PtC
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.current_evaluation_date
         AND b.arr_month = a.evaluation_arr_month
     GROUP BY current_evaluation_date, evaluation_arr_month, dim_crm_account_id
 ),
 
--- Namespace-level evaluation metrics (PtP)
+
+/* Namespace-level evaluation metrics (PtP Trials, Free) */
+
+-- Determine Paid Namespaces 
+    SELECT DISTINCT namespace_id
+    FROM "PREP".preparation.gitlab_dotcom_namespace_lineage_historical_daily namespace_lineage_historical
+    LEFT JOIN "PREP".gitlab_dotcom.gitlab_dotcom_plans_source plan_info
+        ON namespace_lineage_historical.ultimate_parent_plan_id = plan_info.plan_id
+    WHERE snapshot_day > '{snapshot_dt}'::DATE AND  snapshot_day <= '{prediction_dt}'::DATE -- Pull from snapshot date
+        AND plan_is_paid = TRUE -- Limit to just accounts that became paid during that window
+        AND namespace_id = ultimate_parent_id -- only parent accounts
+        AND namespace_is_internal = FALSE -- Remove Internal Accounts 
+
+
+-- Leaad-level evaulation metrics (PtP Leads)
 -- TBD
 
 -- Opportunity-level evaulation metrics (Oppty Forecasting)

@@ -1,6 +1,10 @@
 version: 2
 
 models:
+  - name: gitlab_dotcom_ai_catalog_item_consumers_dedupe_source
+    description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
+  - name: gitlab_dotcom_ai_catalog_items_dedupe_source
+    description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
   - name: gitlab_dotcom_alert_management_alert_assignees_dedupe_source
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
   - name: gitlab_dotcom_alert_management_alerts_dedupe_source

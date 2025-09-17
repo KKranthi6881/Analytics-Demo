@@ -1505,6 +1505,14 @@ models:
       description: ' {{ doc("unique_instance_id") }}'
     - name: user_type
       description: ' {{ doc("user_type") }} '
+    - name: page_url_host
+      description: ' {{ doc("page_url_host") }} '
+    - name: page_url_host_path
+      description: ' {{ doc("page_url_host_path") }} '
+    - name: is_internal_installation
+      description: ' {{ doc("is_internal_installation") }} '
+    - name: dim_behavior_website_sk
+      description: ' {{ doc("dim_behavior_website_page_sk") }} '
 
 - name: mart_behavior_structured_event_code_suggestion
   description: '{{ doc("mart_behavior_structured_event_code_suggestion") }}'

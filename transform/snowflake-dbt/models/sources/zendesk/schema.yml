@@ -2,20 +2,6 @@ version: 2
 
 models:
 
-    - name: zendesk_satisfaction_ratings_source
-      columns:
-        - name: satisfaction_rating_id
-          data_tests:
-            - not_null
-            - unique
-
-    - name: zendesk_tags_source
-      columns:
-        - name: tag_name
-          data_tests:
-            - not_null
-            - unique
-
     - name: zendesk_ticket_metrics_source
       description: This is the source model for Zendesk ticket metrics.
       columns:
@@ -27,26 +13,7 @@ models:
         data_tests:
             - unique
             - not_null
-    - name: zendesk_tickets_dedupe_source
-      description: This is the dedupe source model for Zendesk tickets.
-      columns:
-      - name: id
-        data_tests:
-            - unique                
-    - name: zendesk_tickets_source
-      description: This is the source model for Zendesk tickets.
-      columns:
-      - name: ticket_id
-        data_tests:
-            - unique
-            - not_null
-    - name: zendesk_ticket_fields_source
-      description: This is the source model for Zendesk tickets fields.
-      columns:
-      - name: ticket_field_id
-        data_tests:
-            - unique
-            - not_null
+            
 
     - name: zendesk_users_masked_source
       description: This is the masked source model for Zendesk all users.

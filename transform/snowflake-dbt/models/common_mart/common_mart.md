@@ -439,3 +439,30 @@ This ID is generated using `event_id` from [prep_snowplow_unnested_events_all](h
 - There is information on some Snowplow structured events in the [Snowplow event dictionary](https://metrics.gitlab.com/snowplow)
 
 {% enddocs %}
+
+{% docs mart_behavior_structured_event_ai_gateway_flattened %}
+
+**Description:** Snowplow events coming from the AI Gateway and Duo Workflow services, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). This model captures AI-related unit primitive events from both traditional AI Gateway services and the newer Duo Workflow service architecture.
+
+**Data Grain:** 
+- behavior_structured_event_pk
+- enabled_by_namespace_id
+
+**Filters Applied to Model:**
+- Include events from both AI Gateway and Duo Workflow service (`app_id IN ('gitlab_ai_gateway', 'gitlab_duo_workflow')`)
+- Include only unit primitive requests (`event_action LIKE 'request_%'`)
+- Include events from 2024-08-03 onwards (after pseudonymization was fixed)
+- Inner join on unit primitive naming convention ensures only valid unit primitive requests are included
+
+**Business Logic in this Model:**
+- Events are flattened to show one row per namespace that enabled the feature usage
+- Subscription and billing information reflects the state at the time of the event
+- Product tier and add-on information is captured for both SaaS and Self-Managed deployments
+- Duo subscription and trial information is enriched for comprehensive AI feature tracking
+
+**Other Comments:**
+- This model covers both AI Gateway (`gitlab_ai_gateway`) and Duo Workflow (`gitlab_duo_workflow`) events
+- Traditional Duo Chat goes through AI Gateway, while Agentic Duo Chat goes through Duo Workflow
+- The model provides comprehensive coverage of GitLab's AI ecosystem for analytics and reporting
+
+{% enddocs %}

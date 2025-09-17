@@ -1248,4 +1248,20 @@ To address this, the team migrated trial data from the Orders model to a separat
 
 As an interim solution, we're using this model to re-create the previous Orders object (which combined orders and trial data). This will unblock the Fulfillment team's current work until we have capacity to update downstream dependencies to properly consume Orders and Trials as separate entities.
 
+{% enddocs %} 
+
+{% docs prep_support_ticket_durations %}
+
+This model calculates comprehensive duration metrics and wait times for support tickets using field history events and business rule adjustments. 
+
+The model processes status transitions to compute requester wait time (time spent in new, open, and hold statuses), customer wait time (time spent in new and open statuses only, excluding hold), and agent wait time (time spent in pending status). It applies GitLab-specific business rules for resolution time calculations, adjusting for various autosolve scenarios by subtracting predetermined timeframes based on ticket tags (e.g., 168 hours for 'autosolve_ticket', 480 hours for 'autosolve'). The model also tracks operational metrics including reopen counts and station changes (assignee and group transfers). Key output columns include time_to_resolve_minutes with business rule adjustments, customer_wait_time_ratio showing the percentage of resolution time spent waiting for agent responses, and separate business hours calculations for all duration metrics.
+
+{% enddocs %}
+
+{% docs prep_support_ticket_timestamps %}
+
+This model centralizes all timestamp calculations for support tickets by processing field events, comment history, and user role classifications to determine key milestone timestamps.
+
+The model identifies resolution timestamps (first and last solved events), assignment timestamps (initial and latest assignments), and calculates first reply times using enhanced agent classification logic that properly distinguishes GitLab support agents from customers and automated systems. It uses organization membership (GitLab Support Organization ID 28655938) and submission channels to classify comment authors, filtering out bot-generated responses and ensuring first reply time calculations reflect genuine agent responses. The model also captures satisfaction rating timestamps and provides backward-compatible aliases for existing downstream dependencies. Key output columns include first_reply_at, first_solved_at, last_solved_at, and total_replies for comprehensive ticket lifecycle tracking and SLA calculations.
+
 {% enddocs %}

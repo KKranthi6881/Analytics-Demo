@@ -4975,6 +4975,102 @@ models:
           combination_of_columns:
             - email
 
-    
+  - name: prep_support_ticket_durations
+    description: '{{ doc("prep_support_ticket_durations") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: time_to_first_resolution_minutes
+        description: '{{ doc("time_to_first_resolution_minutes") }}'
+      - name: time_to_last_resolution_minutes
+        description: '{{ doc("time_to_last_resolution_minutes") }}'
+      - name: time_to_first_manual_resolution_minutes
+        description: '{{ doc("time_to_first_manual_resolution_minutes") }}'
+      - name: time_to_last_manual_resolution_minutes
+        description: '{{ doc("time_to_last_manual_resolution_minutes") }}'
+      - name: time_to_resolve_minutes
+        description: '{{ doc("time_to_resolve_minutes") }}'
+      - name: time_to_resolve_hours
+        description: '{{ doc("time_to_resolve_hours") }}'
+      - name: first_reply_time_minutes
+        description: '{{ doc("first_reply_time_minutes") }}'
+      - name: first_reply_time_hours
+        description: '{{ doc("first_reply_time_hours") }}'
+      - name: requester_wait_time_minutes
+        description: '{{ doc("requester_wait_time_minutes") }}'
+      - name: requester_wait_time_hours
+        description: '{{ doc("requester_wait_time_hours") }}'
+      - name: customer_wait_time_minutes
+        description: '{{ doc("customer_wait_time_minutes") }}'
+      - name: customer_wait_time_hours
+        description: '{{ doc("customer_wait_time_hours") }}'
+      - name: agent_wait_time_minutes
+        description: '{{ doc("agent_wait_time_minutes") }}'
+      - name: agent_wait_time_hours
+        description: '{{ doc("agent_wait_time_hours") }}'
+      - name: on_hold_time_minutes
+        description: '{{ doc("on_hold_time_minutes") }}'
+      - name: customer_wait_time_ratio
+        description: '{{ doc("customer_wait_time_ratio") }}'
+      - name: reopens
+        description: '{{ doc("reopens") }}'
+      - name: assignee_station_number
+        description: '{{ doc("assignee_station_number") }}'
+      - name: group_station_number
+        description: '{{ doc("group_station_number") }}'
+      - name: time_to_first_resolution_minutes_business_hours
+        description: '{{ doc("time_to_first_resolution_minutes_business_hours") }}'
+      - name: time_to_last_resolution_minutes_business_hours
+        description: '{{ doc("time_to_last_resolution_minutes_business_hours") }}'
+      - name: time_to_first_manual_resolution_minutes_business_hours
+        description: '{{ doc("time_to_first_manual_resolution_minutes_business_hours") }}'
+      - name: time_to_last_manual_resolution_minutes_business_hours
+        description: '{{ doc("time_to_last_manual_resolution_minutes_business_hours") }}'
+      - name: first_reply_time_minutes_business_hours
+        description: '{{ doc("first_reply_time_minutes_business_hours") }}'
+      - name: requester_wait_time_minutes_business_hours
+        description: '{{ doc("requester_wait_time_minutes_business_hours") }}'
+      - name: agent_wait_time_minutes_business_hours
+        description: '{{ doc("agent_wait_time_minutes_business_hours") }}'
+      - name: on_hold_time_minutes_business_hours
+        description: '{{ doc("on_hold_time_minutes_business_hours") }}'
 
-
+  - name: prep_support_ticket_timestamps
+    description: '{{ doc("prep_support_ticket_timestamps") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: due_at
+        description: '{{ doc("due_at") }}'
+      - name: first_solved_at
+        description: '{{ doc("first_solved_at") }}'
+      - name: last_solved_at
+        description: '{{ doc("last_solved_at") }}'
+      - name: last_closed_at
+        description: '{{ doc("last_closed_at") }}'
+      - name: initially_assigned_at
+        description: '{{ doc("initially_assigned_at") }}'
+      - name: assigned_at
+        description: '{{ doc("assigned_at") }}'
+      - name: assignee_updated_at
+        description: '{{ doc("assignee_updated_at") }}'
+      - name: first_reply_at
+        description: '{{ doc("first_reply_at") }}'
+      - name: latest_comment_added_at
+        description: '{{ doc("latest_comment_added_at") }}'
+      - name: total_replies
+        description: '{{ doc("total_replies") }}'
+      - name: ticket_priority_at_first_reply
+        description: '{{ doc("ticket_priority_at_first_reply") }}'
+      - name: satisfaction_rating_created_at
+        description: '{{ doc("satisfaction_rating_created_at") }}'

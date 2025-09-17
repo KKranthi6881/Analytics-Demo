@@ -2088,7 +2088,7 @@ Daily snapshot of metrics related to a GitLab project
 
 {% docs dim_ai_gateway_unit_primitives %}
 
-Dimensional model to enrich unit primitive information coming from the AI Gateway. This provides contextual information about the unit primitive, when it was introduced, what add-ons and licenses can be associated with the unit primitive, etc.
+Dimensional model to enrich unit primitive information coming from the AI Gateway and Duo Workflow services. This provides contextual information about the unit primitive, when it was introduced, what add-ons and licenses can be associated with the unit primitive, etc. The model supports unit primitive filtering for both AI Gateway and Duo Workflow services.
 
 {% enddocs %}
 

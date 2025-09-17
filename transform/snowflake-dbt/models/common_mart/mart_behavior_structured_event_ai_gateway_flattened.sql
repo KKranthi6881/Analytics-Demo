@@ -1,7 +1,8 @@
 {{ config(
     materialized="table",
     tags=["product", "mnpi_exception"],
-    cluster_by=['behavior_at::DATE']
+    cluster_by=['behavior_at::DATE'],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -55,20 +56,21 @@ up_events AS (
     dim_ai_gateway_unit_primitives.engineering_group,
     dim_ai_gateway_unit_primitives.backend_services
   FROM fct_behavior_structured_event
-  LEFT JOIN dim_behavior_event
+  INNER JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
-  LEFT JOIN dim_ai_gateway_unit_primitives
+  INNER JOIN dim_ai_gateway_unit_primitives
     ON dim_behavior_event.unit_primitive = dim_ai_gateway_unit_primitives.unit_primitive_name
 
   /*
   Filters:
   - first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
   - event_action indicates it is a unit primitive
-  - event occurred in AI Gateway
+  - event occurred in AI Gateway OR Duo Workflow service
+  - inner join on unit primitive naming convention will ensure only request_ events in ai app_ids that are unit primitive requests are included
   */
   WHERE behavior_at >= '2024-08-03'
     AND event_action LIKE 'request_%'
-    AND app_id = 'gitlab_ai_gateway'
+    AND app_id IN ('gitlab_ai_gateway', 'gitlab_duo_workflow')
 
 ),
 
@@ -126,7 +128,7 @@ flattened AS (
     up_events.*,
     flattened_namespace.value::VARCHAR AS enabled_by_namespace_id
   FROM up_events,
-    LATERAL FLATTEN(input => TRY_PARSE_JSON(up_events.gsc_feature_enabled_by_namespace_ids), outer => TRUE) AS flattened_namespace
+    LATERAL FLATTEN(input => ARRAY_DISTINCT(TRY_PARSE_JSON(up_events.gsc_feature_enabled_by_namespace_ids)), outer => TRUE) AS flattened_namespace
 
 ),
 

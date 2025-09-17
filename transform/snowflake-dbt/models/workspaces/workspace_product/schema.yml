@@ -379,7 +379,7 @@ models:
       - name: has_tool_success
         description: Boolean flag indicating if the workflow had at least one 'duo_workflow_tool_success' event.
       - name: has_tool_failure
-        description: Boolean flag indicating if the workflow had at least one 'duo_workflow_tool_failure' event.
+        description: Boolean flag indicating if the workflow had at least one 'duo_workflow_tool_failure', 'cleanup_stuck_agent_platform_session' or 'request_duo_workflow_aborted' event.
       - name: has_flow_resume
         description: Boolean flag indicating if the workflow had at least one 'resume_duo_workflow' event.
       - name: has_flow_pause
@@ -423,7 +423,7 @@ models:
       - name: count_flow_successes
         description: Count of distinct 'request_duo_workflow_success' events based on gsc_correlation_id.
       - name: count_flow_failures
-        description: Count of distinct 'request_duo_workflow_failure' events based on gsc_correlation_id.
+        description: Count of distinct 'duo_workflow_tool_failure', 'cleanup_stuck_agent_platform_session' or 'request_duo_workflow_aborted' events based on gsc_correlation_id.
       - name: count_messages
         description: Count of distinct 'message_duo_workflow' events based on gsc_correlation_id.
       - name: last_action
@@ -439,11 +439,18 @@ models:
       - name: tokens_per_minute
         description: Efficiency metric calculated as overall_tokens divided by workflow_duration_minutes, rounded to 2 decimal places. NULL if no duration or no tokens.
       - name: is_productive_workflow
-        description: Boolean flag indicating if the workflow is considered productive (flow_status = 'Complete' AND count_tool_successes > 0). Not relevant to Agentic Chat ('chat' flow) at this time.
+        description: Boolean flag indicating if the workflow is considered productive (flow_status = 'Complete' OR count_tool_successes > 0).
       - name: duration_category
         description: >
           Categorized duration of the workflow: 'Quick (≤1 min)', 'Short (1-5 min)', 'Medium (5-15 min)', 
           'Long (15-60 min)', or 'Extended (>60 min)'.
+      - name: failure_reason
+        description: Array containing distinct error messages or properties from tool failure and workflow failure events. Provides specific details about what went wrong when failures occur.
+      - name: error_status
+        description: >
+          Categorizes workflow completion status following engineering classification logic: 
+          'Cleaned up' for stuck sessions, 'Tool failure' for tool-only failures, 'No errors' for successful completions, 
+          'Aborted' for intentional stops, 'Stopped' for user cancellations, and 'Fatal error' for session-level failures.  
 
   - name: wk_unify_ai_reporting
     description: '{{ doc("wk_unify_ai_reporting") }}'

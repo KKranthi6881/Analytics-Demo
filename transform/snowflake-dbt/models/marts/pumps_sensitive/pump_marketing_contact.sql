@@ -70,6 +70,7 @@ SELECT
   pql_integrations_installed,
   pql_namespace_creator_job_description,
   is_pql,
+  is_paid_tier_change,
 
   is_member_of_public_ultimate_parent_namespace,
   is_member_of_private_ultimate_parent_namespace,

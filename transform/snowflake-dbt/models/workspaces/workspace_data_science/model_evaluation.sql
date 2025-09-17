@@ -260,7 +260,7 @@ joined_data AS (
         scoring_windows.f1_threshold,
         a.score,
         a.decile,
-        a.grouping AS score_group,
+        a.score_group,
         CASE 
             WHEN c.namespace_id IS NOT NULL THEN 1 
             ELSE 0 

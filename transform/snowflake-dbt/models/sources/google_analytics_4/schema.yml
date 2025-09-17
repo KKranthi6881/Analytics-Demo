@@ -44,6 +44,29 @@ models:
         - name: geo_region
           meta:
             masking_policy: analyst_marketing_sensitive
+    - name: google_analytics_4_university_events_source
+      columns:
+        - name: date_part
+          data_tests:
+            - not_null
+        - name: geo_city
+          meta:
+            masking_policy: analyst_marketing_sensitive
+        - name: geo_continent
+          meta:
+            masking_policy: analyst_marketing_sensitive
+        - name: geo_country
+          meta:
+            masking_policy: analyst_marketing_sensitive
+        - name: geo_metro
+          meta:
+            masking_policy: analyst_marketing_sensitive
+        - name: geo_region
+          meta:
+            masking_policy: analyst_marketing_sensitive
+        - name: geo_sub_continent
+          meta:
+            masking_policy: analyst_marketing_sensitive
     - name: google_analytics_4_user_audiences_source
       columns:
         - name: date_part

@@ -68,14 +68,12 @@ scoring_windows AS (
         
     FROM {{ ref('model_scoring_summary_source') }}
     
-    WHERE model_name IN ('Propensity to Purchase - Free', 'Propensity to Purchase - Trials') AND score_date IN ('2023-12-05', '2024-05-09', '2024-11-01', '2025-08-29', '2025-05-01')
-    /*
     {% if is_incremental() %}
     WHERE run_id NOT IN (
         SELECT run_id FROM {{ this }} WHERE evaluation_status = 'Complete'
         )
     {% endif %}
-    */
+    
 ),
 
 /* Account-level evalulation metrics (PtE, PtC) */

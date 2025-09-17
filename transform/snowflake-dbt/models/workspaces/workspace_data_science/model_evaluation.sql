@@ -104,7 +104,7 @@ evaluation_arr AS (
         b.dim_crm_account_id,
         SUM(b.arr) AS arr,
         SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS new_tier
-    FROM (SELECT DISTINCT score_date FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all evaluation ARR values for all needed dates for PtE and PtC
+    FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all evaluation ARR values for all needed dates for PtE and PtC
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.current_evaluation_date
         AND b.arr_month = a.evaluation_arr_month

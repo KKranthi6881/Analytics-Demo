@@ -480,3 +480,60 @@ models:
         description: ' {{ doc("gitlab_service_ping_context") }} '
       - name: performance_timing_context
         description: ' {{ doc("performance_timing_context") }} '
+
+    - name: snowplow_gitlab_context_columns
+      description: |
+        This model discovers and catalogs all fields within Snowplow context data for GitLab events.
+        This incremental model builds a comprehensive registry of available context fields without requiring
+        manual schema maintenance. It processes only clean events (event_count = 1) and tracks the first
+        occurrence of each unique field across different context schemas.
+
+        **Key Features:**
+        - Incremental processing for efficiency
+        - Automatic field discovery from JSON contexts
+        - Preserves first occurrence metadata
+
+        **Supported Context Schemas:**
+        - gitlab_standard, gitlab_service_ping, gitlab_experiment
+        - code_suggestions, ide_extension_version
+        - PerformanceTiming, web_page
+      
+      columns:
+      - name: discovery_event_id
+        description: "{{ doc('snowplow_context_discovery_event_id') }}"
+
+      - name: discovery_at
+        description: "{{ doc('snowplow_context_discovery_date') }}"
+        tests:
+          - not_null
+
+      - name: derived_tstamp_date
+        description: "{{ doc('snowplow_context_derived_tstamp_date') }}"
+
+      - name: schema_name
+        description: "{{ doc('snowplow_context_schema_name') }}"
+        tests:
+          - accepted_values:
+              values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment', 
+                      'code_suggestions', 'ide_extension_version', 'performance_timing', 'web_page']
+
+      - name: discovery_schema_version
+        description: "{{ doc('snowplow_context_discovery_schema_version') }}"
+
+      - name: discovery_schema_url
+        description: "{{ doc('snowplow_context_discovery_schema_url') }}"
+
+      - name: column_name
+        description: "{{ doc('snowplow_context_column_name') }}"
+
+      - name: column_data_type
+        description: "{{ doc('snowplow_context_column_data_type') }}"
+
+      - name: cleaned_column_path
+        description: "{{ doc('snowplow_context_cleaned_column_path') }}"
+
+      - name: field_name
+        description: "{{ doc('snowplow_context_field_name') }}"
+        tests:
+          - not_null
+          - unique

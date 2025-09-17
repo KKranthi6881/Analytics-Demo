@@ -252,5 +252,7 @@ models:
         - name: user_type
           description: ' {{ doc("user_type") }} '
 
+    
+
     - name: snowplow_sessions_tmp
       description: '{{ doc("snowplow_sessions_tmp") }}'

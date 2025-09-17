@@ -18,9 +18,7 @@ account AS (
   SELECT *
   FROM {{ source('salesforce', 'account') }}
 
-),
-
-country_codes AS (
+), country_codes AS (
 --country/state name and code mapping
 
   SELECT DISTINCT
@@ -31,48 +29,67 @@ country_codes AS (
     billingcity,
     billingpostalcode
   FROM account
+  WHERE (billingcountrycode IN ('AU','BR','CA','CN','IN','IR','IT','MX','US') AND billingstatecode IS NOT NULL) OR billingcountrycode NOT IN ('AU','BR','CA','CN','IN','IR','IT','MX','US')
 
-), ids AS (
-
-  --get global ultimate account id and country
+), global_ultimate_account AS (
+-- get global ultimate account id and country
+    
   SELECT DISTINCT
-    id        AS global_ultimate_parent_account_id,
-    name      AS global_ultimate_parent_account_name,
+    id AS global_ultimate_parent_account_id,
+    name AS global_ultimate_parent_account_name,
     trachier__primary_master_account__c,
-
+      
     --use updated ZI data when available
     CASE 
-      WHEN account_country_manual_admin__c IS NOT NULL AND account_country_manual_admin__c = country_codes.billingcountry 
-        THEN country_codes.billingcountrycode
-      WHEN zi_country__c IS NOT NULL AND zi_country__c = country_codes.billingcountry 
-        THEN country_codes.billingcountrycode
-      ELSE account.billingcountrycode 
-      END                               AS global_ultimate_billingcountrycode,
+      WHEN Account_Country_Manual_Admin__c = country_codes.billingcountry THEN country_codes.billingcountrycode
+      WHEN zi_country__c = country_codes.billingcountry THEN country_codes.billingcountrycode
+      ELSE account.billingcountrycode END AS global_ultimate_billingcountrycode,
     CASE 
-      WHEN account_state_manual_admin__c IS NOT NULL AND account_state_manual_admin__c = country_codes.billingstatecode 
-        THEN country_codes.billingstatecode
-      WHEN zi_country__c IS NOT NULL AND zi_country__c = country_codes.billingstate 
-        THEN country_codes.billingstatecode
-      ELSE account.billingstatecode 
-      END                               AS global_ultimate_billingstatecode,
+      WHEN Account_State_Manual_Admin__c = country_codes.billingstate THEN country_codes.billingstatecode
+      WHEN zi_state_province__c = country_codes.billingstate THEN country_codes.billingstatecode
+      ELSE account.billingstatecode END AS global_ultimate_billingstatecode,
     CASE 
-      WHEN account_city_manual_admin__c IS NOT NULL 
-        THEN account_city_manual_admin__c
-      WHEN zi_city__c IS NOT NULL 
-        THEN zi_city__c
-      ELSE account.billingcity 
-      END                               AS global_ultimate_billingcity,
+      WHEN ACCOUNT_CITY_MANUAL_ADMIN__C IS NOT NULL THEN ACCOUNT_CITY_MANUAL_ADMIN__C
+      WHEN zi_city__c IS NOT NULL THEN zi_city__c
+      ELSE account.billingcity END AS global_ultimate_billingcity,
     CASE 
-      WHEN account_zip_manual_admin__c IS NOT NULL 
-        THEN account_zip_manual_admin__c
-      WHEN zi_zip_postal_code__c IS NOT NULL 
-        THEN zi_zip_postal_code__c
-      ELSE account.billingpostalcode 
-      END                               AS global_ultimate_billingpostalcode,
-  FROM account
-  JOIN country_codes
-    ON (account.zi_country__c = country_codes.billingcountry OR account.zi_country__c IS NULL AND account.billingcountrycode = country_codes.billingcountrycode)
-  WHERE trachier__duns_global_ultimate_parent__c IS NULL
+      WHEN account_zip_manual_admin__c IS NOT NULL THEN account_zip_manual_admin__c
+      WHEN zi_zip_postal_code__c IS NOT NULL THEN zi_zip_postal_code__c
+      ELSE account.billingpostalcode END AS global_ultimate_billingpostalcode  
+    FROM raw.salesforce_v2_stitch.account
+    LEFT JOIN country_codes
+        ON (account.billingcountrycode = country_codes.billingcountrycode
+        AND (account.billingstatecode = country_codes.billingstatecode OR country_codes.billingstatecode IS NULL))
+    WHERE trachier__duns_global_ultimate_parent__c IS NULL
+        AND NOT isdeleted
+
+), child_account AS (
+--get child account id and country
+    
+  SELECT
+    id AS child_account_id,
+    name AS child_account_name,
+    CASE 
+      WHEN account.Account_Country_Manual_Admin__c = country_codes.billingcountry THEN country_codes.billingcountrycode
+      WHEN account.zi_country__c = country_codes.billingcountry THEN country_codes.billingcountrycode
+      ELSE account.billingcountrycode END AS child_account_billingcountrycode,
+    CASE 
+      WHEN account.ACCOUNT_STATE_MANUAL_ADMIN__C = country_codes.billingstatecode THEN country_codes.billingstatecode
+      WHEN account.zi_state_province__c = country_codes.billingstate THEN country_codes.billingstatecode
+      ELSE account.billingstatecode END AS child_account_billingstatecode,
+    CASE 
+      WHEN account.ACCOUNT_CITY_MANUAL_ADMIN__C IS NOT NULL THEN ACCOUNT_CITY_MANUAL_ADMIN__C
+      WHEN account.zi_city__c IS NOT NULL THEN zi_city__c
+      ELSE account.billingcity END AS child_account_billingcity,
+    CASE 
+      WHEN account.account_zip_manual_admin__c IS NOT NULL THEN account_zip_manual_admin__c
+      WHEN account.zi_zip_postal_code__c IS NOT NULL THEN zi_zip_postal_code__c
+      ELSE account.billingpostalcode END AS child_account_billingpostalcode
+  FROM raw.salesforce_v2_stitch.account
+   LEFT JOIN country_codes
+      ON (account.billingcountrycode = country_codes.billingcountrycode
+      AND (account.billingstatecode = country_codes.billingstatecode OR country_codes.billingstatecode IS NULL))
+  WHERE NOT isdeleted
 
 ), accounts_by_industry AS (
 
@@ -433,8 +450,8 @@ country_codes AS (
     global_ultimate_parent_account_id,
     global_ultimate_parent_account_name,
 
-    a.dim_crm_account_id,
-    a.crm_account_name,
+    child_account_id AS dim_crm_account_id,
+    child_account_name AS crm_account_name,
 
     --where is child account carved currently
     a.crm_account_owner_geo,
@@ -488,11 +505,11 @@ country_codes AS (
       ELSE NULL
     END AS global_geo,
 
-    CASE 
-      WHEN raw.account_country_manual_admin__c = country_codes.billingcountry THEN country_codes.billingcountrycode
-      WHEN raw.zi_country__c = country_codes.billingcountry THEN country_codes.billingcountrycode
-      ELSE raw.billingcountrycode 
-    END AS child_account_billingcountrycode,
+    --child account address
+    child_account_billingcountrycode,
+    child_account_billingstatecode,
+    child_account_billingcity,
+    child_account_billingpostalcode,
 
     CASE
       WHEN child_account_billingcountrycode IN ('AD','AE','AF','AL','AM','AO','AT','AX','AZ','BA','BE','BF','BG','BH','BI','BJ','BV','BW','BY','CD','CF','CG','CH','CI','CM','CV','CY','CZ','DE','DJ','DK','DZ','EE','EG','EH','ER','ES','ET','FI','FO','FR','GA','GB','GE','GG','GH','GI','GL','GM','GN','GQ','GR','GW','HR','HU','IE','IL','IM','IQ','IR','IS','IT','JE','JO','KE','KG','KM','KW','KZ','LB','LI','LR','LS','LT','LU','LV','LY','MA','MC','MD','ME','MG','MK','ML','MR','MT','MU','MW','MZ','NA','NE','NG','NL','NO','OM','PK','PL','PS','PT','QA','RE','RO','RS','RU','RW','SA','SC','SD','SE','SH','SI','SJ','SK','SL','SM','SN','SO','SS','ST','SY','SZ','TD','TG','TJ','TM','TN','TR','TZ','UA','UG','UZ','VA','YE','YT','ZA','ZM','ZW') THEN 'EMEA'
@@ -504,9 +521,17 @@ country_codes AS (
 
     CASE WHEN global_geo != du_geo THEN 1 ELSE 0 END AS domestic_split_hierarchy,
 
+    --if domestic split, use child account address; otherwise use global ultimate address    
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingcountrycode ELSE global_ultimate_billingcountrycode END AS final_country,
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingstatecode ELSE global_ultimate_billingstatecode END AS final_state,
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingcity ELSE global_ultimate_billingcity END AS final_city,
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingpostalcode ELSE global_ultimate_billingpostalcode END AS final_postalcode,
+
+    --if domestic split, use du geo; otherwise use global geo
     CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END AS final_geo,
 
     CASE
+      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
       WHEN child_account_billingcountrycode IN ('AU','CK','CX','FJ','HM','IO','KI','MH','NC','NF','NR','NU','PF','PG','PN','SB','TK','TL','TO','TV','VU','WS','NZ') THEN 'ANZ'
       WHEN child_account_billingcountrycode IN ('AQ','BN','CC','ID','KH','KP','KR','LA','MM','MN','MY','PH','SG','TF','TH','TW','VN') THEN 'ASIA'
       WHEN child_account_billingcountrycode IN ('AL','BA','CY','GR','HR','ME','MK','MT','RS','SI','BG','CZ','HU','PL','RO','SK','AM','AZ','GE','KG','KZ','MD','TJ','UA','UZ','IL','LT','LV','EE') THEN 'EGC'
@@ -534,10 +559,10 @@ country_codes AS (
     FROM mart_crm_account AS a
     LEFT JOIN account AS raw
         ON a.dim_crm_account_id = raw.account_id_18__c
-    LEFT JOIN country_codes
-        ON (raw.zi_country__c = country_codes.billingcountry OR raw.zi_country__c IS NULL AND raw.billingcountrycode = country_codes.billingcountrycode)
-    LEFT JOIN ids
-        ON raw.trachier__primary_master_account__c = ids.trachier__primary_master_account__c
+    LEFT JOIN global_ultimate_account
+        ON raw.trachier__primary_master_account__c = global_ultimate_account.trachier__primary_master_account__c
+    LEFT JOIN child_account
+        ON raw.id = child_account.child_account_id
     LEFT JOIN accounts_lam
         ON raw.id = accounts_lam.id
     LEFT JOIN get_parent_industry
@@ -548,12 +573,17 @@ country_codes AS (
         AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
         AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
         AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-    {{ dbt_utils.group_by(n=30)}}
+    {{ dbt_utils.group_by(n=37)}}
 
 )
 
 SELECT
-  base.*,
+  --add error handling for null global_ultimate_parent_account_ids
+  CASE 
+    WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END AS global_ultimate_parent_account_id,
+  CASE 
+    WHEN base.global_ultimate_parent_account_name IS NULL THEN base.crm_account_name ELSE base.global_ultimate_parent_account_name END AS global_ultimate_parent_account_name,
+  base.* EXCLUDE (global_ultimate_parent_account_id, global_ultimate_parent_account_name),
   COALESCE(ci.ci_utilization,0)     AS ci_utilization,
   COALESCE(duo.duo_arr,0)           AS duo_ARR,
   COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+",0)     AS "Total Ultimate Seats on Gitlab 17.2+",
@@ -574,6 +604,10 @@ SELECT
     WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250)) THEN 'Mid-Market'
     ELSE 'SMB'
   END AS global_segment,
+  CASE WHEN global_segment = 'SMB' AND du_region NOT IN ('JAPAN','LATAM') THEN 'SMB' ELSE final_geo END AS carving_geo,
+  CASE WHEN final_country IN ('CA','NZ','DZ','BE','LU','MA','TN','EH') THEN 'COMM'
+    WHEN (global_segment = 'Mid-Market' AND du_region IN ('AMER','ASIA','ANZ','IN','NORNET','DACH','EGC','UKI','SEUR')) THEN 'COMM'
+    ELSE du_region END AS carving_region,
   SUM(COALESCE(atr.fy24_atr,0))                              AS fy24_atr,
   SUM(COALESCE(atr.fy25_atr,0))                              AS fy25_atr,
   SUM(COALESCE(atr.fy26_atr,0))                              AS fy26_atr,
@@ -641,4 +675,4 @@ LEFT JOIN version_17_2_seat_count_cte_2 AS versioning
   ON base.dim_crm_account_id = versioning.dim_crm_account_id
 LEFT JOIN duo_arr AS duo
   ON base.dim_crm_account_id = duo.dim_crm_account_id
-{{ dbt_utils.group_by(n=44)}}
+{{ dbt_utils.group_by(n=53)}}

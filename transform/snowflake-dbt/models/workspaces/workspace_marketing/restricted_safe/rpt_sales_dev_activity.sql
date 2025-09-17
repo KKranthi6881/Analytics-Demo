@@ -340,6 +340,32 @@ ptp_lead_flag_base AS (
     AND mart_crm_person.is_mql = TRUE 
   GROUP BY ALL
 
+),
+
+ptp_remql_flag_base AS (
+  SELECT
+    mart_crm_person.dim_crm_person_id,
+    mart_crm_person.sfdc_record_id,
+    mart_crm_person.mql_date_first,
+    mart_crm_person.mql_date_first_pt,
+    mart_crm_person.mql_date_latest,
+    mart_crm_person.mql_date_latest_pt,
+    wk_marketo_activity_change_score.new_value - IFNULL(wk_marketo_activity_change_score.old_value, 0) AS score_change,
+    MAX(activity_date::DATE) AS ptp_remql_score_date
+  FROM
+    wk_marketo_activity_change_score
+  LEFT JOIN mart_crm_person
+    ON wk_marketo_activity_change_score.lead_id = mart_crm_person.marketo_lead_id
+  WHERE reason LIKE '%PTP%' 
+    AND score_change = 100
+    AND primary_attribute_value = 'Behavior Score'
+    -- Key difference: scoring happened before LATEST MQL date (for recycled MQLs)
+    AND activity_date::DATE <= mart_crm_person.mql_date_latest
+    AND activity_date::DATE > mart_crm_person.mql_date_first  -- After first MQL (indicates recycled)
+    AND mart_crm_person.is_mql = TRUE
+    -- Ensure this is actually a recycled MQL (latest != first)
+    AND mart_crm_person.mql_date_latest != mart_crm_person.mql_date_first
+  GROUP BY ALL
 
 ),
 
@@ -414,6 +440,15 @@ final AS (
     sixsense_6qa_lead_flag_base.last_6qa_score_date,
     COALESCE(ptp_lead_flag_base.dim_crm_person_id IS NOT NULL, FALSE)                                      AS is_ptp_scored_mql,
     ptp_lead_flag_base.ptp_lead_score_date,
+    COALESCE(ptp_remql_flag_base.dim_crm_person_id IS NOT NULL, FALSE)                                     AS is_ptp_scored_remql,
+    ptp_remql_flag_base.ptp_remql_score_date,
+    CASE 
+      WHEN mart_crm_person.mql_date_latest = mart_crm_person.mql_date_first 
+      THEN 'First MQL'
+      WHEN mart_crm_person.mql_date_latest != mart_crm_person.mql_date_first 
+      THEN 'Recycled MQL'
+      ELSE 'Not MQL'
+    END AS mql_type,
     activity_final.dim_crm_user_id,
     activity_final.activity_date,
     activity_final.activity_type,
@@ -614,6 +649,8 @@ final AS (
     ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
   LEFT JOIN ptp_lead_flag_base
     ON mart_crm_person.dim_crm_person_id = ptp_lead_flag_base.dim_crm_person_id
+  LEFT JOIN ptp_remql_flag_base
+    ON mart_crm_person.dim_crm_person_id = ptp_remql_flag_base.dim_crm_person_id
   LEFT JOIN activity_final
     ON mart_crm_person.dim_crm_person_id = activity_final.dim_crm_person_id
   LEFT JOIN opp_to_lead
@@ -691,6 +728,9 @@ final AS (
     NULL                                                           AS last_6qa_score_date,
     NULL                                                           AS is_ptp_scored_mql,
     NULL                                                           AS ptp_lead_score_date,
+    NULL                                                           AS is_ptp_scored_remql,
+    NULL                                                           AS ptp_remql_score_date,
+    NULL                                                           AS mql_type,
     NULL                                                           AS dim_crm_user_id,
     NULL                                                           AS activity_date,
     NULL                                                           AS activity_type,

@@ -1,20 +1,6 @@
 version: 2
 
 models:
-
-    - name: zendesk_ticket_metrics_source
-      description: This is the source model for Zendesk ticket metrics.
-      columns:
-      - name: ticket_id
-        data_tests:
-            - unique
-            - not_null
-      - name: ticket_metrics_id
-        data_tests:
-            - unique
-            - not_null
-            
-
     - name: zendesk_users_masked_source
       description: This is the masked source model for Zendesk all users.
       columns:

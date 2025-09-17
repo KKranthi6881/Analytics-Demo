@@ -71,8 +71,6 @@
        WHEN dim_ci_pipeline.ref LIKE '%/train' 
          AND dim_ci_pipeline.ci_pipeline_source = 'merge_request_event'
          THEN 'merge_train'
-       WHEN dim_ci_pipeline.ci_pipeline_source = 'merge_request_event'
-         THEN 'detached_merge_request'
        ELSE dim_ci_pipeline.ci_pipeline_source 
      END                                                                AS ci_pipeline_source
 

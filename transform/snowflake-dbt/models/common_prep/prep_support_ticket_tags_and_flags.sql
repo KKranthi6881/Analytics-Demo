@@ -2,7 +2,7 @@
   ('ticket_source', 'zendesk_fivetran_ticket_source'),
   ('ticket_tags_source', 'zendesk_fivetran_ticket_tag_source'),
   ('satisfaction_ratings_source', 'zendesk_fivetran_satisfaction_rating_source')
-]) }},
+]) }}, 
 
 ticket_tags AS (
 

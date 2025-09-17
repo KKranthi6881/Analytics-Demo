@@ -11091,6 +11091,14 @@ models:
         description: Total number of agent replies on the ticket.
       - name: satisfaction_rating_score
         description: '{{ doc("satisfaction_rating_score") }}'
+      - name: assignee_updated_at
+        description: '{{ doc("assignee_updated_at") }}'
+      - name: latest_comment_added_at
+        description: '{{ doc("latest_comment_added_at") }}'
+      - name: last_assigned_at
+        description: '{{ doc("last_assigned_at") }}'
+      - name: initially_assigned_at
+        description: '{{ doc("initially_assigned_at") }}'
 
   - name: dim_support_ticket
     description: Dimensional model showing relevant fields for support tickets.

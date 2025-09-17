@@ -161,8 +161,17 @@ structured_event_renamed AS (
       feature_enablement_type,
       unique_instance_id,
       dim_ultimate_parent_namespace_id,
-      user_type
-
+      user_type,
+      agent_name,
+      request_id,
+      workflow_type,
+      workflow_id,
+      ephemeral_5m_input_tokens,
+      ephemeral_1h_input_tokens,
+      cache_read,
+      prompt_input_tokens,
+      prompt_output_tokens,
+      prompt_total_tokens
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
     {% if is_incremental() %}
@@ -353,7 +362,17 @@ structured_events_w_dim AS (
       events_with_plan.has_gitlab_experiment_context,
       events_with_plan.has_subscription_auto_renew_context,
       events_with_plan.has_code_suggestions_context,
-      events_with_plan.has_ide_extension_version_context
+      events_with_plan.has_ide_extension_version_context,
+      events_with_plan.agent_name,
+      events_with_plan.request_id,
+      events_with_plan.workflow_type,
+      events_with_plan.workflow_id,
+      events_with_plan.ephemeral_5m_input_tokens,
+      events_with_plan.ephemeral_1h_input_tokens,
+      events_with_plan.cache_read,
+      events_with_plan.prompt_input_tokens,
+      events_with_plan.prompt_output_tokens,
+      events_with_plan.prompt_total_tokens
 
     FROM events_with_plan
 
@@ -363,7 +382,7 @@ structured_events_w_dim AS (
 {{ dbt_audit(
     cte_ref="structured_events_w_dim",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@lisvinueza",
     created_date="2022-09-01",
-    updated_date="2025-06-23"
+    updated_date="2025-09-12"
 ) }}

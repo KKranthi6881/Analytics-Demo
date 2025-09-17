@@ -93,7 +93,17 @@ filtered_source as (
             {'field':'feature_enablement_type'},
             {'field':'unique_instance_id'},
             {'field':'ultimate_parent_namespace_id'},
-            {'field':'user_type'}
+            {'field':'user_type'},
+            {'field':'agent_name', 'formula':"gitlab_standard_context['extra']['agent_name']", 'data_type':'varchar'},
+            {'field':'workflow_type', 'formula':"gitlab_standard_context['extra']['workflow_type']", 'data_type':'varchar'},
+            {'field':'workflow_id', 'formula':"gitlab_standard_context['extra']['workflow_id']", 'data_type':'varchar'},
+            {'field':'prompt_input_tokens', 'formula':"gitlab_standard_context['extra']['input_tokens']", 'data_type':'int'}, 
+            {'field':'prompt_output_tokens', 'formula':"gitlab_standard_context['extra']['output_tokens']", 'data_type':'int'},
+            {'field':'prompt_total_tokens', 'formula':"gitlab_standard_context['extra']['total_tokens']", 'data_type':'int'},
+            {'field':'cache_read', 'formula':"gitlab_standard_context['extra']['cache_read']", 'data_type':'int'},
+            {'field':'ephemeral_5m_input_tokens', 'formula':"gitlab_standard_context['extra']['ephemeral_5m_input_tokens']", 'data_type':'int'},
+            {'field':'ephemeral_1h_input_tokens', 'formula':"gitlab_standard_context['extra']['ephemeral_1h_input_tokens']", 'data_type':'int'},
+            {'field':'request_id', 'formula':"gitlab_standard_context['extra']['requestId']", 'data_type':'varchar'}
             ]
         )
       }},

@@ -106,7 +106,15 @@ WITH prep_crm_opportunity AS (
     sao_crm_opp_owner_segment_region_stamped_grouped,
     sao_crm_opp_owner_sales_segment_geo_region_area_stamped,
     crm_opp_owner_user_role_type_stamped,
-    crm_opp_owner_sales_segment_geo_region_area_stamped
+    crm_opp_owner_sales_segment_geo_region_area_stamped,
+
+    user_geo_stamped,
+    user_region_stamped,
+    user_area_stamped,
+    crm_opp_owner_role_stamped,
+    crm_opp_owner_role_level_1_stamped,
+    crm_opp_owner_role_level_2_stamped,
+    crm_opp_owner_role_level_3_stamped,
 
     -- VSA fields
     vsa_readout,

@@ -8384,6 +8384,70 @@ Level 5 of the user role hierarchy used for reporting purposes. Based on `crm_us
 
 {% enddocs %}
 
+{% docs user_geo_stamped %}
+
+Based on `stamped_user_geo` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbQ6u/view)
+User geo of the opportunity owner at the time this opportunity closed.
+
+{% enddocs %}
+
+{% docs user_region_stamped %}
+
+Based on `stamped_user_region` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbQ6v/view)
+User region of the opportunity owner at the time this opportunity closed. 
+
+{% enddocs %}
+
+{% docs user_area_stamped %}
+
+Based on `stamped_user_area` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbQ6t/view)
+User area of the opportunity owner at the time this opportunity closed. 
+
+{% enddocs %}
+
+{% docs crm_opp_owner_user_role_type_stamped %}
+
+Based on `stamped_opp_owner_user_role_type` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWRYd/view)
+Opportunity owner role type at the time this opportunity closed.
+
+{% enddocs %}
+
+{% docs crm_opp_owner_role_stamped %}
+
+Based on `stamped_opportunity_owner_role` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000004u0P/view)
+Opportunity owner role at the time this opportunity closed.
+
+{% enddocs %}
+
+{% docs crm_opp_owner_role_level_1_stamped %}
+
+Based on `stamped_role_level_1` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000050Bv4/view)
+Opportunity owner role level 1 at the time this opportunity closed.
+
+{% enddocs %}
+
+{% docs crm_opp_owner_role_level_2_stamped %}
+
+Based on `stamped_role_level_2` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000050Bv5/view)
+Opportunity owner role level 2 at the time this opportunity closed.
+
+{% enddocs %}
+
+{% docs crm_opp_owner_role_level_3_stamped %}
+
+Based on `stamped_role_level_3` from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000050Bv6/view)
+Opportunity owner role level 3 at the time this opportunity closed.
+
+{% enddocs %}
+
 {% docs pipe_council_grouping %}
 
 The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.

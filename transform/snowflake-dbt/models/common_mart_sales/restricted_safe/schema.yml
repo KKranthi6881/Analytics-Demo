@@ -1704,6 +1704,22 @@ models:
         description: The Sales Dev Rep's Manager's full name. 
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
+      - name: user_geo_stamped
+        description: '{{ doc("user_geo_stamped") }}'
+      - name: user_region_stamped
+        description: '{{ doc("user_region_stamped") }}'
+      - name: user_area_stamped
+        description: '{{ doc("user_area_stamped") }}'
+      - name: crm_opp_owner_user_role_type_stamped
+        description: '{{ doc("crm_opp_owner_user_role_type_stamped") }}'
+      - name: crm_opp_owner_role_stamped
+        description: '{{ doc("crm_opp_owner_role_stamped") }}'
+      - name: crm_opp_owner_role_level_1_stamped
+        description: '{{ doc("crm_opp_owner_role_level_1_stamped") }}'
+      - name: crm_opp_owner_role_level_2_stamped
+        description: '{{ doc("crm_opp_owner_role_level_2_stamped") }}'
+      - name: crm_opp_owner_role_level_3_stamped
+        description: '{{ doc("crm_opp_owner_role_level_3_stamped") }}'
       - name: booked_ps_value
         description: '{{ doc("booked_ps_value") }}'
       - name: revenue_play

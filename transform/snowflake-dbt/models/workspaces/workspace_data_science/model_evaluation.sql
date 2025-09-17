@@ -116,7 +116,7 @@ evaluation_arr AS (
 
 /* Namespace-level evaluation metrics (PtP Trials, PtP Free) */
 
--- Did the namespace convert to a paid account
+-- List of namespaces that converted to a paid account by the evaluation date
 converted_namespaces AS (
 
     SELECT DISTINCT current_evaluation_date, namespace_id
@@ -129,7 +129,7 @@ converted_namespaces AS (
         AND snapshot_day = a.current_evaluation_date --  on the current evaluation date
         AND namespace_id = ultimate_parent_id -- only parent accounts
         AND namespace_is_internal = FALSE -- Remove Internal Accounts 
-)
+),
 
 
 -- Leaad-level evaulation metrics (PtP Leads)
@@ -156,26 +156,6 @@ joined_data AS (
         a.score,
         a.decile,
         a.score_group,
-
-
-        /*
-        a.uptier_likely,
-        CASE 
-            WHEN COALESCE(c.new_tier, 0) > COALESCE(b.prev_tier, 0) THEN 'Uptiered' 
-            ELSE 'Did Not Uptier' 
-        END AS uptiered,
-        COALESCE(b.prev_arr, 0) AS prev_arr,
-        COALESCE(c.arr, 0) AS arr,
-        COALESCE(b.prev_tier, 0) AS prev_tier,
-        COALESCE(c.new_tier, 0) AS new_tier,
-        b.is_premium_product_tier,
-        b.subscription_end_month,
-        CASE 
-            WHEN b.prev_arr > 0 THEN (COALESCE(c.arr, 0) / b.prev_arr) - 1
-            ELSE NULL 
-        END AS expansion_pct,
-        */
-
         CASE 
             WHEN b.prev_arr > 0 AND (COALESCE(c.arr, 0) / b.prev_arr) - 1 > 0.1 THEN 1 
             ELSE 0 
@@ -217,7 +197,6 @@ joined_data AS (
         WHEN b.prev_arr > 0 AND (((COALESCE(c.arr,0) / b.prev_arr) - 1 < -0.1)  OR (c.arr - b.prev_arr < -1000)) THEN 1 -- Contracted by at least 10% or $1000
         ELSE 0
       END AS evaluation_outcome -- contracted_flag
-      
     FROM {{ ref('ptc_scores_source') }} a 
     LEFT JOIN arr_baseline b 
        ON a.crm_account_id = b.dim_crm_account_id 

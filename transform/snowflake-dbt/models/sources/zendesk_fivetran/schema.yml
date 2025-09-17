@@ -524,16 +524,6 @@ models:
     - name: synced_at
       description: '{{ doc("synced_at") }}'
 
-  - name: zendesk_fivetran_custom_field_source
-    description: '{{ doc("zendesk_fivetran_ticket_custom_field_source") }}'
-    columns:
-      - name: id
-        description: Unique identifier for the custom field
-      - name: title
-        description: Display title of the custom field
-      - name: active
-        description: Whether the custom field is currently active
-
   - name: zendesk_fivetran_ticket_field_option_source
     description: '{{ doc("zendesk_fivetran_ticket_field_option_source") }}'
     columns:

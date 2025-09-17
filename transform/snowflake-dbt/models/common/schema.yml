@@ -10963,6 +10963,7 @@ models:
       - name: updated_at
         description: '{{ doc("updated_at") }}'
 
+
   - name: fct_support_ticket
     description: Fact table for support tickets as well as surrogate keys linked to a given ticket.
     columns:
@@ -10976,8 +10977,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: external_id
-        description: '{{ doc("external_id") }}'
       - name: assignee_id
         description: '{{ doc("assignee_id") }}'
       - name: brand_id
@@ -10992,6 +10991,8 @@ models:
         description: '{{ doc("submitter_id") }}'
       - name: group_id
         description: '{{ doc("group_id") }}'
+      - name: external_id
+        description: '{{ doc("external_id") }}'
       - name: custom_status_id
         description: '{{ doc("custom_status_id") }}'
       - name: problem_id
@@ -11004,18 +11005,6 @@ models:
         description: '{{ doc("followup_ids") }}'
       - name: satisfaction_rating_id
         description: '{{ doc("satisfaction_rating_id") }}'
-      - name: has_incidents
-        description: '{{ doc("has_incidents") }}'
-      - name: allow_channelback
-        description: '{{ doc("allow_channelback") }}'
-      - name: allow_attachments
-        description: '{{ doc("allow_attachments") }}'
-      - name: ticket_url
-        description: '{{ doc("ticket_url") }}'
-      - name: ticket_weight
-        description: '{{ doc("ticket_weight") }}'
-      - name: ces_score
-        description: '{{ doc("ces_score") }}'
       - name: created_at
         description: '{{ doc("created_at") }}'
       - name: updated_at
@@ -11048,26 +11037,58 @@ models:
         description: '{{ doc("has_plan") }}'
       - name: was_first_reply_sla_achieved
         description: '{{ doc("was_first_reply_sla_achieved") }}'
-      - name: time_to_resolve_minutes
-        description: '{{ doc("time_to_resolve_minutes") }}'
-      - name: time_to_resolve_hours
-        description: '{{ doc("time_to_resolve_hours") }}'
+      - name: time_to_first_resolution_minutes
+        description: Time in minutes from ticket creation to first resolution (solved status).
+      - name: time_to_last_resolution_minutes
+        description: Time in minutes from ticket creation to last resolution (solved status).
+      - name: time_to_first_resolution_minutes_business_hours
+        description: '{{ doc("time_to_first_resolution_minutes_business_hours") }}'
+      - name: time_to_last_resolution_minutes_business_hours
+        description: '{{ doc("time_to_last_resolution_minutes_business_hours") }}'
+      - name: time_to_first_manual_resolution_minutes_business_hours
+        description: '{{ doc("time_to_first_manual_resolution_minutes_business_hours") }}'
+      - name: time_to_last_manual_resolution_minutes_business_hours
+        description: '{{ doc("time_to_last_manual_resolution_minutes_business_hours") }}'
       - name: first_reply_time_minutes
         description: '{{ doc("first_reply_time_minutes") }}'
       - name: first_reply_time_hours
         description: '{{ doc("first_reply_time_hours") }}'
+      - name: first_reply_time_minutes_business_hours
+        description: '{{ doc("first_reply_time_minutes_business_hours") }}'
       - name: first_reply_time_sla_target_hours
         description: '{{ doc("first_reply_time_sla_target_hours") }}'
       - name: requester_wait_time_minutes
         description: '{{ doc("requester_wait_time_minutes") }}'
       - name: requester_wait_time_hours
         description: '{{ doc("requester_wait_time_hours") }}'
+      - name: requester_wait_time_minutes_business_hours
+        description: '{{ doc("requester_wait_time_minutes_business_hours") }}'
       - name: customer_wait_time_minutes
         description: '{{ doc("customer_wait_time_minutes") }}'
       - name: customer_wait_time_hours
         description: '{{ doc("customer_wait_time_hours") }}'
-      - name: customer_wait_time_ratio
-        description: '{{ doc("customer_wait_time_ratio") }}'
+      - name: customer_wait_time_ratio_first_resolution
+        description: Customer Wait Time as a percentage of first resolution time, calculated as (Customer Wait Time ÷ Time to First Resolution).
+      - name: customer_wait_time_ratio_last_resolution
+        description: Customer Wait Time as a percentage of last resolution time, calculated as (Customer Wait Time ÷ Time to Last Resolution).
+      - name: agent_wait_time_minutes
+        description: Time in minutes the agent waited for customer responses, calculated as time spent in Pending status.
+      - name: agent_wait_time_hours
+        description: Time in hours the agent waited for customer responses, calculated as time spent in Pending status.
+      - name: agent_wait_time_minutes_business_hours
+        description: '{{ doc("agent_wait_time_minutes_business_hours") }}'
+      - name: on_hold_time_minutes
+        description: Time in minutes the ticket spent in Hold status.
+      - name: on_hold_time_minutes_business_hours
+        description: '{{ doc("on_hold_time_minutes_business_hours") }}'
+      - name: reopens
+        description: '{{ doc("reopens") }}'
+      - name: assignee_station_number
+        description: '{{ doc("assignee_station_number") }}'
+      - name: group_station_number
+        description: '{{ doc("group_station_number") }}'
+      - name: total_replies
+        description: Total number of agent replies on the ticket.
       - name: satisfaction_rating_score
         description: '{{ doc("satisfaction_rating_score") }}'
 
@@ -11093,18 +11114,14 @@ models:
         description: '{{ doc("recipient_email") }}'
       - name: has_incidents
         description: '{{ doc("has_incidents") }}'
-      - name: allow_channelback
-        description: '{{ doc("allow_channelback") }}'
-      - name: allow_attachments
-        description: '{{ doc("allow_attachments") }}'
       - name: ticket_url
         description: '{{ doc("ticket_url") }}'
+      - name: submission_channel
+        description: '{{ doc("submission_channel") }}'
       - name: ticket_tags
         description: '{{ doc("ticket_tags") }}'
       - name: ticket_tags_array
         description: '{{ doc("ticket_tags_array") }}'
-      - name: submission_channel
-        description: '{{ doc("submission_channel") }}'
       - name: area_of_focus
         description: '{{ doc("area_of_focus") }}'
       - name: support_category

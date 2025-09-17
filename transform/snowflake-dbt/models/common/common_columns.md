@@ -11735,7 +11735,7 @@ Timestamp when the ticket was first assigned to an agent. This marks the transit
 
 {% enddocs %}
 
-{% docs assigned_at %}
+{% docs last_assigned_at %}
 
 Timestamp when the ticket was last assigned to an agent. For tickets that were reassigned multiple times, this represents the most recent assignment event.
 

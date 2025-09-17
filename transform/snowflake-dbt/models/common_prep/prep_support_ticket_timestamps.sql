@@ -132,7 +132,7 @@ final AS (
 
     -- Assignment timestamps
     assignment_timestamps.initially_assigned_at,
-    assignment_timestamps.last_assigned_at AS assigned_at,
+    assignment_timestamps.last_assigned_at,
     assignment_timestamps.assignee_updated_at,
 
     -- Reply timestamps

@@ -4905,8 +4905,8 @@ models:
         description: '{{ doc("last_closed_at") }}'
       - name: initially_assigned_at
         description: '{{ doc("initially_assigned_at") }}'
-      - name: assigned_at
-        description: '{{ doc("assigned_at") }}'
+      - name: last_assigned_at
+        description: '{{ doc("last_assigned_at") }}'
       - name: assignee_updated_at
         description: '{{ doc("assignee_updated_at") }}'
       - name: first_reply_at

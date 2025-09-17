@@ -672,6 +672,12 @@ models:
         tags: ["tdf"]
         data_tests:
           - not_null
+      - name: issue_id
+        description: Reference to an associated issue ID (bigint)
+        tags: ["tdf"]
+      - name: work_item_parent_link_id
+        description: Reference to a work item parent link ID (bigint)
+        tags: ["tdf"]
 
   - name: gitlab_dotcom_events_source
     columns:

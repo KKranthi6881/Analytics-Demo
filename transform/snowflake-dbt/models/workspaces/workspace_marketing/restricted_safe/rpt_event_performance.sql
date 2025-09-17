@@ -183,7 +183,7 @@ account_open_pipeline_live AS (
 
 ),
 
-account_summary AS (
+account_summary_attended AS (
   SELECT 
     dim_campaign_id,
     person_account_id                                                                         AS dim_crm_account_id,
@@ -211,9 +211,41 @@ account_summary AS (
     account_open_pipeline_live
     ON campaign_members.person_account_id = account_open_pipeline_live.dim_crm_account_id
   {{dbt_utils.group_by(n=9)}}
+
+), marketing_generated_accounts_opps as (
+    
+    SELECT
+    mart_crm_attribution_touchpoint.dim_campaign_id,
+    mart_crm_attribution_touchpoint.dim_crm_account_id,
+    campaigns.true_event_date,
+    campaigns.campaign_name
+  FROM mart_crm_attribution_touchpoint
+    INNER JOIN campaigns
+      ON campaigns.dim_campaign_id = mart_crm_attribution_touchpoint.dim_campaign_id
+  {{dbt_utils.group_by(n=4)}}
+
 ),
 
+-- Join on the on the missing account for MGP.
+account_summary AS (
+  SELECT 
+      COALESCE(account_summary_attended.dim_campaign_id, marketing_generated_accounts_opps.dim_campaign_id) AS dim_campaign_id,
+      COALESCE(account_summary_attended.dim_crm_account_id, marketing_generated_accounts_opps.dim_crm_account_id) AS dim_crm_account_id,
+      account_summary_attended.report_person_geo,
+      account_summary_attended.report_person_region,
+      account_summary_attended.report_person_area,
+      account_summary_attended.report_person_segment,
+      COALESCE(account_summary_attended.true_event_date, marketing_generated_accounts_opps.true_event_date) AS true_event_date,
+      COALESCE(account_summary_attended.campaign_name, marketing_generated_accounts_opps.campaign_name) AS campaign_name,
+      COALESCE(account_summary_attended.open_pipeline_live, 0) AS open_pipeline_live,
+      COALESCE(account_summary_attended.registered_leads, 0) AS registered_leads,
+      COALESCE(account_summary_attended.attended_leads, 0) AS attended_leads
 
+  FROM account_summary_attended
+  FULL OUTER JOIN marketing_generated_accounts_opps
+      ON account_summary_attended.dim_crm_account_id = marketing_generated_accounts_opps.dim_crm_account_id
+      AND account_summary_attended.dim_campaign_id = marketing_generated_accounts_opps.dim_campaign_id
+),
 
 --SNAPSHOT MODELS
 
@@ -328,7 +360,7 @@ opportunity_snapshot_base AS (
     snapshot.is_eligible_open_pipeline        AS snapshot_is_eligible_open_pipeline,
     snapshot.is_net_arr_pipeline_created      AS snapshot_is_net_arr_pipeline_created,
     snapshot.is_booked_net_arr                AS snapshot_is_booked_net_arr,
-    --    is_eligible_sao_flag,
+      --  is_eligible_sao_flag,
     live.is_eligible_open_pipeline            AS is_eligible_open_pipeline_flag,
     live.is_booked_net_arr                    AS is_booked_net_arr_flag,
     live.is_eligible_age_analysis             AS is_eligible_age_analysis_flag,
@@ -359,6 +391,7 @@ opportunity_campaign_snapshot_prep AS (
     opportunity_snapshot_base.pipeline_created_date,
     opportunity_snapshot_base.is_net_arr_pipeline_created,
     opportunity_snapshot_base.snapshot_is_net_arr_pipeline_created,
+    opportunity_snapshot_base.opportunity_snapshot_date,
     account_summary.true_event_date,
     snapshot_dates.event_snapshot_type,
     snapshot_dates.date_day AS snapshot_date,
@@ -439,7 +472,7 @@ eligible_opps AS (
       opportunity_campaign_snapshot_prep.is_net_arr_pipeline_created
       THEN TRUE 
       ELSE FALSE  
-      END AS sourced_pipeline_post_event_flag,      
+      END AS sourced_pipeline_post_event_flag
     FROM opportunity_campaign_snapshot_prep
 ),
 
@@ -577,7 +610,7 @@ combined_models AS (
 
     --Touchpoint Dimensions
     consolidated_attribution_touchpoints.event_snapshot_type,
-    --Campaign Dimensions 
+    -- Campaign Dimensions 
     campaigns.campaign_name,
     campaigns.campaign_status,
     campaigns.campaign_description,
@@ -754,7 +787,7 @@ final AS (
     campaigns.future_event_flag,
     campaigns.series_campaign_id,
     campaigns.series_campaign_name,
-  --Opportunity dimensions
+  -- Opportunity dimensions
     opportunity_snapshot_base.snapshot_stage_name,
     opportunity_snapshot_base.live_stage_name,
     opportunity_snapshot_base.opportunity_stage_progression,
@@ -835,9 +868,9 @@ final AS (
 
     LEFT JOIN aggregated_opportunity_influenced_performance 
     ON opportunity_campaign_snapshot_base.dim_crm_opportunity_id = aggregated_opportunity_influenced_performance.dim_crm_opportunity_id
-    AND opportunity_campaign_snapshot_base.dim_campaign_id = aggregated_opportunity_influenced_performance.dim_campaign_id
-    AND opportunity_campaign_snapshot_base.true_event_date = aggregated_opportunity_influenced_performance.true_event_date 
-    AND opportunity_campaign_snapshot_base.snapshot_date = aggregated_opportunity_influenced_performance.opportunity_snapshot_date  
+    AND opportunity_campaign_snapshot_base.dim_campaign_id       = aggregated_opportunity_influenced_performance.dim_campaign_id
+    AND opportunity_campaign_snapshot_base.true_event_date       = aggregated_opportunity_influenced_performance.true_event_date 
+    AND opportunity_campaign_snapshot_base.snapshot_date         = aggregated_opportunity_influenced_performance.opportunity_snapshot_date
 
     LEFT JOIN mart_crm_account
     ON opportunity_campaign_snapshot_base.dim_crm_account_id = mart_crm_account.dim_crm_account_id
@@ -845,7 +878,7 @@ final AS (
     LEFT JOIN dim_date
     ON account_summary.true_event_date = dim_date.date_day
 )
-
-
-SELECT *
-FROM final
+SELECT
+*
+FROM
+final

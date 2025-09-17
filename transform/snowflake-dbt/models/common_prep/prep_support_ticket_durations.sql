@@ -1,8 +1,7 @@
 {{ simple_cte([
   ('field_events', 'prep_support_ticket_field_history'),
   ('ticket_timestamps', 'prep_support_ticket_timestamps'),
-  ('ticket_source', 'zendesk_fivetran_ticket_source'),
-  ('ticket_tags_source', 'zendesk_fivetran_ticket_tag_source')
+  ('ticket_tags', 'prep_support_ticket_tags_and_flags')
 ]) }},
 
 -- Calculate wait times using pre-calculated status durations from field_events
@@ -50,84 +49,64 @@ reopen_counts AS (
   GROUP BY dim_support_ticket_id
 ),
 
-
-ticket_tags AS (
-
-  SELECT
-    ticket_id           AS dim_support_ticket_id,
-    -- Create a list of the tags associated with a given ticket
-    COALESCE(
-      LISTAGG(LOWER(tag_name), ', ')
-      WITHIN GROUP (ORDER BY tag_name),
-      ''
-    )                   AS ticket_tags,
-    -- Also create array for precise tag matching
-    ARRAY_AGG(tag_name) AS ticket_tags_array
-  FROM ticket_tags_source
-  GROUP BY 1
-
-),
-
 -- Calculate resolution times with business rules
 resolution_times AS (
   SELECT
-    ticket_source.ticket_id                                                         AS dim_support_ticket_id,
-    ticket_source.created_at,
+    ticket_tags.dim_support_ticket_id,
+    ticket_tags.created_at,
     ticket_timestamps.first_solved_at,
     ticket_timestamps.last_solved_at,
 
     -- Raw resolution times
-    DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_solved_at) AS raw_first_resolution_minutes,
-    DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.last_solved_at)  AS raw_last_resolution_minutes,
+    DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at) AS raw_first_resolution_minutes,
+    DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at)  AS raw_last_resolution_minutes,
 
     -- Apply business rules for autosolve adjustments to FIRST resolution
     CASE
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['skip_autosolve'::VARIANT])
-        THEN DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_solved_at)
+        THEN DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at)
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve_ticket'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_solved_at) - (168 * 60))
+        THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at) - (168 * 60))
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['pending_followup_notification'::VARIANT])
         AND ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['ticket_autosolve'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_solved_at) - (336 * 60))
+        THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at) - (336 * 60))
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_solved_at) - (480 * 60))
-      ELSE DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_solved_at)
-    END                                                                             AS time_to_first_resolution_minutes,
+        THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at) - (480 * 60))
+      ELSE DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at)
+    END                                                                           AS time_to_first_resolution_minutes,
 
     -- Apply business rules for autosolve adjustments to LAST resolution
     CASE
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['skip_autosolve'::VARIANT])
-        THEN DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.last_solved_at)
+        THEN DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at)
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve_ticket'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.last_solved_at) - (168 * 60))
+        THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at) - (168 * 60))
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['pending_followup_notification'::VARIANT])
         AND ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['ticket_autosolve'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.last_solved_at) - (336 * 60))
+        THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at) - (336 * 60))
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.last_solved_at) - (480 * 60))
-      ELSE DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.last_solved_at)
-    END                                                                             AS time_to_last_resolution_minutes,
+        THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at) - (480 * 60))
+      ELSE DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at)
+    END                                                                           AS time_to_last_resolution_minutes,
 
     -- Manual resolution times (no business rule adjustments)
-    DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_solved_at) AS time_to_first_manual_resolution_minutes,
-    DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.last_solved_at)  AS time_to_last_manual_resolution_minutes
+    DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at) AS time_to_first_manual_resolution_minutes,
+    DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at)  AS time_to_last_manual_resolution_minutes
 
-  FROM ticket_source
+  FROM ticket_tags
   INNER JOIN ticket_timestamps
-    ON ticket_source.ticket_id = ticket_timestamps.dim_support_ticket_id
-  LEFT JOIN ticket_tags
-    ON ticket_source.ticket_id = ticket_tags.dim_support_ticket_id
+    ON ticket_tags.dim_support_ticket_id = ticket_timestamps.dim_support_ticket_id
   WHERE ticket_timestamps.first_solved_at IS NOT NULL OR ticket_timestamps.last_solved_at IS NOT NULL
 ),
 
 -- Calculate first reply time
 first_reply_times AS (
   SELECT
-    ticket_source.ticket_id                                                        AS dim_support_ticket_id,
-    DATEDIFF('minute', ticket_source.created_at, ticket_timestamps.first_reply_at) AS first_reply_time_minutes
-  FROM ticket_source AS ticket_source
+    ticket_tags.dim_support_ticket_id,
+    DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_reply_at) AS first_reply_time_minutes
+  FROM ticket_tags AS ticket_tags
   INNER JOIN ticket_timestamps
-    ON ticket_source.ticket_id = ticket_timestamps.dim_support_ticket_id
+    ON ticket_tags.dim_support_ticket_id = ticket_timestamps.dim_support_ticket_id
   WHERE ticket_timestamps.first_reply_at IS NOT NULL
 ),
 
@@ -150,7 +129,7 @@ station_counts AS (
 
 final AS (
   SELECT
-    ticket_source.ticket_id                                                  AS dim_support_ticket_id,
+    ticket_tags.dim_support_ticket_id,
 
     -- Resolution times (calendar hours - base calculations)
     resolution_times.time_to_first_resolution_minutes,
@@ -196,24 +175,24 @@ final AS (
     COALESCE(station_counts.group_station_number, 0)                         AS group_station_number,
 
     -- Business hours calculations 
-    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_first_resolution_minutes', 'ticket_source.created_at') }}        AS time_to_first_resolution_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_last_resolution_minutes', 'ticket_source.created_at') }}         AS time_to_last_resolution_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('first_reply_times.first_reply_time_minutes', 'ticket_source.created_at') }}               AS first_reply_time_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('wait_durations.requester_wait_time_minutes', 'ticket_source.created_at') }}               AS requester_wait_time_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('wait_durations.agent_wait_time_minutes', 'ticket_source.created_at') }}                   AS agent_wait_time_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('wait_durations.on_hold_time_minutes', 'ticket_source.created_at') }}                      AS on_hold_time_minutes_business_hours
+    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_first_resolution_minutes', 'ticket_tags.created_at') }}        AS time_to_first_resolution_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_last_resolution_minutes', 'ticket_tags.created_at') }}         AS time_to_last_resolution_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('first_reply_times.first_reply_time_minutes', 'ticket_tags.created_at') }}               AS first_reply_time_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('wait_durations.requester_wait_time_minutes', 'ticket_tags.created_at') }}               AS requester_wait_time_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('wait_durations.agent_wait_time_minutes', 'ticket_tags.created_at') }}                   AS agent_wait_time_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('wait_durations.on_hold_time_minutes', 'ticket_tags.created_at') }}                      AS on_hold_time_minutes_business_hours
 
-  FROM ticket_source
+  FROM ticket_tags
   LEFT JOIN resolution_times
-    ON ticket_source.ticket_id = resolution_times.dim_support_ticket_id
+    ON ticket_tags.dim_support_ticket_id = resolution_times.dim_support_ticket_id
   LEFT JOIN first_reply_times
-    ON ticket_source.ticket_id = first_reply_times.dim_support_ticket_id
+    ON ticket_tags.dim_support_ticket_id = first_reply_times.dim_support_ticket_id
   LEFT JOIN wait_durations
-    ON ticket_source.ticket_id = wait_durations.dim_support_ticket_id
+    ON ticket_tags.dim_support_ticket_id = wait_durations.dim_support_ticket_id
   LEFT JOIN reopen_counts
-    ON ticket_source.ticket_id = reopen_counts.dim_support_ticket_id
+    ON ticket_tags.dim_support_ticket_id = reopen_counts.dim_support_ticket_id
   LEFT JOIN station_counts
-    ON ticket_source.ticket_id = station_counts.dim_support_ticket_id
+    ON ticket_tags.dim_support_ticket_id = station_counts.dim_support_ticket_id
 )
 
 SELECT * FROM final

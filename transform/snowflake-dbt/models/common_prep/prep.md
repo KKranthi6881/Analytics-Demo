@@ -1265,3 +1265,10 @@ This model centralizes all timestamp calculations for support tickets by process
 The model identifies resolution timestamps (first and last solved events), assignment timestamps (initial and latest assignments), and calculates first reply times using enhanced agent classification logic that properly distinguishes GitLab support agents from customers and automated systems. It uses organization membership (GitLab Support Organization ID 28655938) and submission channels to classify comment authors, filtering out bot-generated responses and ensuring first reply time calculations reflect genuine agent responses. The model also captures satisfaction rating timestamps and provides backward-compatible aliases for existing downstream dependencies. Key output columns include first_reply_at, first_solved_at, last_solved_at, and total_replies for comprehensive ticket lifecycle tracking and SLA calculations.
 
 {% enddocs %}
+
+{% docs prep_support_ticket_tags_and_flags %}
+
+This model centralizes ticket tag processing and applying business logic to those tags to create standardized boolean flags such as "is_duplicate" or "is_engineering_involved".
+Additionally, the model processes satisfaction ratings, selecting the most recent rating per ticket.
+
+{% enddocs %}

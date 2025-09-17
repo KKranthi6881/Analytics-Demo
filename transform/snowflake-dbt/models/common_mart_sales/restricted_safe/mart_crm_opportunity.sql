@@ -223,6 +223,16 @@ final as (
     dim_crm_opportunity.opportunity_owner_title,
     dim_crm_opportunity.opportunity_owner_user_segment,
 
+    -- Stamped Opportunity Owner fields
+    dim_crm_opportunity.user_geo_stamped,
+    dim_crm_opportunity.user_region_stamped,
+    dim_crm_opportunity.user_area_stamped,
+    dim_crm_opportunity.crm_opp_owner_user_role_type_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_level_1_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_level_2_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_level_3_stamped,
+
     -- Sales Qualified Source fields
     dim_sales_qualified_source.sales_qualified_source_name,
     dim_sales_qualified_source.sales_qualified_source_grouped,

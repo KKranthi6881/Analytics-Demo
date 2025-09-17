@@ -280,6 +280,16 @@ final AS (
     LOWER(account_owner_live.crm_user_region)                       AS account_owner_user_region,
     LOWER(account_owner_live.crm_user_area)                         AS account_owner_user_area,
 
+    -- Stamped Opportunity Owner fields
+    dim_crm_opportunity.user_geo_stamped,
+    dim_crm_opportunity.user_region_stamped,
+    dim_crm_opportunity.user_area_stamped,
+    dim_crm_opportunity.crm_opp_owner_user_role_type_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_level_1_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_level_2_stamped,
+    dim_crm_opportunity.crm_opp_owner_role_level_3_stamped,
+
     -- channel fields from dimensions
     dim_crm_opportunity_source_and_path.lead_source,
     dim_crm_opportunity_partner.dr_partner_deal_type,

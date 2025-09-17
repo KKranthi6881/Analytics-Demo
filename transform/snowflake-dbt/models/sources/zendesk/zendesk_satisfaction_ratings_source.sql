@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('zendesk', 'satisfaction_ratings') }}
+    FROM {{ ref('zendesk_fivetran_satisfaction_rating_source') }}
 
 ),
 
@@ -10,18 +10,18 @@ renamed AS (
     SELECT
 
         --ids
-        id                                                  AS satisfaction_rating_id,
+        satisfaction_rating_id                              AS satisfaction_rating_id,
         assignee_id                                         AS assignee_id,
         group_id                                            AS group_id,
-        reason_id                                           AS reason_id,
+
         requester_id                                        AS requester_id,
         ticket_id                                           AS ticket_id,
 
         --field
-        comment                                             AS comment,
-        reason                                              AS reason,
-        score,
-        url                                                 AS satisfaction_rating_url,
+        rating_comment                                      AS comment,
+        rating_reason                                       AS reason,
+        satisfaction_score                                  AS score,
+        rating_url                                          AS satisfaction_rating_url,
 
 
         --dates

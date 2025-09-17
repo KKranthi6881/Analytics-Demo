@@ -2,9 +2,8 @@
   ('field_events', 'prep_support_ticket_field_history'),
   ('ticket_comments', 'prep_support_ticket_comment'),
   ('user_source', 'zendesk_fivetran_user_source'),
-  ('ticket_source', 'zendesk_fivetran_ticket_source'),
-  ('satisfaction_ratings_source', 'zendesk_fivetran_satisfaction_rating_source')
-]) }}, 
+  ('ticket_source', 'zendesk_fivetran_ticket_source')
+]) }},
 
 -- Get resolution timestamps from field events
 resolution_timestamps AS (
@@ -15,7 +14,7 @@ resolution_timestamps AS (
     -- Also get last closed timestamp for completeness
     MAX(CASE WHEN event_type = 'status_change' AND field_value = 'closed'
         THEN updated_at
-    END)                                                   AS last_closed_at
+    END)                                                          AS last_closed_at
   FROM field_events
   WHERE event_type = 'status_change'
   GROUP BY dim_support_ticket_id
@@ -38,8 +37,8 @@ ticket_comments_with_roles AS (
   SELECT
     ticket_comments.dim_support_ticket_comment_id,
     ticket_comments.dim_support_ticket_id,
-    ticket_source.created_at                      AS ticket_created_at,
-    ticket_comments.created_at                    AS comment_created_at,
+    ticket_source.created_at   AS ticket_created_at,
+    ticket_comments.created_at AS comment_created_at,
     ticket_comments.is_public,
     ticket_comments.comment_submission_channel,
 
@@ -59,7 +58,7 @@ ticket_comments_with_roles AS (
       WHEN ticket_comments.comment_submission_channel = 'web' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
       WHEN ticket_comments.comment_submission_channel = 'api' AND ticket_comments.dim_support_user_id != ticket_source.requester_id THEN 'likely_agent'
       ELSE 'other'
-    END                                           AS commenter_type
+    END                        AS commenter_type
 
   FROM ticket_comments
   INNER JOIN ticket_source ON ticket_comments.dim_support_ticket_id = ticket_source.ticket_id
@@ -103,7 +102,7 @@ latest_comment_timestamps AS (
 total_replies AS (
   SELECT
     dim_support_ticket_id,
-    COUNT(*)  AS total_replies
+    COUNT(*) AS total_replies
   FROM filtered_agent_comments
   GROUP BY 1
 ),
@@ -113,22 +112,8 @@ priority_at_first_reply AS (
     first_reply_timestamps.dim_support_ticket_id,
     ticket_source.ticket_priority AS ticket_priority_at_first_reply
   FROM first_reply_timestamps
-  INNER JOIN ticket_source 
+  INNER JOIN ticket_source
     ON first_reply_timestamps.dim_support_ticket_id = ticket_source.ticket_id
-),
-
-satisfaction_ratings AS (
-
-  SELECT
-    ticket_id  AS dim_support_ticket_id,
-    satisfaction_score,
-    created_at AS satisfaction_rating_created_at
-  FROM satisfaction_ratings_source
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY ticket_id
-    ORDER BY created_at DESC NULLS LAST
-  ) = 1
-
 ),
 
 final AS (
@@ -156,12 +141,7 @@ final AS (
 
     -- Reply context
     total_replies.total_replies,
-    priority_at_first_reply.ticket_priority_at_first_reply,
-
-    -- Satisfaction ratings 
-    satisfaction_ratings.satisfaction_score,
-    satisfaction_ratings.satisfaction_rating_created_at
-
+    priority_at_first_reply.ticket_priority_at_first_reply
   FROM ticket_source
   LEFT JOIN resolution_timestamps
     ON ticket_source.ticket_id = resolution_timestamps.dim_support_ticket_id
@@ -175,8 +155,6 @@ final AS (
     ON ticket_source.ticket_id = total_replies.dim_support_ticket_id
   LEFT JOIN priority_at_first_reply
     ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
-  LEFT JOIN satisfaction_ratings
-    ON ticket_source.ticket_id = satisfaction_ratings.dim_support_ticket_id
 )
 
 SELECT *

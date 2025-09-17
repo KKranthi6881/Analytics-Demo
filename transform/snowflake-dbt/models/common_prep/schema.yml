@@ -5074,3 +5074,12 @@ models:
         description: '{{ doc("ticket_priority_at_first_reply") }}'
       - name: satisfaction_rating_created_at
         description: '{{ doc("satisfaction_rating_created_at") }}'
+
+  - name: prep_support_ticket_tags_and_flags
+    description: '{{ doc("prep_support_ticket_tags_and_flags") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique

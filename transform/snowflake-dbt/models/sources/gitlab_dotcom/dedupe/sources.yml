@@ -549,6 +549,8 @@ sources:
         identifier: gitlab_db_work_item_text_field_values
       - name: work_item_text_field_values_internal_only
         identifier: gitlab_db_work_item_text_field_values_internal_only
+      - name: work_item_dates_sources
+        identifier: gitlab_db_work_item_dates_sources
       - name: workspaces
         identifier: gitlab_db_workspaces
       - name: workspaces_agent_configs

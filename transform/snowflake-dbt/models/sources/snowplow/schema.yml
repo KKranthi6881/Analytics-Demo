@@ -515,7 +515,7 @@ models:
         tests:
           - accepted_values:
               values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment', 
-                      'code_suggestions_context', 'ide_extension_version', 'PerformanceTiming', 'web_page']
+                      'code_suggestions', 'ide_extension_version', 'performance_timing', 'web_page']
 
       - name: discovery_schema_version
         description: "{{ doc('snowplow_context_discovery_schema_version') }}"

@@ -99,9 +99,9 @@ schema_mapping AS (
       WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_standard/%' THEN 'gitlab_standard'
       WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_service_ping/%' THEN 'gitlab_service_ping'
       WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_experiment/%' THEN 'gitlab_experiment'
-      WHEN json_value::VARCHAR LIKE '%com.gitlab/code_suggestions_context/%' THEN 'code_suggestions_context'
+      WHEN json_value::VARCHAR LIKE '%com.gitlab/code_suggestions_context/%' THEN 'code_suggestions'
       WHEN json_value::VARCHAR LIKE '%com.gitlab/ide_extension_version/%' THEN 'ide_extension_version'
-      WHEN json_value::VARCHAR LIKE '%org.w3/PerformanceTiming/%' THEN 'PerformanceTiming'
+      WHEN json_value::VARCHAR LIKE '%org.w3/PerformanceTiming/%' THEN 'performance_timing'
       WHEN json_value::VARCHAR LIKE '%com.snowplowanalytics.snowplow/web_page/%' THEN 'web_page'
     END                                                                                   AS context_name,
     -- Add schema version extraction
@@ -143,7 +143,7 @@ joined AS (
     schema_mapping.full_schema_url AS discovery_schema_url,
     field_data.json_key            AS column_name,
     CASE
-      WHEN schema_name = 'PerformanceTiming' THEN 'TIMESTAMP' -- All fields in PerformanceTiming are unix timestamps
+      WHEN schema_name = 'performance_timing' THEN 'TIMESTAMP' -- All fields in performance_timing are unix timestamps
       WHEN REGEXP_LIKE(field_data.json_value, '[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}.*') THEN 'TIMESTAMP'
       ELSE TYPEOF(field_data.json_value)
     END                            AS column_data_type,
@@ -155,10 +155,8 @@ joined AS (
       '\\.', '_'                                                   -- Replace dots with underscores
     )                              AS cleaned_column_path,
     -- Convert camelCase to snake_case
+    schema_mapping.context_name || '_' || 
     LOWER(
-      REGEXP_REPLACE(schema_mapping.context_name, '([A-Z])', '_\\1', 2)
-    ) || '_'
-    || LOWER(
       REGEXP_REPLACE(cleaned_column_path, '([A-Z])', '_\\1', 2)
     )                              AS field_name
   FROM field_data

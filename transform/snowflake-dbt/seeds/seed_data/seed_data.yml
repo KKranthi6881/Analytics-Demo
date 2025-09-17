@@ -47,3 +47,55 @@ seeds:
       description: ''
     - name: description
       description: ''
+
+  - name: snowplow_gitlab_context_columns_baseline
+    description: '{{ doc("snowplow_gitlab_context_columns_baseline") }}'
+    config:
+      column_types:
+        DISCOVERY_AT: timestamp
+    columns:
+      - name: discovery_event_id
+        description: "{{ doc('snowplow_context_discovery_event_id') }}"
+
+      - name: discovery_at
+        description: "{{ doc('snowplow_context_discovery_date') }}"
+
+      - name: schema_name
+        description: "{{ doc('snowplow_context_schema_name') }}"
+
+      - name: discovery_schema_version
+        description: "{{ doc('snowplow_context_discovery_schema_version') }}"
+
+      - name: discovery_schema_url
+        description: "{{ doc('snowplow_context_discovery_schema_url') }}"
+
+      - name: column_name
+        description: "{{ doc('snowplow_context_column_name') }}"
+
+      - name: column_data_type
+        description: "{{ doc('snowplow_context_column_data_type') }}"
+
+      - name: cleaned_column_path
+        description: "{{ doc('snowplow_context_cleaned_column_path') }}"
+
+      - name: field_name
+        description: "{{ doc('snowplow_context_field_name') }}"
+    
+  - name: snowplow_gitlab_context_field_exclusions
+    description: '{{ doc("snowplow_gitlab_context_field_exclusions") }}'
+    columns:
+      - name: schema_name
+        description: |
+          The name of the Snowplow context schema from which the field should be excluded.
+          Examples include 'code_suggestions_context', 'gitlab_standard', etc.
+      
+      - name: column_name
+        description: |
+          The specific column/field name within the schema that should be excluded 
+          from the flattening process. This corresponds to the actual field names 
+          found in the context JSON structures.
+      
+      - name: reason
+        description: |
+          Human-readable explanation for why this field is excluded. Common reasons 
+          include 'excluded_field', 'performance_reasons', or other business logic justifications.

@@ -1,0 +1,6 @@
+schema_name,column_name,reason
+code_suggestions_context,byte_size,excluded_field
+code_suggestions_context,file_extension,excluded_field
+code_suggestions_context,resolution_strategy,excluded_field
+code_suggestions_context,type,excluded_field
+gitlab_standard,context_generated_at,excluded_field

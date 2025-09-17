@@ -25,7 +25,7 @@ scoring_windows AS (
             WHEN model_name = 'Propensity to Expand' THEN 3
             WHEN model_name = 'Propensity to Churn/Contract' THEN 6
             WHEN model_name = 'Propensity to Purchase - Free' THEN 6
-            WHEN model_name = 'Propensity to Purchase - Trials' THEN 40
+            WHEN model_name = 'Propensity to Purchase - Trials' THEN 45
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 6
 

@@ -1885,3 +1885,59 @@ models:
       - name: updated_at
         data_tests:
           - not_null
+
+  - name: gitlab_dotcom_work_item_dates_sources_source
+    description: Base model for Gitlab.com work item dates sources
+    columns:
+      - name: created_at
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: updated_at
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: issue_id
+        description: Reference to the associated issue (bigint, NOT NULL)
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: namespace_id
+        description: Reference to the namespace (bigint, NOT NULL)
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: start_date_is_fixed
+        description: Boolean flag indicating if start date is fixed (default false, NOT NULL)
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: due_date_is_fixed
+        description: Boolean flag indicating if due date is fixed (default false, NOT NULL)
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: start_date
+        description: Start date for the work item (date, nullable)
+        tags: ["tdf"]
+      - name: due_date
+        description: Due date for the work item (date, nullable)
+        tags: ["tdf"]
+      - name: start_date_sourcing_work_item_id
+        description: Reference to work item that sources the start date (bigint, nullable)
+        tags: ["tdf"]
+      - name: start_date_sourcing_milestone_id
+        description: Reference to milestone that sources the start date (bigint, nullable)
+        tags: ["tdf"]
+      - name: due_date_sourcing_work_item_id
+        description: Reference to work item that sources the due date (bigint, nullable)
+        tags: ["tdf"]
+      - name: due_date_sourcing_milestone_id
+        description: Reference to milestone that sources the due date (bigint, nullable)
+        tags: ["tdf"]
+      - name: start_date_fixed
+        description: Fixed start date for the work item (date, nullable)
+        tags: ["tdf"]
+      - name: due_date_fixed
+        description: Fixed due date for the work item (date, nullable)
+        tags: ["tdf"]

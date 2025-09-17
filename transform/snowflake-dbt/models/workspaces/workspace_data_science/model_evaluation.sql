@@ -68,11 +68,14 @@ scoring_windows AS (
         
     FROM {{ ref('model_scoring_summary_source') }}
     
+    WHERE model_name IN ('Propensity to Purchase - Free', 'Propensity to Purchase - Trials') AND score_date IN ('2023-12-05', '2024-05-09', '2024-11-01', '2025-08-29', '2025-05-01')
+    /*
     {% if is_incremental() %}
     WHERE run_id NOT IN (
         SELECT run_id FROM {{ this }} WHERE evaluation_status = 'Complete'
         )
     {% endif %}
+    */
 ),
 
 /* Account-level evalulation metrics (PtE, PtC) */
@@ -111,17 +114,22 @@ evaluation_arr AS (
 ),
 
 
-/* Namespace-level evaluation metrics (PtP Trials, Free) */
+/* Namespace-level evaluation metrics (PtP Trials, PtP Free) */
 
--- Determine Paid Namespaces 
-    SELECT DISTINCT namespace_id
-    FROM "PREP".preparation.gitlab_dotcom_namespace_lineage_historical_daily namespace_lineage_historical
-    LEFT JOIN "PREP".gitlab_dotcom.gitlab_dotcom_plans_source plan_info
-        ON namespace_lineage_historical.ultimate_parent_plan_id = plan_info.plan_id
-    WHERE snapshot_day > '{snapshot_dt}'::DATE AND  snapshot_day <= '{prediction_dt}'::DATE -- Pull from snapshot date
-        AND plan_is_paid = TRUE -- Limit to just accounts that became paid during that window
+-- Did the namespace convert to a paid account
+converted_namespaces AS (
+
+    SELECT DISTINCT current_evaluation_date, namespace_id
+    FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows WHERE model_name IN ('Propensity to Purchase - Free', 'Propensity to Purchase - Trials')) a
+    INNER JOIN PREP.preparation.gitlab_dotcom_namespace_lineage_historical_daily b
+        ON b.snapshot_day = a.current_evaluation_date
+    INNER JOIN PREP.gitlab_dotcom.gitlab_dotcom_plans_source plan_info
+        ON b.ultimate_parent_plan_id = plan_info.plan_id
+    WHERE plan_is_paid = TRUE --Is the namespace a PAID namespace
+        AND snapshot_day = a.current_evaluation_date --  on the current evaluation date
         AND namespace_id = ultimate_parent_id -- only parent accounts
         AND namespace_is_internal = FALSE -- Remove Internal Accounts 
+)
 
 
 -- Leaad-level evaulation metrics (PtP Leads)
@@ -147,7 +155,6 @@ joined_data AS (
         scoring_windows.f1_threshold,
         a.score,
         a.decile,
-        a.importance,
         a.score_group,
 
 
@@ -205,7 +212,6 @@ joined_data AS (
       scoring_windows.f1_threshold,
       a.score,
       a.decile,
-      a.importance,
       a.score_group,
       CASE
         WHEN b.prev_arr > 0 AND (((COALESCE(c.arr,0) / b.prev_arr) - 1 < -0.1)  OR (c.arr - b.prev_arr < -1000)) THEN 1 -- Contracted by at least 10% or $1000
@@ -229,6 +235,66 @@ joined_data AS (
     WHERE b.prev_arr > 0
       AND a.score IS NOT NULL
 
+    UNION ALL
+
+    -- PTP Free
+    SELECT
+        'namespace_id' as entity_type,
+        a.namespace_id as entity_id,
+        scoring_windows.run_id, -- change to a. once populated on that table
+        scoring_windows.model_name,
+        a.model_version, 
+        scoring_windows.sub_model, 
+        a.score_date,
+        scoring_windows.current_evaluation_date,
+        NULL AS evaluation_arr_month,
+        scoring_windows.evaluation_status,
+        scoring_windows.f1_threshold,
+        a.score,
+        a.decile,
+        a.score_group,
+        CASE 
+            WHEN c.namespace_id IS NOT NULL THEN 1 
+            ELSE 0 
+        END AS evaluation_outcome -- converted_flag
+    FROM {{ ref('ptpf_scores_source') }}   a 
+    INNER JOIN scoring_windows scoring_windows
+        ON a.score_date = scoring_windows.score_date -- can eventually replace these ONs with run_id and sub_model
+        AND scoring_windows.model_name = 'Propensity to Purchase - Free'
+        AND scoring_windows.sub_model = CASE WHEN a.sub_model = 'ci_builds_more_than_zero_last_6mo' THEN 'CI Builds' WHEN a.sub_model = 'zero_ci_builds_last_6mo' THEN 'Zero CI Builds' END  
+    LEFT JOIN converted_namespaces c 
+        ON a.namespace_id = c.namespace_id 
+        AND scoring_windows.current_evaluation_date = c.current_evaluation_date
+
+    UNION ALL 
+ 
+    -- PTP Trials
+    SELECT
+        'namespace_id' as entity_type,
+        a.namespace_id as entity_id,
+        scoring_windows.run_id, -- change to a. once populated on that table
+        scoring_windows.model_name,
+        a.model_version, 
+        scoring_windows.sub_model, 
+        a.score_date,
+        scoring_windows.current_evaluation_date,
+        NULL AS evaluation_arr_month,
+        scoring_windows.evaluation_status,
+        scoring_windows.f1_threshold,
+        a.score,
+        a.decile,
+        a.grouping AS score_group,
+        CASE 
+            WHEN c.namespace_id IS NOT NULL THEN 1 
+            ELSE 0 
+        END AS evaluation_outcome -- converted_flag
+    FROM {{ ref('ptpt_scores_source') }}   a 
+    INNER JOIN scoring_windows scoring_windows
+        ON a.score_date = scoring_windows.score_date -- can eventually replace these ONs with run_id and sub_model
+        AND scoring_windows.model_name = 'Propensity to Purchase - Trials'
+    LEFT JOIN converted_namespaces c 
+        ON a.namespace_id = c.namespace_id 
+        AND scoring_windows.current_evaluation_date = c.current_evaluation_date
 
 )
 

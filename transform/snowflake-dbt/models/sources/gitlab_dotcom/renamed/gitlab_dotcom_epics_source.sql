@@ -20,6 +20,8 @@ WITH all_epics AS (
     relative_position::NUMBER           AS relative_position,
     start_date_sourcing_epic_id::NUMBER AS start_date_sourcing_epic_id,
     confidential::BOOLEAN               AS is_confidential,
+    issue_id::NUMBER                    AS issue_id,
+    work_item_parent_link_id::NUMBER    AS work_item_parent_link_id,
     {{ map_state_id('state_id') }}                                 AS state,
     LENGTH(title)::NUMBER               AS epic_title_length,
     LENGTH(description)::NUMBER         AS epic_description_length
@@ -61,6 +63,8 @@ joined AS (
     all_epics.relative_position             AS relative_position,
     all_epics.start_date_sourcing_epic_id   AS start_date_sourcing_epic_id,
     all_epics.is_confidential               AS is_confidential,
+    all_epics.issue_id                      AS issue_id,
+    all_epics.work_item_parent_link_id      AS work_item_parent_link_id,
     all_epics.state                         AS state,
     all_epics.epic_title_length             AS epic_title_length,
     all_epics.epic_description_length       AS epic_description_length

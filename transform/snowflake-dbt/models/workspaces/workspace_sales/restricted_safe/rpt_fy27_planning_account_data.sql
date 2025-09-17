@@ -1,0 +1,644 @@
+{{ simple_cte([
+    ('prep_ptpt_scores_by_user', 'prep_ptpt_scores_by_user'),
+    ('prep_ptpf_scores_by_user', 'prep_ptpf_scores_by_user'),
+    ('prep_ptpl_scores_by_user', 'prep_ptpl_scores_by_user'),
+    ('fct_available_to_renew', 'fct_available_to_renew'),
+    ('mart_crm_account', 'mart_crm_account'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
+    ('mart_marketing_contact_no_pii', 'mart_marketing_contact_no_pii'),
+    ('mart_arr', 'mart_arr'),
+    ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
+    ('rpt_product_usage_health_score_account_roll_up', 'rpt_product_usage_health_score_account_roll_up')
+    ])
+}},
+
+-- using raw fields
+account AS (
+
+  SELECT *
+  FROM {{ source('salesforce', 'account') }}
+
+),
+
+country_codes AS (
+--country/state name and code mapping
+
+  SELECT DISTINCT
+    billingcountrycode,
+    billingcountry,
+    billingstate,
+    billingstatecode,
+    billingcity,
+    billingpostalcode
+  FROM account
+
+), ids AS (
+
+  --get global ultimate account id and country
+  SELECT DISTINCT
+    id        AS global_ultimate_parent_account_id,
+    name      AS global_ultimate_parent_account_name,
+    trachier__primary_master_account__c,
+
+    --use updated ZI data when available
+    CASE 
+      WHEN account_country_manual_admin__c IS NOT NULL AND account_country_manual_admin__c = country_codes.billingcountry 
+        THEN country_codes.billingcountrycode
+      WHEN zi_country__c IS NOT NULL AND zi_country__c = country_codes.billingcountry 
+        THEN country_codes.billingcountrycode
+      ELSE account.billingcountrycode 
+      END                               AS global_ultimate_billingcountrycode,
+    CASE 
+      WHEN account_state_manual_admin__c IS NOT NULL AND account_state_manual_admin__c = country_codes.billingstatecode 
+        THEN country_codes.billingstatecode
+      WHEN zi_country__c IS NOT NULL AND zi_country__c = country_codes.billingstate 
+        THEN country_codes.billingstatecode
+      ELSE account.billingstatecode 
+      END                               AS global_ultimate_billingstatecode,
+    CASE 
+      WHEN account_city_manual_admin__c IS NOT NULL 
+        THEN account_city_manual_admin__c
+      WHEN zi_city__c IS NOT NULL 
+        THEN zi_city__c
+      ELSE account.billingcity 
+      END                               AS global_ultimate_billingcity,
+    CASE 
+      WHEN account_zip_manual_admin__c IS NOT NULL 
+        THEN account_zip_manual_admin__c
+      WHEN zi_zip_postal_code__c IS NOT NULL 
+        THEN zi_zip_postal_code__c
+      ELSE account.billingpostalcode 
+      END                               AS global_ultimate_billingpostalcode,
+  FROM account
+  JOIN country_codes
+    ON (account.zi_country__c = country_codes.billingcountry OR account.zi_country__c IS NULL AND account.billingcountrycode = country_codes.billingcountrycode)
+  WHERE trachier__duns_global_ultimate_parent__c IS NULL
+
+), accounts_by_industry AS (
+
+  --get a count of child accounts by industry for each parent
+  SELECT DISTINCT
+    trachier__primary_master_account__c,
+    industry,
+    COUNT(id) AS accounts,
+    ROW_NUMBER() OVER (PARTITION BY trachier__primary_master_account__c ORDER BY accounts DESC) AS row_number
+  FROM account
+  GROUP BY 1,2
+  ORDER BY 1, 3 DESC
+
+), get_parent_industry AS (
+
+  --choose a single industry value for each parent based on which industry has highest count of child accounts
+  SELECT DISTINCT
+    trachier__primary_master_account__c,
+    industry AS parent_industry
+  FROM accounts_by_industry
+  WHERE row_number = 1
+
+), accounts_lam AS (
+
+  SELECT DISTINCT
+    id,
+    trachier__primary_master_account__c,
+    lam_dev_count__c                                                              AS child_account_lam_dev_count,
+    MAX(lam_dev_count__c) OVER (PARTITION BY trachier__primary_master_account__c) AS parent_account_lam_dev_count
+  FROM account
+  GROUP BY 1,2,3
+
+), atr_base AS (
+
+  SELECT
+    dim_crm_account_id,
+    SUM(CASE WHEN fiscal_year = '2024' THEN arr END) AS fy24_atr,
+    SUM(CASE WHEN fiscal_year = '2025' THEN arr END) AS fy25_atr,
+    SUM(CASE WHEN fiscal_year = '2026' THEN arr END) AS fy26_atr,
+    SUM(CASE WHEN fiscal_year = '2027' THEN arr END) AS fy27_atr,
+    SUM(CASE WHEN fiscal_year=2026 AND fiscal_quarter_name_fy = 'FY26-Q4' THEN arr ELSE 0 END)                       AS fy26_q4_atr,
+    COUNT(DISTINCT CASE WHEN fiscal_year = '2025' THEN subscription_name END)                                        AS fy25_sub_atr,
+    COUNT(DISTINCT CASE WHEN fiscal_year = '2026' THEN subscription_name END)                                        AS fy26_sub_atr,
+    COUNT(DISTINCT CASE WHEN fiscal_year = '2026' AND fiscal_quarter_name_fy = 'FY26-Q4' THEN subscription_name END) AS fy26_q4_sub_atr,
+    COUNT(DISTINCT CASE WHEN fiscal_year = '2027' THEN subscription_name END)                                        AS fy27_sub_atr
+  FROM fct_available_to_renew
+  WHERE arr != 0
+  GROUP BY 1
+
+), atr AS (
+
+  SELECT
+    dim_crm_account_id,
+    SUM(fy24_atr)                       AS fy24_atr,
+    SUM(fy25_atr)                       AS fy25_atr,
+    SUM(fy26_atr)                       AS fy26_atr,
+    SUM(fy27_atr + fy26_q4_atr)         AS fy27_atr,
+    SUM(fy25_sub_atr)                   AS fy25_sub_atr,
+    SUM(fy26_sub_atr)                   AS fy26_sub_atr,
+    SUM(fy27_sub_atr + fy26_q4_sub_atr) AS fy27_sub_atr,
+  FROM atr_base
+  GROUP BY 1
+
+), ci_utilization AS (
+
+  SELECT
+    dim_crm_account_id,
+    MAX(account_weighted_ci_utilization)           AS ci_utilization
+  FROM rpt_product_usage_health_score_account_roll_up
+  WHERE reporting_month > DATE('2024-02-01')
+  GROUP BY 1
+
+), version_17_2_seat_count_cte_1 AS (
+
+  SELECT
+    mart_arr.arr_month,
+    mart_arr.dim_crm_account_id,
+    mart_arr.crm_account_name,
+    mart_arr.dim_subscription_id,
+    mart_arr.arr,
+    mart_arr.product_tier_name,
+    mart_arr.product_delivery_type,
+    rpt_product_usage_health_score.license_user_count,
+    MAX(rpt_product_usage_health_score.cleaned_version) AS gitlab_version,
+    CASE
+        WHEN
+            (LEFT(gitlab_version,4)          = '17.2'
+                OR LEFT(gitlab_version,4)    = '17.2'
+                OR LEFT(gitlab_version,4)    = '17.3'
+                OR LEFT(gitlab_version,4)    = '17.4'
+                OR LEFT(gitlab_version,4)    = '17.5'
+                OR mart_arr.product_delivery_type = 'SaaS')
+            AND mart_arr.product_tier_name LIKE '%Ultimate%'
+            THEN rpt_product_usage_health_score.license_user_count
+    END AS "# Ultimate Seats Gitlab 17.2+",
+    CASE
+        WHEN
+            (LEFT(gitlab_version,4)          = '17.2'
+                OR LEFT(gitlab_version,4)    = '17.2'
+                OR LEFT(gitlab_version,4)    = '17.3'
+                OR LEFT(gitlab_version,4)    = '17.4'
+                OR LEFT(gitlab_version,4)    = '17.5'
+                OR mart_arr.product_delivery_type = 'SaaS')
+            AND mart_arr.product_tier_name LIKE '%Premium%'
+            THEN rpt_product_usage_health_score.license_user_count
+    END AS "# Premium Seats Gitlab 17.2+"
+  FROM mart_arr
+  LEFT JOIN rpt_product_usage_health_score
+    ON mart_arr.dim_subscription_id = rpt_product_usage_health_score.dim_subscription_id
+  WHERE arr_month = DATE('2024-10-01')
+  
+  -- keeping GROUP BY ALL with gitlab_version calculation and referencing it in the case statements
+  GROUP BY ALL
+
+), version_17_2_seat_count_cte_2 AS (
+
+  SELECT
+    dim_crm_account_id,
+    SUM("# Ultimate Seats Gitlab 17.2+") AS "Total Ultimate Seats on Gitlab 17.2+",
+    SUM("# Premium Seats Gitlab 17.2+")  AS "Total Premium Seats on Gitlab 17.2+"
+  FROM version_17_2_seat_count_cte_1
+  GROUP BY 1
+
+), duo_arr AS (
+
+  SELECT
+    dim_crm_account_id,
+    sum(duo_net_arr) AS duo_arr
+  FROM mart_crm_opportunity
+  WHERE fpa_master_bookings_flag = TRUE
+  GROUP BY 1
+  HAVING duo_ARR IS NOT NULL
+
+), open_renewal_opps AS (
+
+  SELECT
+    id AS dim_crm_account_id,
+    count_of_open_renewal_opportunities__c
+  FROM account
+
+), net_arr_ttm AS (
+
+  SELECT
+    dim_crm_account_id,
+    SUM(booked_net_arr) as ttm_net_arr,
+    SUM(CASE WHEN sales_qualified_source_name != 'Web Direct Generated' THEN net_arr ELSE 0 END) AS ttm_net_arr_non_web
+  FROM mart_crm_opportunity
+  WHERE close_date BETWEEN DATEADD(month, -12, DATE_TRUNC('month', GETDATE())) AND DATE_TRUNC('month', GETDATE())
+      AND fpa_master_bookings_flag = TRUE
+  GROUP BY 1
+
+), net_arr_fiscal AS (
+
+  SELECT
+    dim_crm_account_id,
+    SUM(CASE WHEN close_fiscal_year = 2023 AND is_eligible_churn_contraction = 0 THEN booked_net_arr ELSE 0 END) AS fy23_gross_arr,
+    SUM(CASE WHEN close_fiscal_year = 2024 AND is_eligible_churn_contraction = 0 THEN booked_net_arr ELSE 0 END) AS fy24_gross_arr,
+    SUM(CASE WHEN close_fiscal_year = 2025 AND is_eligible_churn_contraction = 0 THEN booked_net_arr ELSE 0 END) AS fy25_gross_arr,
+    SUM(CASE WHEN close_fiscal_year = 2026 AND is_eligible_churn_contraction = 0 THEN booked_net_arr ELSE 0 END) AS fy26_gross_arr,
+
+    SUM(CASE WHEN close_fiscal_year = 2023 THEN booked_net_arr ELSE 0 END) AS fy23_net_arr,
+    SUM(CASE WHEN close_fiscal_year = 2024 THEN booked_net_arr ELSE 0 END) AS fy24_net_arr,
+    SUM(CASE WHEN close_fiscal_year = 2025 THEN booked_net_arr ELSE 0 END) AS fy25_net_arr,
+    SUM(CASE WHEN close_fiscal_year = 2026 THEN booked_net_arr ELSE 0 END) AS fy26_net_arr,
+
+    SUM(CASE WHEN close_fiscal_year = 2023 AND is_eligible_churn_contraction = 1 THEN booked_net_arr ELSE 0 END) AS fy23_churn_contraction_arr,
+    SUM(CASE WHEN close_fiscal_year = 2024 AND is_eligible_churn_contraction = 1 THEN booked_net_arr ELSE 0 END) AS fy24_churn_contraction_arr,
+    SUM(CASE WHEN close_fiscal_year = 2025 AND is_eligible_churn_contraction = 1 THEN booked_net_arr ELSE 0 END) AS fy25_churn_contraction_arr,
+    SUM(CASE WHEN close_fiscal_year = 2026 AND is_eligible_churn_contraction = 1 THEN booked_net_arr ELSE 0 END) AS fy26_churn_contraction_arr,
+
+    -- SUM(CASE WHEN close_fiscal_year = 2024 AND SALES_QUALIFIED_SOURCE_name != 'Web Direct Generated' THEN net_arr ELSE 0 END) AS FY24_net_arr_non_web,
+    -- SUM(CASE WHEN close_fiscal_year = 2025 AND SALES_QUALIFIED_SOURCE_name != 'Web Direct Generated' THEN net_arr ELSE 0 END) AS FY25_net_arr_non_web
+
+  FROM mart_crm_opportunity
+  WHERE close_fiscal_year IN ('2023','2024','2025','2026')
+      AND fpa_master_bookings_flag = TRUE
+      AND net_arr != 0
+  GROUP BY 1
+
+), op AS (  --open pipe
+
+  SELECT
+    dim_crm_account_id,
+    SUM(CASE WHEN close_fiscal_year = 2025 THEN open_1plus_net_arr ELSE 0 END) AS fy25_op,
+    SUM(CASE WHEN close_fiscal_year = 2026 THEN open_1plus_net_arr ELSE 0 END) AS fy26_op,
+    SUM(CASE WHEN close_fiscal_year = 2027 THEN open_1plus_net_arr ELSE 0 END) AS fy27_op
+  FROM mart_crm_opportunity
+  WHERE close_fiscal_year IN ('2025','2026','2027')
+      AND is_eligible_open_pipeline = TRUE
+  GROUP BY 1
+
+), pg AS ( -- pipe gen based on arr created date
+
+  SELECT
+    dim_crm_account_id,
+    SUM(CASE WHEN pipeline_created_fiscal_year = 2023 THEN net_arr ELSE 0 END) AS fy23_pg,
+    SUM(CASE WHEN pipeline_created_fiscal_year = 2024 THEN net_arr ELSE 0 END) AS fy24_pg,
+    SUM(CASE WHEN pipeline_created_fiscal_year = 2025 THEN net_arr ELSE 0 END) AS fy25_pg,
+    SUM(CASE WHEN pipeline_created_fiscal_year = 2026 THEN net_arr ELSE 0 END) AS fy26_pg
+  FROM mart_crm_opportunity
+  WHERE is_net_arr_pipeline_created = TRUE
+      AND stage_1_discovery_date IS NOT NULL --using this for opps created before is_net_arr_pipeline_created flag existed
+  GROUP BY 1
+
+), ps_pg AS (   --pipe gen for professional services based on opp created date
+
+  SELECT
+    dim_crm_account_id,
+    SUM(CASE WHEN created_fiscal_year = 2025 AND proserv_amount IS NOT NULL OR professional_services_value IS NOT NULL THEN COALESCE(proserv_amount, professional_services_value) ELSE 0 END) AS fy25_ps_pg,
+    SUM(CASE WHEN created_fiscal_year = 2026 AND proserv_amount IS NOT NULL OR professional_services_value IS NOT NULL THEN COALESCE(proserv_amount, professional_services_value) ELSE 0 END) AS fy26_ps_pg
+  FROM mart_crm_opportunity
+  WHERE stage_1_discovery_date IS NOT NULL
+  GROUP BY 1
+
+), arr AS (
+
+  SELECT
+    dim_crm_account_id,
+    SUM(CASE WHEN fiscal_year = 2022 THEN arr END)      AS fy22_arr,
+    SUM(CASE WHEN fiscal_year = 2023 THEN arr END)      AS fy23_arr,
+    SUM(CASE WHEN fiscal_year = 2024 THEN arr END)      AS fy24_arr,
+    SUM(CASE WHEN fiscal_year = 2025 THEN arr END)      AS fy25_arr,
+    SUM(CASE WHEN fiscal_year = 2026 THEN arr END)      AS fy26_arr,
+    SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END) AS cur_arr,
+
+    SUM(CASE WHEN fiscal_year = 2022 AND is_arpu = TRUE THEN quantity END)      AS fy22_seats,
+    SUM(CASE WHEN fiscal_year = 2023 AND is_arpu = TRUE THEN quantity END)      AS fy23_seats,
+    SUM(CASE WHEN fiscal_year = 2024 AND is_arpu = TRUE THEN quantity END)      AS fy24_seats,
+    SUM(CASE WHEN fiscal_year = 2025 AND is_arpu = TRUE THEN quantity END)      AS fy25_seats,
+    SUM(CASE WHEN fiscal_year = 2026 AND is_arpu = TRUE THEN quantity END)      AS fy26_seats,
+    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE THEN quantity END) AS cur_seats,
+
+    -- for 2YCAGR calc
+    SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD(month, -13, CURRENT_DATE())) THEN arr END) AS py_cur_arr,
+    SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD(month, -25, CURRENT_DATE())) THEN arr END) AS py2_cur_arr,
+
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)     AS cur_ultimate_arr,
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)      AS cur_premium_arr,
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN quantity END) AS cur_ultimate_seats,
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN quantity END) AS cur_premium_seats
+
+  FROM mart_arr
+  GROUP BY 1
+
+), combined_historic_scores AS (
+
+  SELECT
+    COALESCE(prep_ptpt_scores_by_user.dim_marketing_contact_id, prep_ptpf_scores_by_user.dim_marketing_contact_id, prep_ptpt_scores_by_user.dim_marketing_contact_id) AS dim_marketing_contact_id_combined,
+    COALESCE(prep_ptpt_scores_by_user.score_date, prep_ptpf_scores_by_user.score_date, prep_ptpl_scores_by_user.score_date) AS score_date_combined,
+
+  /*
+  -- Logic is as follows:
+  - Trials: Because trials are updated daily, we can use the daily score when determining which model (ptpt, ptpf, ptpl) to use. Once the trial is over, their score will revert to NULL for their trial score
+  - Free: Updated monthly. Therefore we will want to pull use the most recent Free score on or before the selected date when determining which model (ptpt, ptpf, ptpl) to use. This is why we are using the LAG function with IGNORE NULLS
+  - Leads: Same logic as free
+  - Once the historic ptpt, ptpf, and ptpl scores for each date are determined, then the logic is applied to determine which score actually gets populated in Salesforce
+  */
+
+    prep_ptpt_scores_by_user.score_group as latest_ptpt,
+    COALESCE(prep_ptpf_scores_by_user.score_group, LAG(prep_ptpf_scores_by_user.score_group, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) AS latest_ptpf,
+    COALESCE(prep_ptpl_scores_by_user.score_group, LAG(prep_ptpl_scores_by_user.score_group, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) AS latest_ptpl,
+    prep_ptpf_scores_by_user.score_group as ptpf_score_group,
+    prep_ptpl_scores_by_user.score_group as ptpl_score_group,
+    COALESCE(prep_ptpt_scores_by_user.score_date, LAG(prep_ptpt_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))   AS latest_ptpt_score_date,
+    COALESCE(prep_ptpf_scores_by_user.score_date, LAG(prep_ptpf_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))   AS latest_ptpf_score_date,
+    COALESCE(prep_ptpl_scores_by_user.score_date, LAG(prep_ptpl_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))   AS latest_ptpl_score_date,
+
+
+    --Create Logic for which score source to use
+    CASE
+      WHEN latest_ptpt >= 4 AND DATEDIFF('DAY', latest_ptpt_score_date, score_date_combined) <= 5  -- Only use if score has been updated in last 5 days
+        THEN 'Trial'
+      WHEN latest_ptpf = 5 AND DATEDIFF('DAY', latest_ptpf_score_date, score_date_combined) <= 45 -- Only use if score has been updated in last 45 days
+        THEN 'Free'
+      WHEN latest_ptpl = 5 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 -- Only use if score has been updated in last 45 days
+        THEN 'Lead'
+      WHEN latest_ptpf >= 4 AND DATEDIFF('DAY', latest_ptpf_score_date, score_date_combined) <= 45 -- Only use if score has been updated in last 45 days
+        THEN 'Free'
+      WHEN latest_ptpl >= 4 AND DATEDIFF('DAY', latest_ptpl_score_date, score_date_combined) <= 45 -- Only use if score has been updated in last 45 days
+        THEN 'Lead'
+      WHEN prep_ptpt_scores_by_user.dim_marketing_contact_id IS NOT NULL
+        THEN 'Trial'
+      WHEN prep_ptpf_scores_by_user.dim_marketing_contact_id IS NOT NULL
+        THEN 'Free'
+      ELSE  'Lead'
+    END AS ptp_source,
+
+  --Create logic for pulling in the appropriate score
+    CASE
+      WHEN ptp_source = 'Trial'
+        THEN latest_ptpt
+      WHEN ptp_source = 'Free'
+        THEN latest_ptpf
+      WHEN ptp_source = 'Lead'
+        THEN latest_ptpl
+    END AS score_group,
+
+    CASE
+      WHEN ptp_source = 'Trial'
+        THEN latest_ptpt_score_date
+      WHEN ptp_source = 'Free'
+        THEN latest_ptpf_score_date
+      WHEN ptp_source = 'Lead'
+        THEN latest_ptpl_score_date
+    END AS last_score_date
+
+  FROM prep_ptpt_scores_by_user
+  FULL JOIN prep_ptpf_scores_by_user
+    ON prep_ptpt_scores_by_user.dim_marketing_contact_id = prep_ptpf_scores_by_user.dim_marketing_contact_id
+    AND prep_ptpt_scores_by_user.score_date = prep_ptpf_scores_by_user.score_date
+  FULL JOIN prep_ptpl_scores_by_user
+    ON prep_ptpt_scores_by_user.dim_marketing_contact_id = prep_ptpl_scores_by_user.dim_marketing_contact_id
+    AND prep_ptpt_scores_by_user.score_date = prep_ptpl_scores_by_user.score_date
+  ORDER BY dim_marketing_contact_id_combined, score_date_combined
+
+), combined_historic_scores_lag AS (
+
+  SELECT
+    *,
+    --Determine when a score changes based on previous score
+    LAG(score_group, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined) AS prev_group,
+    --Determine the next time the model was scored so we know when a score is valid until
+    LAG(score_date_combined,-1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined) AS next_score_date,
+    --Group scores for a marketing ID together if they dont change. Once the score changes then a new "rank" is created
+    CONDITIONAL_TRUE_EVENT(score_group != prev_group) OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined) AS score_group_rank
+  FROM combined_historic_scores
+
+), score_date AS (
+
+  SELECT
+    dim_marketing_contact_id_combined    AS dim_marketing_contact_id,
+    score_group,
+    ptp_source,
+    score_date_combined                  AS score_date
+  FROM combined_historic_scores_lag
+
+), max_ptp_score AS (
+
+  SELECT
+    dim_crm_account_id,
+    MAX(CASE WHEN score_date.ptp_source = 'Trial' THEN score_date.score_group END) AS max_trial_ptp_score,
+    MAX(CASE WHEN score_date.ptp_source = 'Free' THEN score_date.score_group END) AS max_free_ptp_score
+  FROM score_date
+  LEFT JOIN mart_marketing_contact_no_pii
+    ON score_date.dim_marketing_contact_id = mart_marketing_contact_no_pii.dim_marketing_contact_id
+  LEFT JOIN account
+    ON mart_marketing_contact_no_pii.dim_crm_account_id = account.id
+  GROUP BY 1
+
+), base AS (
+
+  SELECT
+    --new hierarchy ids
+    raw.trachier__hierarchy_id__c,
+    raw.trachier__primary_master_account__c,
+
+    --new FY27 parent account id and name
+    global_ultimate_parent_account_id,
+    global_ultimate_parent_account_name,
+
+    a.dim_crm_account_id,
+    a.crm_account_name,
+
+    --where is child account carved currently
+    a.crm_account_owner_geo,
+    a.crm_account_owner_region,
+    a.crm_account_owner_area,
+    a.crm_account_owner_user_segment,
+
+    --pubsec type
+    CASE WHEN a.pubsec_type IS NULL THEN 'Non-PubSec' ELSE a.pubsec_type END AS pubsec_type,
+
+    --lam
+    accounts_lam.child_account_lam_dev_count,
+    accounts_lam.parent_account_lam_dev_count,
+
+    --industry values
+    CASE WHEN parent_industry IS NOT NULL THEN parent_industry ELSE a.crm_account_industry END AS parent_industry,
+    CASE
+      WHEN parent_industry IN ('Banking','Finance','Insurance') THEN 'FinServ'
+      WHEN parent_industry IN ('Healthcare','Pharmaceuticals') THEN 'HLS'
+      WHEN parent_industry IN ('Media') THEN 'Media'
+      WHEN parent_industry IN ('Automotive') THEN 'Automotive'-- removed agriculture
+      WHEN parent_industry IN ('Chemicals','Construction','Energy','Engineering','Machinery','Manufacturing') THEN 'MFG'-- removed agriculture
+      WHEN parent_industry IN ( 'Shipping','Transportation') THEN 'Logistics'
+      WHEN parent_industry IN ( 'Business Services','Consulting') THEN 'ProServ'
+      WHEN parent_industry IN ( 'Aerospace & Defense') THEN 'Aerospace & Defense'
+      WHEN parent_industry IN ('Education','Government','Utilities') THEN 'Public Services'
+      WHEN parent_industry IN ( 'Apparel','Entertainment','Food & Beverage','Hospitality','Retail') THEN 'Retail'
+      WHEN parent_industry IN ('Electronics','Internet Software & Services','Technology') THEN 'TECH'
+      WHEN parent_industry IN ('NON PROFIT','Not For Profit') THEN 'NON PROFIT'
+      WHEN parent_industry IN ('Telecommunications') THEN 'Telcom'
+      WHEN parent_industry IN ('Agriculture') THEN 'Agriculture'
+      ELSE 'Other' END AS industry_group,
+    CASE WHEN (parent_industry IN ('Internet Software & Services','Banking','Finance','Insurance','Technology') OR a.pubsec_type = 'ROW-PubSec') THEN 1 ELSE 0 END AS target_industry,
+
+    --ptp values
+    CASE WHEN max_trial_ptp_score IS NULL THEN 1 ELSE max_trial_ptp_score END AS max_trial_ptp_score,
+    CASE WHEN max_free_ptp_score IS NULL THEN 1 ELSE max_free_ptp_score END AS max_free_ptp_score,
+    CASE WHEN max_trial_ptp_score >= 4 OR max_free_ptp_score >= 4 THEN 1 ELSE 0 END AS high_ptp,
+
+    --new FY27 parent address
+    global_ultimate_billingcountrycode,
+    global_ultimate_billingstatecode,
+    global_ultimate_billingcity,
+    global_ultimate_billingpostalcode,
+
+    CASE
+      WHEN global_ultimate_billingcountrycode IN ('AD','AE','AF','AL','AM','AO','AT','AX','AZ','BA','BE','BF','BG','BH','BI','BJ','BV','BW','BY','CD','CF','CG','CH','CI','CM','CV','CY','CZ','DE','DJ','DK','DZ','EE','EG','EH','ER','ES','ET','FI','FO','FR','GA','GB','GE','GG','GH','GI','GL','GM','GN','GQ','GR','GW','HR','HU','IE','IL','IM','IQ','IR','IS','IT','JE','JO','KE','KG','KM','KW','KZ','LB','LI','LR','LS','LT','LU','LV','LY','MA','MC','MD','ME','MG','MK','ML','MR','MT','MU','MW','MZ','NA','NE','NG','NL','NO','OM','PK','PL','PS','PT','QA','RE','RO','RS','RU','RW','SA','SC','SD','SE','SH','SI','SJ','SK','SL','SM','SN','SO','SS','ST','SY','SZ','TD','TG','TJ','TM','TN','TR','TZ','UA','UG','UZ','VA','YE','YT','ZA','ZM','ZW') THEN 'EMEA'
+      WHEN global_ultimate_billingcountrycode IN ('AQ','AU','BD','BN','BT','CC','CK','CX','FJ','HM','ID','IN','IO','JP','KH','KI','KP','KR','LA','LK','MH','MM','MN','MV','MY','NC','NF','NP','NR','NU','NZ','PF','PG','PH','PN','SB','SG','TF','TH','TK','TL','TO','TV','TW','VN','VU','WS') THEN 'APJ'
+      WHEN global_ultimate_billingcountrycode IN ('AG','AI','AR','AW','BB','BL','BM','BO','BQ','BR','BS','BZ','CA','CL','CO','CR','CU','CW','DM','DO','EC','FK','GD','GF','GP','GS','GT','GY','HN','HT','JM','KN','KY','LC','MF','MQ','MS','MX','NI','PA','PE','PM','PY','SR','SV','SX','TC','TT','US','UY','VC','VE','VG','WF') THEN 'AMER'
+      WHEN global_ultimate_billingcountrycode IN ('CN','HK','MO') THEN 'JIHU'
+      ELSE NULL
+    END AS global_geo,
+
+    CASE 
+      WHEN raw.account_country_manual_admin__c = country_codes.billingcountry THEN country_codes.billingcountrycode
+      WHEN raw.zi_country__c = country_codes.billingcountry THEN country_codes.billingcountrycode
+      ELSE raw.billingcountrycode 
+    END AS child_account_billingcountrycode,
+
+    CASE
+      WHEN child_account_billingcountrycode IN ('AD','AE','AF','AL','AM','AO','AT','AX','AZ','BA','BE','BF','BG','BH','BI','BJ','BV','BW','BY','CD','CF','CG','CH','CI','CM','CV','CY','CZ','DE','DJ','DK','DZ','EE','EG','EH','ER','ES','ET','FI','FO','FR','GA','GB','GE','GG','GH','GI','GL','GM','GN','GQ','GR','GW','HR','HU','IE','IL','IM','IQ','IR','IS','IT','JE','JO','KE','KG','KM','KW','KZ','LB','LI','LR','LS','LT','LU','LV','LY','MA','MC','MD','ME','MG','MK','ML','MR','MT','MU','MW','MZ','NA','NE','NG','NL','NO','OM','PK','PL','PS','PT','QA','RE','RO','RS','RU','RW','SA','SC','SD','SE','SH','SI','SJ','SK','SL','SM','SN','SO','SS','ST','SY','SZ','TD','TG','TJ','TM','TN','TR','TZ','UA','UG','UZ','VA','YE','YT','ZA','ZM','ZW') THEN 'EMEA'
+      WHEN child_account_billingcountrycode IN ('AQ','AU','BD','BN','BT','CC','CK','CX','FJ','HM','ID','IN','IO','JP','KH','KI','KP','KR','LA','LK','MH','MM','MN','MV','MY','NC','NF','NP','NR','NU','NZ','PF','PG','PH','PN','SB','SG','TF','TH','TK','TL','TO','TV','TW','VN','VU','WS') THEN 'APJ'
+      WHEN child_account_billingcountrycode IN ('AG','AI','AR','AW','BB','BL','BM','BO','BQ','BR','BS','BZ','CA','CL','CO','CR','CU','CW','DM','DO','EC','FK','GD','GF','GP','GS','GT','GY','HN','HT','JM','KN','KY','LC','MF','MQ','MS','MX','NI','PA','PE','PM','PY','SR','SV','SX','TC','TT','US','UY','VC','VE','VG','WF') THEN 'AMER'
+      WHEN child_account_billingcountrycode IN ('CN','HK','MO') THEN 'JIHU'
+      ELSE NULL
+    END AS du_geo,
+
+    CASE WHEN global_geo != du_geo THEN 1 ELSE 0 END AS domestic_split_hierarchy,
+
+    CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END AS final_geo,
+
+    CASE
+      WHEN child_account_billingcountrycode IN ('AU','CK','CX','FJ','HM','IO','KI','MH','NC','NF','NR','NU','PF','PG','PN','SB','TK','TL','TO','TV','VU','WS','NZ') THEN 'ANZ'
+      WHEN child_account_billingcountrycode IN ('AQ','BN','CC','ID','KH','KP','KR','LA','MM','MN','MY','PH','SG','TF','TH','TW','VN') THEN 'ASIA'
+      WHEN child_account_billingcountrycode IN ('AL','BA','CY','GR','HR','ME','MK','MT','RS','SI','BG','CZ','HU','PL','RO','SK','AM','AZ','GE','KG','KZ','MD','TJ','UA','UZ','IL','LT','LV','EE') THEN 'EGC'
+      WHEN child_account_billingcountrycode = 'CA' THEN 'CAN'
+      WHEN child_account_billingcountrycode IN ('BE','LU','DZ','EH','MA','TN','FR','MC','RE','AD','ES','PT','IT','SM','VA') THEN 'SEUR'
+      WHEN child_account_billingcountrycode IN ('AT','CH','DE','LI') THEN 'DACH'
+      WHEN child_account_billingcountrycode IN ('BR','AG','AI','AR','AW','BB','BL','BM','BO','BQ','BS','BZ','CL','CO','CR','CU','CW','DM','DO','EC','FK','GD','GF','GP','GS','GT','GY','HN','HT','JM','KN','KY','LC','MF','MQ','MS','MX','NI','PA','PE','PM','PY','SR','SV','SX','TC','TT','UY','VC','VE','VG','WF') THEN 'LATAM'
+      WHEN child_account_billingcountrycode IN ('BD','BT','IN','LK','MV','NP') THEN 'IN'
+      WHEN child_account_billingcountrycode = 'JP' THEN 'JAPAN'
+      WHEN child_account_billingcountrycode IN ('AO','BF','BI','BJ','BW','CD','CF','CG','CI','CM','CV','DJ','EG','ER','ET','GA','GH','GM','GN','GQ','GW','KE','KM','LR','LS','LY','MG','ML','MR','MW','SC','SD','SL','SN','SO','SS','SY','SZ','TD','TG','TZ','UG','YE','ZA','ZM','ZW','SA','MU','MZ','NA','NE','NG','RW','SH','ST','YT','AE','AF','BH','IQ','IR','JO','KW','LB','OM','PK','PS','QA','TM','TR') THEN 'META'
+      WHEN child_account_billingcountrycode IN ('NL','AX','BV','DK','FI','FO','GL','IS','NO','SE','SJ','GB','GG','GI','IE','IM','JE') THEN 'NEUR'
+      WHEN child_account_billingcountrycode IN ('BY','RU') THEN 'RUS'
+      WHEN child_account_billingcountrycode IN ('CN','HK','MO') THEN 'JIHU'
+      WHEN child_account_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
+      WHEN child_account_billingcountrycode = 'US' THEN 'AMER'
+      ELSE NULL
+    END AS du_region,
+
+    COALESCE(raw.number_of_employees_manual_admin__c, raw.zi_employees__c, a.crm_account_employee_count) AS child_account_employee_count,
+
+    MAX(child_account_employee_count) OVER (PARTITION BY global_ultimate_parent_account_id) AS global_max_emp_count,
+    MAX(CASE WHEN a.pte_score IS NULL THEN 1 ELSE a.pte_score END) AS max_pte_score,
+    MIN(CASE WHEN a.ptc_score IS NULL THEN 1 ELSE a.ptc_score END) AS min_ptc_score
+
+    FROM mart_crm_account AS a
+    LEFT JOIN account AS raw
+        ON a.dim_crm_account_id = raw.account_id_18__c
+    LEFT JOIN country_codes
+        ON (raw.zi_country__c = country_codes.billingcountry OR raw.zi_country__c IS NULL AND raw.billingcountrycode = country_codes.billingcountrycode)
+    LEFT JOIN ids
+        ON raw.trachier__primary_master_account__c = ids.trachier__primary_master_account__c
+    LEFT JOIN accounts_lam
+        ON raw.id = accounts_lam.id
+    LEFT JOIN get_parent_industry
+        ON raw.trachier__primary_master_account__c = get_parent_industry.trachier__primary_master_account__c
+    LEFT JOIN max_ptp_score
+        ON a.dim_crm_account_id = max_ptp_score.dim_crm_account_id
+    WHERE raw.isdeleted = FALSE --exclude deleted accounts
+        AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
+        AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
+        AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
+    {{ dbt_utils.group_by(n=30)}}
+
+)
+
+SELECT
+  base.*,
+  COALESCE(ci.ci_utilization,0)     AS ci_utilization,
+  COALESCE(duo.duo_arr,0)           AS duo_ARR,
+  COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+",0)     AS "Total Ultimate Seats on Gitlab 17.2+",
+  COALESCE(versioning."Total Premium Seats on Gitlab 17.2+",0)      AS "Total Premium Seats on Gitlab 17.2+",
+  open_renewal_opps.count_of_open_renewal_opportunities__c,
+  CASE WHEN cur_arr > 0
+    THEN 'Customer'
+    ELSE 'Prospect' END                             AS account_type,
+  parent_account_lam_dev_count*718                  AS lam,
+  Least(10000000,LAM)                               AS lam_capped,
+  lam_capped - COALESCE(cur_arr,0)                  AS remaining_lam,
+  GREATEST(0,Remaining_LAM)                         AS remaining_lam_capped,
+
+  CASE 
+    WHEN pubsec_type = 'US-PubSec' THEN 'PubSec'
+    WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
+    WHEN global_max_emp_count > 4000 THEN 'Large'
+    WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250)) THEN 'Mid-Market'
+    ELSE 'SMB'
+  END AS global_segment,
+  SUM(COALESCE(atr.fy24_atr,0))                              AS fy24_atr,
+  SUM(COALESCE(atr.fy25_atr,0))                              AS fy25_atr,
+  SUM(COALESCE(atr.fy26_atr,0))                              AS fy26_atr,
+  SUM(COALESCE(atr.fy27_atr,0))                              AS fy27_atr,
+  SUM(COALESCE(atr.fy25_sub_atr,0))                          AS fy25_sub_atr,
+  SUM(COALESCE(atr.fy26_sub_atr,0))                          AS fy26_sub_atr,
+  SUM(COALESCE(atr.fy27_sub_atr,0))                          AS fy27_sub_atr,
+  SUM(COALESCE(net_arr_ttm.ttm_net_arr,0))                   AS ttm_net_arr,
+  SUM(COALESCE(net_arr_ttm.ttm_net_arr_non_web,0))           AS ttm_net_arr_non_web,
+  SUM(COALESCE(op.fy25_op,0))                                AS fy25_open_pipe,
+  SUM(COALESCE(op.fy26_op,0))                                AS fy26_open_pipe,
+  SUM(COALESCE(op.fy27_op,0))                                AS fy27_open_pipe,
+  SUM(COALESCE(pg.fy23_pg,0))                                AS fy23_pipe_gen,
+  SUM(COALESCE(pg.fy24_pg,0))                                AS fy24_pipe_gen,
+  SUM(COALESCE(pg.fy25_pg,0))                                AS fy25_pipe_gen,
+  SUM(COALESCE(pg.fy26_pg,0))                                AS fy26_pipe_gen,
+  SUM(COALESCE(ps_pg.fy25_ps_pg,0))                          AS fy25_ps_pipe_gen,
+  SUM(COALESCE(ps_pg.fy26_ps_pg,0))                          AS fy26_ps_pg_pipe_gen,
+  SUM(COALESCE(arr.fy22_arr,0))                              AS fy22_arr,
+  SUM(COALESCE(arr.fy23_arr,0))                              AS fy23_arr,
+  SUM(COALESCE(arr.fy24_arr,0))                              AS fy24_arr,
+  SUM(COALESCE(arr.fy25_arr,0))                              AS fy25_arr,
+  SUM(COALESCE(arr.fy26_arr,0))                              AS fy26_arr,
+  SUM(COALESCE(arr.fy22_seats,0))                            AS fy22_seats,
+  SUM(COALESCE(arr.fy23_seats,0))                            AS fy23_seats,
+  SUM(COALESCE(arr.fy24_seats,0))                            AS fy24_seats,
+  SUM(COALESCE(arr.fy25_seats,0))                            AS fy25_seats,
+  SUM(COALESCE(arr.fy26_seats,0))                            AS fy26_seats,
+  SUM(COALESCE(arr.cur_seats,0))                             AS cur_seats,
+  SUM(COALESCE(arr.cur_arr,0))                               AS cur_arr,
+  SUM(COALESCE(arr.py_cur_arr,0))                            AS py_cur_arr,
+  SUM(COALESCE(arr.py2_cur_arr,0))                           AS py2_cur_arr,
+  SUM(COALESCE(arr.cur_ultimate_arr,0))                      AS cur_ultimate_arr,
+  SUM(COALESCE(arr.cur_premium_arr,0))                       AS cur_premium_arr,
+  SUM(COALESCE(arr.cur_ultimate_seats,0))                    AS cur_ultimate_seats,
+  SUM(COALESCE(arr.cur_premium_seats,0))                     AS cur_premium_seats,
+  SUM(COALESCE(net_arr_fiscal.fy23_net_arr,0))               AS fy23_net_arr,
+  SUM(COALESCE(net_arr_fiscal.fy24_net_arr,0))               AS fy24_net_arr,
+  SUM(COALESCE(net_arr_fiscal.fy25_net_arr,0))               AS fy25_net_arr,
+  SUM(COALESCE(net_arr_fiscal.fy26_net_arr,0))               AS fy26_net_arr,
+  SUM(COALESCE(net_arr_fiscal.fy23_churn_contraction_arr,0)) AS fy23_churn_contraction_arr,
+  SUM(COALESCE(net_arr_fiscal.fy24_churn_contraction_arr,0)) AS fy24_churn_contraction_arr,
+  SUM(COALESCE(net_arr_fiscal.fy25_churn_contraction_arr,0)) AS fy25_churn_contraction_arr,
+  SUM(COALESCE(net_arr_fiscal.fy26_churn_contraction_arr,0)) AS fy26_churn_contraction_arr
+FROM base
+LEFT JOIN open_renewal_opps
+  ON base.dim_crm_account_id = open_renewal_opps.dim_crm_account_id
+LEFT JOIN atr
+  ON base.dim_crm_account_id = atr.dim_crm_account_id
+LEFT JOIN net_arr_ttm
+  ON base.dim_crm_account_id = net_arr_ttm.dim_crm_account_id
+LEFT JOIN op
+  ON base.dim_crm_account_id = op.dim_crm_account_id
+LEFT JOIN pg
+  ON base.dim_crm_account_id = pg.dim_crm_account_id
+LEFT JOIN ps_pg
+  ON base.dim_crm_account_id = ps_pg.dim_crm_account_id
+LEFT JOIN arr
+  ON base.dim_crm_account_id = arr.dim_crm_account_id
+LEFT JOIN net_arr_fiscal
+  ON base.dim_crm_account_id = net_arr_fiscal.dim_crm_account_id
+LEFT JOIN ci_utilization AS ci
+  ON base.dim_crm_account_id = ci.dim_crm_account_id
+LEFT JOIN version_17_2_seat_count_cte_2 AS versioning
+  ON base.dim_crm_account_id = versioning.dim_crm_account_id
+LEFT JOIN duo_arr AS duo
+  ON base.dim_crm_account_id = duo.dim_crm_account_id
+{{ dbt_utils.group_by(n=44)}}

@@ -34,7 +34,8 @@ renamed AS (
     early_access_program_participant::BOOLEAN AS early_access_program_participant,
     text_editor_type::NUMBER                  AS text_editor_type,
     merge_request_dashboard_list_type::NUMBER AS merge_request_dashboard_list_type,
-    keyboard_shortcuts_enabled::BOOLEAN       AS keyboard_shortcuts_enabled
+    keyboard_shortcuts_enabled::BOOLEAN       AS keyboard_shortcuts_enabled,
+    project_studio_enabled::BOOLEAN           AS project_studio_enabled
   FROM source
 
 )

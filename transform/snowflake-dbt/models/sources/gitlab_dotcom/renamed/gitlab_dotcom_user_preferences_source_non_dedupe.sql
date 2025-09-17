@@ -28,7 +28,12 @@ WITH source AS (
       render_whitespace_in_code::BOOLEAN  AS render_whitespace_in_code,
       tab_width::VARCHAR                  AS tab_width,
       experience_level::NUMBER            AS experience_level,
-      view_diffs_file_by_file::BOOLEAN    AS view_diffs_file_by_file
+      view_diffs_file_by_file::BOOLEAN    AS view_diffs_file_by_file,
+      early_access_program_participant::BOOLEAN AS early_access_program_participant,
+      text_editor_type::NUMBER            AS text_editor_type,
+      merge_request_dashboard_list_type::NUMBER AS merge_request_dashboard_list_type,
+      keyboard_shortcuts_enabled::BOOLEAN AS keyboard_shortcuts_enabled,
+      project_studio_enabled::BOOLEAN     AS project_studio_enabled
 
     FROM source
 

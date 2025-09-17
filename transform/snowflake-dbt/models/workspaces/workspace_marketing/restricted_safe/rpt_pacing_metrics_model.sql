@@ -2,7 +2,9 @@
 
 {{ simple_cte([
     ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('mart_sales_funnel_target_daily', 'mart_sales_funnel_target_daily'),
+    ('rpt_mgp_fy_targets', 'rpt_mgp_fy_targets')
   ]) 
 }}
 
@@ -17,6 +19,81 @@
     day_of_fiscal_year                                          AS snapshot_day_of_fiscal_year
   FROM dim_date
   WHERE date_day BETWEEN '2023-02-01' AND CURRENT_DATE - 1
+),
+
+-- Calculate full quarter days for MGP allocation
+mgp_days_in_quarter AS (
+  SELECT 
+    fiscal_quarter_name_fy,
+    COUNT(DISTINCT date_day) as total_days_in_quarter
+  FROM dim_date
+  GROUP BY 1
+),
+
+-- Targets with standardized fields
+targets AS (
+  SELECT
+    target_date                                                 AS snapshot_date,
+    fiscal_year                                                 AS snapshot_fiscal_year,
+    fiscal_quarter_name_fy                                      AS snapshot_fiscal_quarter_name_fy,
+    
+    COALESCE(crm_user_geo, 'UNKNOWN')                           AS report_geo,
+    COALESCE(crm_user_region, 'UNKNOWN')                        AS report_region,
+    COALESCE(crm_user_area, 'UNKNOWN')                          AS report_area,
+    COALESCE(crm_user_sales_segment, 'UNKNOWN')                 AS report_segment,
+    COALESCE(sales_qualified_source_name, 'UNKNOWN')            AS sales_qualified_source_name,
+    COALESCE(order_type_name, 'UNKNOWN')                        AS order_type,
+    COALESCE(order_type_grouped, 'UNKNOWN')                     AS order_type_grouped,
+    
+    SUM(CASE WHEN kpi_name = 'Net ARR Pipeline Created' THEN daily_allocated_target ELSE 0 END) AS daily_pipeline_target,
+    SUM(CASE WHEN kpi_name = 'Stage 1 Opportunities' THEN daily_allocated_target ELSE 0 END) AS daily_sao_target,
+    SUM(CASE WHEN kpi_name = 'New Logos' THEN daily_allocated_target ELSE 0 END) AS daily_new_logo_target,
+    SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target ELSE 0 END) AS daily_bookings_target,
+    
+    SUM(CASE WHEN kpi_name = 'Net ARR Pipeline Created' THEN qtd_allocated_target ELSE 0 END) AS qtd_pipeline_target,
+    SUM(CASE WHEN kpi_name = 'Stage 1 Opportunities' THEN qtd_allocated_target ELSE 0 END) AS qtd_sao_target,
+    SUM(CASE WHEN kpi_name = 'New Logos' THEN qtd_allocated_target ELSE 0 END) AS qtd_new_logo_target,
+    SUM(CASE WHEN kpi_name = 'Net ARR' THEN qtd_allocated_target ELSE 0 END) AS qtd_bookings_target
+    
+  FROM mart_sales_funnel_target_daily
+  WHERE 1=1
+    AND kpi_name IN ('Net ARR Pipeline Created','Stage 1 Opportunities','New Logos','Net ARR')
+  {{ dbt_utils.group_by(10) }}
+),
+
+-- MGP targets with daily allocation
+mgp_targets AS (
+  SELECT 
+    mgp_target.fiscal_quarter_name_fy,
+    dim_date.date_day                                           AS snapshot_date,
+    dim_date.fiscal_year                                        AS snapshot_fiscal_year,
+    dim_date.fiscal_quarter                                     AS snapshot_fiscal_quarter,
+    dim_date.fiscal_quarter_name_fy                             AS snapshot_fiscal_quarter_name_fy,
+    dim_date.day_of_fiscal_quarter_normalised                   AS snapshot_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_year                                 AS snapshot_day_of_fiscal_year,
+    
+    COALESCE(mgp_target.geo, 'UNKNOWN')                         AS report_geo,
+    COALESCE(mgp_target.region, 'UNKNOWN')                      AS report_region,
+    'UNKNOWN'                                                   AS report_area,
+    'UNKNOWN'                                                   AS report_segment,
+    COALESCE(mgp_target.sales_qualified_source_name, 'UNKNOWN') AS sales_qualified_source_name,
+    COALESCE(mgp_target.order_type, 'UNKNOWN')                  AS order_type,
+    'UNKNOWN'                                                   AS order_type_grouped,
+    
+    mgp_target.marketing_generated_pipeline_target             AS quarterly_mgp_target,
+    mgp_target.marketing_generated_pipeline_target / mgp_days_in_quarter.total_days_in_quarter AS daily_mgp_target,
+    SUM(mgp_target.marketing_generated_pipeline_target / mgp_days_in_quarter.total_days_in_quarter) 
+    OVER (
+      PARTITION BY mgp_target.fiscal_quarter_name_fy, mgp_target.geo, mgp_target.region, mgp_target.sales_qualified_source_name, mgp_target.order_type
+      ORDER BY dim_date.date_day 
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS qtd_mgp_target
+    
+  FROM rpt_mgp_fy_targets mgp_target
+  JOIN mgp_days_in_quarter
+    ON mgp_target.fiscal_quarter_name_fy = mgp_days_in_quarter.fiscal_quarter_name_fy
+  JOIN dim_date
+    ON dim_date.fiscal_quarter_name_fy = mgp_target.fiscal_quarter_name_fy
 ),
 
 -- Base opportunity data with pre-calculated conditions and date flags
@@ -174,7 +251,7 @@ consolidated_metrics AS (
         AND base_opportunities.is_ytd_pipeline_eligible = TRUE
       THEN base_opportunities.pipeline_net_arr ELSE 0 END)                                                                                    AS ytd_mgp_net_arr,
     
-    -- QTD MGP SAO Metrics (using SUM DISTINCT for count)
+        -- QTD MGP SAO Metrics (using SUM DISTINCT for count)
     SUM(DISTINCT CASE 
       WHEN base_opportunities.is_mgp = TRUE 
         AND base_opportunities.is_pipeline_eligible = TRUE 
@@ -258,6 +335,81 @@ consolidated_metrics AS (
 
   FROM base_opportunities
   {{ dbt_utils.group_by(13) }}
+),
+
+-- Combine opportunities with targets using FULL OUTER JOIN
+opportunities_with_targets AS (
+  SELECT 
+    COALESCE(consolidated_metrics.snapshot_date, targets.snapshot_date)                               AS snapshot_date,
+    COALESCE(consolidated_metrics.snapshot_fiscal_year, targets.snapshot_fiscal_year)                 AS snapshot_fiscal_year,
+    consolidated_metrics.snapshot_fiscal_quarter                                                      AS snapshot_fiscal_quarter,
+    COALESCE(consolidated_metrics.snapshot_fiscal_quarter_name_fy, targets.snapshot_fiscal_quarter_name_fy) AS snapshot_fiscal_quarter_name_fy,
+    consolidated_metrics.snapshot_day_of_fiscal_quarter                                               AS snapshot_day_of_fiscal_quarter,
+    consolidated_metrics.snapshot_day_of_fiscal_year                                                  AS snapshot_day_of_fiscal_year,
+    COALESCE(consolidated_metrics.report_geo, targets.report_geo, 'UNKNOWN')                          AS report_geo,
+    COALESCE(consolidated_metrics.report_region, targets.report_region, 'UNKNOWN')                    AS report_region,
+    COALESCE(consolidated_metrics.report_area, targets.report_area, 'UNKNOWN')                        AS report_area,
+    COALESCE(consolidated_metrics.report_segment, targets.report_segment, 'UNKNOWN')                  AS report_segment,
+    COALESCE(consolidated_metrics.sales_qualified_source_name, targets.sales_qualified_source_name, 'UNKNOWN') AS sales_qualified_source_name,
+    COALESCE(consolidated_metrics.order_type, targets.order_type, 'UNKNOWN')                          AS order_type,
+    COALESCE(consolidated_metrics.order_type_grouped, targets.order_type_grouped, 'UNKNOWN')          AS order_type_grouped,
+    
+    -- Pipeline metrics
+    consolidated_metrics.qtd_pipeline_generated_count,
+    consolidated_metrics.qtd_pipeline_generated_net_arr,
+    consolidated_metrics.ytd_pipeline_generated_count,
+    consolidated_metrics.ytd_pipeline_generated_net_arr,
+    
+    -- First Order SAO metrics
+    consolidated_metrics.qtd_first_order_sao_count,
+    consolidated_metrics.qtd_first_order_sao_net_arr,
+    consolidated_metrics.ytd_first_order_sao_count,
+    consolidated_metrics.ytd_first_order_sao_pipeline,
+    
+    -- MGP metrics
+    consolidated_metrics.qtd_mgp_count,
+    consolidated_metrics.qtd_mgp_net_arr,
+    consolidated_metrics.ytd_mgp_count,
+    consolidated_metrics.ytd_mgp_net_arr,
+    
+    -- MGP SAO metrics 
+    consolidated_metrics.qtd_mgp_sao_count,
+    consolidated_metrics.qtd_mgp_sao_net_arr,
+    consolidated_metrics.ytd_mgp_sao_count,
+    consolidated_metrics.ytd_mgp_sao_net_arr,
+    
+    -- SDR First Order SAO metrics
+    consolidated_metrics.qtd_sdr_first_order_sao_count,
+    consolidated_metrics.qtd_sdr_first_order_pipeline,
+    consolidated_metrics.ytd_sdr_first_order_sao_count,
+    consolidated_metrics.ytd_sdr_first_order_sao_net_arr,
+    
+    -- New Logos metrics
+    consolidated_metrics.qtd_new_logos_count,
+    consolidated_metrics.qtd_new_logos_net_arr,
+    consolidated_metrics.ytd_new_logos_count,
+    consolidated_metrics.ytd_new_logos_net_arr,
+    
+    -- Target metrics
+    targets.daily_pipeline_target,
+    targets.daily_sao_target,
+    targets.daily_new_logo_target,
+    targets.daily_bookings_target,
+    targets.qtd_pipeline_target,
+    targets.qtd_sao_target,
+    targets.qtd_new_logo_target,
+    targets.qtd_bookings_target
+    
+  FROM consolidated_metrics
+  FULL OUTER JOIN targets
+    ON consolidated_metrics.snapshot_date = targets.snapshot_date
+    AND consolidated_metrics.report_geo = targets.report_geo
+    AND consolidated_metrics.report_region = targets.report_region
+    AND consolidated_metrics.report_area = targets.report_area
+    AND consolidated_metrics.report_segment = targets.report_segment
+    AND consolidated_metrics.sales_qualified_source_name = targets.sales_qualified_source_name
+    AND consolidated_metrics.order_type_grouped = targets.order_type_grouped
+    AND consolidated_metrics.order_type = targets.order_type
 )
 
 SELECT 
@@ -309,5 +461,82 @@ SELECT
   qtd_new_logos_count,
   qtd_new_logos_net_arr,
   ytd_new_logos_count,
-  ytd_new_logos_net_arr
-FROM consolidated_metrics
+  ytd_new_logos_net_arr,
+  
+  -- Target metrics
+  daily_pipeline_target,
+  daily_sao_target,
+  daily_new_logo_target,
+  daily_bookings_target,
+  qtd_pipeline_target,
+  qtd_sao_target,
+  qtd_new_logo_target,
+  qtd_bookings_target,
+  
+  -- MGP Target metrics
+  NULL                                                          AS daily_mgp_target,
+  NULL                                                          AS quarterly_mgp_target,
+  NULL                                                          AS qtd_mgp_target
+
+FROM opportunities_with_targets
+
+UNION ALL
+
+-- MGP target rows with daily granularity
+SELECT 
+  mgp_targets.snapshot_date,
+  mgp_targets.snapshot_fiscal_year,
+  mgp_targets.snapshot_fiscal_quarter,
+  mgp_targets.snapshot_fiscal_quarter_name_fy,
+  mgp_targets.snapshot_day_of_fiscal_quarter,
+  mgp_targets.snapshot_day_of_fiscal_year,
+  COALESCE(mgp_targets.report_geo, 'UNKNOWN')                   AS report_geo,
+  COALESCE(mgp_targets.report_region, 'UNKNOWN')                AS report_region,
+  'UNKNOWN'                                                     AS report_area,
+  'UNKNOWN'                                                     AS report_segment,
+  COALESCE(mgp_targets.sales_qualified_source_name, 'UNKNOWN')  AS sales_qualified_source_name,
+  COALESCE(mgp_targets.order_type, 'UNKNOWN')                   AS order_type,
+  'UNKNOWN'                                                     AS order_type_grouped,
+  
+  -- All opportunity metrics as NULL for MGP target rows
+  NULL                                                          AS qtd_pipeline_generated_count,
+  NULL                                                          AS qtd_pipeline_generated_net_arr,
+  NULL                                                          AS ytd_pipeline_generated_count,
+  NULL                                                          AS ytd_pipeline_generated_net_arr,
+  NULL                                                          AS qtd_first_order_sao_count,
+  NULL                                                          AS qtd_first_order_sao_net_arr,
+  NULL                                                          AS ytd_first_order_sao_count,
+  NULL                                                          AS ytd_first_order_sao_pipeline,
+  NULL                                                          AS qtd_mgp_count,
+  NULL                                                          AS qtd_mgp_net_arr,
+  NULL                                                          AS ytd_mgp_count,
+  NULL                                                          AS ytd_mgp_net_arr,
+  NULL                                                          AS qtd_mgp_sao_count,
+  NULL                                                          AS qtd_mgp_sao_net_arr,
+  NULL                                                          AS ytd_mgp_sao_count,
+  NULL                                                          AS ytd_mgp_sao_net_arr,
+  NULL                                                          AS qtd_sdr_first_order_sao_count,
+  NULL                                                          AS qtd_sdr_first_order_pipeline,
+  NULL                                                          AS ytd_sdr_first_order_sao_count,
+  NULL                                                          AS ytd_sdr_first_order_sao_net_arr,
+  NULL                                                          AS qtd_new_logos_count,
+  NULL                                                          AS qtd_new_logos_net_arr,
+  NULL                                                          AS ytd_new_logos_count,
+  NULL                                                          AS ytd_new_logos_net_arr,
+  
+  -- All detailed target metrics as NULL for MGP target rows
+  NULL                                                          AS daily_pipeline_target,
+  NULL                                                          AS daily_sao_target,
+  NULL                                                          AS daily_new_logo_target,
+  NULL                                                          AS daily_bookings_target,
+  NULL                                                          AS qtd_pipeline_target,
+  NULL                                                          AS qtd_sao_target,
+  NULL                                                          AS qtd_new_logo_target,
+  NULL                                                          AS qtd_bookings_target,
+  
+  -- MGP Target metrics (actual values)
+  mgp_targets.daily_mgp_target,
+  mgp_targets.quarterly_mgp_target,
+  mgp_targets.qtd_mgp_target
+  
+FROM mgp_targets

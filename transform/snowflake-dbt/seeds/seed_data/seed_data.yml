@@ -52,7 +52,7 @@ seeds:
     description: '{{ doc("snowplow_gitlab_context_columns_baseline") }}'
     config:
       column_types:
-        DISCOVERY_AT: timestamp
+        discovery_at: timestamp
     columns:
       - name: discovery_event_id
         description: "{{ doc('snowplow_context_discovery_event_id') }}"

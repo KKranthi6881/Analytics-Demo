@@ -474,6 +474,8 @@ models:
         description: The contact's relationship of the UserGem's past account.
       - name: usergem_past_company
         description: The name of the UserGem's past account.
+      - name: groove_tag
+        description: '{{ doc("groove_tag") }}'
 
   - name: dim_crm_user
     description: '{{ doc("dim_crm_user") }}'

@@ -11891,3 +11891,9 @@ Input tokens used within a 5-minute ephemeral window for the request
 Input tokens used within a 1-hour ephemeral window for the request
 
 {% enddocs %}
+
+{% docs groove_tag %}
+
+Text field used to identify contacts, leads, or accounts for later sequencing in Groove or Outreach
+
+{% enddocs %}

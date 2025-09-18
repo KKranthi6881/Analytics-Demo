@@ -231,7 +231,7 @@ SELECT
                 AND usage_ping_metrics.time_frame = 'all'
                 THEN flattened_metrics.metrics_path
         END
-    ) AS stage_monitor_alltime_features,
+    ) AS stage_monitor_alltime_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date 
     COUNT(
         DISTINCT CASE
             WHEN
@@ -239,12 +239,29 @@ SELECT
                 AND usage_ping_metrics.time_frame = '28d'
                 THEN flattened_metrics.metrics_path
         END
-    ) AS stage_monitor_28days_features,
+    ) AS stage_monitor_28days_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
 
     COUNT(
         DISTINCT CASE
             WHEN
-                usage_ping_metrics.stage_name = 'secure'
+                usage_ping_metrics.stage_name = 'analytics'
+                AND usage_ping_metrics.time_frame = 'all'
+                THEN flattened_metrics.metrics_path
+        END
+    ) AS stage_analytics_alltime_features,
+    COUNT(
+        DISTINCT CASE
+            WHEN
+                usage_ping_metrics.stage_name = 'analytics'
+                AND usage_ping_metrics.time_frame = '28d'
+                THEN flattened_metrics.metrics_path
+        END
+    ) AS stage_analytics_28days_features,
+
+    COUNT(
+        DISTINCT CASE
+            WHEN
+                usage_ping_metrics.stage_name IN ('application_security_testing' ,'security_risk_management')
                 AND usage_ping_metrics.time_frame = 'all'
                 THEN flattened_metrics.metrics_path
         END
@@ -252,7 +269,7 @@ SELECT
     COUNT(
         DISTINCT CASE
             WHEN
-                usage_ping_metrics.stage_name = 'secure'
+                usage_ping_metrics.stage_name IN ('application_security_testing' ,'security_risk_management')
                 AND usage_ping_metrics.time_frame = '28d'
                 THEN flattened_metrics.metrics_path
         END
@@ -409,7 +426,6 @@ SELECT
         END
     ) AS section_analytics_28days_features,        
 
-
     -- NUMBER OF FEATURES USED BY PRODUCT TIER
     COUNT(
         DISTINCT CASE
@@ -532,18 +548,30 @@ SELECT
             END
         ),
         0
-    ) AS stage_monitor_alltime_features_sum,
+    ) AS stage_monitor_alltime_features_sum, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
+
     COALESCE(
         SUM(
             CASE
                 WHEN
-                    usage_ping_metrics.stage_name = 'secure'
+                    usage_ping_metrics.stage_name = 'analytics'
                     AND usage_ping_metrics.time_frame = 'all'
                     THEN flattened_metrics.metrics_value
             END
         ),
         0
-    ) AS stage_secure_alltime_feature_sum,
+    ) AS stage_analytics_alltime_features_sum, 
+    COALESCE(
+        SUM(
+            CASE
+                WHEN
+                    usage_ping_metrics.stage_name IN ('application_security_testing' ,'security_risk_management')
+                    AND usage_ping_metrics.time_frame = 'all'
+                    THEN flattened_metrics.metrics_value
+            END
+        ),
+        0
+    ) AS stage_secure_alltime_feature_sum, 
 
     COALESCE(
         SUM(
@@ -567,6 +595,7 @@ SELECT
         ),
         0
     ) AS stage_deploy_alltime_feature_sum,
+
     COALESCE(
         SUM(
             CASE
@@ -617,6 +646,10 @@ SELECT
              all_stages_alltime_feature_sum), 4
     ) AS stage_monitor_alltime_share_pct,
     ROUND(
+        DIV0(stage_analytics_alltime_features_sum,
+             all_stages_alltime_feature_sum), 4
+    ) AS stage_analytics_alltime_share_pct,
+    ROUND(
         DIV0(stage_secure_alltime_feature_sum,
              all_stages_alltime_feature_sum), 4
     ) AS stage_secure_alltime_share_pct,
@@ -641,6 +674,7 @@ SELECT
         stage_verify_alltime_share_pct,
         stage_package_alltime_share_pct,
         stage_monitor_alltime_share_pct,
+        stage_analytics_alltime_share_pct,
         stage_secure_alltime_share_pct,
         stage_govern_alltime_share_pct,
         stage_deploy_alltime_share_pct,
@@ -652,6 +686,7 @@ SELECT
         WHEN stage_verify_alltime_share_pct THEN 'verify'
         WHEN stage_package_alltime_share_pct THEN 'package'
         WHEN stage_monitor_alltime_share_pct THEN 'monitor'
+        WHEN stage_analytics_alltime_share_pct THEN 'analytics'
         WHEN stage_secure_alltime_share_pct THEN 'secure'
         WHEN stage_govern_alltime_share_pct THEN 'govern'
         WHEN stage_deploy_alltime_share_pct THEN 'deploy'
@@ -710,6 +745,15 @@ SELECT
                 ORDER BY flattened_metrics.snapshot_month
             )
     END AS stage_monitor_months_used,
+    CASE WHEN stage_analytics_28days_features = 0 THEN 0
+        ELSE
+            ROW_NUMBER() OVER (
+                PARTITION BY
+                    flattened_metrics.dim_crm_account_id,
+                    CASE WHEN stage_analytics_28days_features > 0 THEN 1 END
+                ORDER BY flattened_metrics.snapshot_month
+            )
+    END AS stage_analytics_months_used,
     CASE WHEN stage_secure_28days_features = 0 THEN 0
         ELSE
             ROW_NUMBER() OVER (
@@ -719,7 +763,6 @@ SELECT
                 ORDER BY flattened_metrics.snapshot_month
             )
     END AS stage_secure_months_used,
- 
     CASE WHEN stage_govern_28days_features = 0 THEN 0
         ELSE
             ROW_NUMBER() OVER (
@@ -747,7 +790,6 @@ SELECT
                 ORDER BY flattened_metrics.snapshot_month
             )
     END AS stage_foundations_months_used
-
 
 FROM flattened_metrics
 LEFT JOIN

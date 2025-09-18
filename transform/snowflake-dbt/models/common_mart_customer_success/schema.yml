@@ -63,14 +63,20 @@ models:
         description: '{{ doc("duo_pro_license_users_coalesced") }}'
       - name: duo_pro_billable_user_count
         description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_pro_license_utilization
+        description: The percentage of Duo Pro licenses sold that have been deployed (duo_pro_billable_user_count divided by duo_pro_license_user_count)
       - name: duo_enterprise_license_user_count
         description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
       - name: duo_enterprise_billable_user_count
         description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_utilization
+        description: The percentage of Duo Enterprise licenses sold that have been deployed (duo_enterprise_billable_user_count divided by duo_enterprise_license_user_count)
       - name: duo_amazon_q_license_user_count
         description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
       - name: duo_amazon_q_billable_user_count
         description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_utilization
+        description: The percentage of Duo with Amazon Q licenses sold that have been deployed (duo_amazon_q_billable_user_count divided by duo_amazon_q_license_user_count)
       - name: umau_28_days_user
         description: '{{ doc("umau_28_days_user_desc") }}'
       - name: action_monthly_active_users_project_repo_28_days_user
@@ -2491,6 +2497,14 @@ models:
         description: The weighted average of Continuous Deployment (CD) utilization across all installations for the account.
       - name: account_weighted_security_utilization
         description: The weighted average of security feature utilization across all installations for the account.
+      - name: account_weighted_duo_pro_license_utilization
+        description: The weighted average of Duo Pro license utilization across all installations for the account
+      - name: account_weighted_duo_enterprise_license_utilization
+        description: The weighted average of Duo Enterprise license utilization across all installations for the account
+      - name: account_weighted_duo_amazon_q_license_utilization
+        description: The weighted average of Duo with Amazon Q license utilization across all installations for the account
+      - name: account_weighted_duo_total_license_utilization
+        description: The weighted average of total Duo license utilization across all installations for the account
       - name: account_level_license_utilization_color
         description: The color-coded health indicator (Red, Yellow, Green) for license utilization at the account level.
       - name: account_level_user_engagement_color
@@ -2505,6 +2519,14 @@ models:
         description: The color-coded health indicator (Red, Yellow, Green) for CD utilization at the account level.
       - name: account_level_security_color
         description: The color-coded health indicator (Red, Yellow, Green) for security feature utilization at the account level.
+      - name: account_level_duo_pro_license_utilization_color
+        description: The color-coded health indicator (Red, Yellow, Green) for Duo Pro license utilization at the account level
+      - name: account_level_duo_enterprise_license_utilization_color
+        description: The color-coded health indicator (Red, Yellow, Green) for Duo Enterprise license utilization at the account level
+      - name: account_level_duo_amazon_q_license_utilization_color
+        description: The color-coded health indicator (Red, Yellow, Green) for Duo with Amazon Q license utilization at the account level
+      - name: account_level_duo_total_license_utilization_color
+        description: The color-coded health indicator (Red, Yellow, Green) for total Duo license utilization at the account level
       - name: gs_license_utilization_color_value
         description: The numeric value representing license utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
       - name: gs_user_engagement_color_value
@@ -2519,6 +2541,14 @@ models:
         description: The numeric value representing CD utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
       - name: gs_security_color_value
         description: The numeric value representing security utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
+      - name: gs_duo_pro_license_utilization_color_value
+        description: The numeric value representing Duo Pro license utilization health (88 for Green, 63 for Yellow, and 25 for Red) used in Gainsight
+      - name: gs_duo_enterprise_license_utilization_color_value
+        description: The numeric value representing Duo Enterprise license utilization health (88 for Green, 63 for Yellow, and 25 for Red) used in Gainsight
+      - name: gs_duo_amazon_q_license_utilization_color_value
+        description: The numeric value representing Duo with Amazon Q license utilization health (88 for Green, 63 for Yellow, and 25 for Red) used in Gainsight
+      - name: gs_duo_total_license_utilization_color_value
+        description: The numeric value representing total Duo license utilization health (88 for Green, 63 for Yellow, and 25 for Red) used in Gainsight
       - name: account_level_duo_pro_license_user_count
         description: The total number of licensed users for Duo Pro across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
       - name: account_level_duo_pro_billable_user_count

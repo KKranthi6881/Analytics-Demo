@@ -1036,20 +1036,36 @@ models:
       description: '{{ doc("duo_pro_license_users_coalesced") }}'
     - name: duo_pro_billable_user_count
       description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+    - name: duo_pro_license_utilization_score
+      description: The score value (number) for Duo Pro License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflects red, yellow, or green respectively
+    - name: duo_pro_license_utilization_color
+      description: The color of the score for Duo Pro License Utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight
     - name: duo_enterprise_license_user_count
       description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
     - name: duo_enterprise_billable_user_count
       description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+    - name: duo_enterprise_license_utilization_score
+      description: The score value (number) for Duo Enterprise License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflects red, yellow, or green respectively
+    - name: duo_enterprise_license_utilization_color
+      description: The color of the score for Duo Enterprise License Utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight
     - name: duo_amazon_q_license_user_count
       description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
     - name: duo_amazon_q_billable_user_count
       description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+    - name: duo_amazon_q_license_utilization_score
+      description: The score value (number) for Duo with Amazon Q License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflects red, yellow, or green respectively
+    - name: duo_amazon_q_license_utilization_color
+      description: The color of the score for Duo with Amazon Q License Utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight
     - name: duo_core_license_user_count
       description: '{{ doc("duo_core_license_user_count") }}'
     - name: duo_core_billable_user_count
       description: '{{ doc("duo_core_billable_user_count") }}'
     - name: duo_core_utilization_rate
       description: '{{ doc("duo_core_utilization_rate") }}'
+    - name: duo_total_license_utilization_score
+      description: The score value (number) for total Duo License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflects red, yellow, or green respectively
+    - name: duo_total_license_utilization_color
+      description: The color of the score for total Duo License Utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight
     - name: license_utilization_score
       description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
     - name: license_utilization_color
@@ -1251,7 +1267,7 @@ models:
     - name: adopted_use_case_names_string 
       description: A string field that lists out the names of the Use Cases that are considered adopted
     - name: is_primary_instance_subscription
-      description: A flag to indicate if the subscription is being received from a primary production instance or not
+      description: A flag to indicate if the instance is the primary instance to be used for the associated subscription. The primary instance is the Production instance with the highest Billable User Count 
     - name: ci_color_previous_month
       description: CI use case adoption color on previous month 
     - name: ci_color_previous_3_month

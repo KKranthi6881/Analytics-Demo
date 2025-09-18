@@ -9186,6 +9186,12 @@ Fiscal year of `sales_last_activity_date` in YYYY format (e.g., 2025).
 
 {% enddocs %}
 
+{% docs groove_tag %}
+
+Text field used to identify contacts, leads, or accounts for later sequencing in Groove or Outreach
+
+{% enddocs %}
+
 {% docs technical_evaluation_date %}
 
 The `technical_evaluation_date` field from SFDC Opportunity Object.
@@ -11889,11 +11895,5 @@ Input tokens used within a 5-minute ephemeral window for the request
 {% docs ephemeral_1h_input_tokens %}
 
 Input tokens used within a 1-hour ephemeral window for the request
-
-{% enddocs %}
-
-{% docs groove_tag %}
-
-Text field used to identify contacts, leads, or accounts for later sequencing in Groove or Outreach
 
 {% enddocs %}

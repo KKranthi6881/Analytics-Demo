@@ -169,6 +169,7 @@ WITH final AS (
       groove_create_opportunity_url,
       groove_email_domain,
       is_groove_converted,
+      groove_tag,
        
     --MQL and Most Recent Touchpoint info
       bizible_mql_touchpoint_id,
@@ -191,7 +192,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@jjstark",
-    updated_by="@rkohnke",
+    updated_by="@mfleisher",
     created_date="2020-09-10",
-    updated_date="2025-03-03"
+    updated_date="2025-09-15"
 ) }}

@@ -332,6 +332,7 @@ WITH biz_person AS (
       groove_engagement_score,
       groove_outbound_email_counter,
       NULL AS is_groove_converted,  
+      groove_tag,
       lead_score_classification,
       is_defaulted_trial,
       NULL                                           AS zoominfo_company_employee_count,
@@ -556,6 +557,7 @@ WITH biz_person AS (
       NULL AS groove_engagement_score,
       NULL AS groove_outbound_email_counter,
       is_groove_converted,
+      groove_tag,
       lead_score_classification,
       is_defaulted_trial,
       zoominfo_company_employee_count,
@@ -652,7 +654,7 @@ WITH biz_person AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@rkohnke",
+    updated_by="@mfleisher",
     created_date="2020-12-08",
-    updated_date="2025-03-03"
+    updated_date="2025-09-15"
 ) }}

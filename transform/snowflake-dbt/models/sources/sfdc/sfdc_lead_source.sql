@@ -218,6 +218,7 @@ renamed AS (
     groove_overdue_days__c AS groove_overdue_days,
     groove_removed_from_flow_date__c::DATE AS groove_removed_from_flow_date,
     groove_removed_from_flow_reason__c AS groove_removed_from_flow_reason,
+    groove_tag__c AS groove_tag,
 
     --Traction Fields
     tracrtc__first_response_time_start__c AS traction_first_response_time,

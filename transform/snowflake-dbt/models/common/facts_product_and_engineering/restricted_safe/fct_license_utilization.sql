@@ -62,7 +62,19 @@ seat_link_base AS (
 most_recent_installation_ping AS (
 
   SELECT 
-    prep_ping_instance.*,
+    prep_ping_instance.ping_created_at,
+    prep_ping_instance.dim_subscription_id,
+    prep_ping_instance.dim_installation_id,
+    prep_ping_instance.dim_product_tier_id,
+    prep_ping_instance.is_duo_core_features_enabled,
+    prep_ping_instance.duo_pro_purchased_seats,
+    prep_ping_instance.duo_pro_assigned_seats,
+    prep_ping_instance.duo_enterprise_purchased_seats,
+    prep_ping_instance.duo_enterprise_assigned_seats,
+    prep_ping_instance.duo_amazon_q_purchased_seats,
+    prep_ping_instance.duo_amazon_q_assigned_seats,
+    prep_ping_instance.license_user_count,
+    prep_ping_instance.license_billable_users,
     prep_ping_instance.ping_deployment_type AS product_deployment_type,
     prep_subscription.dim_subscription_id_original
   FROM prep_ping_instance
@@ -128,8 +140,8 @@ service_ping_base AS (
     product_deployment_type,
     is_duo_core_features_enabled,
     'Duo with Amazon Q'                      AS assignable_feature_set,
-    duo_pro_purchased_seats                  AS license_users,
-    duo_pro_assigned_seats                   AS billable_users
+    duo_amazon_q_purchased_seats             AS license_users,
+    duo_amazon_q_assigned_seats              AS billable_users
   FROM most_recent_installation_ping
   WHERE dim_installation_id IS NOT NULL
     AND (
@@ -157,6 +169,30 @@ service_ping_base AS (
       OR license_user_count IS NOT NULL
     )
 
+  UNION ALL
+
+    SELECT
+      ping_created_at::DATE                 AS report_date,
+      dim_subscription_id,
+      dim_subscription_id_original,
+      dim_installation_id,
+      dim_product_tier_id,
+      product_deployment_type,
+      is_duo_core_features_enabled,
+      'Duo Core'                            AS assignable_feature_set,
+      NULL                                  AS license_users,  -- Duo Core doesn't have separate license counts
+      NULL                                  AS billable_users   -- Duo Core doesn't have separate billable counts
+    FROM most_recent_installation_ping
+    WHERE dim_installation_id IS NOT NULL
+      AND is_duo_core_features_enabled IS NOT NULL
+      -- Exclude installations that have any add-ons
+      AND duo_enterprise_purchased_seats IS NULL
+      AND duo_enterprise_assigned_seats IS NULL
+      AND duo_pro_purchased_seats IS NULL
+      AND duo_pro_assigned_seats IS NULL
+      AND duo_amazon_q_purchased_seats IS NULL
+      AND duo_amazon_q_assigned_seats IS NULL
+
 ),
 
 namespaces_with_duo_core_enabled AS (
@@ -164,7 +200,8 @@ namespaces_with_duo_core_enabled AS (
   SELECT DISTINCT
     prep_date.date_day,
     dim_namespace_id,
-    is_duo_core_features_enabled
+    is_duo_core_features_enabled,
+    'Duo Core' AS assignable_feature_set
   FROM gitlab_dotcom_namespace_settings_snapshots_base
   INNER JOIN prep_date
     ON prep_date.date_day >= valid_from
@@ -186,6 +223,7 @@ map_subscription_namespace_product_gitlab AS (
   FROM map_namespace_subscription_product
   LEFT JOIN prep_product_detail
     ON map_namespace_subscription_product.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+    AND prep_product_detail.assignable_feature_set IS NOT NULL
   WHERE prep_product_detail.product_category = 'Base Products'
 
 ),
@@ -212,6 +250,7 @@ saas_subscriptions AS (
     ON prep_date.date_actual = map_subscription_namespace_product_gitlab.date_actual
       AND gitlab_dotcom_gitlab_subscriptions.namespace_id = map_subscription_namespace_product_gitlab.dim_namespace_id
   WHERE map_subscription_namespace_product_gitlab.dim_subscription_id IS NOT NULL
+  AND map_subscription_namespace_product_gitlab.assignable_feature_set IS NOT NULL
 
 ),
 
@@ -310,7 +349,9 @@ joined AS (
       prep_add_on_assignment_license_billable_user.assignable_feature_set,
       service_ping_base.assignable_feature_set,
       seat_link_base.assignable_feature_set,
-      saas_subscriptions.assignable_feature_set
+      saas_subscriptions.assignable_feature_set,
+      service_ping_base.assignable_feature_set,
+      namespaces_with_duo_core_enabled.assignable_feature_set
     )::VARCHAR                                                                 AS assignable_feature_set,
 
     COALESCE(

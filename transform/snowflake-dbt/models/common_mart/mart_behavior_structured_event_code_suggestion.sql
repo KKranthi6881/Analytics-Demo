@@ -191,7 +191,10 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.debounce_interval,
     code_suggestions_context.region,
     code_suggestions_context.resolution_strategies,
-    code_suggestions_context.feature_enablement_type
+    code_suggestions_context.feature_enablement_type,
+    code_suggestions_context.ephemeral_5m_input_tokens,
+    code_suggestions_context.ephemeral_1h_input_tokens,
+    code_suggestions_context.cache_read
   FROM code_suggestions_context
   LEFT JOIN dim_behavior_event
     ON code_suggestions_context.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk

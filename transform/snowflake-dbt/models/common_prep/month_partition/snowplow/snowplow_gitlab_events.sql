@@ -172,7 +172,7 @@ filtered_source AS (
       FALSE,
       TRUE
     )
-  {% if is_incremental() %}
+    {% if is_incremental() %}
 
       AND derived_tstamp > (SELECT MAX(derived_tstamp)::VARCHAR FROM {{ this }})
 
@@ -197,7 +197,7 @@ events_with_flattened_context AS (
 
     WHERE derived_tstamp_date >= (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
 
-    {% endif %}
+  {% endif %}
 
 
 ),
@@ -397,8 +397,17 @@ base_with_sorted_columns AS (
     events_with_flattened_context.feature_enablement_type,
     events_with_flattened_context.unique_instance_id,
     events_with_flattened_context.ultimate_parent_namespace_id,
-    events_with_flattened_context.user_type
-
+    events_with_flattened_context.user_type,
+    events_with_flattened_context.request_id,
+    events_with_flattened_context.agent_name,
+    events_with_flattened_context.workflow_type,
+    events_with_flattened_context.workflow_id,
+    events_with_flattened_context.ephemeral_5m_input_tokens,
+    events_with_flattened_context.ephemeral_1h_input_tokens,
+    events_with_flattened_context.cache_read,
+    events_with_flattened_context.prompt_input_tokens,
+    events_with_flattened_context.prompt_output_tokens,
+    events_with_flattened_context.prompt_total_tokens
   FROM base
   LEFT JOIN events_with_flattened_context
     ON base.event_id = events_with_flattened_context.event_id
@@ -411,8 +420,8 @@ unnested_unstruct AS (
 
   SELECT
     *,
-    {{ dbt_utils.get_url_parameter(field='page_urlquery', url_parameter='glm_source') }}                                                                                        AS glm_source,
-    COALESCE (LENGTH(unstruct_event) > 0 AND TRY_PARSE_JSON(unstruct_event) IS NULL, FALSE) AS is_bad_unstruct_event,
+    {{ dbt_utils.get_url_parameter(field='page_urlquery', url_parameter='glm_source') }}                                                                                       AS glm_source,
+    COALESCE(LENGTH(unstruct_event) > 0 AND TRY_PARSE_JSON(unstruct_event) IS NULL, FALSE) AS is_bad_unstruct_event,
     {{ unpack_unstructured_event('unstruct_event', change_form, 'change_form', 'cf') }},
     {{ unpack_unstructured_event('unstruct_event', submit_form, 'submit_form', 'sf') }},
     {{ unpack_unstructured_event('unstruct_event', focus_form, 'focus_form', 'ff') }},

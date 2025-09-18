@@ -3354,19 +3354,19 @@ The count of context items sent to AI Gateway
 
 {% docs input_tokens %}
 
-Total tokens used in request to model provider
+Total input tokens used in request to model provider for token usage events (token_usage_* actions like duo_chat, explain_code, generate_code, etc.)
 
 {% enddocs %}
 
 {% docs output_tokens %}
 
-Total output tokens received from model provider
+Total output tokens received from model provider for token usage events (token_usage_* actions like duo_chat, explain_code, generate_code, etc.)
 
 {% enddocs %}
 
 {% docs total_tokens %}
 
-Sum of total output tokens received from model provider and total input tokens used in request to model provider
+Sum of input tokens and output tokens for token usage events (token_usage_* actions like duo_chat, explain_code, generate_code, etc.)
 
 {% enddocs %}
 
@@ -11829,5 +11829,65 @@ Used to create consistent column naming.
 The final flattened column name combining schema_name and cleaned_column_path
 (e.g., 'gitlab_standard_user_id'). This represents the actual column name that
 would be used in flattened context tables.
+
+{% enddocs %}
+
+{% docs agent_name %}
+
+The name of the AI agent or assistant used for the request (e.g., GitLab Duo, Code Suggestions)
+
+{% enddocs %}
+
+{% docs workflow_type %}
+
+The type of workflow being executed (e.g., code generation, code review, documentation)
+
+{% enddocs %}
+
+{% docs workflow_id %}
+
+Unique identifier for the specific workflow instance or execution
+
+{% enddocs %}
+
+{% docs prompt_input_tokens %}
+
+Total input tokens used in prompt-based requests to model provider, specifically for tokens_per_user_request_prompt events
+
+{% enddocs %}
+
+{% docs prompt_output_tokens %}
+
+Total output tokens received from model provider for prompt-based requests, specifically for tokens_per_user_request_prompt events
+
+{% enddocs %}
+
+{% docs prompt_total_tokens %}
+
+Sum of prompt input tokens and prompt output tokens for prompt-based requests, specifically for tokens_per_user_request_prompt events
+
+{% enddocs %}
+
+{% docs request_id %}
+
+Unique identifier for LLM method execution requests, specifically for execute_llm_method events
+
+{% enddocs %}
+
+{% docs cache_read %}
+
+Number of cache read operations performed during the request
+
+{% enddocs %}
+
+{% docs ephemeral_5m_input_tokens %}
+
+Input tokens used within a 5-minute ephemeral window for the request
+
+{% enddocs %}
+
+{% docs ephemeral_1h_input_tokens %}
+
+Input tokens used within a 1-hour ephemeral window for the request
 
 {% enddocs %}

@@ -193,6 +193,7 @@ ping_instance_users AS (
   FROM reference_z_scores
   LEFT JOIN umau_mom_growth_analysis
     ON reference_z_scores.dim_instance_id = umau_mom_growth_analysis.dim_instance_id 
+    AND reference_z_scores.dim_installation_id = umau_mom_growth_analysis.dim_installation_id
     AND reference_z_scores.ping_created_date_month = umau_mom_growth_analysis.ping_created_date_month
   LEFT JOIN umau_growth_statistics
     ON reference_z_scores.ping_created_date_month = umau_growth_statistics.ping_created_date_month
@@ -254,21 +255,22 @@ final AS (
       TRUE, FALSE
     ) AS is_impossible_scale_mismatch,
 
-    -- Combined confidence levels
-    IFF(
-      (ping_instance_users.z_score_log < -5)
-      OR (ABS(ping_instance_users.umau_growth_zscore_log) > 5),
-      TRUE, FALSE
-    ) AS is_high_confidence_anomaly,
+    -- Combined flags  
+    CASE 
+      WHEN (is_improbable_zscore_umau_ratio_log = TRUE AND is_anomalous_umau_growth_zscore = TRUE) 
+        THEN TRUE 
+        ELSE FALSE 
+    END AS is_high_confidence_anomaly,
 
 
     -- Classification
     CASE
+      WHEN is_high_confidence_anomaly = TRUE THEN 'Anomalous UMAU Ratio & Growth Pattern'
       WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 100000 THEN 'Massive Zero Engagement'
       WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 50000 THEN 'Enterprise Zero Engagement'
       WHEN ABS(ping_instance_users.umau_growth_zscore_log) > 8 THEN 'Extreme Growth Anomaly'
       WHEN ping_instance_users.umau_ratio <= 0.00001 AND ping_instance_users.corrected_user_count >= 20000 THEN 'Impossible UMAU Ratio'
-      WHEN ABS(ping_instance_users.umau_growth_zscore_log) > 3 THEN 'UMAU Growth Anomaly'
+      WHEN ABS(ping_instance_users.umau_growth_zscore_log) > 5 THEN 'UMAU Growth Anomaly'
       WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 10000 THEN 'Large Zero Engagement'
       WHEN ping_instance_users.z_score_log < -5 THEN 'Low Ratio Anomaly'
       WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 1000 THEN 'Small Zero Engagement'

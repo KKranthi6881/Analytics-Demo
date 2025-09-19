@@ -16,6 +16,7 @@ mart_crm_opportunity_daily_snapshot_filtered AS (
 
   SELECT *
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
+  -- Last 6 quarters timeframe is sufficient for Metrics Pack workbook use cases
   WHERE snapshot_first_day_of_fiscal_quarter >= DATEADD('quarter', -6, current_first_day_of_fiscal_quarter)
 
 ),

@@ -2221,10 +2221,13 @@ models:
       - name: parent_crm_account_region
         description: '{{ doc("parent_crm_account_region") }}'
       - name: parent_crm_account_country
+      - name: parent_crm_account_country_name
+      - name: dim_product_detail_id
       - name: product_name
       - name: product_delivery_type
       - name: product_tier_name
       - name: rate_plan_charge_description
+      - name: rate_plan_charge_name
       - name: deal_path_name
       - name: subscription_type
       - name: order_type

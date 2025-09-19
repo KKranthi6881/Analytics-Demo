@@ -232,9 +232,9 @@ final AS (
 
     -- Anomaly flags 
     IFF(z_scores.z_score_log < -5, TRUE, FALSE)                                                         AS is_improbable_zscore_umau_ratio_log,
-    IFF(ABS(z_scores.umau_growth_zscore_log) > 3, TRUE, FALSE)                                          AS is_anomalous_umau_growth_zscore,
-    IFF(z_scores.umau_growth_zscore_log > 3, TRUE, FALSE)                                               AS is_extreme_umau_growth_spike,
-    IFF(z_scores.umau_growth_zscore_log < -3, TRUE, FALSE)                                              AS is_extreme_umau_growth_crash,
+    IFF(ABS(z_scores.umau_growth_zscore_log) > 5, TRUE, FALSE)                                          AS is_anomalous_umau_growth_zscore,
+    IFF(z_scores.umau_growth_zscore_log > 5, TRUE, FALSE)                                               AS is_extreme_umau_growth_spike,
+    IFF(z_scores.umau_growth_zscore_log < -5, TRUE, FALSE)                                              AS is_extreme_umau_growth_crash,
 
     -- Zero engagement flags 
     IFF(z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000, TRUE, FALSE) AS is_mega_zero_engagement,
@@ -244,8 +244,8 @@ final AS (
 
     -- Low engagement flags
     IFF(z_scores.umau_ratio <= 0.00001, TRUE, FALSE)                                                    AS is_minimal_ratio_anomaly,
-    IFF(z_scores.z_score_log < -3, TRUE, FALSE)                                                         AS is_low_ratio_zscore,
-    IFF(z_scores.z_score_log < -2, TRUE, FALSE)                                                         AS is_moderate_ratio_zscore,
+    IFF(z_scores.z_score_log < -5, TRUE, FALSE)                                                         AS is_low_ratio_zscore,
+    IFF(z_scores.z_score_log < -3, TRUE, FALSE)                                                         AS is_moderate_ratio_zscore,
 
     -- Size-based minimal engagement 
     IFF(z_scores.corrected_user_count >= 100000 AND z_scores.umau_ratio < 0.001, TRUE, FALSE)           AS is_mega_minimal_engagement,
@@ -262,7 +262,7 @@ final AS (
     -- Combined confidence levels 
     IFF(
       (z_scores.z_score_log < -5)
-      OR (ABS(z_scores.umau_growth_zscore_log) > 3)
+      OR (ABS(z_scores.umau_growth_zscore_log) > 5)
       OR (z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000)
       OR (z_scores.umau_ratio <= 0.00001 AND z_scores.corrected_user_count >= 20000),
       TRUE, FALSE
@@ -286,11 +286,11 @@ final AS (
     CASE
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000 THEN 'Massive Zero Engagement'
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000 THEN 'Enterprise Zero Engagement'
-      WHEN ABS(z_scores.umau_growth_zscore_log) > 10 THEN 'Extreme Growth Anomaly'
+      WHEN ABS(z_scores.umau_growth_zscore_log) > 8 THEN 'Extreme Growth Anomaly'
       WHEN z_scores.umau_ratio <= 0.00001 AND z_scores.corrected_user_count >= 20000 THEN 'Impossible UMAU Ratio'
-      WHEN ABS(z_scores.umau_growth_zscore_log) > 3 THEN 'UMAU Growth Anomaly'
+      WHEN ABS(z_scores.umau_growth_zscore_log) > 5 THEN 'UMAU Growth Anomaly'
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 10000 THEN 'Large Zero Engagement'
-      WHEN z_scores.z_score_log < -3 THEN 'Low Ratio Anomaly'
+      WHEN z_scores.z_score_log < -5 THEN 'Low Ratio Anomaly'
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 1000 THEN 'Small Zero Engagement'
       ELSE 'NORMAL: Standard Pattern'
     END                                                                                                 AS anomaly_pattern_classification,

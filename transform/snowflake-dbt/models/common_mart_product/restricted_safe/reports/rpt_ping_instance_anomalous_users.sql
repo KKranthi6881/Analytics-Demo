@@ -244,25 +244,8 @@ final AS (
 
     -- Anomaly flags using reference thresholds
     IFF(ping_instance_users.z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_umau_ratio_log,
-    IFF(ABS(ping_instance_users.umau_growth_zscore_log) > 3, TRUE, FALSE) AS is_anomalous_umau_growth_zscore,
-    IFF(ping_instance_users.umau_growth_zscore_log > 3, TRUE, FALSE) AS is_extreme_umau_growth_spike,
-    IFF(ping_instance_users.umau_growth_zscore_log < -3, TRUE, FALSE) AS is_extreme_umau_growth_crash,
+    IFF(ABS(ping_instance_users.umau_growth_zscore_log) > 5, TRUE, FALSE) AS is_anomalous_umau_growth_zscore,
 
-    -- Zero engagement flags
-    IFF(ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 100000, TRUE, FALSE) AS is_mega_zero_engagement,
-    IFF(ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 50000, TRUE, FALSE) AS is_enterprise_zero_engagement,
-    IFF(ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 10000, TRUE, FALSE) AS is_large_zero_engagement,
-    IFF(ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 1000, TRUE, FALSE) AS is_small_zero_engagement,
-
-    -- Low engagement flags
-    IFF(ping_instance_users.umau_ratio <= 0.00001, TRUE, FALSE) AS is_minimal_ratio_anomaly,
-    IFF(ping_instance_users.z_score_log < -5, TRUE, FALSE) AS is_low_ratio_zscore,
-    IFF(ping_instance_users.z_score_log < -3, TRUE, FALSE) AS is_moderate_ratio_zscore,
-
-    -- Size-based minimal engagement 
-    IFF(ping_instance_users.corrected_user_count >= 100000 AND ping_instance_users.umau_ratio < 0.001, TRUE, FALSE) AS is_mega_minimal_engagement,
-    IFF(ping_instance_users.corrected_user_count >= 50000 AND ping_instance_users.umau_ratio < 0.005, TRUE, FALSE) AS is_enterprise_minimal_engagement,
-    IFF(ping_instance_users.corrected_user_count >= 10000 AND ping_instance_users.umau_ratio < 0.01, TRUE, FALSE) AS is_large_minimal_engagement,
 
     -- Advanced pattern detection 
     IFF(
@@ -274,25 +257,10 @@ final AS (
     -- Combined confidence levels
     IFF(
       (ping_instance_users.z_score_log < -5)
-      OR (ABS(ping_instance_users.umau_growth_zscore_log) > 3)
-      OR (ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 50000)
-      OR (ping_instance_users.umau_ratio <= 0.00001 AND ping_instance_users.corrected_user_count >= 20000),
+      OR (ABS(ping_instance_users.umau_growth_zscore_log) > 5),
       TRUE, FALSE
     ) AS is_high_confidence_anomaly,
 
-    IFF(
-      (ping_instance_users.z_score_log < -3)
-      OR (ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 10000)
-      OR (ping_instance_users.umau_ratio < 0.005 AND ping_instance_users.corrected_user_count >= 5000)
-      OR (ABS(ping_instance_users.umau_growth_zscore_log) > 2),
-      TRUE, FALSE
-    ) AS is_medium_confidence_anomaly,
-
-    IFF(
-      (ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 1000)
-      OR (ping_instance_users.umau_ratio < 0.02 AND ping_instance_users.corrected_user_count >= 5000),
-      TRUE, FALSE
-    ) AS is_low_confidence_anomaly,
 
     -- Classification
     CASE

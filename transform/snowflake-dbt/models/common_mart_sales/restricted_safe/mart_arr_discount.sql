@@ -311,6 +311,12 @@ discount_prep_step_4 AS (
         THEN 'Enterprise Agile Planning'
       WHEN product_tier_name ILIKE '%Bronze%' OR product_tier_name ILIKE '%Starter%'
         THEN 'Bronze/Starter'
+      WHEN product_name ILIKE '%success%essentials%' 
+        THEN 'Success Essentials' 
+      WHEN product_name ILIKE '%success%signature%' 
+        THEN 'Success Signature' 
+      WHEN product_name ILIKE '%success%advance%' 
+        THEN 'Success Advanced' 
       ELSE 'Others'
     END                                                                   AS product_name,
     product_delivery_type,

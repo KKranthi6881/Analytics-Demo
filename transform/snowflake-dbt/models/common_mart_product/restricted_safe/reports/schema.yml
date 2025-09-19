@@ -1025,3 +1025,6 @@ models:
         description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
+        
+  - name: rpt_ping_instance_anomalous_users
+    description: This is a test report for detecting anomalous users from ping instance data. It is to be deleted once we incorporate the logic into mart_ping_instance.

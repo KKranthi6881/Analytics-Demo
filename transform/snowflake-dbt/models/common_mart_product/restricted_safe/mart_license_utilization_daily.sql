@@ -58,11 +58,29 @@ sm_dedicated_duo_trials AS (
 
 , production_instance_tagging AS (
 
-  SELECT *
+  SELECT 
+    dim_installation_id,
+    namespace_id,
+    instance_type,
+    instance_type_ordering_field,
+    health_score_ordering_field
   FROM dim_host_instance_type
   QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(instance_uuid, namespace_id) ORDER BY instance_type_ordering_field ASC, health_score_ordering_field ASC) = 1
   -- prefer production instances included in the health scoring
 
+)
+
+, max_billable_instances AS (
+  SELECT 
+    report_date, 
+    dim_subscription_id_original,
+    dim_installation_id,
+    dim_namespace_id
+  FROM fct_license_utilization
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY report_date, dim_subscription_id_original 
+    ORDER BY billable_users DESC NULLS LAST
+  ) = 1
 )
 
 , joined AS (
@@ -107,29 +125,38 @@ sm_dedicated_duo_trials AS (
       )
         THEN TRUE
       ELSE FALSE
-    END                                                                               AS is_duo_enterprise_trial,
-    CASE 
-      WHEN production_instance_tagging.instance_type = 'Production' AND 
-         ROW_NUMBER() OVER (
-           PARTITION BY fct_license_utilization.report_date, fct_license_utilization.dim_subscription_id_original 
-           ORDER BY fct_license_utilization.billable_users DESC NULLS LAST
-         ) = 1
-        THEN TRUE
-      ELSE FALSE
-    END                                                                               AS is_max_billable_instance_for_subscription,
-    dim_namespace.namespace_is_internal,
-    production_instance_tagging.instance_type,
-    production_instance_tagging.instance_type_ordering_field,
-    production_instance_tagging.health_score_ordering_field,
+    END                                                                                                         AS is_duo_enterprise_trial,
+    COALESCE(installation_tagging.instance_type, namespace_tagging.instance_type)                               AS instance_type_coalesced,
+    COALESCE(installation_tagging.instance_type_ordering_field, namespace_tagging.instance_type_ordering_field) AS instance_type_ordering_field,
+    COALESCE(installation_tagging.health_score_ordering_field, namespace_tagging.health_score_ordering_field)   AS health_score_ordering_field,
+
+    COALESCE(
+      CASE WHEN instance_type_coalesced = 'Production' 
+        AND max_billable_installation.dim_installation_id IS NOT NULL THEN TRUE ELSE NULL END,
+      CASE WHEN instance_type_coalesced = 'Production' 
+        AND max_billable_namespace.dim_namespace_id IS NOT NULL THEN TRUE ELSE NULL END,
+      FALSE
+    )                                                                                                           AS is_max_billable_instance_for_subscription,
+
+    dim_namespace.namespace_is_internal, 
     dim_product_tier.product_tier_name,
     dim_product_tier.product_delivery_type
 
   FROM fct_license_utilization
   LEFT JOIN dim_namespace
     ON fct_license_utilization.dim_namespace_id = dim_namespace.dim_namespace_id
-  LEFT JOIN production_instance_tagging
-    ON fct_license_utilization.dim_installation_id = production_instance_tagging.dim_installation_id
-      OR fct_license_utilization.dim_namespace_id::VARCHAR = production_instance_tagging.namespace_id::VARCHAR
+  LEFT JOIN production_instance_tagging installation_tagging
+  ON fct_license_utilization.dim_installation_id = installation_tagging.dim_installation_id
+  LEFT JOIN production_instance_tagging namespace_tagging
+    ON fct_license_utilization.dim_namespace_id::VARCHAR = namespace_tagging.namespace_id::VARCHAR
+  LEFT JOIN max_billable_instances max_billable_installation
+    ON fct_license_utilization.report_date = max_billable_installation.report_date
+    AND fct_license_utilization.dim_subscription_id_original = max_billable_installation.dim_subscription_id_original
+    AND fct_license_utilization.dim_installation_id = max_billable_installation.dim_installation_id
+  LEFT JOIN max_billable_instances max_billable_namespace
+    ON fct_license_utilization.report_date = max_billable_namespace.report_date
+    AND fct_license_utilization.dim_subscription_id_original = max_billable_namespace.dim_subscription_id_original
+    AND fct_license_utilization.dim_namespace_id = max_billable_namespace.dim_namespace_id
   LEFT JOIN dim_product_tier
     ON fct_license_utilization.dim_product_tier_id = dim_product_tier.dim_product_tier_id
 )
@@ -153,7 +180,7 @@ SELECT
   joined.is_duo_enterprise_trial,
   joined.namespace_is_internal,
   joined.is_max_billable_instance_for_subscription,
-  joined.instance_type,
+  joined.instance_type_coalesced                    AS instance_type,
   joined.instance_type_ordering_field,
   joined.health_score_ordering_field,
 

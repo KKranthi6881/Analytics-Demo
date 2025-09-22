@@ -55,7 +55,11 @@ final AS (
     failure_reason,
     ci_pipeline_internal_id,
     is_deleted,
-    is_deleted_updated_at
+    is_deleted_updated_at,
+    sha,
+    source_sha,
+    target_sha,
+    before_sha
   FROM prep
 
 )

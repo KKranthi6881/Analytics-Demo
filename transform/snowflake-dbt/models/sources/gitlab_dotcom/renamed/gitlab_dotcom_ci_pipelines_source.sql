@@ -23,6 +23,10 @@ WITH all_rows_source AS (
     failure_reason::VARCHAR              AS failure_reason,
     iid::NUMBER                          AS ci_pipeline_iid,
     merge_request_id::NUMBER             AS merge_request_id,
+    sha::VARCHAR                         AS sha,
+    source_sha::VARCHAR                  AS source_sha,
+    target_sha::VARCHAR                  AS target_sha,
+    before_sha::VARCHAR                  AS before_sha,
     pgp_is_deleted::BOOLEAN              AS is_deleted,
     pgp_is_deleted_updated_at::TIMESTAMP AS is_deleted_updated_at
   FROM {{ ref('gitlab_dotcom_ci_pipelines_dedupe_source') }}
@@ -59,6 +63,10 @@ WITH all_rows_source AS (
     failure_reason                  AS failure_reason,
     ci_pipeline_iid                 AS ci_pipeline_iid,
     merge_request_id                AS merge_request_id,
+    sha                             AS sha,
+    source_sha                      AS source_sha,
+    target_sha                      AS target_sha,
+    before_sha                      AS before_sha,
     is_deleted                      AS is_deleted,
     is_deleted_updated_at           AS is_deleted_updated_at
   FROM all_rows_source

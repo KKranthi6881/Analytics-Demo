@@ -63,8 +63,8 @@ fct_available_to_renew_term_length AS (
     FROM fct_available_to_renew 
     LEFT JOIN dim_date
         ON fct_available_to_renew.ATR_term_end_date = dim_date.date_day 
-    GROUP BY {{ dbt_utils.group_by(n=24) }}
-    ORDER BY RENEWAL_MONTH DESC
+    {{ dbt_utils.group_by(n=24) }}
+    ORDER BY renewal_month DESC
 ),
 
 -- First projection - CTE to create projected records for latest ATR terms

@@ -48,6 +48,10 @@ WITH source AS (
       failure_reason            AS failure_reason,
       iid                       AS iid,
       merge_request_id::NUMBER  AS merge_request_id,
+      sha                       AS sha,
+      source_sha                AS source_sha,
+      target_sha                AS target_sha,
+      before_sha                AS before_sha,
       _uploaded_at              AS _uploaded_at,
       pgp_is_deleted            AS pgp_is_deleted,
       pgp_is_deleted_updated_at AS pgp_is_deleted_updated_at

@@ -3316,6 +3316,14 @@ models:
         description: '{{ doc("is_deleted_updated_at") }}'
       - name: pipeline_name_internal_only
         description: '{{ doc("pipeline_name_internal_only") }}'
+      - name: sha
+        description: The SHA hash of the commit that triggered this pipeline
+      - name: source_sha
+        description: In merge request pipelines, the SHA hash of the source branch HEAD at pipeline creation time
+      - name: target_sha
+        description: In merge request pipelines, the SHA hash of the target branch HEAD at pipeline creation time  
+      - name: before_sha
+        description: The SHA hash of the parent/previous commit (what the branch was pointing to before the current commit)
 
   - name: dim_user
     description: '{{ doc("dim_user") }}'

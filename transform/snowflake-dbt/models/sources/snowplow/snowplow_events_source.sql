@@ -15,6 +15,7 @@
 {% set link_click = ['elementId','elementClasses','elementTarget','targetUrl','elementContent'] %}
 {% set track_timing = ['category','variable','timing','label'] %}
 
+-- depends_on: {{ ref('snowplow_gitlab_context_columns') }}
 
 WITH clean_events as (
 
@@ -134,7 +135,7 @@ renaming AS (
     FROM filtered_source
 
 
-), 
+),
 
 context_flattening AS (
 
@@ -143,182 +144,14 @@ context_flattening AS (
       renaming.*,
 
       /*
-      This will eventually be replaced with a new macro that automatically pulls all columns 
-      from the contexts and flattens them.
-
-      For now, we will maintain the current macro logic where new columns must be identified and added manually.
-
-      This will require a backfill each time a new column is added to this CTE until it is replaced.
-
+      Dynamic context columns generated from the snowplow_gitlab_context_columns model.
+      This automatically extracts and aliases all discovered context fields,
+      eliminating the need for manual column maintenance.
+      
+      The macro queries the model at compile time to generate the SQL,
+      which works efficiently with the schema_fields CTE defined above.
       */
-
-      -- GitLab Standard Context Columns
-      {{
-        snowplow_schema_field_aliasing(
-          schema='iglu:com.gitlab/gitlab_standard/jsonschema/%',
-          context_name='gitlab_standard',
-          field_alias_datatype_list=[
-            {'field':'environment','alias':'gitlab_standard_environment'},
-            {'field':'extra', 'formula':"TRY_PARSE_JSON(gitlab_standard_context['extra'])", 'data_type':'variant','alias':'gitlab_standard_extra'},
-            {'field':'namespace_id', 'data_type':'number','alias':'gitlab_standard_namespace_id'},
-            {'field':'plan','alias':'gitlab_standard_plan'},
-            {'field':'google_analytics_id','alias':'gitlab_standard_google_analytics_id'},
-            {'field':'project_id', 'data_type':'number','alias':'gitlab_standard_project_id'},
-            {'field':'user_id', 'alias':'gitlab_standard_user_id'},
-            {'field':'source','alias':'gitlab_standard_source'},
-            {'field':'is_gitlab_team_member','alias':'gitlab_standard_is_gitlab_team_member'},
-            {'field':'feature_enabled_by_namespace_ids','alias':'gitlab_standard_feature_enabled_by_namespace_ids'},
-            {'field':'instance_id', 'alias':'gitlab_standard_instance_id'},
-            {'field':'instance_version','alias':'gitlab_standard_instance_version'},
-            {'field':'host_name', 'alias':'gitlab_standard_host_name'},
-            {'field':'realm', 'alias':'gitlab_standard_realm'},
-            {'field':'global_user_id','alias':'gitlab_standard_global_user_id'},
-            {'field':'correlation_id','alias':'gitlab_standard_correlation_id'},
-            {'field':'interface','alias':'gitlab_standard_interface'},
-            {'field':'client_type','alias':'gitlab_standard_client_type'},
-            {'field':'client_name','alias':'gitlab_standard_client_name'},
-            {'field':'client_version','alias':'gitlab_standard_client_version'},
-            {'field':'feature_category','alias':'gitlab_standard_feature_category'},
-            {'field':'input_tokens', 'data_type':'int', 'alias':'gitlab_standard_input_tokens'},
-            {'field':'output_tokens', 'data_type':'int', 'alias':'gitlab_standard_output_tokens'},
-            {'field':'total_tokens', 'data_type':'int','alias':'gitlab_standard_total_tokens'},
-            {'field':'model_engine','alias':'gitlab_standard_model_engine'},
-            {'field':'model_name','alias':'gitlab_standard_model_name'},
-            {'field':'model_provider','alias':'gitlab_standard_model_provider'},
-            {'field':'feature_enablement_type','alias':'gitlab_standard_feature_enablement_type'},
-            {'field':'unique_instance_id','alias':'gitlab_standard_unique_instance_id'},
-            {'field':'ultimate_parent_namespace_id','alias':'gitlab_standard_ultimate_parent_namespace_id'}
-            ]
-        )
-      }},
-
-      -- Web Page Context Columns
-      {{
-        snowplow_schema_field_aliasing(
-          schema='iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/%',
-          context_name='web_page',
-          field_alias_datatype_list=[
-            {'field':'id', 'alias':'web_page_id'}
-            ]
-        )
-      }},
-
-      -- GitLab Experiment Context Columns
-      {{
-        snowplow_schema_field_aliasing(
-          schema='iglu:com.gitlab/gitlab_experiment/jsonschema/%',
-          context_name='gitlab_experiment',
-          field_alias_datatype_list=[
-            {'field':'experiment', 'alias':'gitlab_experiment_name'},
-            {'field':'key', 'alias':'gitlab_experiment_context_key'},
-            {'field':'variant', 'alias':'gitlab_experiment_variant'},
-            {'field':'migration_keys', 'formula':"ARRAY_TO_STRING(gitlab_experiment_context['migration_keys']::VARIANT, ', ')", 'alias':'gitlab_experiment_migration_keys'}
-            ]
-        )
-      }},
-
-      -- Code Suggestions Context Columns
-      {{
-        snowplow_schema_field_aliasing(
-          schema='iglu:com.gitlab/code_suggestions_context/jsonschema/%',
-          context_name='code_suggestions',
-          field_alias_datatype_list=[
-            {'field':'model_engine', 'alias':'code_suggestions_context_model_engine'},
-            {'field':'model_name', 'alias':'code_suggestions_context_model_name'},
-            {'field':'prefix_length', 'data_type':'int', 'alias':'code_suggestions_context_prefix_length'},
-            {'field':'suffix_length', 'data_type':'int', 'alias':'code_suggestions_context_suffix_length'},
-            {'field':'language', 'alias':'code_suggestions_context_language'},
-            {'field':'user_agent', 'alias':'code_suggestions_context_user_agent'},
-            {'field':'gitlab_realm', 'alias':'code_suggestions_context_gitlab_realm'},
-            {'field':'api_status_code', 'data_type':'int', 'alias':'code_suggestions_context_api_status_code'},
-            {'field':'gitlab_saas_namespace_ids', 'alias':'code_suggestions_context_gitlab_saas_namespace_ids'},
-            {'field':'gitlab_saas_duo_pro_namespace_ids', 'alias':'code_suggestions_context_gitlab_saas_duo_pro_namespace_ids'},
-            {'field':'gitlab_instance_id', 'alias':'code_suggestions_context_gitlab_instance_id'},
-            {'field':'gitlab_host_name', 'alias':'code_suggestions_context_gitlab_host_name'},
-            {'field':'is_streaming', 'data_type':'boolean', 'alias':'code_suggestions_context_is_streaming'},
-            {'field':'gitlab_global_user_id', 'alias':'code_suggestions_context_gitlab_global_user_id'},
-            {'field':'suggestion_source', 'alias':'code_suggestions_context_suggestion_source'},
-            {'field':'is_invoked', 'data_type':'boolean', 'alias':'code_suggestions_context_is_invoked'},
-            {'field':'options_count', 'formula':"NULLIF(code_suggestions_context['options_count']::VARCHAR, 'null')", 'data_type':'number', 'alias':'code_suggestions_context_options_count'},
-            {'field':'accepted_option', 'data_type':'int', 'alias':'code_suggestions_context_accepted_option'},
-            {'field':'has_advanced_context', 'data_type':'boolean', 'alias':'code_suggestions_context_has_advanced_context'},
-            {'field':'is_direct_connection', 'data_type':'boolean', 'alias':'code_suggestions_context_is_direct_connection'},
-            {'field':'gitlab_instance_version', 'alias':'code_suggestions_context_gitlab_instance_version'},
-            {'field':'total_context_size_bytes', 'data_type':'int', 'alias':'code_suggestions_context_total_context_size_bytes'},
-            {'field':'content_above_cursor_size_bytes', 'data_type':'int', 'alias':'code_suggestions_context_content_above_cursor_size_bytes'},
-            {'field':'content_below_cursor_size_bytes', 'data_type':'int', 'alias':'code_suggestions_context_content_below_cursor_size_bytes'},
-            {'field':'context_items', 'data_type':'variant', 'alias':'code_suggestions_context_context_items'},
-            {'field':'input_tokens', 'data_type':'int', 'alias':'code_suggestions_context_input_tokens'},
-            {'field':'output_tokens', 'data_type':'int', 'alias':'code_suggestions_context_output_tokens'},
-            {'field':'context_tokens_sent', 'data_type':'int', 'alias':'code_suggestions_context_context_tokens_sent'},
-            {'field':'context_tokens_used', 'data_type':'int', 'alias':'code_suggestions_context_context_tokens_used'},
-            {'field':'debounce_interval', 'data_type':'int', 'alias':'code_suggestions_context_debounce_interval'},
-            {'field':'region', 'alias':'code_suggestions_context_region'},
-            {'field': 'context_items_resolution_strategies_summary', 'data_type':'variant', 'alias': 'code_suggestions_context_context_items_resolution_strategies_summary'},
-            {'field':'gitlab_feature_enablement_type', 'alias':'code_suggestions_context_gitlab_feature_enablement_type'}
-            ]
-        )
-      }},
-
-      -- IDE Extension Version Context Columns
-      {{
-        snowplow_schema_field_aliasing(
-          schema='iglu:com.gitlab/ide_extension_version/jsonschema/%',
-          context_name='ide_extension_version',
-          field_alias_datatype_list=[
-            {'field':'extension_name', 'alias':'ide_extension_version_extension_name'},
-            {'field':'extension_version', 'alias':'ide_extension_version_extension_version'},
-            {'field':'ide_name', 'alias':'ide_extension_version_ide_name'},
-            {'field':'ide_vendor', 'alias':'ide_extension_version_ide_vendor'},
-            {'field':'ide_version', 'alias':'ide_extension_version_ide_version'},
-            {'field':'language_server_version', 'alias':'ide_extension_version_language_server_version'}
-            ]
-        )
-      }},
-
-      -- Service Ping Context Columns
-      {{
-        snowplow_schema_field_aliasing(
-          schema='iglu:com.gitlab/gitlab_service_ping/jsonschema/%',
-          context_name='gitlab_service_ping',
-          field_alias_datatype_list=[
-            {'field':'event_name', 'alias':'gitlab_service_ping_event_name'},
-            {'field':'key_path', 'alias':'gitlab_service_ping_key_path'},
-            {'field':'data_source', 'alias':'gitlab_service_ping_data_source'}
-            ]
-        )
-      }},
-
-      -- Performance Timing Context Columns
-      {{
-        snowplow_schema_field_aliasing(
-          schema='iglu:org.w3/PerformanceTiming/jsonschema/%',
-          context_name='performance_timing',
-          field_alias_datatype_list=[
-            {'field':'connectEnd', 'data_type':'int', 'alias':'performance_timing_connectEnd'},
-            {'field':'connectStart', 'data_type':'int', 'alias':'performance_timing_connectStart'},
-            {'field':'domComplete', 'data_type':'int', 'alias':'performance_timing_domComplete'},
-            {'field':'domContentLoadedEventEnd', 'data_type':'int', 'alias':'performance_timing_domContentLoadedEventEnd'},
-            {'field':'domContentLoadedEventStart', 'data_type':'int', 'alias':'performance_timing_domContentLoadedEventStart'},
-            {'field':'domInteractive', 'data_type':'int', 'alias':'performance_timing_domInteractive'},
-            {'field':'domLoading', 'data_type':'int', 'alias':'performance_timing_domLoading'},
-            {'field':'domainLookupEnd', 'data_type':'int', 'alias':'performance_timing_domainLookupEnd'},
-            {'field':'domainLookupStart', 'data_type':'int', 'alias':'performance_timing_domainLookupStart'},
-            {'field':'fetchStart', 'data_type':'int', 'alias':'performance_timing_fetchStart'},
-            {'field':'loadEventEnd', 'data_type':'int', 'alias':'performance_timing_loadEventEnd'},
-            {'field':'loadEventStart', 'data_type':'int', 'alias':'performance_timing_loadEventStart'},
-            {'field':'navigationStart', 'data_type':'int', 'alias':'performance_timing_navigationStart'},
-            {'field':'redirectEnd', 'data_type':'int', 'alias':'performance_timing_redirectEnd'},
-            {'field':'redirectStart', 'data_type':'int', 'alias':'performance_timing_redirectStart'},
-            {'field':'requestStart', 'data_type':'int', 'alias':'performance_timing_requestStart'},
-            {'field':'responseEnd', 'data_type':'int', 'alias':'performance_timing_responseEnd'},
-            {'field':'responseStart', 'data_type':'int', 'alias':'performance_timing_responseStart'},
-            {'field':'secureConnectionStart', 'data_type':'int', 'alias':'performance_timing_secureConnectionStart'},
-            {'field':'unloadEventEnd', 'data_type':'int', 'alias':'performance_timing_unloadEventEnd'},
-            {'field':'unloadEventStart', 'data_type':'int', 'alias':'performance_timing_unloadEventStart'}
-            ]
-        )
-      }},
+      {{ snowplow_context_flattening() }},
       {{ unpack_unstructured_event('unstructured_event', change_form, 'change_form', 'change_form') }},
       {{ unpack_unstructured_event('unstructured_event', submit_form, 'submit_form', 'submit_form') }},
       {{ unpack_unstructured_event('unstructured_event', focus_form, 'focus_form', 'focus_form') }},
@@ -361,8 +194,8 @@ context_flattening AS (
           SPLIT_PART(gitlab_standard_google_analytics_id, '.', 3) || '.' || SPLIT_PART(gitlab_standard_google_analytics_id, '.', 4)
           )::VARCHAR                                                                                                                                                  AS google_analytics_client_id,
       COALESCE(
-        IFF(code_suggestions_context_gitlab_saas_duo_pro_namespace_ids = '[]', NULL, code_suggestions_context_gitlab_saas_duo_pro_namespace_ids),
-        IFF(code_suggestions_context_gitlab_saas_namespace_ids = '[]', NULL, code_suggestions_context_gitlab_saas_namespace_ids)
+        IFF(code_suggestions_context_duo_namespace_ids = '[]', NULL, code_suggestions_context_duo_namespace_ids),
+        IFF(code_suggestions_context_saas_namespace_ids = '[]', NULL, code_suggestions_context_saas_namespace_ids)
         )                                                                                                                                                              AS namespace_ids,
 
       IFF(REGEXP_LIKE(event_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),

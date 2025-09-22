@@ -38,3 +38,33 @@ field_alias_datatype_list=[
 In this example, `experiment`, would have all default settings applied (no additional formula logic, cast as VARCHAR, aliased as experiment). The other column, `migration_keys` would have additional logic applied to convert it from an array to a string, it would be cast as text (done for demonstration purposes in this example since it is synonymous with VARCHAR), and it is renamed as `experiment_migration_keys`.
 
 {% enddocs %}
+
+{% docs snowplow_context_flattening %}
+
+The snowplow_context_flattening macro dynamically generates SQL for extracting and flattening Snowplow context fields from JSON structures. It queries the `snowplow_gitlab_context_columns` model at compile time to discover all context schemas and their fields, then generates the appropriate SQL for context extraction and field aliasing.
+
+**Key Features**
+1. Dynamic Schema Discovery: Automatically identifies all context schemas and fields from the snowplow_gitlab_context_columns model
+2. Schema Evolution Support: Uses regex pattern matching to handle schema versioning
+3. Type Mapping: Converts Snowflake data types to appropriate SQL types
+4. Special Field Handling: Provides custom formulas for complex fields that need special processing
+5. Optimized SQL Generation: Creates efficient SQL at compile time rather than runtime
+
+**How It Works**
+1. Query Context Metadata:
+
+Retrieves schema names, URLs, and field definitions from snowplow_gitlab_context_columns
+Groups fields by schema and constructs metadata objects with field properties
+
+2. Context Extraction:
+
+For each schema, generates SQL to extract the context data using Snowflake's FILTER function
+Creates context presence indicators (has_{schema_name}_context)
+
+3. Field Extraction:
+
+For each field in each context, generates SQL to extract and cast the field value
+Applies special handling for complex fields (e.g., arrays, nested objects)
+Properly aliases fields according to naming conventions
+
+{% enddocs %}

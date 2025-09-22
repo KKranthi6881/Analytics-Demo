@@ -26,3 +26,47 @@ models:
         description: The count of paid users, defined as the count of paid seats from base products (i.e., not add-ons). In the event that `paid_user_count` is greater than `total_user_count` (ex. some edge cases with Dedicated), `paid_user_count` is set as `total_user_count`
       - name: free_user_count
         description: The count of free users, defined as `total_user_count - paid_user_count`
+
+  - name: wk_recent_completed_month_customers_and_arr_by_metric
+    description: Customer ARR data combined with product usage metrics for the latest full month, including seat count segmentation and deployment information.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - reporting_month
+            - product_entity_id
+            - product_tier
+            - ping_deployment_type
+            - metrics_path
+    columns:
+      - name: reporting_month
+        description: Month based on ARR reporting period and metric recorded date
+      - name: crm_account_name
+        description: The name of the ultimate parent account coming from SFDC
+      - name: dim_crm_account_id
+        description: The unique identifier of a crm account, easily joined to dim_crm_account
+      - name: product_tier
+        description: Cleaned product tier name with prefix removed (extracted from product_tier_name after " - " delimiter)
+      - name: parent_crm_account_region
+        description: The geographic region of the ultimate parent account coming from SFDC
+      - name: parent_crm_account_sales_segment
+        description: The sales segment classification of the ultimate parent account coming from SFDC
+      - name: parent_crm_account_industry
+        description: Industry vertical classification of the ultimate parent account coming from SFDC
+      - name: mrr
+        description: Monthly Recurring Revenue that is recorded per month, per account 
+      - name: arr
+        description: Annual Recurring Revenue that is recorded per month, per account 
+      - name: seat_count
+        description: Total licensed seats/users
+      - name: ping_deployment_type
+        description: Indicates whether the ping comes from a GitLab.com, SaaS Dedicated or Self-Managed instance.
+      - name: metrics_path
+        description: The unique JSON key path of the identifier of the metric in the Service Ping payload. This appears as key_path in the metric definition YAML files
+      - name: seat_count_bins
+        description: Customer size segmentation based on seat count ranges. Bins determined by percentile analysis performed on 2024-04-15.
+      - name: section_name
+        description: 'Product section or module name from usage ping data'
+      - name: monthly_metric_value
+        description: Monthly usage value recorded for the specific metric path and product entity
+      - name: total_metric_value
+        description: Cumulative total value recorded for the specific metric path and product entity

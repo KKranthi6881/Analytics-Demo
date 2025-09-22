@@ -75,6 +75,10 @@ renamed AS (
     gitlab_dotcom_ci_pipelines_source.ci_pipeline_iid                                           AS ci_pipeline_internal_id,
     gitlab_dotcom_ci_pipelines_source.is_deleted,
     gitlab_dotcom_ci_pipelines_source.is_deleted_updated_at,
+    gitlab_dotcom_ci_pipelines_source.sha,
+    gitlab_dotcom_ci_pipelines_source.source_sha,
+    gitlab_dotcom_ci_pipelines_source.target_sha,
+    gitlab_dotcom_ci_pipelines_source.before_sha,
     pipeline_metadata_internal_only.name                                                        AS pipeline_name_internal_only
   FROM gitlab_dotcom_ci_pipelines_source
   LEFT JOIN prep_project

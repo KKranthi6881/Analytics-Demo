@@ -4,11 +4,11 @@
 ) }}
 
 {{ simple_cte([
-
-
+  
     ('fct_available_to_renew', 'fct_available_to_renew'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('dim_date', 'dim_date')
+
 ]) }},
 
 -- Calculate available to renew amounts by fiscal quarter and account

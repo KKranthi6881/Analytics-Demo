@@ -65,7 +65,7 @@ sm_dedicated_duo_trials AS (
     instance_type_ordering_field,
     health_score_ordering_field
   FROM dim_host_instance_type
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(instance_uuid, namespace_id) ORDER BY instance_type_ordering_field ASC, health_score_ordering_field ASC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(dim_installation_id, namespace_id) ORDER BY instance_type_ordering_field ASC, health_score_ordering_field ASC) = 1
   -- prefer production instances included in the health scoring
 
 )

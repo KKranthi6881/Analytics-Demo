@@ -56,6 +56,7 @@ models:
     - name: department_hired_into
     - name: division_hired_into
     - name: job_hired_into  
+
   - name: rpt_greenhouse_offer_stage
     description: This report provides a breakdown of how many candidates we expect to start in North America. 
     columns: 
@@ -70,6 +71,7 @@ models:
       description: This is a total count of all the candidates we have sent an offer to.
     - name: accepted_offers_to_start
       description: This is a count of the candidates that have accepted the offer. This will be the true count for what we will have to prepare for, whereas the candidates_estimated_to_start provides an idea of how many overall we may see.                    
+
   - name: greenhouse_diversity
     description: Provides a breakdown of recruiting KPIs by gender, as well as department and division breakouts. Note - the values for the columns in this model will be null in the case there are less than 3 candidates for a given eeoc pool (this is done using the min over partition value).
     columns:
@@ -141,3 +143,38 @@ models:
     - name: location
     - name: location_factor
     - name: candidate_id
+
+  - name: rpt_recruiting_kpis
+    description: Monthly recruiting performance metrics and conversion rates across the hiring funnel. Each row represents recruiting activity for a single month including candidate progression through stages, 
+      conversion rates, time to offer, sourcing effectiveness, and interview satisfaction scores (ISAT). Data excludes internal transfers for sourcing metrics and covers the trailing 13-month period for trend analysis.
+    columns:
+    - name: month_date
+    - name: prospected
+    - name: prospect_to_review
+    - name: prospect_to_screen
+    - name: prospect_to_hire
+    - name: prospect_to_dropout
+    - name: app_reviewed
+    - name: review_to_screen
+    - name: review_to_hire
+    - name: screen
+    - name: screen_to_interview
+    - name: screen_to_hire
+    - name: team_interview
+    - name: interview_to_hire
+    - name: interview_to_reject
+    - name: executive_interview
+    - name: exec_interview_to_hire
+    - name: reference_check
+    - name: candidate_dropout
+    - name: offer
+    - name: offer_acceptance_rate
+    - name: hired
+    - name: hires_excluding_transfers
+    - name: time_to_offer_median
+    - name: sourced_candidate
+    - name: percent_sourced_hires
+    - name: outbound_candidate
+    - name: percent_outbound_hires
+    - name: isat
+

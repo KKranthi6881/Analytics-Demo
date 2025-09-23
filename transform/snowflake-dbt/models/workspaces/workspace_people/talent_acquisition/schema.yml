@@ -10,6 +10,9 @@ models:
               - application_id
 
     - name: rpt_job_opening_interviews
+      description: Scheduled interview data for job openings from Greenhouse. Each row represents a single scheduled interview 
+        for an application to a job opening. Only applications with scheduled interviews are included, enabling analysis of 
+        interview volume, scheduling patterns, and interview stage progression across departments and candidate sources.
       data_tests:
         - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
@@ -19,6 +22,10 @@ models:
               - scheduled_interview_id
 
     - name: rpt_job_opening_stage
+      description: Application stage progression data for job openings from Greenhouse Recruiting. Each row represents a single application's 
+        entry into a specific stage for a job opening. The model combines job opening details, application stage transitions (entry and exit dates), 
+        source attribution, and department information. Stage data is deduplicated to show the first occurrence of each stage transition for hiring 
+        funnel progression, stage duration, and sourcing effectiveness across departments.
       data_tests:
         - dbt_utils.unique_combination_of_columns:
             combination_of_columns:

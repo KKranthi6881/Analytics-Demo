@@ -2,6 +2,7 @@ version: 2
 
 models:
     - name: gitlab_pto
+      description: Legacy model showing all paid time off requests in Deel. 
       columns:
         - name: end_date
           description: '{{ doc("gitlab_pto_end_date") }}'

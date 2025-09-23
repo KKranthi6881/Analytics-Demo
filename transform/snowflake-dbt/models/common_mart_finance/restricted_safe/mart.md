@@ -105,3 +105,36 @@ available_to_renew - Zuora subscriptions reflecting the amount available to rene
 arr_basis - SFDC opportunity amounts reflecting the amount available to renew in a given quarter
 
 {% enddocs %}
+
+{% docs mart_available_to_renew_perpetuity %}
+
+#### Overview
+Projection model built on fct_available_to_renew that creates up to 5 future renewal cycles for subscriptions, assuming they renew at their current term length.
+
+#### Key Columns
+
+##### Identifiers
+
+- primary_key - Unique record identifier
+- dim_charge_id - Zuora charge ID
+- dim_subscription_id - Zuora subscription ID
+- subscription_name - Subscription name
+
+##### Date Fields
+
+- fiscal_quarter_name_fy - Fiscal quarter (e.g., "Q3-FY25")
+- fiscal_year - Fiscal year number
+- renewal_month - Month available for renewal
+- atr_term_length_months - Term length in months
+
+##### Metrics
+
+- arr - Annual Recurring Revenue
+- quantity - Number of seats/licenses
+
+##### Flags
+
+- is_latest_atr_term_end_date - TRUE for latest term per subscription
+- is_perpetual - TRUE for projected records, FALSE for actual records
+
+{% enddocs %}

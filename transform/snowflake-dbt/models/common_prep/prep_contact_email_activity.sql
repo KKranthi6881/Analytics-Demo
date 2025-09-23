@@ -28,7 +28,7 @@ MODEL PURPOSE: Unified email activity tracking across all GitLab email systems
 GRAIN: One row per unique combination of (contact_email_address, activity_date, email_activity_type, source_system, email_activity_id)
 DATA SOURCES: Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun */ 
 
-marketo_activity_open_email_source AS (
+marketo_activity_send_email_source AS (
 
   SELECT
     'Marketo'                      AS source_system,

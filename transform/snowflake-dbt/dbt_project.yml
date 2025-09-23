@@ -367,6 +367,9 @@ models:
       linkedin_ads:
         +schema: linkedin_ads
 
+      integrate_dap:
+        +schema: integrate_dap
+
       mailgun:
         +schema: sensitive
 
@@ -754,6 +757,9 @@ models:
             +schema: restricted_safe_workspace_marketing
             +tags: [ "safe" ]
             secure: true
+        integrate_dap:
+            +schema: workspace_marketing
+            +tags: [ "integrate_dap" ]
 
 
       workspace_product:

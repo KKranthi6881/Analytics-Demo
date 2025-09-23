@@ -12,6 +12,22 @@
     ])
 }},
 
+dev_percentages AS (
+  SELECT 
+    l.Parent_LAM_Industry_Acct_Heirarchy__c as industry,
+    s.CRM_ACCOUNT_OWNER_SALES_SEGMENT as segment,
+    ROUND(MEDIAN(l.DECISION_MAKER_COUNT_LINKEDIN__C * 100.0 / s.CRM_ACCOUNT_EMPLOYEE_COUNT), 2) as median_dev_pct
+  FROM RAW.SALESFORCE_V2_STITCH.ACCOUNT l
+  INNER JOIN PROD.RESTRICTED_SAFE_COMMON.DIM_CRM_ACCOUNT_DAILY_SNAPSHOT s
+    ON l.ID = s.DIM_CRM_ACCOUNT_ID  
+  WHERE s.SNAPSHOT_DATE = '2024-05-24'
+    AND s.CRM_ACCOUNT_EMPLOYEE_COUNT >= 0
+    AND l.DECISION_MAKER_COUNT_LINKEDIN__C > 0
+    AND l.DECISION_MAKER_COUNT_LINKEDIN__C < s.CRM_ACCOUNT_EMPLOYEE_COUNT
+    AND s.CRM_ACCOUNT_OWNER_SALES_SEGMENT IN ('Mid-Market', 'Large', 'SMB', 'PubSec')
+    AND l.Parent_LAM_Industry_Acct_Heirarchy__c IS NOT NULL
+  GROUP BY l.Parent_LAM_Industry_Acct_Heirarchy__c, s.CRM_ACCOUNT_OWNER_SALES_SEGMENT
+),
 -- using raw fields
 account AS (
 
@@ -439,6 +455,13 @@ account AS (
     ON mart_marketing_contact_no_pii.dim_crm_account_id = account.id
   GROUP BY 1
 
+), icp_f500_data AS (
+  SELECT
+    crm_account_id,
+    F500,
+    SUCCESSFUL_PROFILE
+  FROM boneyard.icp_f500_accounts
+
 ), base AS (
 
   SELECT
@@ -554,7 +577,10 @@ account AS (
 
     MAX(child_account_employee_count) OVER (PARTITION BY global_ultimate_parent_account_id) AS global_max_emp_count,
     MAX(CASE WHEN a.pte_score IS NULL THEN 1 ELSE a.pte_score END) AS max_pte_score,
-    MIN(CASE WHEN a.ptc_score IS NULL THEN 1 ELSE a.ptc_score END) AS min_ptc_score
+    MIN(CASE WHEN a.ptc_score IS NULL THEN 1 ELSE a.ptc_score END) AS min_ptc_score,
+
+    icp.F500,
+    icp.SUCCESSFUL_PROFILE
 
     FROM mart_crm_account AS a
     LEFT JOIN account AS raw
@@ -569,11 +595,13 @@ account AS (
         ON raw.trachier__primary_master_account__c = get_parent_industry.trachier__primary_master_account__c
     LEFT JOIN max_ptp_score
         ON a.dim_crm_account_id = max_ptp_score.dim_crm_account_id
+    LEFT JOIN icp_f500_data icp
+        ON a.dim_crm_account_id = icp.crm_account_id
     WHERE raw.isdeleted = FALSE --exclude deleted accounts
         AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
         AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
         AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-    {{ dbt_utils.group_by(n=37)}}
+    {{ dbt_utils.group_by(n=39)}}
 
 )
 
@@ -608,6 +636,16 @@ SELECT
   CASE WHEN final_country IN ('CA','NZ','DZ','BE','LU','MA','TN','EH') THEN 'COMM'
     WHEN (global_segment = 'Mid-Market' AND du_region IN ('AMER','ASIA','ANZ','IN','NORNET','DACH','EGC','UKI','SEUR')) THEN 'COMM'
     ELSE du_region END AS carving_region,
+
+CASE 
+    WHEN COALESCE(SUCCESSFUL_PROFILE, 0) = 1 OR COALESCE(F500, 0) = 1 OR COALESCE(TARGET_INDUSTRY, 0) = 1 THEN 'ICP Tier 1'
+    WHEN COALESCE(HIGH_PTP, 0) = 1 THEN 'ICP Tier 2'
+    ELSE 'Non-ICP'
+  END AS icp_tier,
+  
+  dp.median_dev_pct AS child_dev_pct,
+  ROUND(child_account_employee_count * dp.median_dev_pct / 100) AS child_estimated_dev_count,
+
   SUM(COALESCE(atr.fy24_atr,0))                              AS fy24_atr,
   SUM(COALESCE(atr.fy25_atr,0))                              AS fy25_atr,
   SUM(COALESCE(atr.fy26_atr,0))                              AS fy26_atr,
@@ -675,4 +713,7 @@ LEFT JOIN version_17_2_seat_count_cte_2 AS versioning
   ON base.dim_crm_account_id = versioning.dim_crm_account_id
 LEFT JOIN duo_arr AS duo
   ON base.dim_crm_account_id = duo.dim_crm_account_id
-{{ dbt_utils.group_by(n=53)}}
+LEFT JOIN dev_percentages dp
+  ON base.parent_industry = dp.industry 
+  AND base.global_segment = dp.segment
+{{ dbt_utils.group_by(n=56)}}

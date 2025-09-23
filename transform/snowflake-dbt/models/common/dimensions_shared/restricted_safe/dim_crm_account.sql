@@ -60,6 +60,7 @@ final AS (
     prep_crm_account.technical_account_manager,
     prep_crm_account.tam_manager,
     prep_crm_account.executive_sponsor,
+    prep_crm_account.engagement_manager,
     prep_crm_account.owner_role,
     prep_crm_account.user_role_type,
 
@@ -100,6 +101,7 @@ final AS (
     prep_crm_account.partner_vat_tax_id,
     prep_crm_account.account_manager,
     prep_crm_account.crm_business_dev_rep_id,
+    prep_crm_account.engagement_manager_user_id,
     prep_crm_account.dedicated_service_engineer,
     prep_crm_account.account_tier,
     prep_crm_account.account_tier_notes,

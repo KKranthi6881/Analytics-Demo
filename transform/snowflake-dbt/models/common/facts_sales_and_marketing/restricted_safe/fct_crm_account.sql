@@ -12,6 +12,7 @@ WITH final AS (
       prep_crm_account.crm_account_owner_id,
       prep_crm_account.proposed_crm_account_owner_id,
       prep_crm_account.technical_account_manager_id,
+      prep_crm_account.engagement_manager_user_id,
       prep_crm_account.master_record_id,
       prep_crm_account.dim_crm_person_primary_contact_id,
 

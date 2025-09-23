@@ -188,6 +188,7 @@ WITH map_merged_crm_account AS (
       account_owner.user_id                                               AS crm_account_owner_id,
       proposed_account_owner.user_id                                      AS proposed_crm_account_owner_id,
       technical_account_manager.user_id                                   AS technical_account_manager_id,
+      engagement_manager.user_id                                          AS engagement_manager_user_id,
       sfdc_account.executive_sponsor_id,                                   
       sfdc_account.master_record_id,
       prep_crm_person.dim_crm_person_id                                   AS dim_crm_person_primary_contact_id,
@@ -196,6 +197,7 @@ WITH map_merged_crm_account AS (
       account_owner.name                                                  AS account_owner,
       proposed_account_owner.name                                         AS proposed_crm_account_owner,
       technical_account_manager.name                                      AS technical_account_manager,
+      engagement_manager.name                                             AS engagement_manager,
 
       -- account owner fields
       account_owner.user_segment                                          AS crm_account_owner_sales_segment,
@@ -684,10 +686,12 @@ WITH map_merged_crm_account AS (
     LEFT JOIN sfdc_users AS account_owner
       ON sfdc_account.owner_id = account_owner.user_id
     LEFT JOIN sfdc_users AS proposed_account_owner
-      ON proposed_account_owner.user_id = sfdc_account.proposed_account_owner
+      ON sfdc_account.proposed_account_owner = proposed_account_owner.user_id
+    LEFT JOIN sfdc_users AS engagement_manager
+      ON sfdc_account.account_engagement_manager_user_id = engagement_manager.user_id
     LEFT JOIN sfdc_users AS executive_sponsor
-      ON executive_sponsor.user_id = sfdc_account.executive_sponsor_id
-    LEFT JOIN sfdc_users created_by
+      ON sfdc_account.executive_sponsor_id = executive_sponsor.user_id
+    LEFT JOIN sfdc_users AS created_by
       ON sfdc_account.created_by_id = created_by.user_id
     LEFT JOIN sfdc_users AS last_modified_by
       ON sfdc_account.last_modified_by_id = last_modified_by.user_id
@@ -698,14 +702,17 @@ WITH map_merged_crm_account AS (
       ON sfdc_account.technical_account_manager_id = technical_account_manager.user_id
         AND sfdc_account.snapshot_id = technical_account_manager.snapshot_id
     LEFT JOIN sfdc_users AS account_owner
-      ON account_owner.user_id = sfdc_account.owner_id
-        AND account_owner.snapshot_id = sfdc_account.snapshot_id
+      ON sfdc_account.owner_id = account_owner.user_id
+        AND sfdc_account.snapshot_id = account_owner.snapshot_id
     LEFT JOIN sfdc_users AS proposed_account_owner
-      ON proposed_account_owner.user_id = sfdc_account.proposed_account_owner
-        AND proposed_account_owner.snapshot_id = sfdc_account.snapshot_id
+      ON sfdc_account.proposed_account_owner = proposed_account_owner.user_id
+        AND sfdc_account.snapshot_id = proposed_account_owner.snapshot_id
+    LEFT JOIN sfdc_users AS engagement_manager
+      ON sfdc_account.account_engagement_manager_user_id = engagement_manager.user_id
+        AND sfdc_account.snapshot_id = engagement_manager.snapshot_id
     LEFT JOIN sfdc_users AS executive_sponsor
-      ON executive_sponsor.user_id = sfdc_account.executive_sponsor_id
-        AND executive_sponsor.snapshot_id = sfdc_account.snapshot_id
+      ON sfdc_account.executive_sponsor_id = executive_sponsor.user_id
+        AND sfdc_account.snapshot_id = executive_sponsor.snapshot_id
     LEFT JOIN lam_corrections
       ON sfdc_account.ultimate_parent_account_id = lam_corrections.dim_parent_crm_account_id
         AND sfdc_account.snapshot_id = lam_corrections.snapshot_id

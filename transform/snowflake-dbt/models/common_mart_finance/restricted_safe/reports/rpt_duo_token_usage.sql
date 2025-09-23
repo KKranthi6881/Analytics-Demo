@@ -25,9 +25,9 @@ token_aggregation AS (
     SUM(input_tokens)                  AS input_tokens,
     SUM(output_tokens)                 AS output_tokens,
     SUM(total_tokens)                  AS total_tokens,
-    SUM(ephemeral_5m_input_tokens) AS ephemeral_5m_input_tokens,
-    SUM(ephemeral_1h_input_tokens) AS ephemeral_1h_input_tokens,
-    SUM(cache_read) AS cache_read
+    SUM(ephemeral_5m_input_tokens)     AS ephemeral_5m_input_tokens,
+    SUM(ephemeral_1h_input_tokens)     AS ephemeral_1h_input_tokens,
+    SUM(cache_read)                    AS cache_read
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
   {{ dbt_utils.group_by(9) }}
@@ -60,7 +60,7 @@ enriched_tokens AS (
   FROM token_aggregation
   LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
     ON token_aggregation.gsc_correlation_id = mart_behavior_structured_event_ai_gateway_flattened.gsc_correlation_id
-  {{ dbt_utils.group_by(12) }}
+  {{ dbt_utils.group_by(15) }}
 -- Uniqueness test passed at month, event_action, delivery_type, model_provider, model_engine, model_name, gsc_correlation_id, gitlab_global_user_id grain
 
 ),
@@ -83,9 +83,9 @@ aggregated_report AS (
     SUM(input_tokens)                     AS input_tokens,
     SUM(output_tokens)                    AS output_tokens,
     SUM(total_tokens)                     AS total_tokens,
-    SUM(ephemeral_5m_input_tokens) AS ephemeral_5m_input_tokens,
-    SUM(ephemeral_1h_input_tokens) AS ephemeral_1h_input_tokens,
-    SUM(cache_read) AS cache_read,
+    SUM(ephemeral_5m_input_tokens)        AS ephemeral_5m_input_tokens,
+    SUM(ephemeral_1h_input_tokens)        AS ephemeral_1h_input_tokens,
+    SUM(cache_read)                       AS cache_read,
     COUNT(DISTINCT gitlab_global_user_id) AS active_users
   FROM enriched_tokens
   {{ dbt_utils.group_by(12) }}

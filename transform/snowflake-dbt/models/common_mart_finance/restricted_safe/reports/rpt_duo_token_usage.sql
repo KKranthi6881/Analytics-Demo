@@ -136,7 +136,7 @@ final AS (
       AND aggregated_report.month = license_data.reporting_month
   LEFT JOIN dim_crm_account
     ON license_data.dim_parent_crm_account_id = dim_crm_account.dim_parent_crm_account_id
-  {{ dbt_utils.group_by(16) }}
+  {{ dbt_utils.group_by(19) }}
 
 )
 

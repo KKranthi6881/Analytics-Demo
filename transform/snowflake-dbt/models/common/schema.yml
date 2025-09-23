@@ -9866,6 +9866,7 @@ models:
         description: The employee type from the following list - Employee (PEO or Entity), Contractor (Independent, customer-to-customer or PEO), Intern, Consultant.
 
   - name: dim_team
+    description: '{{ doc("dim_team") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -10658,6 +10659,7 @@ models:
         description: '{{ doc("metric_value") }}'
 
   - name: fct_team_member_job_history
+    description: '{{ doc("fct_team_member_job_history") }}'
     columns:
       - name: team_member_job_pk
         description: A unique ID for each job position of a team member

@@ -2126,3 +2126,18 @@ forecast stage progression (from Pipeline to Best Case/Commit or from Omitted to
 and calculates normalized MPP model weights for attribution analysis.
 
 {% enddocs %}
+
+{% docs dim_team %}
+
+This model represents supervisory organization (team) data from Workday with historical tracking and hierarchical relationships. 
+Each row represents a team configuration during a specific time period. The model includes attributes such as manager information, 
+member counts, status, and superior team relationships.
+
+{% enddocs %}
+
+{% docs fct_team_member_job_history %}
+
+This model shows all job-related changes in BambooHR and Workday through the current date. Each row represents a team member’s position 
+information during a specific period of time.
+
+{% enddocs %}

@@ -397,6 +397,25 @@ models:
           - not_null
           - dbt_utils.accepted_range:
               min_value: 0
+      - name: ephemeral_5m_input_tokens
+        description: Input tokens used within a 5-minute ephemeral window
+        data_type: number
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+        # Skip not_null since ephemeral data can legitimately be null
+      - name: ephemeral_1h_input_tokens  
+        description: Input tokens used within a 1-hour ephemeral window
+        data_type: number
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: cache_read
+        description: Number of cache read operations performed during the request  
+        data_type: number
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
       - name: enabled_by_duo_category
         description: The Duo category that enabled this usage (e.g., 'Duo Pro', 'Duo Enterprise')
         data_type: varchar

@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: integrate_dap_contract_source
+    description: "Source model for Integrate DAP contract data with deleted records filtered out"
+    columns:
+      - name: id
+        description: "Unique identifier for the contract"
+        tests:
+          - unique
+          - not_null
+
+  - name: integrate_dap_contract_creative_id_source
+    description: "Source model for Integrate DAP contract-creative relationship data with deleted records filtered out"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - contract_id
+            - creative_id
+    columns:
+      - name: contract_id
+        description: "Foreign key to the contract"
+        tests:
+          - not_null
+      - name: creative_id
+        description: "Identifier for the creative asset"
+        tests:
+          - not_null
+
+  - name: integrate_dap_list_source
+    description: "Source model for Integrate DAP list data with deleted records filtered out"
+    columns:
+      - name: id
+        description: "Unique identifier for the list"
+        tests:
+          - unique
+          - not_null
+
+  - name: integrate_dap_report_source
+    description: "Source model for Integrate DAP report data with deleted records filtered out"
+
+  - name: integrate_dap_report_auto_campaign_id_source
+    description: "Source model for Integrate DAP report auto campaign ID relationships with deleted records filtered out"
+
+  - name: integrate_dap_report_campaign_status_source
+    description: "Source model for Integrate DAP report campaign status data with deleted records filtered out"
+
+  - name: integrate_dap_report_contract_id_source
+    description: "Source model for Integrate DAP report contract ID relationships with deleted records filtered out"
+
+  - name: integrate_dap_report_field_source
+    description: "Source model for Integrate DAP report field configuration data with deleted records filtered out"
+
+  - name: integrate_dap_report_lead_status_source
+    description: "Source model for Integrate DAP report lead status data with deleted records filtered out"
+
+  - name: integrate_dap_report_mapper_source
+    description: "Source model for Integrate DAP report mapper configuration data with deleted records filtered out"

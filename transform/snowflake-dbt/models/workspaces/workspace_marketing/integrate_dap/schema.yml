@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: integrate_dap_contract
+    description: "Marketing workspace model for Integrate DAP contract data - 1:1 copy of source for marketing team access"
+    columns:
+      - name: id
+        description: "Unique identifier for the contract"
+        tests:
+          - unique
+          - not_null
+      - name: campaign_id
+        description: "Identifier for the associated campaign"
+      - name: campaign_name
+        description: "Name of the campaign"
+      - name: campaign_type
+        description: "Type/category of the campaign"
+      - name: status
+        description: "Current status of the contract"
+      - name: start_date
+        description: "Contract start date"
+      - name: end_date
+        description: "Contract end date"
+      - name: buyer_name
+        description: "Name of the buyer"
+      - name: publisher_name
+        description: "Name of the publisher"
+
+  - name: integrate_dap_contract_creative_id
+    description: "Marketing workspace model for Integrate DAP contract-creative relationships - 1:1 copy of source for marketing team access"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - contract_id
+            - creative_id
+    columns:
+      - name: contract_id
+        description: "Foreign key to the contract"
+        tests:
+          - not_null
+      - name: creative_id
+        description: "Identifier for the creative asset"
+        tests:
+          - not_null
+
+  - name: integrate_dap_list
+    description: "Marketing workspace model for Integrate DAP list data - 1:1 copy of source for marketing team access"
+    columns:
+      - name: id
+        description: "Unique identifier for the list"
+        tests:
+          - unique
+          - not_null
+      - name: name
+        description: "Name of the list"
+      - name: type
+        description: "Type/category of the list"
+      - name: source
+        description: "Source system or origin of the list"
+      - name: owner_id
+        description: "Identifier for the list owner"
+
+  - name: integrate_dap_report
+    description: "Marketing workspace model for Integrate DAP report data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_auto_campaign_id
+    description: "Marketing workspace model for Integrate DAP report auto campaign ID relationships - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_campaign_status
+    description: "Marketing workspace model for Integrate DAP report campaign status data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_contract_id
+    description: "Marketing workspace model for Integrate DAP report contract ID relationships - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_field
+    description: "Marketing workspace model for Integrate DAP report field configuration data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_lead_status
+    description: "Marketing workspace model for Integrate DAP report lead status data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_mapper
+    description: "Marketing workspace model for Integrate DAP report mapper configuration data - 1:1 copy of source for marketing team access"

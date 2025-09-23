@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: integrate_dap
+    description: "Integrate DAP (Data Activation Platform) - Marketing campaign and creative management platform data synced via Fivetran"
+    database: raw
+    schema: integrate_dap
+    loader: fivetran
+    loaded_at_field: _fivetran_synced
+
+    tables:
+      - name: contract
+        description: "Core advertising contract/campaign data including campaign details, publishers, buyers, and contract terms"
+
+      - name: contract_creative_id
+        description: "Junction table linking contracts to creative IDs/assets"
+
+      - name: list
+        description: "Data lists/audiences used in marketing campaigns"
+
+      - name: report
+        description: "Report data and analytics from Integrate DAP platform"
+
+      - name: report_auto_campaign_id
+        description: "Junction table linking reports to automated campaign IDs"
+
+      - name: report_campaign_status
+        description: "Campaign status information within reports"
+
+      - name: report_contract_id
+        description: "Junction table linking reports to contract IDs"
+
+      - name: report_field
+        description: "Field definitions and configurations for reports"
+
+      - name: report_lead_status
+        description: "Lead status tracking information within reports"
+
+      - name: report_mapper
+        description: "Mapping configurations for report data transformation"

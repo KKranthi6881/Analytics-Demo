@@ -603,6 +603,76 @@ account AS (
         AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
     {{ dbt_utils.group_by(n=39)}}
 
+), parent_lam_calc AS (
+  SELECT DISTINCT
+    CASE 
+      WHEN global_ultimate_parent_account_id IS NULL THEN dim_crm_account_id 
+      ELSE global_ultimate_parent_account_id 
+    END AS parent_id,
+    parent_industry,
+    global_segment,
+    global_max_emp_count,
+    MAX(cur_arr) as parent_total_arr,
+    dp.median_dev_pct as dev_pct_used,
+    ROUND(global_max_emp_count * dp.median_dev_pct / 100) as parent_estimated_dev_count,
+    LEAST(
+      GREATEST(0, 
+        ROUND(global_max_emp_count * dp.median_dev_pct / 100 * 780) - COALESCE(MAX(cur_arr), 0)
+      ),
+      10000000
+    ) as parent_lam_2_0
+  FROM base
+  LEFT JOIN arr
+    ON base.dim_crm_account_id = arr.dim_crm_account_id
+  LEFT JOIN dev_percentages dp
+    ON base.parent_industry = dp.industry 
+    AND base.global_segment = dp.segment
+  GROUP BY 
+    CASE WHEN global_ultimate_parent_account_id IS NULL THEN dim_crm_account_id ELSE global_ultimate_parent_account_id END,
+    parent_industry,
+    global_segment,
+    global_max_emp_count,
+    dp.median_dev_pct
+
+), domestic_parent_regions AS (
+  SELECT
+    CASE 
+      WHEN global_ultimate_parent_account_id IS NULL THEN dim_crm_account_id 
+      ELSE global_ultimate_parent_account_id 
+    END AS parent_id,
+    du_region,
+    final_geo,
+    MAX(CASE WHEN cur_arr > 0 THEN 1 ELSE 0 END) as has_customer,
+    COUNT(DISTINCT dim_crm_account_id) as child_count,
+    MAX(child_account_employee_count) as domestic_parent_max_emp_count,
+    MAX(CASE 
+      WHEN COALESCE(SUCCESSFUL_PROFILE, 0) = 1 OR COALESCE(F500, 0) = 1 OR COALESCE(TARGET_INDUSTRY, 0) = 1 THEN 1 
+      ELSE 0 
+    END) as has_tier1_icp,
+    MAX(CASE 
+      WHEN COALESCE(HIGH_PTP, 0) = 1 THEN 1 
+      ELSE 0 
+    END) as has_tier2_icp
+  FROM base
+  LEFT JOIN arr
+    ON base.dim_crm_account_id = arr.dim_crm_account_id
+  WHERE du_region IS NOT NULL
+  GROUP BY parent_id, du_region, final_geo
+
+), valid_domestic_parents AS (
+  SELECT 
+    *
+  FROM domestic_parent_regions
+  WHERE has_customer = 1 OR (has_customer = 0 AND child_count > 0)
+
+), domestic_parent_totals AS (
+  SELECT 
+    parent_id,
+    SUM(domestic_parent_max_emp_count) as sum_of_domestic_parent_max_emp_counts,
+    COUNT(*) as number_of_domestic_parents
+  FROM valid_domestic_parents
+  GROUP BY parent_id
+
 )
 
 SELECT
@@ -644,7 +714,12 @@ CASE
   END AS icp_tier,
   
   dp.median_dev_pct AS child_dev_pct,
-  ROUND(child_account_employee_count * dp.median_dev_pct / 100) AS child_estimated_dev_count,
+
+  vdp.domestic_parent_max_emp_count AS DOMESTIC_PARENT_MAX_EMP_COUNT,
+  dpt.sum_of_domestic_parent_max_emp_counts AS SUM_OF_DOMESTIC_PARENT_MAX_EMP_COUNTS,
+  ROUND(base.child_account_employee_count * dp.median_dev_pct / 100) AS LAM_DEV_COUNT_CHILD,
+  plc.parent_lam_2_0 AS PARENT_LAM_TOTAL,
+  ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS PARENT_LAM_DISTRIBUTED,
 
   SUM(COALESCE(atr.fy24_atr,0))                              AS fy24_atr,
   SUM(COALESCE(atr.fy25_atr,0))                              AS fy25_atr,
@@ -716,4 +791,12 @@ LEFT JOIN duo_arr AS duo
 LEFT JOIN dev_percentages dp
   ON base.parent_industry = dp.industry 
   AND base.global_segment = dp.segment
-{{ dbt_utils.group_by(n=56)}}
+LEFT JOIN parent_lam_calc plc
+  ON CASE WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END = plc.parent_id
+LEFT JOIN valid_domestic_parents vdp
+  ON CASE WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END = vdp.parent_id 
+  AND base.du_region = vdp.du_region
+  AND base.final_geo = vdp.final_geo
+LEFT JOIN domestic_parent_totals dpt
+  ON CASE WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END = dpt.parent_id
+{{ dbt_utils.group_by(n=61)}}

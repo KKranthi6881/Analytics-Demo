@@ -2796,6 +2796,7 @@ models:
     description: View combining all snowplow_page_view partitions.
     
   - name: prep_team_member
+    description: ' {{ doc("prep_team_member") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
@@ -3043,6 +3044,7 @@ models:
         data_tests: 
           - not_null
   - name: prep_team_status
+    description: '{{ doc("prep_team_status") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
@@ -3684,6 +3686,7 @@ models:
       description: The timestamp until which this snapshot row is valid, NULL for the current version, sourced from the snapshot metadata
 
   - name: prep_team_member_job_history
+    description: '{{ doc("prep_team_member_job_history") }}'
     columns:
       - name: team_member_job_pk
         description: The primary key for each job position of a team member

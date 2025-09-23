@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: wk_employees
+    description: The wk_employees workspace model contains personal information related to the team member included name and sensitive demographic information. The grain of this table is one row per employee id.
     columns:
       - name: employee_number
         data_tests:
@@ -28,6 +29,7 @@ models:
       - name: gitlab_username
       - name: date_of_birth
   - name: wk_department
+    description: The wk_department workspace model maps department names to standardized department and division groupings for consistent historical reporting. The model aligns legacy organizational structures with current Workday classifications.
     columns:
       - name: division
       - name: modified_division
@@ -38,6 +40,8 @@ models:
       - name: is_active
       - name: last_updated
   - name: wk_job_history
+    description: The wk_job_history workspace model contains historical records of all team members from their initial hire date through the current date, with no future-dated entries. Each record tracks individual team members' career progression, capturing changes in job roles, organizational assignments, and work locations between specific effective start and end dates. 
+      This data source serves as the foundation for company-wide people group analytics, including headcount tracking and turnover analysis. Note that contingent workers and interns are not included in this dataset.
     columns: 
       - name: employee_id
         data_tests:
@@ -83,6 +87,9 @@ models:
       - name: prior_job_start_date
       - name: prior_job_end_date
   - name: wk_talent_flow
+    description: The wk_talent_flow workspace model contains job and organizational changes for team members from their hire date forward, including future-dated entries. 
+      Each record tracks individual team members' career progression, capturing changes in job roles, organizational assignments, and work locations between specific start and end dates. 
+      Contingent workers and interns are not included in this dataset.
     columns: 
       - name: employee_id
       - name: full_name
@@ -110,6 +117,7 @@ models:
       - name: employee_type
       - name: discretionary_bonus_count
   - name: wk_pto
+    description: The wk_pto workspace model contains all approved paid time off data from Deel and Workday that is not considered extended leave, occurred on Monday through Friday, and is dated on or before the current date.
     columns: 
       - name: employee_id
       - name: hire_date
@@ -127,6 +135,8 @@ models:
       - name: running_pto_sum_ytd
       - name: running_pto_sum_r12
   - name: wk_talent_acquisition_application_recruiter_override
+    description: The wk_talent_acquisition_application_recruiter_override workspace_model is used to flag applications assigned to requisitions with a job grade of 10 or higher as “Dir+”. 
+      This flag indicates that these applications should be assigned to recruiting teams who recruit for director+ roles and is used primarily in Tableau reporting.
     columns: 
       - name: application_id
       - name: candidate_id
@@ -134,6 +144,7 @@ models:
       - name: app_recruiter
       - name: app_recruiter_map_override
   - name: wk_talent_acquisition_candidate_tag
+    description: The wk_talent_acquisition_candidate_tag workspace model represents all candidate tags associated with a candidate in Greenhouse. Each row represents a single tag on a single candidate.
     columns: 
       - name: candidate_id
       - name: candidate_tag_id
@@ -142,6 +153,7 @@ models:
       - name: candidate_tag_created_at
       - name: candidate_tag_updated_at
   - name: wk_talent_acquisition_candidate_survey
+    description: The wk_talent_acquisition_candidate_survey is a legacy data model containing Greenhouse candidate survey data. The data source has been replaced with wk_survey_builder and will be deprecated in the near future.
     columns: 
       - name: candidate_survey_id
       - name: response_date
@@ -158,6 +170,7 @@ models:
       - name: candidate_survey_question_7
       - name: candidate_survey_question_8
   - name: wk_talent_acquisition_hiring_manager_survey
+    description: The hiring_manager_survey workspace model uses a sheetload file containing responses from the hiring manager survey. This is a legacy model that is currently not in use and should be deprecated. [Source spreadsheet](https://docs.google.com/spreadsheets/d/154jt93lh94C9NFMDPLLT8sHYxu6Bf2HuVqcRSO5Gj7U/edit?gid=0#gid=0)
     columns: 
       - name: responded_at
       - name: overall_rating
@@ -165,6 +178,8 @@ models:
       - name: recruiter_communication
       - name: ta_customer_service_rating
   - name: wk_talent_acquisition_offer
+    description: The wk_talent_acquisition_offer workspace model represents all offers in Greenhouse if the sent date is populated . Each row represents the details of a single version of an offer for a single application. 
+      Each new version of an offer generates a new row of data. Custom offer fields are included in the model.
     columns: 
       - name: offer_id
       - name: application_id
@@ -178,6 +193,7 @@ models:
       - name: candidate_country
       - name: candidate_region
   - name: wk_talent_acquisition_requisition_opening
+    description: The wk_talent_acquisition_requisition_opening workspace model represents a list of openings by job in Greenhouse. Each row represents a single opening for a single job. Custom opening fields are also included.
     columns: 
       - name: job_opening_id
       - name: job_id
@@ -196,6 +212,8 @@ models:
       - name: backfill_name
       - name: sales_capacity_date
   - name: wk_talent_acquisition_requisition
+    description: The wk_talent_acquisition_requisition workspace model represents a list of jobs and their statuses in Greenhouse Recruiting. Each row represents the status of a single job. 
+      Each job can have multiple openings. Custom fields associated with a job are also included.
     columns: 
       - name: job_id
       - name: requisition_id
@@ -229,6 +247,7 @@ models:
       - name: sourcer_name
       - name: coordinator_name
   - name: wk_talent_acquisition_application_stage
+    description: The wk_talent_acquisition_application_stage workspace model represents a list of all possible application stages by job. Each row represents a single stage on a single job.
     columns: 
       - name: job_id
       - name: job_stage_order
@@ -236,6 +255,8 @@ models:
       - name: job_stage_id
       - name: job_stage_milestone
   - name: wk_talent_acquisition
+    description: The wk_talent_acquisition workspace model represents the combined fact table used in Tableau reporting for Greenhouse data. This model unions the common fields across jobs, openings, 
+      application stages, and candidates allowing the user to filter by type to view the associated job_id, job_opening_id, candidate_id, application_id, offer_id, and start/end dates associated with that record.
     columns: 
       - name: id
       - name: job_id
@@ -256,6 +277,8 @@ models:
       - name: is_max_record
       - name: is_max_hire_progress_step
   - name: wk_talent_acquisition_application
+    description: The wk_talent_acquisition_application workspace model represents a snapshot of application data in Greenhouse Recruiting. 
+      Each row represents the latest status of a single application with custom application fields included in the model.
     columns: 
       - name: application_id
       - name: candidate_id
@@ -284,6 +307,8 @@ models:
       - name: created_at
       - name: last_updated_at
   - name: wk_talent_acquisition_candidate
+    description: The wk_talent_acquisition_candidate workspace model represents a snapshot of candidate data. Each row represents a single candidate. 
+      A candidate is a person. A candidate may have multiple applications for multiple jobs. Custom fields associated with a candidate are also included.
     columns: 
       - name: candidate_id
       - name: candidate_preferred_name
@@ -303,11 +328,14 @@ models:
       - name: preferred_first
       - name: referral_notes
   - name: wk_sheetload_ta_team_assignment
+    description: The wk_sheetload_ta_team_assignment workspace model is a sheetload file used to map recruiter names listed on an application to a team, 
+      or department (team grouping) for aggregate reporting. This grouping is used primarily for reporting sourcing rates. [Source spreadsheet](https://docs.google.com/spreadsheets/d/1kJYwkY9Jm2jKScpBSl_ShmLOcp1jgJSJjSRnLrb5igE/edit?gid=1233498784#gid=1233498784)
     columns: 
       - name: Department
       - name: Team
       - name: Recruiter
   - name: wk_survey_builder
+    description: The wk_survey_builder workspace model contains a full list of configurable candidate surveys in Greenhouse. Each row represents a single submitted response to a single question within a candidate survey.
     columns: 
       - name: survey_id
       - name: survey_key
@@ -332,6 +360,7 @@ models:
       - name: office_id
       - name: office_name
   - name: sheetload_team_health_data
+    description: The sheetload_team_health_data workspace model contains results from the Team Health Check Survey for people managers. [Source spreadsheet](https://docs.google.com/spreadsheets/d/13wNW691ZyqfEWA6ahKEycWOhzZbbPg6Bww563gzdFnk/edit?gid=1417236872#gid=1417236872)
     columns:
       - name: timestamp
       - name: email_address
@@ -374,6 +403,9 @@ models:
       - name: lvl_3_office_id
         description: Identifier of the level 3 office in the hierarchy 
   - name: rpt_current_hierarchy_filter
+    description: The rpt_current_hierarchy_filter report model is designed specifically for Tableau filtering of the supervisory organization hierarchy as of the current date. 
+      Each row represents a team and one of its upstream hierarchy levels. The model flattens the hierarchical team structure by creating individual rows for each team at every 
+      level of its reporting chain, enabling users to filter any team by selecting managers or teams at any hierarchy level above them in the organization.
     columns:
       - name: team_id
       - name: level

@@ -1,6 +1,6 @@
 seeds:
   - name: cost_center_division_department_mapping
-    description: ''
+    description: Used to populate the cost_center field for BambooHR data before 2022-06-16 (Workday cutover) for team members whose cost_center was not already populated in the bamboohr_job_role table.
     columns:
     - name: cost_center
       description: ''
@@ -15,7 +15,7 @@ seeds:
     - name: effective_end_date
       description: ''
   - name: department_name_changes
-    description: ''
+    description: Used to map old department names to new department names based on effective dates of the name change. This is used to standardize department names that have changed over time while preserving the historical reporting accuracy.
     columns:
     - name: old_department_name
       description: ''

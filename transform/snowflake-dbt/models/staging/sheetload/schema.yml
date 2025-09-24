@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_sheetload_smb_fy26_new_logo_targets
+    description: SMB FY26 New Logo Targets for quarterly planning and reporting
+    columns:
+      - name: fiscal_quarter
+        description: Fiscal quarter (e.g., FY26-Q1)
+        tests:
+          - not_null
+      - name: role_level_1
+        description: Role level 1 (e.g., SMB)
+        tests:
+          - not_null
+      - name: geo_split
+        description: Geographic split (e.g., EMEA, AMER)
+        tests:
+          - not_null
+      - name: all_smb
+        description: All SMB target value
+        tests:
+          - not_null
+      - name: quarterly_target
+        description: Quarterly target value
+        tests:
+          - not_null

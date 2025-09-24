@@ -14,19 +14,19 @@
 
 dev_percentages AS (
   SELECT 
-    l.Parent_LAM_Industry_Acct_Heirarchy__c as industry,
-    s.CRM_ACCOUNT_OWNER_SALES_SEGMENT as segment,
-    ROUND(MEDIAN(l.DECISION_MAKER_COUNT_LINKEDIN__C * 100.0 / s.CRM_ACCOUNT_EMPLOYEE_COUNT), 2) as median_dev_pct
-  FROM RAW.SALESFORCE_V2_STITCH.ACCOUNT l
-  INNER JOIN PROD.RESTRICTED_SAFE_COMMON.DIM_CRM_ACCOUNT_DAILY_SNAPSHOT s
-    ON l.ID = s.DIM_CRM_ACCOUNT_ID  
-  WHERE s.SNAPSHOT_DATE = '2024-05-24'
-    AND s.CRM_ACCOUNT_EMPLOYEE_COUNT >= 0
-    AND l.DECISION_MAKER_COUNT_LINKEDIN__C > 0
-    AND l.DECISION_MAKER_COUNT_LINKEDIN__C < s.CRM_ACCOUNT_EMPLOYEE_COUNT
-    AND s.CRM_ACCOUNT_OWNER_SALES_SEGMENT IN ('Mid-Market', 'Large', 'SMB', 'PubSec')
-    AND l.Parent_LAM_Industry_Acct_Heirarchy__c IS NOT NULL
-  GROUP BY l.Parent_LAM_Industry_Acct_Heirarchy__c, s.CRM_ACCOUNT_OWNER_SALES_SEGMENT
+    l.industry,
+    s.crm_account_owner_sales_segment AS segment,
+    ROUND(MEDIAN(l.decision_maker_count_linkedin * 100.0 / s.crm_account_employee_count), 2) AS median_dev_pct
+  FROM {{ ref('sfdc_account_source') }} l
+  INNER JOIN {{ ref('dim_crm_account_daily_snapshot') }} s
+    ON l.account_ID = s.dim_crm_account_id  
+  WHERE s.snapshot_date = '2024-05-24'
+    AND s.crm_account_employee_count >= 0
+    AND l.decision_maker_count_linkedin > 0
+    AND l.decision_maker_count_linkedin < s.CRM_ACCOUNT_EMPLOYEE_COUNT
+    AND s.crm_account_owner_sales_segment IN ('Mid-Market', 'Large', 'SMB', 'PubSec')
+    AND l.industry IS NOT NULL
+  GROUP BY l.industry, s.crm_account_owner_sales_segment
 ),
 -- using raw fields
 account AS (

@@ -24,7 +24,10 @@ token_aggregation AS (
     gitlab_global_user_id,
     SUM(input_tokens)                  AS input_tokens,
     SUM(output_tokens)                 AS output_tokens,
-    SUM(total_tokens)                  AS total_tokens
+    SUM(total_tokens)                  AS total_tokens,
+    SUM(ephemeral_5m_input_tokens)     AS ephemeral_5m_input_tokens,
+    SUM(ephemeral_1h_input_tokens)     AS ephemeral_1h_input_tokens,
+    SUM(cache_read)                    AS cache_read
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
   {{ dbt_utils.group_by(9) }}
@@ -46,6 +49,9 @@ enriched_tokens AS (
     token_aggregation.input_tokens,
     token_aggregation.output_tokens,
     token_aggregation.total_tokens,
+    token_aggregation.ephemeral_5m_input_tokens,
+    token_aggregation.ephemeral_1h_input_tokens,
+    token_aggregation.cache_read,
     MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_category)                     AS enabled_by_duo_category, -- Including MAX() to avoid duplicating token granularity
     MAX(mart_behavior_structured_event_ai_gateway_flattened.is_paid_duo)                                 AS is_paid_duo,
     MAX(mart_behavior_structured_event_ai_gateway_flattened.is_internal_usage_any)                       AS is_internal_usage_any,
@@ -54,7 +60,7 @@ enriched_tokens AS (
   FROM token_aggregation
   LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
     ON token_aggregation.gsc_correlation_id = mart_behavior_structured_event_ai_gateway_flattened.gsc_correlation_id
-  {{ dbt_utils.group_by(12) }}
+  {{ dbt_utils.group_by(15) }}
 -- Uniqueness test passed at month, event_action, delivery_type, model_provider, model_engine, model_name, gsc_correlation_id, gitlab_global_user_id grain
 
 ),
@@ -77,6 +83,9 @@ aggregated_report AS (
     SUM(input_tokens)                     AS input_tokens,
     SUM(output_tokens)                    AS output_tokens,
     SUM(total_tokens)                     AS total_tokens,
+    SUM(ephemeral_5m_input_tokens)        AS ephemeral_5m_input_tokens,
+    SUM(ephemeral_1h_input_tokens)        AS ephemeral_1h_input_tokens,
+    SUM(cache_read)                       AS cache_read,
     COUNT(DISTINCT gitlab_global_user_id) AS active_users
   FROM enriched_tokens
   {{ dbt_utils.group_by(12) }}
@@ -115,6 +124,9 @@ final AS (
     aggregated_report.input_tokens,
     aggregated_report.output_tokens,
     aggregated_report.total_tokens,
+    aggregated_report.ephemeral_5m_input_tokens,
+    aggregated_report.ephemeral_1h_input_tokens,
+    aggregated_report.cache_read,
     aggregated_report.active_users,
     MAX(license_data.duo_pro_enterprise_q_seats) AS duo_pro_enterprise_q_seats, -- only includes add on subscriptions - using max to avoid duplication
     MAX(dim_crm_account.parent_crm_account_name) AS parent_crm_account_name -- using max to avoid duplication
@@ -124,7 +136,7 @@ final AS (
       AND aggregated_report.month = license_data.reporting_month
   LEFT JOIN dim_crm_account
     ON license_data.dim_parent_crm_account_id = dim_crm_account.dim_parent_crm_account_id
-  {{ dbt_utils.group_by(16) }}
+  {{ dbt_utils.group_by(19) }}
 
 )
 

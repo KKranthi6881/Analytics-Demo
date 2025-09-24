@@ -37,7 +37,7 @@ models:
     description: Pivoted targets for the GTM Operating Performance KPI's - putting each KPI's target into its own column, instead of the kpi_name format.
 
   - name: rpt_gtm_scaffold
-    description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals, targets, and other report tables.
+    description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals and targets report tables.
 
   - name: rpt_stage_progression
     description: '{{ doc("rpt_stage_progression") }}' 

@@ -18,6 +18,7 @@ internal_runner_activity AS (
     dim_project.project_name,
     mart_ci_runner.dim_ci_runner_id,
     dim_ci_runner.ci_runner_machine_type,
+    dim_ci_runner.cost_factor,
     COUNT(DISTINCT mart_ci_runner.dim_ci_pipeline_id)             AS count_of_pipelines,
     COUNT(DISTINCT mart_ci_runner.dim_ci_build_id)                AS count_of_builds, 
     ZEROIFNULL(SUM(mart_ci_runner.ci_build_duration_in_s) / 60)   AS ci_job_minutes

@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: integrate_dap
     description: "Integrate DAP (Data Activation Platform) - Marketing campaign and creative management platform data synced via Fivetran"
-    database: raw
+    database: RAW
     schema: integrate_dap
     loader: fivetran
     loaded_at_field: _fivetran_synced

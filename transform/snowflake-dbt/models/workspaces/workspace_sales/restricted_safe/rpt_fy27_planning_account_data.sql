@@ -603,6 +603,17 @@ account AS (
         AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
     {{ dbt_utils.group_by(n=39)}}
 
+), base_with_segment AS (
+  SELECT *,
+    CASE 
+      WHEN pubsec_type = 'US-PubSec' THEN 'PubSec'
+      WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
+      WHEN global_max_emp_count > 4000 THEN 'Large'
+      WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250)) THEN 'Mid-Market'
+      ELSE 'SMB'
+    END AS global_segment
+  FROM base
+
 ), parent_lam_calc AS (
   SELECT DISTINCT
     CASE 
@@ -621,12 +632,12 @@ account AS (
       ),
       10000000
     ) as parent_lam_2_0
-  FROM base
+  FROM base_with_segment
   LEFT JOIN arr
-    ON base.dim_crm_account_id = arr.dim_crm_account_id
+    ON base_with_segment.dim_crm_account_id = arr.dim_crm_account_id
   LEFT JOIN dev_percentages dp
-    ON base.parent_industry = dp.industry 
-    AND base.global_segment = dp.segment
+    ON base_with_segment.parent_industry = dp.industry 
+    AND base_with_segment.global_segment = dp.segment
   GROUP BY 
     CASE WHEN global_ultimate_parent_account_id IS NULL THEN dim_crm_account_id ELSE global_ultimate_parent_account_id END,
     parent_industry,
@@ -653,9 +664,9 @@ account AS (
       WHEN COALESCE(HIGH_PTP, 0) = 1 THEN 1 
       ELSE 0 
     END) as has_tier2_icp
-  FROM base
+  FROM base_with_segment
   LEFT JOIN arr
-    ON base.dim_crm_account_id = arr.dim_crm_account_id
+    ON base_with_segment.dim_crm_account_id = arr.dim_crm_account_id
   WHERE du_region IS NOT NULL
   GROUP BY parent_id, du_region, final_geo
 
@@ -678,10 +689,10 @@ account AS (
 SELECT
   --add error handling for null global_ultimate_parent_account_ids
   CASE 
-    WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END AS global_ultimate_parent_account_id,
+    WHEN base_with_segment.global_ultimate_parent_account_id IS NULL THEN base_with_segment.dim_crm_account_id ELSE base_with_segment.global_ultimate_parent_account_id END AS global_ultimate_parent_account_id,
   CASE 
-    WHEN base.global_ultimate_parent_account_name IS NULL THEN base.crm_account_name ELSE base.global_ultimate_parent_account_name END AS global_ultimate_parent_account_name,
-  base.* EXCLUDE (global_ultimate_parent_account_id, global_ultimate_parent_account_name),
+    WHEN base_with_segment.global_ultimate_parent_account_name IS NULL THEN base_with_segment.crm_account_name ELSE base_with_segment.global_ultimate_parent_account_name END AS global_ultimate_parent_account_name,
+  base_with_segment.* EXCLUDE (global_ultimate_parent_account_id, global_ultimate_parent_account_name),
   COALESCE(ci.ci_utilization,0)     AS ci_utilization,
   COALESCE(duo.duo_arr,0)           AS duo_ARR,
   COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+",0)     AS "Total Ultimate Seats on Gitlab 17.2+",
@@ -695,13 +706,6 @@ SELECT
   lam_capped - COALESCE(cur_arr,0)                  AS remaining_lam,
   GREATEST(0,Remaining_LAM)                         AS remaining_lam_capped,
 
-  CASE 
-    WHEN pubsec_type = 'US-PubSec' THEN 'PubSec'
-    WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
-    WHEN global_max_emp_count > 4000 THEN 'Large'
-    WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250)) THEN 'Mid-Market'
-    ELSE 'SMB'
-  END AS global_segment,
   CASE WHEN global_segment = 'SMB' AND du_region NOT IN ('JAPAN','LATAM') THEN 'SMB' ELSE final_geo END AS carving_geo,
   CASE WHEN final_country IN ('CA','NZ','DZ','BE','LU','MA','TN','EH') THEN 'COMM'
     WHEN (global_segment = 'Mid-Market' AND du_region IN ('AMER','ASIA','ANZ','IN','NORNET','DACH','EGC','UKI','SEUR')) THEN 'COMM'
@@ -717,7 +721,7 @@ CASE
 
   vdp.domestic_parent_max_emp_count AS DOMESTIC_PARENT_MAX_EMP_COUNT,
   dpt.sum_of_domestic_parent_max_emp_counts AS SUM_OF_DOMESTIC_PARENT_MAX_EMP_COUNTS,
-  ROUND(base.child_account_employee_count * dp.median_dev_pct / 100) AS LAM_DEV_COUNT_CHILD,
+  ROUND(base_with_segment.child_account_employee_count * dp.median_dev_pct / 100) AS LAM_DEV_COUNT_CHILD,
   plc.parent_lam_2_0 AS PARENT_LAM_TOTAL,
   ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS PARENT_LAM_DISTRIBUTED,
 
@@ -765,38 +769,38 @@ CASE
   SUM(COALESCE(net_arr_fiscal.fy24_churn_contraction_arr,0)) AS fy24_churn_contraction_arr,
   SUM(COALESCE(net_arr_fiscal.fy25_churn_contraction_arr,0)) AS fy25_churn_contraction_arr,
   SUM(COALESCE(net_arr_fiscal.fy26_churn_contraction_arr,0)) AS fy26_churn_contraction_arr
-FROM base
+FROM base_with_segment
 LEFT JOIN open_renewal_opps
-  ON base.dim_crm_account_id = open_renewal_opps.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = open_renewal_opps.dim_crm_account_id
 LEFT JOIN atr
-  ON base.dim_crm_account_id = atr.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = atr.dim_crm_account_id
 LEFT JOIN net_arr_ttm
-  ON base.dim_crm_account_id = net_arr_ttm.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = net_arr_ttm.dim_crm_account_id
 LEFT JOIN op
-  ON base.dim_crm_account_id = op.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = op.dim_crm_account_id
 LEFT JOIN pg
-  ON base.dim_crm_account_id = pg.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = pg.dim_crm_account_id
 LEFT JOIN ps_pg
-  ON base.dim_crm_account_id = ps_pg.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = ps_pg.dim_crm_account_id
 LEFT JOIN arr
-  ON base.dim_crm_account_id = arr.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = arr.dim_crm_account_id
 LEFT JOIN net_arr_fiscal
-  ON base.dim_crm_account_id = net_arr_fiscal.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = net_arr_fiscal.dim_crm_account_id
 LEFT JOIN ci_utilization AS ci
-  ON base.dim_crm_account_id = ci.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = ci.dim_crm_account_id
 LEFT JOIN version_17_2_seat_count_cte_2 AS versioning
-  ON base.dim_crm_account_id = versioning.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = versioning.dim_crm_account_id
 LEFT JOIN duo_arr AS duo
-  ON base.dim_crm_account_id = duo.dim_crm_account_id
+  ON base_with_segment.dim_crm_account_id = duo.dim_crm_account_id
 LEFT JOIN dev_percentages dp
-  ON base.parent_industry = dp.industry 
-  AND base.global_segment = dp.segment
+  ON base_with_segment.parent_industry = dp.industry 
+  AND base_with_segment.global_segment = dp.segment
 LEFT JOIN parent_lam_calc plc
-  ON CASE WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END = plc.parent_id
+  ON CASE WHEN base_with_segment.global_ultimate_parent_account_id IS NULL THEN base_with_segment.dim_crm_account_id ELSE base_with_segment.global_ultimate_parent_account_id END = plc.parent_id
 LEFT JOIN valid_domestic_parents vdp
-  ON CASE WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END = vdp.parent_id 
-  AND base.du_region = vdp.du_region
-  AND base.final_geo = vdp.final_geo
+  ON CASE WHEN base_with_segment.global_ultimate_parent_account_id IS NULL THEN base_with_segment.dim_crm_account_id ELSE base_with_segment.global_ultimate_parent_account_id END = vdp.parent_id 
+  AND base_with_segment.du_region = vdp.du_region
+  AND base_with_segment.final_geo = vdp.final_geo
 LEFT JOIN domestic_parent_totals dpt
-  ON CASE WHEN base.global_ultimate_parent_account_id IS NULL THEN base.dim_crm_account_id ELSE base.global_ultimate_parent_account_id END = dpt.parent_id
+  ON CASE WHEN base_with_segment.global_ultimate_parent_account_id IS NULL THEN base_with_segment.dim_crm_account_id ELSE base_with_segment.global_ultimate_parent_account_id END = dpt.parent_id
 {{ dbt_utils.group_by(n=61)}}

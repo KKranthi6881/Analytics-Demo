@@ -1272,3 +1272,21 @@ This model centralizes ticket tag processing and applying business logic to thos
 Additionally, the model processes satisfaction ratings, selecting the most recent rating per ticket.
 
 {% enddocs %}
+
+{% docs prep_team_member %}
+
+Contains team members' work and personal information. Sensitive columns are masked and only visible by team members with the analyst_people role assigned in Snowflake. The table includes information regarding current team members, new hires who have records created in Workday before their start date and team members who were terminated in 2021 onwards. Team members who were terminated before 2021 are not captured in this model at this time. The grain of this table is one row per employee_id per valid_to/valid_from combination.
+
+{% enddocs %}
+
+{% docs prep_team_status %}
+
+This model looks at both team member position and employment status data with historical tracking. Each row represents a team member’s position and status during a specific time period. 
+
+{% enddocs %}
+
+{% docs prep_team_member_job_history %}
+
+This model shows all job-related changes in BambooHR and Workday through the current date. Each row represents a team member’s position information during a specific period of time.
+
+{% enddocs %}

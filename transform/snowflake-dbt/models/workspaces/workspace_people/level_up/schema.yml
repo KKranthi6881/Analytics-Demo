@@ -1,13 +1,43 @@
 version: 2
 
 models:
+- name: wk_level_up_assessment_attempts
+  description: Returns assessment attempt data from Thought Industries. Each row represents a single attempt by a user to complete an assessment. 
+    An assessment attempt is associated with a specific assessment, course, topic, and user. The model includes performance metrics such as grades, 
+    pass/fail status, timing data. Question-level data can be found in wk_level_up_assessment_attempt_answers.
+- name: wk_level_up_assessment_attempt_answers
+  description: Returns individual question responses within assessment attempts from Thought Industries data. Each row represents a single answer to 
+    a specific question within an assessment attempt. An answer is associated with a specific assessment attempt, question, and user, capturing the 
+    response details, correctness and choice selections. The model enables question-level analysis of assessment performance.
+- name: wk_level_up_clients
+  description: Returns all clients within the school in Thought Industries.
+- name: wk_level_up_code_redemptions
+  description: Returns information when either a redemption or a registration code is redeemed by a learner in Thought Industries. A redemption 
+    code group is an internal identifier for a collection of redemption codes. In the case of a registration code redemption, redemption_code_group_label 
+    will refer to the registration code's “Registration Label” and redemption_code will refer to the “Registration Code”.
+- name: wk_level_up_content
+  description: Returns all content within Thought Industries. Content includes Courses, Webinars, Learning Paths, Articles, Videos, Subscriptions 
+    (internally referred to as “bundle”), Collections (internally referred to as “discountGroup”), a la carte collections (internally referred to as 
+    “pickableGroup”), and Products. The data focuses on extraction of content, not content creation.    
+- name: wk_level_up_coupons
+  description: Returns coupon data from Thought Industries. The table returns all global coupons that have been created.
 - name: wk_level_up_course_actions
   description: Returns information when a user enrolls, changes status, earns a certificate, or has their access revoked in a course.
 - name: wk_level_up_course_completions
   description: Returns information when a course is completed by a user 
+- name: wk_level_up_course_purchases
+  description: Returns information about course purchases within Thought Industries.  
 - name: wk_level_up_course_views
   description: Returns information about pages within courses that are viewed as a learner
+- name: wk_level_up_email_captures
+  description: Returns details around when an email is entered by a user on a course paywall or waitlist in Thought Industries.  
+- name: wk_level_up_learning_path_actions
+  description: Returns data from Thought Industries for when a learner enrolls, changes, status, earns a certificate, or has their access revoked in a learning path.  
 - name: wk_level_up_logins
   description: Returns information about logins. It includes browser & IP Address information
+- name: wk_level_up_meetings
+  description: Returns course meeting data from Thought Industries. Each row represents a single meeting session. 
+    A meeting is associated with a specific course and may have multiple attendees and instructors. The model includes 
+    meeting scheduling information (start/end dates, timezone), location details (physical or virtual via join URL), attendee information, and instructors assigned. 
 - name: wk_level_up_visits
   description: Returns information about logged-in users visiting the platform

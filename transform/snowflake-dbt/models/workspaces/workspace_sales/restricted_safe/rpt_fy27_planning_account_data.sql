@@ -458,9 +458,9 @@ account AS (
 ), icp_f500_data AS (
   SELECT
     crm_account_id,
-    F500,
-    SUCCESSFUL_PROFILE
-  FROM boneyard.icp_f500_accounts
+    f500,
+    successful_profile
+  FROM {{ ref('icp_f500_accounts') }} AS icp_f500_accounts
 
 ), base AS (
 

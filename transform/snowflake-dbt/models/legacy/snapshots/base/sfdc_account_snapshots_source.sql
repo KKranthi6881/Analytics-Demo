@@ -219,6 +219,7 @@ renamed AS (
     abm_tier_1_date__c                                                                AS abm_tier_1_date,
     abm_tier_2_date__c                                                                AS abm_tier_2_date,
     abm_tier_3_date__c                                                                AS abm_tier_3_date,
+    absd_campaign__c                                                                  AS absd_campaign,
 
     --demandbase fields
     account_list__c                                                                   AS demandbase_account_list,

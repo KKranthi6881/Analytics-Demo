@@ -36,6 +36,7 @@ discount_prep_step_1 AS (
 
   SELECT
     dim_charge.rate_plan_charge_description,
+    dim_charge.rate_plan_charge_name,
     fct_charge.list_price,
     fct_charge.extended_list_price,
     CASE
@@ -84,6 +85,7 @@ discount_prep_step_1 AS (
     dim_crm_account.parent_crm_account_geo,
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_upa_country,
+    dim_crm_account.parent_crm_account_upa_country_name,
     fct_charge.delta_mrc                                                                                       AS delta_mrr,
     dim_charge.specific_billing_period,
     dim_charge.billing_period,
@@ -149,8 +151,10 @@ discount_prep_step_2 AS (
     dim_date.first_day_of_month,
     discount_prep_step_1.invoice_date,
     discount_prep_step_1.rate_plan_charge_description,
+    discount_prep_step_1.rate_plan_charge_name,
     discount_prep_step_1.invoice_number,
     discount_prep_step_1.invoice_item_id,
+    discount_prep_step_1.dim_product_detail_id,
     discount_prep_step_1.product_name,
     discount_prep_step_1.product_tier_name,
     discount_prep_step_1.is_last_segment_version,
@@ -174,6 +178,7 @@ discount_prep_step_2 AS (
     discount_prep_step_1.parent_crm_account_geo,
     discount_prep_step_1.parent_crm_account_region,
     discount_prep_step_1.parent_crm_account_upa_country          AS parent_crm_account_country,
+    discount_prep_step_1.parent_crm_account_upa_country_name     AS parent_crm_account_country_name,
     discount_prep_step_1.dim_crm_opportunity_id,
     discount_prep_step_1.subscription_type,
     discount_prep_step_1.opportunity_category,
@@ -289,6 +294,8 @@ discount_prep_step_4 AS (
     parent_crm_account_geo,
     parent_crm_account_region,
     parent_crm_account_country,
+    parent_crm_account_country_name,
+    dim_product_detail_id,
     CASE
       WHEN product_tier_name ILIKE '%Premium%'
         THEN 'Premium'
@@ -304,11 +311,18 @@ discount_prep_step_4 AS (
         THEN 'Enterprise Agile Planning'
       WHEN product_tier_name ILIKE '%Bronze%' OR product_tier_name ILIKE '%Starter%'
         THEN 'Bronze/Starter'
+      WHEN product_name ILIKE '%success%essentials%' 
+        THEN 'Success Essentials' 
+      WHEN product_name ILIKE '%success%signature%' 
+        THEN 'Success Signature' 
+      WHEN product_name ILIKE '%success%advance%' 
+        THEN 'Success Advanced' 
       ELSE 'Others'
     END                                                                   AS product_name,
     product_delivery_type,
     product_tier_name,
     rate_plan_charge_description,
+    rate_plan_charge_name,
     CASE
       WHEN deal_path_name IS NULL OR deal_path_name = 'Other'
         THEN 'Direct'
@@ -365,7 +379,7 @@ discount_prep_step_4 AS (
     (list_price - arr_with_channel_margin) / NULLIFZERO(list_price)       AS discount_end_user,
     (list_price - arr) / NULLIFZERO(list_price)                           AS discount_overall
   FROM discount_prep_step_3
-  {{ dbt_utils.group_by(n=24) }}
+  {{ dbt_utils.group_by(n=27) }}
 
 ),
 
@@ -432,5 +446,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2025-09-02"
+updated_date="2025-09-19"
 ) }}

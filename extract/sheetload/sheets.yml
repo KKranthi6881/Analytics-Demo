@@ -438,3 +438,7 @@ sheets:
     owner: '@melia'
     tabs:
       - ae_targets
+  - name: smb_fy26_new_logo_targets
+    owner: '@annie'
+    tabs:
+      - targets

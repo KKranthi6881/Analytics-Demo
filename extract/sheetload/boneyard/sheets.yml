@@ -72,10 +72,6 @@ sheets:
     owner: '@joshua'
     tabs:
       - registry_transfer_namespaces
-  - name: smb_fy26_new_logo_targets
-    owner: '@annie-analyst'
-    tabs:
-      - Sheet1
   - name: test_sheet
     owner: '@taylormurphy'
     tabs:

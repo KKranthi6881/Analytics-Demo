@@ -448,6 +448,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.account_phone,
       sfdc_account.zoominfo_account_phone,
       sfdc_account.abm_tier,
+      sfdc_account.absd_campaign,
       sfdc_account.health_number,
       sfdc_account.health_score_color,
       sfdc_account.partner_account_iban_number,

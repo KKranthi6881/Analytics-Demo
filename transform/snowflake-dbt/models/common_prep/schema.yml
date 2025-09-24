@@ -2796,7 +2796,7 @@ models:
     description: View combining all snowplow_page_view partitions.
     
   - name: prep_team_member
-    description: ' {{ doc("prep_team_member") }}'
+    description: '{{ doc("prep_team_member") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:

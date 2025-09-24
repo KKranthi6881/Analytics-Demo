@@ -9192,6 +9192,12 @@ Text field used to identify contacts, leads, or accounts for later sequencing in
 
 {% enddocs %}
 
+{% docs absd_campaign %}
+
+Text field used to identify SMB High Value Account Owner
+
+{% enddocs %}
+
 {% docs technical_evaluation_date %}
 
 The `technical_evaluation_date` field from SFDC Opportunity Object.

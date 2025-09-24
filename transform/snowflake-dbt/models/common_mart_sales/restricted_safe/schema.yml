@@ -846,6 +846,8 @@ models:
         description: Boolean field indicating accounts are located in embargoed countries where GitLab cannot currently conduct business due to trade control laws.
       - name: is_disqualified_account
         description: Boolean field indicating accounts are out of business, noted by our data enrichment providers, account team members, or billing teams.
+      - name: absd_campaign
+        description: Text field used to identify SMB High Value Account owner
         
   - name: mart_crm_opportunity
     description:  >-

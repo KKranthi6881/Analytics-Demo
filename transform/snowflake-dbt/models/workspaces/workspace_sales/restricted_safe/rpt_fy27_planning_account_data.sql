@@ -204,9 +204,12 @@ ci_utilization AS (
 
   SELECT
     dim_crm_account_id,
-    MAX(account_weighted_ci_utilization) AS ci_utilization
+    MAX(account_weighted_ci_utilization) AS ci_utilization,
+    MAX(account_weighted_license_utilization) AS license_utilization,
+    MAX(account_weighted_duo_total_license_utilization) AS duo_license_utilization
   FROM rpt_product_usage_health_score_account_roll_up
   WHERE reporting_month > DATE('2024-02-01')
+    AND reporting_month = DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE)) --use data from most recent fully completed month 
   GROUP BY 1
 
 ),
@@ -252,8 +255,9 @@ version_17_2_seat_count_cte_1 AS (
   FROM mart_arr
   LEFT JOIN rpt_product_usage_health_score
     ON mart_arr.dim_subscription_id = rpt_product_usage_health_score.dim_subscription_id
-  WHERE arr_month = DATE('2024-10-01')
-
+  WHERE arr_month = DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE))
+    AND snapshot_month = DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE)) --use data from most recent fully completed month
+    AND instance_type = 'Production' -- use data from production instances only
   -- keeping GROUP BY ALL with gitlab_version calculation and referencing it in the case statements
   GROUP BY ALL
 
@@ -386,12 +390,12 @@ arr AS (
     SUM(CASE WHEN fiscal_year = 2026 THEN arr END)                                                                                                       AS fy26_arr,
     SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                    AS cur_arr,
 
-    SUM(CASE WHEN fiscal_year = 2022 AND is_arpu = TRUE THEN quantity END)                                                                               AS fy22_seats,
-    SUM(CASE WHEN fiscal_year = 2023 AND is_arpu = TRUE THEN quantity END)                                                                               AS fy23_seats,
-    SUM(CASE WHEN fiscal_year = 2024 AND is_arpu = TRUE THEN quantity END)                                                                               AS fy24_seats,
-    SUM(CASE WHEN fiscal_year = 2025 AND is_arpu = TRUE THEN quantity END)                                                                               AS fy25_seats,
-    SUM(CASE WHEN fiscal_year = 2026 AND is_arpu = TRUE THEN quantity END)                                                                               AS fy26_seats,
-    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE THEN quantity END)                            AS cur_seats,
+    SUM(CASE WHEN fiscal_year = 2022 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy22_seats,
+    SUM(CASE WHEN fiscal_year = 2023 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy23_seats,
+    SUM(CASE WHEN fiscal_year = 2024 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy24_seats,
+    SUM(CASE WHEN fiscal_year = 2025 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy25_seats,
+    SUM(CASE WHEN fiscal_year = 2026 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy26_seats,
+    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                            AS cur_seats,
 
     -- for 2YCAGR calc
     SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD(MONTH, -13, CURRENT_DATE())) THEN arr END)                                                     AS py_cur_arr,
@@ -399,8 +403,8 @@ arr AS (
 
     SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)     AS cur_ultimate_arr,
     SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)      AS cur_premium_arr,
-    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN quantity END) AS cur_ultimate_seats,
-    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN quantity END) AS cur_premium_seats
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu AND is_licensed_user_base_product = TRUE THEN quantity END) AS cur_ultimate_seats,
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu AND is_licensed_user_base_product = TRUE THEN quantity END) AS cur_premium_seats
 
   FROM mart_arr
   GROUP BY 1

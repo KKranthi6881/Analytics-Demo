@@ -1,5 +1,4 @@
 {{ config(
-    materialized="table",
     tags=["mnpi"]
 ) }}
 
@@ -15,8 +14,8 @@ fct_available_to_renew_term_length AS (
     fct_available_to_renew.dim_charge_id,
 
     --Date dimensions  
-    dim_date.fiscal_quarter_name_fy,
-    dim_date.fiscal_year,
+    fct_available_to_renew.fiscal_quarter_name_fy,
+    fct_available_to_renew.fiscal_year,
 
     --Foreign Keys
     fct_available_to_renew.dim_crm_account_id,
@@ -47,7 +46,7 @@ fct_available_to_renew_term_length AS (
     fct_available_to_renew.atr_term_end_date,
     DATEDIFF(MONTH, atr_term_start_date, atr_term_end_date)                                                           AS atr_term_length_months,
     fct_available_to_renew.quantity,
-    SUM(fct_available_to_renew.arr)                                                                                   AS arr,
+    fct_available_to_renew.arr
 
     --New flag for latest ATR term end date per subscription
     COALESCE (fct_available_to_renew.renewal_subscription_name = ''
@@ -56,9 +55,6 @@ fct_available_to_renew_term_length AS (
     FALSE                                                                                                             AS is_perpetual
 
   FROM fct_available_to_renew
-  LEFT JOIN dim_date
-    ON fct_available_to_renew.atr_term_end_date = dim_date.date_day
-  {{ dbt_utils.group_by(n=24) }}
   ORDER BY renewal_month DESC
 ),
 

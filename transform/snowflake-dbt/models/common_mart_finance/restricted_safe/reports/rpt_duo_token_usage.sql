@@ -25,9 +25,9 @@ token_aggregation AS (
     SUM(input_tokens)                  AS input_tokens,
     SUM(output_tokens)                 AS output_tokens,
     SUM(total_tokens)                  AS total_tokens,
-    SUM(ephemeral_5m_input_tokens)     AS ephemeral_5m_input_tokens,
-    SUM(ephemeral_1h_input_tokens)     AS ephemeral_1h_input_tokens,
-    SUM(cache_read)                    AS cache_read
+    SUM(contexts:data[0]:data:extra:ephemeral_5m_input_tokens::INT) AS ephemeral_5m_input_tokens,
+    SUM(contexts:data[0]:data:extra:ephemeral_1h_input_tokens::INT) AS ephemeral_1h_input_tokens,
+    SUM(contexts:data[0]:data:extra:cache_read::INT) AS cache_read
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
   {{ dbt_utils.group_by(9) }}

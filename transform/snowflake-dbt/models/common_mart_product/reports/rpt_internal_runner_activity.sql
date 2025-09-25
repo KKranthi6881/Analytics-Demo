@@ -34,7 +34,7 @@ internal_runner_activity AS (
     -- Filtering for only shared runners
     AND dim_ci_runner.ci_runner_type_summary = 'shared'
     AND reporting_day IS NOT NULL
-  GROUP BY 1, 2, 3, 4, 5
+  GROUP BY 1, 2, 3, 4, 5, 6
 
 )
 

@@ -49,9 +49,11 @@ fct_available_to_renew_term_length AS (
     fct_available_to_renew.arr,
 
     --New flag for latest ATR term end date per subscription
-    COALESCE (fct_available_to_renew.renewal_subscription_name = ''
-    AND fct_available_to_renew.atr_term_end_date = MAX(fct_available_to_renew.atr_term_end_date)
-      OVER (PARTITION BY fct_available_to_renew.subscription_name), FALSE)                                            AS is_latest_atr_term_end_date,
+    COALESCE(
+      fct_available_to_renew.renewal_subscription_name = ''
+      AND fct_available_to_renew.atr_term_end_date = MAX(fct_available_to_renew.atr_term_end_date)
+        OVER (PARTITION BY fct_available_to_renew.subscription_name), FALSE
+    )                                                                                                                 AS is_latest_atr_term_end_date,
     FALSE                                                                                                             AS is_perpetual
 
   FROM fct_available_to_renew
@@ -61,7 +63,7 @@ fct_available_to_renew_term_length AS (
 -- First projection - CTE to create projected records for latest ATR terms
 projected_atr_records_1 AS (
   SELECT
-    MD5(CAST(COALESCE(CAST(fct_available_to_renew_term_length.dim_charge_id AS TEXT) || '_projected_1', '_dbt_utils_surrogate_key_null_') AS TEXT)) AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(['fct_available_to_renew_term_length.dim_charge_id' ]) }}     AS primary_key,
     fct_available_to_renew_term_length.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -80,7 +82,7 @@ projected_atr_records_1 AS (
 
     -- Other attributes
     fct_available_to_renew_term_length.renewal_subscription_name,
-    DATEADD(MONTH, fct_available_to_renew_term_length.atr_term_length_months, fct_available_to_renew_term_length.renewal_month)                     AS renewal_month,
+    DATEADD(MONTH, fct_available_to_renew_term_length.atr_term_length_months, fct_available_to_renew_term_length.renewal_month)       AS renewal_month,
     fct_available_to_renew_term_length.parent_crm_account_name,
 
     -- User info
@@ -93,15 +95,15 @@ projected_atr_records_1 AS (
     fct_available_to_renew_term_length.crm_user_area,
 
     -- ATR related attributes with shifted dates
-    DATEADD(MONTH, fct_available_to_renew_term_length.atr_term_length_months, fct_available_to_renew_term_length.atr_term_start_date)               AS atr_term_start_date,  -- Add months to start date
-    DATEADD(MONTH, fct_available_to_renew_term_length.atr_term_length_months, fct_available_to_renew_term_length.atr_term_end_date)                 AS atr_term_end_date,      -- Add months to end date
+    DATEADD(MONTH, fct_available_to_renew_term_length.atr_term_length_months, fct_available_to_renew_term_length.atr_term_start_date) AS atr_term_start_date,  -- Add months to start date
+    DATEADD(MONTH, fct_available_to_renew_term_length.atr_term_length_months, fct_available_to_renew_term_length.atr_term_end_date)   AS atr_term_end_date,      -- Add months to end date
     fct_available_to_renew_term_length.atr_term_length_months,  -- Term length remains the same
     fct_available_to_renew_term_length.quantity,                 -- Quantity remains the same
     fct_available_to_renew_term_length.arr,                      -- ARR remains the same
 
     -- Flag for the projected records
-    FALSE                                                                                                                                           AS is_latest_atr_term_end_date, -- Set to FALSE as these are projections
-    TRUE                                                                                                                                            AS is_perpetual
+    FALSE                                                                                                                             AS is_latest_atr_term_end_date, -- Set to FALSE as these are projections
+    TRUE                                                                                                                              AS is_perpetual
 
   FROM fct_available_to_renew_term_length
   LEFT JOIN dim_date
@@ -114,7 +116,7 @@ projected_atr_records_1 AS (
 projected_atr_records_2 AS (
   SELECT
     -- Generate new primary key for projected records
-    MD5(CAST(COALESCE(CAST(projected_atr_records_1.dim_charge_id AS TEXT) || '_projected_2', '_dbt_utils_surrogate_key_null_') AS TEXT)) AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_1.dim_charge_id' ]) }} AS primary_key,
     projected_atr_records_1.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -133,7 +135,7 @@ projected_atr_records_2 AS (
 
     -- Other attributes
     projected_atr_records_1.renewal_subscription_name,
-    DATEADD(MONTH, projected_atr_records_1.atr_term_length_months, projected_atr_records_1.renewal_month)                                AS renewal_month,
+    DATEADD(MONTH, projected_atr_records_1.atr_term_length_months, projected_atr_records_1.renewal_month)              AS renewal_month,
     projected_atr_records_1.parent_crm_account_name,
 
     -- User info 
@@ -146,15 +148,15 @@ projected_atr_records_2 AS (
     projected_atr_records_1.crm_user_area,
 
     -- ATR related attributes with shifted dates
-    DATEADD(MONTH, projected_atr_records_1.atr_term_length_months, projected_atr_records_1.atr_term_start_date)                          AS atr_term_start_date,
-    DATEADD(MONTH, projected_atr_records_1.atr_term_length_months, projected_atr_records_1.atr_term_end_date)                            AS atr_term_end_date,
+    DATEADD(MONTH, projected_atr_records_1.atr_term_length_months, projected_atr_records_1.atr_term_start_date)        AS atr_term_start_date,
+    DATEADD(MONTH, projected_atr_records_1.atr_term_length_months, projected_atr_records_1.atr_term_end_date)          AS atr_term_end_date,
     projected_atr_records_1.atr_term_length_months,
     projected_atr_records_1.quantity,
     projected_atr_records_1.arr,
 
     -- Flags
-    FALSE                                                                                                                                AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
-    TRUE                                                                                                                                 AS is_perpetual
+    FALSE                                                                                                              AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
+    TRUE                                                                                                               AS is_perpetual
 
   FROM projected_atr_records_1
   LEFT JOIN dim_date
@@ -165,7 +167,7 @@ projected_atr_records_2 AS (
 projected_atr_records_3 AS (
   SELECT
     -- Generate new primary key for projected records
-    MD5(CAST(COALESCE(CAST(projected_atr_records_2.dim_charge_id AS TEXT) || '_projected_3', '_dbt_utils_surrogate_key_null_') AS TEXT)) AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_2.dim_charge_id' ]) }} AS primary_key,
     projected_atr_records_2.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -184,7 +186,7 @@ projected_atr_records_3 AS (
 
     -- Other attributes
     projected_atr_records_2.renewal_subscription_name,
-    DATEADD(MONTH, projected_atr_records_2.atr_term_length_months, projected_atr_records_2.renewal_month)                                AS renewal_month,
+    DATEADD(MONTH, projected_atr_records_2.atr_term_length_months, projected_atr_records_2.renewal_month)              AS renewal_month,
     projected_atr_records_2.parent_crm_account_name,
 
     -- User info 
@@ -197,15 +199,15 @@ projected_atr_records_3 AS (
     projected_atr_records_2.crm_user_area,
 
     -- ATR related attributes with shifted dates
-    DATEADD(MONTH, projected_atr_records_2.atr_term_length_months, projected_atr_records_2.atr_term_start_date)                          AS atr_term_start_date,
-    DATEADD(MONTH, projected_atr_records_2.atr_term_length_months, projected_atr_records_2.atr_term_end_date)                            AS atr_term_end_date,
+    DATEADD(MONTH, projected_atr_records_2.atr_term_length_months, projected_atr_records_2.atr_term_start_date)        AS atr_term_start_date,
+    DATEADD(MONTH, projected_atr_records_2.atr_term_length_months, projected_atr_records_2.atr_term_end_date)          AS atr_term_end_date,
     projected_atr_records_2.atr_term_length_months,
     projected_atr_records_2.quantity,
     projected_atr_records_2.arr,
 
     -- Flags
-    FALSE                                                                                                                                AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
-    TRUE                                                                                                                                 AS is_perpetual
+    FALSE                                                                                                              AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
+    TRUE                                                                                                               AS is_perpetual
 
   FROM projected_atr_records_2
   LEFT JOIN dim_date
@@ -216,7 +218,7 @@ projected_atr_records_3 AS (
 projected_atr_records_4 AS (
   SELECT
     -- Generate new primary key for projected records
-    MD5(CAST(COALESCE(CAST(projected_atr_records_3.dim_charge_id AS TEXT) || '_projected_4', '_dbt_utils_surrogate_key_null_') AS TEXT)) AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_3.dim_charge_id' ]) }} AS primary_key,
     projected_atr_records_3.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -235,7 +237,7 @@ projected_atr_records_4 AS (
 
     -- Other attributes
     projected_atr_records_3.renewal_subscription_name,
-    DATEADD(MONTH, projected_atr_records_3.atr_term_length_months, projected_atr_records_3.renewal_month)                                AS renewal_month,
+    DATEADD(MONTH, projected_atr_records_3.atr_term_length_months, projected_atr_records_3.renewal_month)              AS renewal_month,
     projected_atr_records_3.parent_crm_account_name,
 
     -- User info
@@ -248,15 +250,15 @@ projected_atr_records_4 AS (
     projected_atr_records_3.crm_user_area,
 
     -- ATR related attributes with shifted dates
-    DATEADD(MONTH, projected_atr_records_3.atr_term_length_months, projected_atr_records_3.atr_term_start_date)                          AS atr_term_start_date,
-    DATEADD(MONTH, projected_atr_records_3.atr_term_length_months, projected_atr_records_3.atr_term_end_date)                            AS atr_term_end_date,
+    DATEADD(MONTH, projected_atr_records_3.atr_term_length_months, projected_atr_records_3.atr_term_start_date)        AS atr_term_start_date,
+    DATEADD(MONTH, projected_atr_records_3.atr_term_length_months, projected_atr_records_3.atr_term_end_date)          AS atr_term_end_date,
     projected_atr_records_3.atr_term_length_months,
     projected_atr_records_3.quantity,
     projected_atr_records_3.arr,
 
     -- Flags
-    FALSE                                                                                                                                AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
-    TRUE                                                                                                                                 AS is_perpetual
+    FALSE                                                                                                              AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
+    TRUE                                                                                                               AS is_perpetual
 
   FROM projected_atr_records_3
   LEFT JOIN dim_date
@@ -267,7 +269,7 @@ projected_atr_records_4 AS (
 projected_atr_records_5 AS (
   SELECT
     -- Generate new primary key for projected records
-    MD5(CAST(COALESCE(CAST(projected_atr_records_4.dim_charge_id AS TEXT) || '_projected_5', '_dbt_utils_surrogate_key_null_') AS TEXT)) AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_4.dim_charge_id' ]) }} AS primary_key,
     projected_atr_records_4.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -286,7 +288,7 @@ projected_atr_records_5 AS (
 
     -- Other attributes
     projected_atr_records_4.renewal_subscription_name,
-    DATEADD(MONTH, projected_atr_records_4.atr_term_length_months, projected_atr_records_4.renewal_month)                                AS renewal_month,
+    DATEADD(MONTH, projected_atr_records_4.atr_term_length_months, projected_atr_records_4.renewal_month)              AS renewal_month,
     projected_atr_records_4.parent_crm_account_name,
 
     -- User info 
@@ -299,15 +301,15 @@ projected_atr_records_5 AS (
     projected_atr_records_4.crm_user_area,
 
     -- ATR related attributes with shifted dates
-    DATEADD(MONTH, projected_atr_records_4.atr_term_length_months, projected_atr_records_4.atr_term_start_date)                          AS atr_term_start_date,
-    DATEADD(MONTH, projected_atr_records_4.atr_term_length_months, projected_atr_records_4.atr_term_end_date)                            AS atr_term_end_date,
+    DATEADD(MONTH, projected_atr_records_4.atr_term_length_months, projected_atr_records_4.atr_term_start_date)        AS atr_term_start_date,
+    DATEADD(MONTH, projected_atr_records_4.atr_term_length_months, projected_atr_records_4.atr_term_end_date)          AS atr_term_end_date,
     projected_atr_records_4.atr_term_length_months,
     projected_atr_records_4.quantity,
     projected_atr_records_4.arr,
 
     -- Flags
-    FALSE                                                                                                                                AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
-    TRUE                                                                                                                                 AS is_perpetual
+    FALSE                                                                                                              AS is_latest_atr_term_end_date, -- Flag remains FALSE for projections
+    TRUE                                                                                                               AS is_perpetual
 
   FROM projected_atr_records_4
   LEFT JOIN dim_date

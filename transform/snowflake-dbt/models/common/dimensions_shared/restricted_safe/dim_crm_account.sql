@@ -137,6 +137,7 @@ final AS (
     prep_crm_account.account_phone,
     prep_crm_account.zoominfo_account_phone,
     prep_crm_account.abm_tier,
+    prep_crm_account.absd_campaign,
     prep_crm_account.health_number,
     prep_crm_account.health_score_color,
     prep_crm_account.partner_account_iban_number,
@@ -307,7 +308,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@msendal",
-    updated_by="@fmcwilliams",
+    updated_by="@sglad",
     created_date="2020-06-01",
-    updated_date="2024-11-21"
+    updated_date="2024-09-22"
 ) }}

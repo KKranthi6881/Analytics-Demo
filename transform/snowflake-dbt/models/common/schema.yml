@@ -5471,6 +5471,8 @@ models:
       - name: abm_tier_1_date
       - name: abm_tier_2_date
       - name: abm_tier_3_date
+      - name: absd_campaign
+        description: ' {{ doc("absd_campaign") }} '
       - name: account_manager
       - name: account_owner
       - name: account_phone

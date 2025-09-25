@@ -12,9 +12,8 @@ WITH source AS (
     SELECT
       fiscal_quarter,
       role_level_1,
-      geo_split,
-      all_smb,
-      quarterly_target
+      sales_qualified_source_name,
+      quarterly_target_smb
     FROM source
 
 )

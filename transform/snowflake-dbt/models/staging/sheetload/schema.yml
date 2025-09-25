@@ -12,15 +12,11 @@ models:
         description: Role level 1 (e.g., SMB)
         tests:
           - not_null
-      - name: geo_split
-        description: Geographic split (e.g., EMEA, AMER)
+      - name: sales_qualified_source_name
+        description: Sales qualified source name (e.g., Web Direct Generated)
         tests:
           - not_null
-      - name: all_smb
-        description: All SMB target value
-        tests:
-          - not_null
-      - name: quarterly_target
-        description: Quarterly target value
+      - name: quarterly_target_smb
+        description: Quarterly SMB target value
         tests:
           - not_null

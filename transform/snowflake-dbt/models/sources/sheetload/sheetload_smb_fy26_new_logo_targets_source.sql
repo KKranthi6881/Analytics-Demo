@@ -6,11 +6,10 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      fiscal_quarter::VARCHAR     AS fiscal_quarter,
-      role_level_1::VARCHAR       AS role_level_1,
-      geo_split::VARCHAR          AS geo_split,
-      all_smb::NUMBER             AS all_smb,
-      quarterly_target::NUMBER    AS quarterly_target
+      fiscal_quarter::VARCHAR                AS fiscal_quarter,
+      role_level_1::VARCHAR                  AS role_level_1,
+      sales_qualified_source_name::VARCHAR   AS sales_qualified_source_name,
+      quarterly_target_smb::NUMBER           AS quarterly_target_smb
     FROM source
 
 )

@@ -46,7 +46,7 @@ fct_available_to_renew_term_length AS (
     fct_available_to_renew.atr_term_end_date,
     DATEDIFF(MONTH, atr_term_start_date, atr_term_end_date)                                                           AS atr_term_length_months,
     fct_available_to_renew.quantity,
-    fct_available_to_renew.arr
+    fct_available_to_renew.arr,
 
     --New flag for latest ATR term end date per subscription
     COALESCE (fct_available_to_renew.renewal_subscription_name = ''

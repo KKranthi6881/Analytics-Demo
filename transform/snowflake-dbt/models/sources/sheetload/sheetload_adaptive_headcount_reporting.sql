@@ -14,7 +14,7 @@ WITH source AS (
       country::VARCHAR                                       AS country,
       start_date::DATE                                       AS start_date,
       end_date::DATE                                         AS end_date,
-      planned_hiring_date::DATE                              AS planned_hiring_date,
+      planned_hiring_date::VARCHAR                           AS planned_hiring_date,
       hire_status::VARCHAR                                   AS hire_status,
       employee_name::VARCHAR                                 AS employee_name,
       bhr_job_title::VARCHAR                                 AS bhr_job_title,

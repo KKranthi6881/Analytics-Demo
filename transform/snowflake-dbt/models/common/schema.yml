@@ -7369,12 +7369,210 @@ models:
     description: '{{ doc("fct_sales_funnel_target_pivoted") }}'
     columns:
       - name: target_date_category_sk
+        description: 'Unique surrogate key combining target_date, dim_crm_user_hierarchy_sk, dim_sales_qualified_source_id, and dim_order_type_id'
         data_tests:
           - unique
           - not_null
       - name: target_month_date
+        description: 'First day of the target month'
         data_tests:
           - not_null
+      - name: target_date
+        description: 'The specific date for which targets are calculated'
+      - name: target_date_id
+        description: 'Date dimension ID corresponding to the target_date'
+      - name: first_day_of_week
+        description: 'First day of the week containing the target_date'
+      - name: fiscal_quarter_name_fy
+        description: 'Fiscal quarter name in format FY##-Q#'
+      - name: fiscal_year
+        description: 'Fiscal year as integer'
+      - name: dim_crm_user_hierarchy_sk
+        description: 'CRM user hierarchy surrogate key identifying the sales territory/team'
+      - name: dim_sales_qualified_source_id
+        description: ID that links to dim_sales_qualified_source, which gives the type of source such as SDR Generated, AE Generated, Web Direct Generated or Partner Generated
+      - name: dim_order_type_id
+        description: 'Order type dimension ID (e.g. New Business, Add-on, Renewal)'
+      - name: deals_daily_allocated_target
+        description: 'Daily allocated target for deals'
+      - name: new_logos_daily_allocated_target
+        description: 'Daily allocated target for new logos'
+      - name: saos_daily_allocated_target
+        description: 'Daily allocated target for Stage 1 Opportunities (SAOs)'
+      - name: net_arr_daily_allocated_target
+        description: 'Daily allocated target for Net ARR'
+      - name: atr_daily_allocated_target
+        description: 'Daily allocated target for ATR'
+      - name: partner_net_arr_daily_allocated_target
+        description: 'Daily allocated target for Partner Net ARR'
+      - name: ps_value_daily_allocated_target
+        description: 'Daily allocated target for PS Value'
+      - name: ps_value_pipeline_created_daily_allocated_target
+        description: 'Daily allocated target for PS Value Pipeline Created'
+      - name: net_arr_pipeline_created_daily_allocated_target
+        description: 'Daily allocated target for Net ARR Pipeline Created'
+      - name: churn_contraction_amount_daily_allocated_target
+        description: 'Daily allocated target for Churn/Contraction Amount'
+      - name: deals_weekly_allocated_target
+        description: 'Weekly allocated target for deals (only populated on first day of week)'
+      - name: new_logos_weekly_allocated_target
+        description: 'Weekly allocated target for new logos (only populated on first day of week)'
+      - name: saos_weekly_allocated_target
+        description: 'Weekly allocated target for Stage 1 Opportunities (only populated on first day of week)'
+      - name: net_arr_weekly_allocated_target
+        description: 'Weekly allocated target for Net ARR (only populated on first day of week)'
+      - name: atr_weekly_allocated_target
+        description: 'Weekly allocated target for ATR (only populated on first day of week)'
+      - name: partner_net_arr_weekly_allocated_target
+        description: 'Weekly allocated target for Partner Net ARR (only populated on first day of week)'
+      - name: ps_value_weekly_allocated_target
+        description: 'Weekly allocated target for Professional Services (only populated on first day of week)'
+      - name: ps_value_pipeline_created_weekly_allocated_target
+        description: 'Weekly allocated target for Professional Services Pipeline Created (only populated on first day of week)'
+      - name: net_arr_pipeline_created_weekly_allocated_target
+        description: 'Weekly allocated target for Net ARR Pipeline Created (only populated on first day of week)'
+      - name: churn_contraction_amount_weekly_allocated_target
+        description: 'Weekly allocated target for Churn/Contraction Amount (only populated on first day of week)'
+      - name: deals_monthly_allocated_target
+        description: 'Monthly allocated target for deals (only populated on first day of month)'
+      - name: new_logos_monthly_allocated_target
+        description: 'Monthly allocated target for new logos (only populated on first day of month)'
+      - name: saos_monthly_allocated_target
+        description: 'Monthly allocated target for Stage 1 Opportunities (only populated on first day of month)'
+      - name: net_arr_monthly_allocated_target
+        description: 'Monthly allocated target for Net ARR (only populated on first day of month)'
+      - name: atr_monthly_allocated_target
+        description: 'Monthly allocated target for ATR (only populated on first day of month)'
+      - name: partner_net_arr_monthly_allocated_target
+        description: 'Monthly allocated target for Partner Net ARR (only populated on first day of month)'
+      - name: ps_value_monthly_allocated_target
+        description: 'Monthly allocated target for Professional Services (only populated on first day of month)'
+      - name: ps_value_pipeline_created_monthly_allocated_target
+        description: 'Monthly allocated target for Professional Services Pipeline Created (only populated on first day of month)'
+      - name: net_arr_pipeline_created_monthly_allocated_target
+        description: 'Monthly allocated target for Net ARR Pipeline Created (only populated on first day of month)'
+      - name: churn_contraction_amount_monthly_allocated_target
+        description: 'Monthly allocated target for Churn/Contraction Amount (only populated on first day of month)'
+      - name: deals_quarterly_allocated_target
+        description: 'Quarterly allocated target for deals (only populated on first day of quarter)'
+      - name: new_logos_quarterly_allocated_target
+        description: 'Quarterly allocated target for new logos (only populated on first day of quarter)'
+      - name: saos_quarterly_allocated_target
+        description: 'Quarterly allocated target for Stage 1 Opportunities (only populated on first day of quarter)'
+      - name: net_arr_quarterly_allocated_target
+        description: 'Quarterly allocated target for Net ARR (only populated on first day of quarter)'
+      - name: atr_quarterly_allocated_target
+        description: 'Quarterly allocated target for ATR (only populated on first day of quarter)'
+      - name: partner_net_arr_quarterly_allocated_target
+        description: 'Quarterly allocated target for Partner Net ARR (only populated on first day of quarter)'
+      - name: ps_value_quarterly_allocated_target
+        description: 'Quarterly allocated target for Professional Services (only populated on first day of quarter)'
+      - name: ps_value_pipeline_created_quarterly_allocated_target
+        description: 'Quarterly allocated target for Professional Services Pipeline Created (only populated on first day of quarter)'
+      - name: net_arr_pipeline_created_quarterly_allocated_target
+        description: 'Quarterly allocated target for Net ARR Pipeline Created (only populated on first day of quarter)'
+      - name: churn_contraction_amount_quarterly_allocated_target
+        description: 'Quarterly allocated target for Churn/Contraction Amount (only populated on first day of quarter)'
+      - name: deals_yearly_allocated_target
+        description: 'Yearly allocated target for deals (only populated on first day of year)'
+      - name: new_logos_yearly_allocated_target
+        description: 'Yearly allocated target for new logos (only populated on first day of year)'
+      - name: saos_yearly_allocated_target
+        description: 'Yearly allocated target for Stage 1 Opportunities (only populated on first day of year)'
+      - name: net_arr_yearly_allocated_target
+        description: 'Yearly allocated target for Net ARR (only populated on first day of year)'
+      - name: atr_yearly_allocated_target
+        description: 'Yearly allocated target for ATR (only populated on first day of year)'
+      - name: partner_net_arr_yearly_allocated_target
+        description: 'Yearly allocated target for Partner Net ARR (only populated on first day of year)'
+      - name: ps_value_yearly_allocated_target
+        description: 'Yearly allocated target for Professional Services (only populated on first day of year)'
+      - name: ps_value_pipeline_created_yearly_allocated_target
+        description: 'Yearly allocated target for Professional Services Pipeline Created (only populated on first day of year)'
+      - name: net_arr_pipeline_created_yearly_allocated_target
+        description: 'Yearly allocated target for Net ARR Pipeline Created (only populated on first day of year)'
+      - name: churn_contraction_amount_yearly_allocated_target
+        description: 'Yearly allocated target for Churn/Contraction Amount (only populated on first day of year)'
+      - name: deals_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: new_logos_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: saos_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: net_arr_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: atr_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: partner_net_arr_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: ps_value_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: ps_value_pipeline_created_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: net_arr_pipeline_created_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: churn_contraction_amount_week_to_date_allocated_target
+        description: '{{ doc("wtd_allocated_target") }}'
+      - name: deals_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: new_logos_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: saos_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: net_arr_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: atr_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: partner_net_arr_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: ps_value_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: ps_value_pipeline_created_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: net_arr_pipeline_created_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: churn_contraction_amount_month_to_date_allocated_target
+        description: '{{ doc("mtd_allocated_target") }}'
+      - name: deals_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: new_logos_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: saos_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: net_arr_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: atr_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: partner_net_arr_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: ps_value_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: ps_value_pipeline_created_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: net_arr_pipeline_created_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: churn_contraction_amount_quarter_to_date_allocated_target
+        description: '{{ doc("qtd_allocated_target") }}'
+      - name: deals_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: new_logos_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: saos_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: net_arr_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: atr_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: partner_net_arr_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: ps_value_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: ps_value_pipeline_created_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: net_arr_pipeline_created_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
+      - name: churn_contraction_amount_year_to_date_allocated_target
+        description: '{{ doc("ytd_allocated_target") }}'
 
   - name: fct_waterfall_summary
     description: '{{ doc("fct_waterfall_summary") }}'

@@ -16,12 +16,11 @@ models:
 
   - name: mart_available_to_renew_perpetuity
     description: '{{ doc("mart_available_to_renew_perpetuity") }}'
-    tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - primary_key
-            - renewal_month
     columns:
+        - name: primary_key
+          data_tests:
+            - not_null
+            - unique
         - name: fiscal_quarter_name_fy
         - name: dim_crm_account_id
         - name: arr

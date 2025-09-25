@@ -63,7 +63,7 @@ fct_available_to_renew_term_length AS (
 -- First projection - CTE to create projected records for latest ATR terms
 projected_atr_records_1 AS (
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['fct_available_to_renew_term_length.dim_charge_id' ]) }}     AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(["fct_available_to_renew_term_length.dim_charge_id || '_projected_1'"]) }} AS primary_key,
     fct_available_to_renew_term_length.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -116,7 +116,7 @@ projected_atr_records_1 AS (
 projected_atr_records_2 AS (
   SELECT
     -- Generate new primary key for projected records
-    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_1.dim_charge_id' ]) }} AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(["projected_atr_records_1.dim_charge_id || '_projected_2'"]) }} AS primary_key,
     projected_atr_records_1.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -167,7 +167,7 @@ projected_atr_records_2 AS (
 projected_atr_records_3 AS (
   SELECT
     -- Generate new primary key for projected records
-    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_2.dim_charge_id' ]) }} AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(["projected_atr_records_2.dim_charge_id || '_projected_3'"]) }} AS primary_key,
     projected_atr_records_2.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -218,7 +218,7 @@ projected_atr_records_3 AS (
 projected_atr_records_4 AS (
   SELECT
     -- Generate new primary key for projected records
-    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_3.dim_charge_id' ]) }} AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(["projected_atr_records_3.dim_charge_id || '_projected_4'"]) }} AS primary_key,
     projected_atr_records_3.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date
@@ -269,7 +269,7 @@ projected_atr_records_4 AS (
 projected_atr_records_5 AS (
   SELECT
     -- Generate new primary key for projected records
-    {{ dbt_utils.generate_surrogate_key(['projected_atr_records_4.dim_charge_id' ]) }} AS primary_key,
+    {{ dbt_utils.generate_surrogate_key(["projected_atr_records_4.dim_charge_id || '_projected_5'"]) }} AS primary_key,
     projected_atr_records_4.dim_charge_id,
 
     -- Date dimensions calculated based on new ATR_term_end_date

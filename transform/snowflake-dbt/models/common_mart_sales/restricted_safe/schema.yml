@@ -847,7 +847,7 @@ models:
       - name: is_disqualified_account
         description: Boolean field indicating accounts are out of business, noted by our data enrichment providers, account team members, or billing teams.
       - name: absd_campaign
-        description: Text field used to identify SMB High Value Account owner
+        description: ' {{ doc("absd_campaign") }} '
         
   - name: mart_crm_opportunity
     description:  >-

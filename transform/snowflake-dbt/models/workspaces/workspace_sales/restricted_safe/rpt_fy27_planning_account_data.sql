@@ -153,18 +153,6 @@ get_parent_industry AS (
 
 ),
 
-accounts_lam AS (
-
-  SELECT DISTINCT
-    id,
-    trachier__primary_master_account__c,
-    lam_dev_count__c                                                              AS child_account_lam_dev_count,
-    MAX(lam_dev_count__c) OVER (PARTITION BY trachier__primary_master_account__c) AS parent_account_lam_dev_count
-  FROM account
-  GROUP BY 1, 2, 3
-
-),
-
 atr_base AS (
 
   SELECT
@@ -555,10 +543,6 @@ base AS (
     --pubsec type
     COALESCE(a.pubsec_type, 'Non-PubSec')                                                                                                                              AS pubsec_type,
 
-    --lam
-    accounts_lam.child_account_lam_dev_count,
-    accounts_lam.parent_account_lam_dev_count,
-
     --industry values
     COALESCE(parent_industry, a.crm_account_industry)                                                                                                                  AS parent_industry,
     CASE
@@ -657,8 +641,6 @@ base AS (
     ON raw.trachier__primary_master_account__c = global_ultimate_account.trachier__primary_master_account__c
   LEFT JOIN child_account
     ON raw.id = child_account.child_account_id
-  LEFT JOIN accounts_lam
-    ON raw.id = accounts_lam.id
   LEFT JOIN get_parent_industry
     ON raw.trachier__primary_master_account__c = get_parent_industry.trachier__primary_master_account__c
   LEFT JOIN max_ptp_score
@@ -669,7 +651,7 @@ base AS (
     AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
     AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
     AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-  {{ dbt_utils.group_by(n=39) }}
+  {{ dbt_utils.group_by(n=37) }}
 
 ),
 
@@ -680,10 +662,12 @@ base_with_segment AS (
       WHEN pubsec_type = 'US-PubSec' THEN 'PubSec'
       WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
       WHEN global_max_emp_count > 4000 THEN 'Large'
-      WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250)) THEN 'Mid-Market'
+      WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250) OR cur_arr > 30000) THEN 'Mid-Market'
       ELSE 'SMB'
     END AS global_segment
   FROM base
+  LEFT JOIN arr
+    ON base.dim_crm_account_id = arr.dim_crm_account_id
 
 ),
 

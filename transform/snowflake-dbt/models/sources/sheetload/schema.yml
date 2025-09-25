@@ -801,3 +801,5 @@ models:
   description: This sheetload is CSAT customer product insight theme survey result.
 - name: sheetload_ae_targets_source
   description: AE Success Formula targets including meetings, opportunities, and PipeGen Day activities for sales reps to achieve quotas and company goals.
+- name: sheetload_smb_fy26_new_logo_targets_source
+  description: SMB New Logo Targets for New Logo reporting outside of the main MM+ target.

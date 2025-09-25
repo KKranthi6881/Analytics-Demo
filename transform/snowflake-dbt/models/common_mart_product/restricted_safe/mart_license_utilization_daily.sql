@@ -178,6 +178,7 @@ SELECT
 
   joined.is_duo_pro_trial,
   joined.is_duo_enterprise_trial,
+  joined.is_duo_core_features_enabled,
   joined.namespace_is_internal,
   joined.is_max_billable_instance_for_subscription,
   joined.instance_type_coalesced                    AS instance_type,

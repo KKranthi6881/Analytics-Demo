@@ -105,3 +105,9 @@ available_to_renew - Zuora subscriptions reflecting the amount available to rene
 arr_basis - SFDC opportunity amounts reflecting the amount available to renew in a given quarter
 
 {% enddocs %}
+
+{% docs mart_available_to_renew_perpetuity %}
+
+Projection model built on fct_available_to_renew that creates up to 5 future renewal cycles for subscriptions, assuming they renew at their current term length.
+
+{% enddocs %}

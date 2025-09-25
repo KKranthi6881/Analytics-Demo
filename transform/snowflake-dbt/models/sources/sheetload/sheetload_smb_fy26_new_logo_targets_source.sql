@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT * 
-    FROM {{ source('sheetload','smb_fy26_new_logo_targets') }}
+    FROM {{ source('smb_fy26_new_logo_targets','smb_fy26_new_logo_targets') }}
 
 ), renamed AS (
 

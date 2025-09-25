@@ -441,4 +441,4 @@ sheets:
   - name: smb_fy26_new_logo_targets
     owner: '@annie'
     tabs:
-      - targets
+      - smb_fy26_new_logo_targets

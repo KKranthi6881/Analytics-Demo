@@ -70,20 +70,20 @@ existing_duo_trial AS (
     AND subject = 'Duo Trial Started'
 ),
 
---Identifies which subscriptions have Duo on them
-duo_on_sub AS (
-  SELECT DISTINCT
+
+
+duo_on_sub as (
+  SELECT 
     dim_crm_account_id,
-    -- dim_subscription_id,
-    -- product_rate_plan_name,
-    -- subscription_end_month                                          AS auto_renewal_sub_end_month,
-    -- turn_on_auto_renewal,
-    COALESCE(CONTAINS(LOWER(product_rate_plan_name), 'duo'), FALSE) AS is_duo
+    SUM(IFF(CONTAINS(LOWER(product_rate_plan_name), 'duo pro'), 1, 0)) AS duo_pro_flag,
+    SUM(IFF(CONTAINS(LOWER(product_rate_plan_name), 'duo enterprise'), 1, 0)) AS duo_ent_flag
   --arr_month,
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
   FROM mart_arr_all
   WHERE (arr_month = DATE_TRUNC('month', CURRENT_DATE()) OR arr_month = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month'))
-    AND is_duo = TRUE
+    --AND duo_pro_flag = TRUE
+GROUP BY 1
+HAVING duo_pro_flag + duo_ent_flag > 0
 ),
 
 

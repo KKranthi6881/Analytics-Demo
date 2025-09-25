@@ -18,13 +18,33 @@ models:
     description: '{{ doc("mart_available_to_renew_perpetuity") }}'
     columns:
         - name: primary_key
+          description: Unique record identifier
           data_tests:
             - not_null
             - unique
+        - name: dim_charge_id
+          description: Zuora charge ID
+        - name: dim_subscription_id
+          description: Zuora subscription ID
+        - name: subscription_name
+          description: Subscription name
         - name: fiscal_quarter_name_fy
+          description: Fiscal quarter (e.g., "Q3-FY25")
+        - name: fiscal_year 
+          description: Fiscal year number
+        - name: renewal_month
+          description: Month available for renewal
+        - name: atr_term_length_months
+          description: Term length in months
         - name: dim_crm_account_id
         - name: arr
-        - name: is_perpetual      
+          description: Annual Recurring Revenue
+        - name: quantity
+          description: Number of seats
+        - name: is_perpetual
+          description: TRUE for projected records, FALSE for actual records
+        - name: is_latest_atr_term_end_date
+          description: TRUE for latest term per subscription
 
   - name: mart_processed_refunds_monthly
     description: '{{ doc("mart_processed_refunds_monthly") }}'

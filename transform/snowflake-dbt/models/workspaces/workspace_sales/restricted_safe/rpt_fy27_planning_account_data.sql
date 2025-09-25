@@ -685,7 +685,7 @@ base_with_segment AS (
 
 parent_lam_calc AS (
   SELECT DISTINCT
-    COALESCE(global_ultimate_parent_account_id, arr.dim_crm_account_id) AS parent_id,
+    base_with_segment.global_ultimate_parent_account_id AS parent_id,
     parent_industry,
     base_with_segment.global_segment,
     global_max_emp_count,
@@ -706,7 +706,7 @@ parent_lam_calc AS (
     ON base_with_segment.parent_industry = dp.industry
       AND base_with_segment.global_segment = dp.segment
   GROUP BY
-    COALESCE(global_ultimate_parent_account_id, arr.dim_crm_account_id),
+    base_with_segment.global_ultimate_parent_account_id,
     parent_industry,
     global_segment,
     global_max_emp_count,
@@ -716,25 +716,25 @@ parent_lam_calc AS (
 
 domestic_parent_regions AS (
   SELECT
-    COALESCE(global_ultimate_parent_account_id, arr.dim_crm_account_id) AS parent_id,
+    base_with_segment.global_ultimate_parent_account_id AS parent_id,
     base_with_segment.du_region,
     base_with_segment.final_geo,
-    MAX(CASE WHEN cur_arr > 0 THEN 1 ELSE 0 END)                        AS has_customer,
-    COUNT(DISTINCT arr.dim_crm_account_id)                              AS child_count,
-    MAX(child_account_employee_count)                                   AS domestic_parent_max_emp_count,
+    MAX(CASE WHEN arr.cur_arr > 0 THEN 1 ELSE 0 END)                        AS has_customer,
+    COUNT(DISTINCT base_with_segment.dim_crm_account_id)                AS child_count,
+    MAX(base_with_segment.child_account_employee_count)                 AS domestic_parent_max_emp_count,
     MAX(CASE
-      WHEN COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1 THEN 1
+      WHEN COALESCE(base_with_segment.successful_profile, 0) = 1 OR COALESCE(base_with_segment.f500, 0) = 1 OR COALESCE(base_with_segment.target_industry, 0) = 1 THEN 1
       ELSE 0
     END)                                                                AS has_tier1_icp,
     MAX(CASE
-      WHEN COALESCE(high_ptp, 0) = 1 THEN 1
+      WHEN COALESCE(base_with_segment.high_ptp, 0) = 1 THEN 1
       ELSE 0
     END)                                                                AS has_tier2_icp
   FROM base_with_segment
   LEFT JOIN arr
     ON base_with_segment.dim_crm_account_id = arr.dim_crm_account_id
   WHERE base_with_segment.du_region IS NOT NULL
-  GROUP BY parent_id, base_with_segment.du_region, base_with_segment.final_geo
+  GROUP BY base_with_segment.global_ultimate_parent_account_id, base_with_segment.du_region, base_with_segment.final_geo
 
 ),
 
@@ -865,11 +865,11 @@ LEFT JOIN dev_percentages AS dp
   ON base_with_segment.parent_industry = dp.industry
     AND base_with_segment.global_segment = dp.segment
 LEFT JOIN parent_lam_calc AS plc
-  ON COALESCE(base_with_segment.global_ultimate_parent_account_id, base_with_segment.dim_crm_account_id) = plc.parent_id
+  ON base_with_segment.global_ultimate_parent_account_id = plc.parent_id
 LEFT JOIN valid_domestic_parents AS vdp
-  ON COALESCE(base_with_segment.global_ultimate_parent_account_id, base_with_segment.dim_crm_account_id) = vdp.parent_id
+  ON base_with_segment.global_ultimate_parent_account_id = vdp.parent_id
     AND base_with_segment.du_region = vdp.du_region
     AND base_with_segment.final_geo = vdp.final_geo
 LEFT JOIN domestic_parent_totals AS dpt
-  ON COALESCE(base_with_segment.global_ultimate_parent_account_id, base_with_segment.dim_crm_account_id) = dpt.parent_id
+  ON base_with_segment.global_ultimate_parent_account_id = dpt.parent_id
 {{ dbt_utils.group_by(n=61) }}

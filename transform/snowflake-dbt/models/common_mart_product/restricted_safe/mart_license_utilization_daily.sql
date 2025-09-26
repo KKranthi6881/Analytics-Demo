@@ -93,14 +93,12 @@ sm_dedicated_duo_trials AS (
         FROM sm_dedicated_duo_trials
         WHERE sm_dedicated_duo_trials.dim_installation_id = fct_license_utilization.dim_installation_id
           AND fct_license_utilization.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
-          AND fct_license_utilization.license_users > 0 
           AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Pro'
       ) OR EXISTS (
         SELECT 1
         FROM dotcom_duo_trials
         WHERE dotcom_duo_trials.dim_namespace_id = fct_license_utilization.dim_namespace_id
           AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
-          AND fct_license_utilization.license_users > 0 
           AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
       ) 
         THEN TRUE
@@ -113,14 +111,12 @@ sm_dedicated_duo_trials AS (
         FROM sm_dedicated_duo_trials
         WHERE sm_dedicated_duo_trials.dim_installation_id = fct_license_utilization.dim_installation_id
           AND fct_license_utilization.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
-          AND fct_license_utilization.license_users > 0 
           AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Enterprise'
       ) OR EXISTS (
         SELECT 1
         FROM dotcom_duo_trials
         WHERE dotcom_duo_trials.dim_namespace_id = fct_license_utilization.dim_namespace_id
           AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
-          AND fct_license_utilization.license_users > 0 
           AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
       )
         THEN TRUE

@@ -155,7 +155,7 @@ transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armst
 
 /transform/snowflake-dbt/models/workspaces/workspace_people/         @pempey @aperez349 @mccormack514 @lisvinueza @rakhireddy
 
-/transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @snalamaru @chrissharp @bbutterfield @lisvinueza
+/transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @snalamaru @chrissharp @bbutterfield @lisvinueza @ukotak
 
 /transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @efergen @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
 

@@ -147,10 +147,6 @@ Users who set personal preference to see Security Dashboard on Group
  Total pipelines from an Auto DevOps template. [link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_all/20210216175516_ci_pipeline_config_auto_devops.yml)
 {% enddocs %}
 
-{% docs projects_prometheus_active_all_time_event_desc %}
- Count of projects with active integrations for Prometheus. [link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_all/20210216180931_projects_prometheus_active.yml)
-{% enddocs %}
-
 {% docs prometheus_enabled_desc %}
  Whether the bundled Prometheus is enabled. [link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/settings/20210204124912_prometheus_enabled.yml)
 {% enddocs %}

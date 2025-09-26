@@ -177,7 +177,6 @@ joined AS (
     "usage_activity_by_stage_monthly.secure.user_preferences_group_overview_security_dashboard"                          AS preferences_security_dashboard_28_days_user,
     "usage_activity_by_stage_monthly.create.action_monthly_active_users_ide_edit"                                        AS web_ide_edit_28_days_user,
     "counts.ci_pipeline_config_auto_devops"                                                                              AS auto_devops_pipelines_all_time_event,
-    "counts.projects_prometheus_active"                                                                                  AS projects_prometheus_active_all_time_event,
     "prometheus_enabled"                                                                                                 AS prometheus_enabled,
     "prometheus_metrics_enabled"                                                                                         AS prometheus_metrics_enabled,
     "usage_activity_by_stage.manage.group_saml_enabled"                                                                  AS group_saml_enabled,

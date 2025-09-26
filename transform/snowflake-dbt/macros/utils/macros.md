@@ -352,7 +352,7 @@ Trials were moved from Orders to the Trials object, so trial IDs now collide wit
 
 {% docs incremental_backfill_filter %}
 
-This macro generates incremental backfill filtering logic for dbt incremental models. It provides flexible date-based filtering with support for both automatic date range calculation and manual overrides via dbt variables.
+This macro generates incremental backfill filtering logic for dbt incremental models. It provides flexible date-based filtering with support for both automatic date range calculation and manual overrides via dbt variables. Designed to be used after an other filter statement in the `WHERE` clause.
 
 **Parameters:**
 - `filter_date` (required): The column name to filter on in the source data (e.g., 'behavior_at', 'created_at')
@@ -380,7 +380,7 @@ Basic usage with monthly backfill window:
 
 ```sql
 {% raw %}
-WHERE {{ incremental_backfill_filter('behavior_at', 'behavior_at') }}
+WHERE TRUE {{ incremental_backfill_filter('behavior_at', 'behavior_at') }}
 {% endraw %}
 ```
 
@@ -389,7 +389,7 @@ With daily backfill window:
 
 ```sql
 {% raw %}
-WHERE {{ incremental_backfill_filter('created_at', 'created_at', 'day') }}
+WHERE TRUE {{ incremental_backfill_filter('created_at', 'created_at', 'day') }}
 {% endraw %}
 ```
 
@@ -403,13 +403,13 @@ dbt run --vars '{"incremental_backfill_start_date": "2024-01-01", "incremental_b
 
 For incremental run without overrides:
 ```sql
-behavior_at > (SELECT MAX(behavior_at) FROM my_table)
+AND behavior_at > (SELECT MAX(behavior_at) FROM my_table)
 AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM my_table)
 ```
 
 For full refresh without overrides:
 ```sql
-behavior_at > DATEADD('month', -1, CURRENT_DATE())
+AND behavior_at > DATEADD('month', -1, CURRENT_DATE())
 ```
 
 This macro is particularly useful for large fact tables that need controlled incremental updates with the ability to backfill specific date ranges when needed.

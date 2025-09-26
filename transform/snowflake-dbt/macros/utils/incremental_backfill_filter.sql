@@ -46,14 +46,14 @@
       {%- endset -%}
     {%- endif -%}
     
-    AND {{ start_condition }}
+    {{ start_condition }}
     AND {{ end_condition }}
   {% else %}
     {#- Full refresh or initial table creation -#}
     {%- if start_date_override -%}
-    AND {{ filter_date }} > '{{ start_date_override }}'
+    {{ filter_date }} > '{{ start_date_override }}'
     {%- else -%}
-    AND {{ filter_date }} > DATEADD('{{ date_part }}', -1, CURRENT_DATE())
+    {{ filter_date }} > DATEADD('{{ date_part }}', -1, CURRENT_DATE())
     {%- endif -%}
   {% endif %}
 {% endmacro %}

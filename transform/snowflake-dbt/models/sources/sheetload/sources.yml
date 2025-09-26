@@ -167,6 +167,6 @@ sources:
           SMB New Logo Targets for New Logo reporting outside of the main MM+ target.
       - name: cpmo_weekly_marketing_metrics
         description: >
-          CPMO Weekly Marketing Review metrics that don't exist in Snowflake. Used to support CPMO Weekly Marketing Review for metrics that today don't exist in Snowflake.
+          Provides metrics that don't exist as separately computed metrics in our data warehouse. These include Share of Voice, Buyer Engagements and Partner Integrations Added. Support CPMO weekly review reporting. 
 
 

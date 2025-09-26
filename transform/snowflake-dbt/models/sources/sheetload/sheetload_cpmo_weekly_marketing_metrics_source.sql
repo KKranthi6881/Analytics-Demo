@@ -8,10 +8,10 @@ WITH source AS (
 renamed AS (
 
   SELECT
-      report_cadence::VARCHAR,
-      report_date::DATE,
-      kpi_name::VARCHAR,
-      kpi_value::NUMBER
+      report_cadence::VARCHAR AS report_cadence,
+      report_date::DATE       AS report_date,
+      kpi_name::VARCHAR       AS kpi_name,
+      kpi_value::NUMBER       AS kpi_value 
   FROM source
 
 )

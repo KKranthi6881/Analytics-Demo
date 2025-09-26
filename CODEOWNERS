@@ -119,7 +119,7 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/sources/qualtrics           @jjstark @paul_armstrong
 /transform/snowflake-dbt/models/legacy/qualtrics            @chrissharp @pempey @lisvinueza
 
-/transform/snowflake-dbt/models/sources/saas_usage_ping     @vedprakash @rbacovic @jjstark
+/transform/snowflake-dbt/models/sources/saas_usage_ping     @vedprakash2021 @rbacovic @jjstark
 
 /transform/snowflake-dbt/models/sources/sfdc/               @jjstark @paul_armstrong @chrissharp @snalamaru
 /transform/snowflake-dbt/models/legacy/sfdc/                @chrissharp @snalamaru @lisvinueza
@@ -155,19 +155,19 @@ transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armst
 
 /transform/snowflake-dbt/models/workspaces/workspace_people/         @pempey @aperez349 @mccormack514 @lisvinueza @rakhireddy
 
-/transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @snalamaru @chrissharp @bbutterfield @nk312 @jbudreski @lisvinueza
+/transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @snalamaru @chrissharp @bbutterfield @lisvinueza
 
-/transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @eneuberger @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
+/transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @efergen @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
 
 /transform/snowflake-dbt/models/workspaces/workspace_marketing/         @rkohnke @degan @dmicovic @snalamaru @chrissharp @lisvinueza @dantenel @j_kim
 
 # ======
 # dbt data file Overwrites
 # ======
-[dbt Seed Data]                                                                         @gitlab-data/engineers
-/transform/snowflake-dbt/seeds/ 
-/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv            @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1 @mnohr
-/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1 @mnohr
+[dbt Seed Data]
+/transform/snowflake-dbt/seeds/                                                         @gitlab-data/engineers
+/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv            @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
+/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
 
 [MNPI]
 /transform/snowflake-dbt/dbt_ci_utils.py                                    @dvanrooijen2 @jjstark

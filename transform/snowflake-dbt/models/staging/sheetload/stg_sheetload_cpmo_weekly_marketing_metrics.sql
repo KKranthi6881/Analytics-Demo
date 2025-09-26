@@ -6,9 +6,13 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-        -- Add column transformations here based on the actual Google Sheet structure
-        -- This is a placeholder structure that should be updated once the sheet structure is known
-        *
+        report_cadence,
+        report_date,
+        kpi_name,
+        kpi_value,
+        -- Add any additional transformations here as needed
+        UPPER(report_cadence) AS report_cadence_standardized,
+        DATE(report_date) AS report_date_clean
         
     FROM source
 

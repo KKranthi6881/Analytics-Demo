@@ -7,13 +7,25 @@ models:
       Used to support CPMO Weekly Marketing Review for metrics that today don't exist in Snowflake.
       This staging model provides cleaned and transformed data for Tableau integration.
     columns:
-      # Add column documentation here once the Google Sheet structure is known
-      # Example columns (to be updated based on actual sheet structure):
-      # - name: metric_name
-      #   description: Name of the marketing metric
-      # - name: metric_value
-      #   description: Value of the marketing metric
-      # - name: reporting_date
-      #   description: Date for which the metric is reported
-      # - name: metric_category
-      #   description: Category or grouping of the marketing metric
+      - name: report_cadence
+        description: The reporting frequency for the KPI (e.g., Weekly, Monthly)
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Weekly', 'Monthly', 'Quarterly', 'Annual']
+      - name: report_date
+        description: The date for which the KPI is being reported
+        data_tests:
+          - not_null
+      - name: kpi_name
+        description: The name of the marketing KPI being measured (e.g., Share of Voice, Buyer Engagements, Partner Integrations Added)
+        data_tests:
+          - not_null
+      - name: kpi_value
+        description: The numerical value of the KPI for the given report date
+        data_tests:
+          - not_null
+      - name: report_cadence_standardized
+        description: Standardized (uppercase) version of report_cadence for consistent filtering
+      - name: report_date_clean
+        description: Clean date version of report_date ensuring proper date format

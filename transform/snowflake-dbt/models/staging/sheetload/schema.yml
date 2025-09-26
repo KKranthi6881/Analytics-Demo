@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_sheetload_cpmo_weekly_marketing_metrics
+    description: >
+      Staging model for CPMO Weekly Marketing Review metrics that don't exist in Snowflake.
+      Used to support CPMO Weekly Marketing Review for metrics that today don't exist in Snowflake.
+      This staging model provides cleaned and transformed data for Tableau integration.
+    columns:
+      # Add column documentation here once the Google Sheet structure is known
+      # Example columns (to be updated based on actual sheet structure):
+      # - name: metric_name
+      #   description: Name of the marketing metric
+      # - name: metric_value
+      #   description: Value of the marketing metric
+      # - name: reporting_date
+      #   description: Date for which the metric is reported
+      # - name: metric_category
+      #   description: Category or grouping of the marketing metric

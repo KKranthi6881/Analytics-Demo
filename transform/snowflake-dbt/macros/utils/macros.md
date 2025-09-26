@@ -371,7 +371,7 @@ This macro generates incremental backfill filtering logic for dbt incremental mo
 - **With end override**: Uses provided end date instead of calculated end date
 
 *Full refresh:*
-- **Without override**: Filters data from 30 days ago to present
+- **Without override**: Filters data to be greater than -1 date_part
 - **With start override**: Uses provided start date
 
 **Usage Examples:**
@@ -409,7 +409,7 @@ AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM my_table)
 
 For full refresh without overrides:
 ```sql
-behavior_at > DATEADD('day', -30, CURRENT_DATE())
+behavior_at > DATEADD('month', -1, CURRENT_DATE())
 ```
 
 This macro is particularly useful for large fact tables that need controlled incremental updates with the ability to backfill specific date ranges when needed.

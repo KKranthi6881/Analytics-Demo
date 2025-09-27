@@ -1,3 +1,7 @@
+{{ config(
+    enabled=False
+) }}
+
 with raw_mrr_totals_levelled AS (
 
        SELECT * FROM {{ref('mart_arr')}}

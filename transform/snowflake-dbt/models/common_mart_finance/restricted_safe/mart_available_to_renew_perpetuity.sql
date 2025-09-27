@@ -339,10 +339,21 @@ combined_results AS (
   UNION ALL
 
   SELECT * FROM projected_atr_records_5
-)
+),
+
+final AS (
 
 -- Filter to only show current fiscal year + 5 years
 SELECT *
 FROM combined_results
 WHERE fiscal_year <= (SELECT fiscal_year FROM dim_date WHERE date_day = CURRENT_DATE()) + 5
 ORDER BY renewal_month DESC, subscription_name ASC, atr_term_end_date ASC
+)
+
+{{ dbt_audit(
+cte_ref="final",
+created_by="@apiaseczna",
+updated_by="@apiaseczna",
+created_date="2025-09-26",
+updated_date="2025-09-26"
+) }}

@@ -7,23 +7,16 @@ Instructions:
 The Data Quality Problem reporter should review all questions in the below section of the issue template and provide responses for all applicable questions. This will help the Team to validate the Data Quality problem and determine what is the right approach to resolve the problem.
 
 **Requirements**
-- For P0/P1 issues: Notify #data-team Slack channel immediately
+- For Sev1/Sev2 issues: Notify #data-team Slack channel immediately
 - Include evidence: SQL queries, screenshots, specific examples
 - Check for existing similar issues before creating new one
 
 ## Issue Classification & Priority
 **Priority Level:** 
-- [ ] P0 - Critical (4hr response) - Revenue/customer affecting
-- [ ] P1 - High (24hr response) - Executive reporting/strategy affected  
-- [ ] P2 - Medium (72hr response) - Operational inefficiency
-- [ ] P3 - Low (1 week response) - Minor inconvenience
-
-**Prevention Score:** 
-- [ ] 1 - Not Preventable (External factors, vendor issues)
-- [ ] 2 - Difficult to Prevent (Complex dependencies, multiple systems)
-- [ ] 3 - Moderately Preventable (Requires significant process changes)
-- [ ] 4 - Easily Preventable (Simple validation or monitoring would catch)
-- [ ] 5 - Highly Preventable (Basic checks or existing processes should have caught)
+- [ ] Sev1 - Critical (4hr response) - Revenue/customer affecting
+- [ ] Sev2 - High (24hr response) - Executive reporting/strategy affected  
+- [ ] Sev3 - Medium (72hr response) - Operational inefficiency
+- [ ] Sev4 - Low (1 week response) - Minor inconvenience
 
 **Data Quality Dimension:**
 - [ ] Accuracy - Incorrect values vs reality
@@ -36,15 +29,15 @@ The Data Quality Problem reporter should review all questions in the below secti
 ## Problem Description
 
 ### What is the problem?
-<!-- Provide detailed description of the data quality issue -->
+_(Provide detailed description of the data quality issue)_
 
 
 ### Where did you discover this data quality problem?
-<!-- Specify dashboard, report, system, or process where issue was found -->
+_(Specify dashboard, report, system, or process where issue was found_)
 
 
 ### When did you first discover this data quality problem?
-<!-- Date and time of discovery -->
+_(Date and time of discovery_)
 
 
 ## Impact Assessment
@@ -56,12 +49,8 @@ The Data Quality Problem reporter should review all questions in the below secti
 
 **Records Impacted:** <!-- Number of records affected -->
 
-**Strategic Impact:**
-- [ ] Product roadmap decisions affected
-- [ ] Pricing research impacted
-- [ ] Customer value realization insights missing
-- [ ] Feature adoption analysis limited
-- [ ] Other: <!-- Specify -->
+**Strategic Impact (Other):**
+
 
 ### Affected Data Domain
 - [ ] Sales (pipeline, customer retention metrics)
@@ -69,6 +58,7 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Product (usage, feature adoption, instrumentation)
 - [ ] Marketing (campaigns, attribution)
 - [ ] People (employee data, organizational metrics)
+- [ ] Other
 
 ## Root Cause Analysis
 
@@ -80,14 +70,17 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Infrastructure Issues - System performance, reliability
 - [ ] Training Issues - User error patterns, misinterpretation
 
+### Identifying Fields
+_(UUID/Hostname, Namespace_ID, Subscription ID, etc._)
+
 ### Technical Details
-<!-- Provide technical root cause explanation, SQL queries, code snippets, Screenshots of incorrect data, Specific Record examples, Error messages or logs, Before/after comparisons if applicable -->
+_(Provide technical root cause explanation, SQL queries, code snippets, Screenshots of incorrect data, Specific Record examples, Error messages or logs, Before/after comparisons if applicable_)
 ```sql
 -- Include relevant SQL or code here
 ```
 
 ### Correct Values/Expected Behavior
-<!-- If possible, provide what the correct values/numbers should be -->
+_(If possible, provide what the correct values/numbers should be_)
 
 
 ## Systems & Data Sources
@@ -102,7 +95,7 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] GitLab.com
 - [ ] Snowplow
 - [ ] Monte Carlo
-- [ ] Other: <!-- Specify -->
+- [ ] Other 
 
 ### Source Systems Creating This Data
 <!-- Check all that apply -->
@@ -115,17 +108,8 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Snowplow
 - [ ] Google Analytics
 - [ ] Marketo
-- [ ] Other: <!-- Specify -->
+- [ ] Other
 
-### Identifying Fields
-<!-- UUID/Hostname, Namespace_ID, Subscription ID, etc. -->
-
-
-### Product Delivery Types Impacted
-- [ ] SaaS
-- [ ] Self-Managed
-- [ ] Both
-- [ ] None
 
 ## Team Ownership & RACI
 
@@ -141,32 +125,31 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Zuora Billing Team
 - [ ] Marketing Team
 - [ ] People Team
-- [ ] Other : <!-- Specify -->
+- [ ] Other
 - [ ] Not Sure
 
 ### Accountable (Who owns the outcome?)
-<!-- Usually Data team or Domain Owner -->
+_(Usually Data team or Domain Owner_)
 
 
 ### Consulted (Who needs to provide input?)
-<!-- List teams/individuals -->
+_(List teams/individuals_)
 
 
 ### Informed (Who needs updates?)
-<!-- List stakeholders -->
+_(List stakeholders_)
 
 
-## Resolution & Prevention
+## Resolution, Prevention & Retrospective
+_(To be completed by the assignee or resolving person/team_)
 
 ### Immediate Fix Required
-<!-- 
-Describe SPECIFIC actions needed:
-- Exact queries/code to run
-- Systems to update
-- Data to correct
-- Temporary workarounds if applicable
-Be detailed enough that another team member could execute the fix
--->
+_(Describe SPECIFIC actions needed:_)
+_(- Exact queries/code to run_)
+_(- Systems to update_)
+_(- Data to correct_)
+_(- Temporary workarounds if applicable_)
+_(Be detailed enough that another team member could execute the fix_)
 
 
 ### Validation Steps
@@ -182,6 +165,13 @@ Be detailed enough that another team member could execute the fix
 - [ ] Cross-team notification process established
 - [ ] Automated monitoring implemented
 - [ ] Process documentation created
+
+### Prevention Score:
+- [ ] 1 - Not Preventable (External factors, vendor issues)
+- [ ] 2 - Difficult to Prevent (Complex dependencies, multiple systems)
+- [ ] 3 - Moderately Preventable (Requires significant process changes)
+- [ ] 4 - Easily Preventable (Simple validation or monitoring would catch)
+- [ ] 5 - Highly Preventable (Basic checks or existing processes should have caught)
 
 ## Related Issues & Context
 
@@ -238,7 +228,7 @@ Be detailed enough that another team member could execute the fix
 - [ ] Evidence included (queries, screenshots, data samples)
 - [ ] One option selected from each checkbox group
 - [ ] Labels command prepared at bottom
-- [ ] Slack notification sent for P0/P1 issues
+- [ ] Slack notification sent for Sev1/Sev12 issues
 - [ ] Related issues searched and linked
 - [ ] RACI assignments clear and complete
 

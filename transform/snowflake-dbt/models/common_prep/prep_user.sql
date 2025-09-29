@@ -164,7 +164,7 @@ renamed AS (
     END                                                                                         AS group_view,
     source.dashboard                                                                            AS dashboard_id,
     CASE
-      WHEN source.dashboard = 0 THEN 'Projects'
+      WHEN source.dashboard = 0 THEN 'Homepage'
       WHEN source.dashboard = 1 THEN 'Stars'
       WHEN source.dashboard = 2 THEN 'Project Activity'
       WHEN source.dashboard = 3 THEN 'Starred Project Activity'
@@ -176,6 +176,7 @@ renamed AS (
       WHEN source.dashboard = 9 THEN 'Followed User Activity'
       WHEN source.dashboard = 10 THEN 'Your Activity'
       WHEN source.dashboard = 11 THEN 'Member Projects'
+      WHEN source.dashboard = 12 THEN 'Projects'
     END                                                                                         AS dashboard,
     source.layout                                                                               AS layout_id,
     CASE

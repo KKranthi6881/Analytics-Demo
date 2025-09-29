@@ -11,12 +11,7 @@
     }}
 
     SELECT
-    {{
-          dbt_utils.star(
-            from=ref('mart_available_to_renew_perpetuity'),
-            except=['DBT_UPDATED_AT']
-            )
-      }}
+      *
     FROM {{ ref('mart_available_to_renew_perpetuity') }}
 
 {% endsnapshot %}

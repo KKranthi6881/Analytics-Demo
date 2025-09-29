@@ -33,11 +33,11 @@ _(Provide detailed description of the data quality issue)_
 
 
 ### Where did you discover this data quality problem?
-_(Specify dashboard, report, system, or process where issue was found_)
+_(Specify dashboard, report, system, or process where issue was found)_
 
 
 ### When did you first discover this data quality problem?
-_(Date and time of discovery_)
+_(Date and time of discovery)_
 
 
 ## Impact Assessment

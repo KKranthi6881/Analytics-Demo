@@ -98,7 +98,7 @@ _(If possible, provide what the correct values/numbers should be_)
 - [ ] Other 
 
 ### Source Systems Creating This Data
-<!-- Check all that apply -->
+_(Check all that apply)_
 - [ ] Versions App
 - [ ] Salesforce
 - [ ] Zuora
@@ -129,27 +129,24 @@ _(If possible, provide what the correct values/numbers should be_)
 - [ ] Not Sure
 
 ### Accountable (Who owns the outcome?)
-_(Usually Data team or Domain Owner_)
+_(Usually Data team or Domain Owner)_
 
 
 ### Consulted (Who needs to provide input?)
-_(List teams/individuals_)
+_(List teams/individuals)_
 
 
 ### Informed (Who needs updates?)
-_(List stakeholders_)
+_(List stakeholders)_
 
 
 ## Resolution, Prevention & Retrospective
-_(To be completed by the assignee or resolving person/team_)
+_(To be completed by the assignee or resolving person/team)_
 
 ### Immediate Fix Required
-_(Describe SPECIFIC actions needed:_)
-_(- Exact queries/code to run_)
-_(- Systems to update_)
-_(- Data to correct_)
-_(- Temporary workarounds if applicable_)
-_(Be detailed enough that another team member could execute the fix_)
+_(Describe SPECIFIC actions needed:
+Exact queries/code to run, Systems to update, Data to correct, Temporary workarounds if applicable.
+Be detailed enough that another team member could execute the fix)_
 
 
 ### Validation Steps
@@ -176,11 +173,11 @@ _(Be detailed enough that another team member could execute the fix_)
 ## Related Issues & Context
 
 ### Related to Existing DQ Issues?
-<!-- Link to related issues from Product Usage Data Quality Issues Epic or other epics -->
+_(Link to related issues from Product Usage Data Quality Issues Epic or other epics -->)_
 - Related issues: #
 
 ### Similar Patterns
-<!-- Have we seen this type of issue before? Link to similar resolved issues -->
+_(Have we seen this type of issue before? Link to similar resolved issues -->_)
 
 
 ### External Team Issue Created?
@@ -222,7 +219,7 @@ _(Be detailed enough that another team member could execute the fix_)
 ---
 
 ## ⚠️ FINAL CHECKLIST BEFORE SUBMISSION
-<!-- Ensure these are complete or the issue will be returned -->
+_(Ensure these are complete or the issue will be returned -->)_
 - [ ] All required sections filled with specific details
 - [ ] Priority level matches the defined criteria
 - [ ] Evidence included (queries, screenshots, data samples)

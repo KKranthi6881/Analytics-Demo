@@ -112,7 +112,7 @@ Projection model built on fct_available_to_renew that creates up to 5 future ren
 
 {% enddocs %}
 
-{% docs mart_available_to_renew_perpetuity_snahpshot_model %}
+{% docs mart_available_to_renew_perpetuity_snapshot_model %}
 
 Snapshot model for the projection model built on fct_available_to_renew that creates up to 5 future renewal cycles for subscriptions, assuming they renew at their current term length.
 

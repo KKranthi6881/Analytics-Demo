@@ -55,7 +55,7 @@ enriched_tokens AS (
     token_aggregation.gsc_correlation_id,
     token_aggregation.gitlab_global_user_id,
     token_aggregation.agent_name,    
-    token_aggregation.workflow_type
+    token_aggregation.workflow_type,
     token_aggregation.input_tokens,
     token_aggregation.output_tokens,
     token_aggregation.total_tokens,
@@ -70,7 +70,7 @@ enriched_tokens AS (
   FROM token_aggregation
   LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
     ON token_aggregation.gsc_correlation_id = mart_behavior_structured_event_ai_gateway_flattened.gsc_correlation_id
-  {{ dbt_utils.group_by(15) }}
+  {{ dbt_utils.group_by(18) }}
 -- Uniqueness test passed at month, event_action, delivery_type, model_provider, model_engine, model_name, gsc_correlation_id, gitlab_global_user_id grain
 
 ),
@@ -152,7 +152,7 @@ final AS (
       AND aggregated_report.month = license_data.reporting_month
   LEFT JOIN dim_crm_account
     ON license_data.dim_parent_crm_account_id = dim_crm_account.dim_parent_crm_account_id
-  {{ dbt_utils.group_by(19) }}
+  {{ dbt_utils.group_by(22) }}
 
 )
 

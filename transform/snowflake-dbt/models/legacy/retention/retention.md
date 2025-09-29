@@ -14,3 +14,7 @@ For the subscriptions that fail to be joined with `sfdc_accounts_xf` in the CTE 
 All retention analyses start at this table.
 
 {% enddocs %}
+
+{% docs retention_reasons_for_retention %}
+This model is based on the principles for retention outlined in the zuora_subscription analysis but comparing product category and number of units. The notable difference from previous versions of this analysis is that we are using the principles of subscription lineage, instead of the oldest subscription in cohort value.
+{% enddocs %}

@@ -60,3 +60,4 @@ models_with_dependencies.csv
 /transform/upstream_models.json
 /transform/snowflake-dbt/upstream_models.json
 .ipynb_checkpoints/*
+transform/snowflake-dbt/dbt_internal_packages/

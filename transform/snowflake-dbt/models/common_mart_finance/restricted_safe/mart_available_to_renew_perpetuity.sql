@@ -339,10 +339,18 @@ combined_results AS (
   UNION ALL
 
   SELECT * FROM projected_atr_records_5
-)
+),
+
+final AS (
 
 -- Filter to only show current fiscal year + 5 years
-SELECT *
+SELECT
+  *,
+  TO_TIMESTAMP_NTZ(CURRENT_DATE) AS dbt_created_at
 FROM combined_results
 WHERE fiscal_year <= (SELECT fiscal_year FROM dim_date WHERE date_day = CURRENT_DATE()) + 5
 ORDER BY renewal_month DESC, subscription_name ASC, atr_term_end_date ASC
+)
+
+SELECT * 
+FROM final

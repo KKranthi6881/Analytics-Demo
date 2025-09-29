@@ -111,3 +111,9 @@ arr_basis - SFDC opportunity amounts reflecting the amount available to renew in
 Projection model built on fct_available_to_renew that creates up to 5 future renewal cycles for subscriptions, assuming they renew at their current term length.
 
 {% enddocs %}
+
+{% docs mart_available_to_renew_perpetuity_snapshot_model %}
+
+Snapshot model for the projection model built on fct_available_to_renew that creates up to 5 future renewal cycles for subscriptions, assuming they renew at their current term length.
+
+{% enddocs %}

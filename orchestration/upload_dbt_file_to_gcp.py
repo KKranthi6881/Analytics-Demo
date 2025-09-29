@@ -52,7 +52,9 @@ if __name__ == "__main__":
 
     if os.path.exists(file_name):
         # Upload to atlan prod tenant
-        destination_blob_name_prod = file_name.replace("target", "dbt")
+        destination_blob_name_prod = file_name.replace(
+            "target/atlan_manifest.json", "dbt/manifest.json"
+        )
         upload_blob(
             storage_client,
             "atlan-vcluster-gitlab05",
@@ -61,7 +63,9 @@ if __name__ == "__main__":
         )
 
         # Upload to atlan dev tenant
-        destination_blob_name_dev = file_name.replace("target", "dbt-dev")
+        destination_blob_name_dev = file_name.replace(
+            "target/atlan_manifest.json", "dbt-dev/manifest.json"
+        )
         upload_blob(
             storage_client,
             "atlan-vcluster-gitlab06",

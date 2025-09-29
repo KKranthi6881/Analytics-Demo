@@ -58,7 +58,7 @@ sm_dedicated_duo_trials AS (
 
 , production_instance_tagging AS (
 
-  SELECT 
+  SELECT
     dim_installation_id,
     namespace_id,
     instance_type,
@@ -71,8 +71,9 @@ sm_dedicated_duo_trials AS (
 )
 
 , max_billable_instances AS (
-  SELECT 
-    report_date, 
+
+  SELECT
+    report_date,
     dim_subscription_id_original,
     dim_installation_id,
     dim_namespace_id
@@ -85,7 +86,7 @@ sm_dedicated_duo_trials AS (
 
 , joined AS (
 
-  SELECT 
+  SELECT
     fct_license_utilization.*,
     CASE
       WHEN EXISTS (
@@ -103,7 +104,7 @@ sm_dedicated_duo_trials AS (
       ) 
         THEN TRUE
       ELSE FALSE
-    END                                                                                 AS is_duo_pro_trial,
+    END                                                                                                         AS is_duo_pro_trial,
 
     CASE
       WHEN EXISTS (
@@ -134,7 +135,7 @@ sm_dedicated_duo_trials AS (
       FALSE
     )                                                                                                           AS is_max_billable_instance_for_subscription,
 
-    dim_namespace.namespace_is_internal, 
+    dim_namespace.namespace_is_internal,
     dim_product_tier.product_tier_name,
     dim_product_tier.product_delivery_type
 
@@ -142,17 +143,17 @@ sm_dedicated_duo_trials AS (
   LEFT JOIN dim_namespace
     ON fct_license_utilization.dim_namespace_id = dim_namespace.dim_namespace_id
   LEFT JOIN production_instance_tagging installation_tagging
-  ON fct_license_utilization.dim_installation_id = installation_tagging.dim_installation_id
+    ON fct_license_utilization.dim_installation_id = installation_tagging.dim_installation_id
   LEFT JOIN production_instance_tagging namespace_tagging
     ON fct_license_utilization.dim_namespace_id::VARCHAR = namespace_tagging.namespace_id::VARCHAR
   LEFT JOIN max_billable_instances max_billable_installation
     ON fct_license_utilization.report_date = max_billable_installation.report_date
-    AND fct_license_utilization.dim_subscription_id_original = max_billable_installation.dim_subscription_id_original
-    AND fct_license_utilization.dim_installation_id = max_billable_installation.dim_installation_id
+      AND fct_license_utilization.dim_subscription_id_original = max_billable_installation.dim_subscription_id_original
+      AND fct_license_utilization.dim_installation_id = max_billable_installation.dim_installation_id
   LEFT JOIN max_billable_instances max_billable_namespace
     ON fct_license_utilization.report_date = max_billable_namespace.report_date
-    AND fct_license_utilization.dim_subscription_id_original = max_billable_namespace.dim_subscription_id_original
-    AND fct_license_utilization.dim_namespace_id = max_billable_namespace.dim_namespace_id
+      AND fct_license_utilization.dim_subscription_id_original = max_billable_namespace.dim_subscription_id_original
+      AND fct_license_utilization.dim_namespace_id = max_billable_namespace.dim_namespace_id
   LEFT JOIN dim_product_tier
     ON fct_license_utilization.dim_product_tier_id = dim_product_tier.dim_product_tier_id
 )

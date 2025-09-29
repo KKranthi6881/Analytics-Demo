@@ -447,6 +447,7 @@ joined AS (
     ON zuora_base.report_date = saas_subscriptions.report_date
       AND zuora_base.dim_namespace_id = saas_subscriptions.dim_namespace_id
       AND zuora_base.dim_subscription_id = saas_subscriptions.dim_subscription_id
+      AND zuora_base.assignable_feature_set = saas_subscriptions.assignable_feature_set
 -- Duo Core is enabled for a subset of base tier subscriptions therefore we don't need to do an OUTER JOIN
   LEFT JOIN namespaces_with_duo_core_enabled
     ON COALESCE(zuora_base.report_date, prep_add_on_assignment_license_billable_user.report_date, saas_subscriptions.report_date) = namespaces_with_duo_core_enabled.date_day 

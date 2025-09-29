@@ -442,3 +442,7 @@ sheets:
     owner: '@annie'
     tabs:
       - smb_fy26_new_logo_targets
+  - name: cpmo_weekly_marketing_metrics
+    owner: '@dmicovic'
+    tabs:
+      - cpmo_weekly_marketing_metrics

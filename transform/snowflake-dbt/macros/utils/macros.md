@@ -349,3 +349,89 @@ This macro returns the end date (which is actually the start of the next month) 
 Trials were moved from Orders to the Trials object, so trial IDs now collide with order IDs when we union them. This macro generates a unique order_id so we can safely combine orders and trials. 
 
 {% enddocs %}
+
+{% docs incremental_backfill_filter %}
+
+This macro generates incremental backfill filtering logic for dbt incremental models. It provides flexible date-based filtering with support for both automatic date range calculation and manual overrides via dbt variables. Designed to be used like any other filter statement in the `WHERE` clause.
+
+**Parameters:**
+- `filter_date` (required): The column name to filter on in the source data (e.g., 'behavior_at', 'created_at')
+- `this_filter_date` (required): The column name to use for MAX calculation from the current table (e.g., 'behavior_at', 'created_at')
+- `date_part` (optional): The date part to add for the end condition (default: 'month')
+
+**Variables (in order of precedence):**
+- `incremental_backfill_start_date`: Explicit override for backfill start date (highest precedence)
+- `incremental_backfill_end_date`: Explicit override for backfill end date (highest precedence)
+- `incremental_backfill_date`: Base date for deriving start/end dates when explicit dates aren't provided (creates one-month window)
+
+**Behavior:**
+
+*Incremental runs:*
+- **Without overrides**: Filters data from `MAX(this_filter_date)` to `MAX(this_filter_date) + 1 date_part`
+- **With explicit start/end overrides**: Uses provided dates exactly as specified
+- **With base date**: Uses `incremental_backfill_date` as start and calculates end as one month later
+- **With only start override**: Uses provided start date and calculates end from existing data
+
+*Full refresh:*
+- **Without override**: Filters data to be greater than -1 date_part
+- **With any date override**: Uses the provided or derived start date
+
+**Usage Examples:**
+
+Basic usage with monthly backfill window:
+
+```sql
+{% raw %}
+WHERE {{ incremental_backfill_filter('behavior_at', 'behavior_at') }}
+{% endraw %}
+```
+
+With daily backfill window:
+
+```sql
+{% raw %}
+WHERE {{ incremental_backfill_filter('created_at', 'created_at', 'day') }}
+{% endraw %}
+```
+
+**Variable Usage Examples:**
+
+Using base date (automatically creates one-month window):
+```bash
+dbt run --vars '{"incremental_backfill_date": "2024-02-01"}'
+# Results in: behavior_at > '2024-02-01' AND behavior_at <= '2024-02-29'
+```
+
+Using explicit start and end dates:
+```bash
+dbt run --vars '{"incremental_backfill_start_date": "2024-01-01", "incremental_backfill_end_date": "2024-01-31"}'
+```
+
+Using only start date (end calculated from existing data):
+```bash
+dbt run --vars '{"incremental_backfill_start_date": "2024-01-01"}'
+# Results in: behavior_at > '2024-01-01' AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM table)
+```
+
+**Generated SQL Examples:**
+
+For incremental run without overrides:
+```sql
+behavior_at > (SELECT MAX(behavior_at) FROM my_table)
+AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM my_table)
+```
+
+For incremental run with base date (`incremental_backfill_date: "2024-02-01"`):
+```sql
+behavior_at > '2024-02-01'
+AND behavior_at <= '2024-02-29'
+```
+
+For full refresh without overrides:
+```sql
+behavior_at > DATEADD('month', -1, CURRENT_DATE())
+```
+
+This macro is particularly useful for large fact tables that need controlled incremental updates with the ability to backfill specific date ranges when needed. The base date option provides a convenient way to specify monthly backfill windows without having to calculate end dates manually.
+
+{% enddocs %}

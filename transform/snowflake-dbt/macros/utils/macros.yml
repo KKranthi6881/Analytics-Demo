@@ -130,3 +130,15 @@ macros:
     return_value:
       type: datetime
       description: The end date of the month (first day of the next month), as returned by the get_dates macro.
+  - name: incremental_backfill_filter
+    description: '{{ doc("incremental_backfill_filter") }}'
+    arguments:
+      - name: filter_date
+        type: string
+        description: The column name to filter on (e.g., 'behavior_at', 'created_at')
+      - name: this_filter_date
+        type: string
+        description: The column name to filter against from the current table (e.g., 'behavior_at', 'created_at')
+      - name: date_part
+        type: string
+        description: The date part to add for the end condition (default 'month')

@@ -12,6 +12,8 @@ def get_file_name(config_name):
         return "target/sources.json"
     elif config_name == "manifest":
         return "target/manifest.json"
+    elif config_name == "atlan_manifest":
+        return "target/atlan_manifest.json"
     elif config_name == "catalog":
         return "target/catalog.json"
     else:
@@ -46,8 +48,9 @@ if __name__ == "__main__":
     scoped_credentials = credentials.with_scopes(scope)
     storage_client = storage.Client(credentials=scoped_credentials)
 
-    if os.path.exists(file_name):
+    print(f"Uploading file {file_name}")
 
+    if os.path.exists(file_name):
         # Upload to atlan prod tenant
         destination_blob_name_prod = file_name.replace("target", "dbt")
         upload_blob(

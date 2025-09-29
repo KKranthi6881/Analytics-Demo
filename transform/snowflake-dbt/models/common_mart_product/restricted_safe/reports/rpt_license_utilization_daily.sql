@@ -6,14 +6,15 @@
 
 WITH pivoted AS (
 
-  SELECT 
-    report_date             AS reporting_date,
+  SELECT
+    report_date                       AS reporting_date,
     dim_installation_id,
     dim_namespace_id,
-    namespace_is_internal,
-    is_duo_core_features_enabled,
-    is_duo_pro_trial,
-    is_duo_enterprise_trial,
+    -- Take the first non-null value across all records for the same reporting_date, installation/namespace
+    MAX(namespace_is_internal)        AS namespace_is_internal,
+    MAX(is_duo_core_features_enabled) AS is_duo_core_features_enabled,
+    MAX(is_duo_pro_trial)             AS is_duo_pro_trial,
+    MAX(is_duo_enterprise_trial)      AS is_duo_enterprise_trial,
     {{ dbt_utils.pivot(
           "UPPER(REPLACE(assignable_feature_set,' ', '_'))", 
           dbt_utils.get_column_values(ref('mart_license_utilization_daily'),column="UPPER(REPLACE(assignable_feature_set,' ', '_'))", where="assignable_feature_set IS NOT NULL AND assignable_feature_set != 'Duo Core'"),
@@ -36,23 +37,24 @@ WITH pivoted AS (
 )
 
 SELECT *,
-      -- Duo Core metrics use a different calculation methodology than other Duo products:
+    -- Duo Core metrics use a different calculation methodology than other Duo products:
     -- Duo Core Eligible Users = Base License Users - Add-on Billable Users (where Duo Core toggled on)
-    CASE WHEN pivoted.is_duo_core_features_enabled = TRUE
-      THEN pivoted.gitlab_license_users - (ZEROIFNULL(pivoted.duo_pro_billable_user_count) + ZEROIFNULL(pivoted.duo_enterprise_billable_user_count) + ZEROIFNULL(pivoted.duo_amazon_q_billable_user_count))
-      ELSE NULL
-    END                                                                                                                                                                                                                                 AS duo_core_license_user_count,
+    GREATEST(0,
+      CASE WHEN is_duo_core_features_enabled = TRUE
+        THEN gitlab_license_users_coalesced - (ZEROIFNULL(duo_pro_billable_users_coalesced) + ZEROIFNULL(duo_enterprise_billable_users_coalesced) + ZEROIFNULL(duo_with_amazon_q_billable_users_coalesced))
+        ELSE NULL
+      END)                                                                                                                                                                                                                              AS duo_core_license_users_coalesced,
     -- Duo Core Allocated Users = Base Billable Users - Add-on Billable Users (where Duo Core toggled on)
     GREATEST(0,
-      CASE WHEN pivoted.is_duo_core_features_enabled = TRUE
-        THEN pivoted.gitlab_billable_users - (ZEROIFNULL(pivoted.duo_pro_billable_user_count) + ZEROIFNULL(pivoted.duo_enterprise_billable_user_count) + ZEROIFNULL(pivoted.duo_amazon_q_billable_user_count))
+      CASE WHEN is_duo_core_features_enabled = TRUE
+        THEN gitlab_billable_users_coalesced - (ZEROIFNULL(duo_pro_billable_users_coalesced) + ZEROIFNULL(duo_enterprise_billable_users_coalesced) + ZEROIFNULL(duo_with_amazon_q_billable_users_coalesced))
         ELSE NULL
-      END)                                                                                                                                                                                                                              AS duo_core_billable_user_count,
+      END)                                                                                                                                                                                                                              AS duo_core_billable_users_coalesced,
     -- Duo Core Utilization Rate = Duo Core Billable Users / Duo Core Licensed Users
     -- duo_core_billable_user_count / NULLIFZERO(duo_core_license_user_count)
 FROM pivoted
-WHERE duo_pro_license_users IS NOT NULL
-  OR duo_enterprise_license_users IS NOT NULL
-  OR duo_with_amazon_q_license_users IS NOT NULL
-  OR enterprise_agile_planning_license_users IS NOT NULL
-  OR is_duo_core_features_enabled IS NOT NULL
+WHERE gitlab_license_users_coalesced IS NOT NULL
+  OR duo_pro_license_users_coalesced IS NOT NULL
+  OR duo_enterprise_license_users_coalesced IS NOT NULL
+  OR duo_with_amazon_q_license_users_coalesced IS NOT NULL
+  OR enterprise_agile_planning_license_users_coalesced IS NOT NULL

@@ -360,8 +360,8 @@ This macro generates incremental backfill filtering logic for dbt incremental mo
 - `date_part` (optional): The date part to add for the end condition (default: 'month')
 
 **Variables (in order of precedence):**
-- `incremental_backfill_start_date`: Explicit override for backfill start date (highest precedence)
-- `incremental_backfill_end_date`: Explicit override for backfill end date (highest precedence)
+- `incremental_backfill_start_date`: Explicit override for backfill start date, inclusive (highest precedence)
+- `incremental_backfill_end_date`: Explicit override for backfill end date, exclusive (highest precedence)
 - `incremental_backfill_date`: Base date for deriving start/end dates when explicit dates aren't provided (creates one-month window)
 
 **Behavior:**
@@ -399,18 +399,19 @@ WHERE {{ incremental_backfill_filter('created_at', 'created_at', 'day') }}
 Using base date (automatically creates one-month window):
 ```bash
 dbt run --vars '{"incremental_backfill_date": "2024-02-01"}'
-# Results in: behavior_at > '2024-02-01' AND behavior_at <= '2024-02-29'
+# Results in: behavior_at >= '2024-02-01' AND behavior_at < '2024-03-01'
 ```
 
 Using explicit start and end dates:
 ```bash
-dbt run --vars '{"incremental_backfill_start_date": "2024-01-01", "incremental_backfill_end_date": "2024-01-31"}'
+dbt run --vars '{"incremental_backfill_start_date": "2024-01-01", "incremental_backfill_end_date": "2024-02-01"}'
+# Results in: behavior_at >= '2024-01-01' AND behavior_at < '2024-02-01'
 ```
 
 Using only start date (end calculated from existing data):
 ```bash
 dbt run --vars '{"incremental_backfill_start_date": "2024-01-01"}'
-# Results in: behavior_at > '2024-01-01' AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM table)
+# Results in: behavior_at >= '2024-01-01' AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM table)
 ```
 
 **Generated SQL Examples:**
@@ -423,8 +424,8 @@ AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM my_table)
 
 For incremental run with base date (`incremental_backfill_date: "2024-02-01"`):
 ```sql
-behavior_at > '2024-02-01'
-AND behavior_at <= '2024-02-29'
+behavior_at >= '2024-02-01'
+AND behavior_at < '2024-03-01'
 ```
 
 For full refresh without overrides:

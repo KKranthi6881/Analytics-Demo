@@ -192,12 +192,12 @@ ci_utilization AS (
 
   SELECT
     dim_crm_account_id,
-    MAX(account_weighted_ci_utilization) AS ci_utilization,
-    MAX(account_weighted_license_utilization) AS license_utilization,
+    MAX(account_weighted_ci_utilization)                AS ci_utilization,
+    MAX(account_weighted_license_utilization)           AS license_utilization,
     MAX(account_weighted_duo_total_license_utilization) AS duo_license_utilization
   FROM rpt_product_usage_health_score_account_roll_up
   WHERE reporting_month > DATE('2024-02-01')
-    AND reporting_month = DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE)) --use data from most recent fully completed month 
+    AND reporting_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE)) --use data from most recent fully completed month 
   GROUP BY 1
 
 ),
@@ -243,8 +243,8 @@ version_17_2_seat_count_cte_1 AS (
   FROM mart_arr
   LEFT JOIN rpt_product_usage_health_score
     ON mart_arr.dim_subscription_id = rpt_product_usage_health_score.dim_subscription_id
-  WHERE arr_month = DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE))
-    AND snapshot_month = DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE)) --use data from most recent fully completed month
+  WHERE arr_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
+    AND snapshot_month = DATEADD('month', -1, DATE_TRUNC(month, CURRENT_DATE)) --use data from most recent fully completed month
     AND instance_type = 'Production' -- use data from production instances only
   -- keeping GROUP BY ALL with gitlab_version calculation and referencing it in the case statements
   GROUP BY ALL
@@ -679,8 +679,9 @@ base_with_area AS (
     WHEN base_with_segment.carving_segment = 'SMB' THEN 'SMB' 
     WHEN base_with_segment.final_geo IS NULL THEN 'UNKNOWN'
     ELSE base_with_segment.final_geo 
-    END AS carving_geo,
-  CASE WHEN carving_geo = 'SMB' AND base_with_segment.final_geo = 'AMER' THEN 'AMER'
+  END                                                                                  AS carving_geo,
+  CASE 
+    WHEN carving_geo = 'SMB' AND base_with_segment.final_geo = 'AMER' THEN 'AMER'
     WHEN carving_geo = 'SMB' AND base_with_segment.final_geo = 'APJ' THEN 'APJ'
     WHEN carving_geo = 'SMB' AND base_with_segment.final_geo = 'EMEA' THEN 'EMEA'
     WHEN final_country IN ('CA', 'NZ', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'COMM'
@@ -695,35 +696,36 @@ base_with_area AS (
             WHEN global_geo = 'EMEA' THEN 'EMEA'
             WHEN global_geo = 'APJ' THEN 'APJ'
             ELSE 'UNKNOWN'
+        END
     WHEN child_account_billingcountrycode = 'US' AND carving_region = 'FINS' AND child_account_billingcountrycode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
     WHEN child_account_billingcountrycode = 'US' AND carving_region = 'FINS' AND child_account_billingcountrycode IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
     WHEN child_account_billingcountrycode = 'US' AND carving_region = 'COMM' AND child_account_billingcountrycode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','IA','IL','IN','MI','MN','WI','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN') THEN 'EAST'
     WHEN child_account_billingcountrycode = 'US' AND carving_region = 'COMM' AND child_account_billingcountrycode IN ('AS','AK','HI','ID','MT','ND','SD','WA','WY','KS','NE','OK','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
     WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' THEN 
-    CASE
-            WHEN child_account_billingstatecode IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
-            WHEN child_account_billingstatecode IN ('AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'SE'
-            WHEN child_account_billingstatecode IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
-            WHEN child_account_billingstatecode IN ('AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN') THEN 'SW'
-            WHEN child_account_billingstatecode IN ('AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WESTCOAST'
-            ELSE 'California SPLIT' 
-        END
+      CASE
+        WHEN child_account_billingstatecode IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
+        WHEN child_account_billingstatecode IN ('AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'SE'
+        WHEN child_account_billingstatecode IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
+        WHEN child_account_billingstatecode IN ('AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN') THEN 'SW'
+        WHEN child_account_billingstatecode IN ('AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WESTCOAST'
+        ELSE 'California SPLIT' 
+      END
     WHEN child_account_billingcountrycode = 'CA' THEN 'CAN'
     WHEN child_account_billingcountrycode = 'BR' THEN 'BRAZIL'
     WHEN child_account_billingcountrycode IN ('AI','AG','AR','AW','BS','BB','BZ','BM','BO','BQ','KY','CL','CO','CR','CU','CW','DM','DO','EC','SV','FK','GF','GD','GP','GT','GY','HT','HN','JM','MQ','MX','MS','NI','PA','PY','PE','BL','KN','LC','MF','PM','VC','SX','GS','SR','TT','TC','UY','VE','VG','WF') THEN 'LATAM'
     WHEN child_account_billingcountrycode = 'JP' AND carving_segment = 'Large' THEN 'JPENT'
     WHEN child_account_billingcountrycode = 'JP' THEN 'JPCOMM'
     WHEN child_account_billingcountrycode IN ('AQ','AU','BD','BT','IO','BN','KH','CX','CC','CK','FJ','PF','TF','HM','IN','ID','KI','KP','KR','LA','MY','MV','MH','MN','MM','NR','NP','NC','NZ','NU','NF','PG','PH','PN','WS','SG','SB','LK','TW','TH','TL','TK','TO','TV','VU','VN') THEN
-        CASE
-            WHEN carving_segment = 'Large' THEN
-                CASE
-                    WHEN child_account_billingcountrycode IN ('AQ','BN','KH','CC','TF','ID','KP','KR','LA','MY','MN','MM','PH','SG','TW','TH','VN') THEN 'ASIA'
-                    WHEN child_account_billingcountrycode IN ('AU','CX','CK','FJ','PF','HM','IO','KI','MH','NR','NC','NU','NF','PG','PN','WS','SB','TL','TK','TO','TV','VU') THEN 'ANZ'
-                    WHEN child_account_billingcountrycode IN ('BD','BT','IN','MV','NP','LK') THEN 'IN'
-                    WHEN child_account_billingcountrycode = 'NZ' THEN 'COMM'
-                END
+      CASE
+        WHEN carving_segment = 'Large' THEN
+          CASE
+              WHEN child_account_billingcountrycode IN ('AQ','BN','KH','CC','TF','ID','KP','KR','LA','MY','MN','MM','PH','SG','TW','TH','VN') THEN 'ASIA'
+              WHEN child_account_billingcountrycode IN ('AU','CX','CK','FJ','PF','HM','IO','KI','MH','NR','NC','NU','NF','PG','PN','WS','SB','TL','TK','TO','TV','VU') THEN 'ANZ'
+              WHEN child_account_billingcountrycode IN ('BD','BT','IN','MV','NP','LK') THEN 'IN'
+              WHEN child_account_billingcountrycode = 'NZ' THEN 'COMM'
+          END
             ELSE 'COMM'
-        END
+      END
     WHEN child_account_billingcountrycode IN ('AT','LI','CH') THEN 'ALPS'
     WHEN child_account_billingcountrycode = 'DE' THEN 'DE'
     WHEN child_account_billingcountrycode IN ('AL','AM','AZ','BA','BG','HR','CY','CZ','EE','GE','GR','HU','IL','KZ','KG','LV','LT','MK','MT','MD','ME','PL','RO','RS','SK','SI','TJ','UA','UZ') THEN 'EGC'
@@ -783,20 +785,20 @@ parent_lam_calc AS (
 
 domestic_parent_regions AS (
   SELECT
-    base_with_area.global_ultimate_parent_account_id AS parent_id,
+    base_with_area.global_ultimate_parent_account_id                 AS parent_id,
     base_with_area.du_region,
     base_with_area.final_geo,
-    MAX(CASE WHEN arr.cur_arr > 0 THEN 1 ELSE 0 END)                        AS has_customer,
+    MAX(CASE WHEN arr.cur_arr > 0 THEN 1 ELSE 0 END)                 AS has_customer,
     COUNT(DISTINCT base_with_area.dim_crm_account_id)                AS child_count,
     MAX(base_with_area.child_account_employee_count)                 AS domestic_parent_max_emp_count,
     MAX(CASE
       WHEN COALESCE(base_with_area.successful_profile, 0) = 1 OR COALESCE(base_with_area.f500, 0) = 1 OR COALESCE(base_with_area.target_industry, 0) = 1 THEN 1
       ELSE 0
-    END)                                                                AS has_tier1_icp,
+    END)                                                             AS has_tier1_icp,
     MAX(CASE
       WHEN COALESCE(base_with_area.high_ptp, 0) = 1 THEN 1
       ELSE 0
-    END)                                                                AS has_tier2_icp
+    END)                                                             AS has_tier2_icp
   FROM base_with_area
   LEFT JOIN arr
     ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id

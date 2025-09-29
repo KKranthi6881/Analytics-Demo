@@ -13,27 +13,27 @@
 token_aggregation AS (
 
   SELECT
-    DATE_TRUNC('MONTH', behavior_date) AS month,
+    DATE_TRUNC('MONTH', behavior_date)                              AS month,
     app_id,
     event_action,
     delivery_type,
-    ''                                 AS feature_enablement_type,                              -- do not use - data is incomplete, but leaving column name to avoid breaking any dependencies
+    ''                                                              AS feature_enablement_type,                              -- do not use - data is incomplete, but leaving column name to avoid breaking any dependencies
     model_provider,
     model_engine,
     model_name,
     gsc_correlation_id,                                         -- Keep this for joining to enriched data
     gitlab_global_user_id,
     -- Newly added fields needed for Duo Agent Platforms specific AI adoption
-    contexts:data[0]:data:extra:agent_name::STRING 
-                                       AS agent_name,    
-    contexts:data[0]:data:extra:workflow_type::STRING 
-                                       AS workflow_type,
-    SUM(input_tokens)                  AS input_tokens,
-    SUM(output_tokens)                 AS output_tokens,
-    SUM(total_tokens)                  AS total_tokens,
+    contexts:data[0]:data:extra:agent_name::STRING
+                                                                    AS agent_name,
+    contexts:data[0]:data:extra:workflow_type::STRING
+                                                                    AS workflow_type,
+    SUM(input_tokens)                                               AS input_tokens,
+    SUM(output_tokens)                                              AS output_tokens,
+    SUM(total_tokens)                                               AS total_tokens,
     SUM(contexts:data[0]:data:extra:ephemeral_5m_input_tokens::INT) AS ephemeral_5m_input_tokens,
     SUM(contexts:data[0]:data:extra:ephemeral_1h_input_tokens::INT) AS ephemeral_1h_input_tokens,
-    SUM(contexts:data[0]:data:extra:cache_read::INT) AS cache_read
+    SUM(contexts:data[0]:data:extra:cache_read::INT)                AS cache_read
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
     AND app_id IN ('gitlab_duo_workflow', 'gitlab_ai_gateway')
@@ -54,7 +54,7 @@ enriched_tokens AS (
     token_aggregation.model_name,
     token_aggregation.gsc_correlation_id,
     token_aggregation.gitlab_global_user_id,
-    token_aggregation.agent_name,    
+    token_aggregation.agent_name,
     token_aggregation.workflow_type,
     token_aggregation.input_tokens,
     token_aggregation.output_tokens,
@@ -91,7 +91,7 @@ aggregated_report AS (
     is_internal_usage_any,
     dim_crm_account_id,
     tier,
-    agent_name,    
+    agent_name,
     workflow_type,
     SUM(input_tokens)                     AS input_tokens,
     SUM(output_tokens)                    AS output_tokens,
@@ -142,7 +142,7 @@ final AS (
     aggregated_report.ephemeral_1h_input_tokens,
     aggregated_report.cache_read,
     aggregated_report.active_users,
-    aggregated_report.agent_name,    
+    aggregated_report.agent_name,
     aggregated_report.workflow_type,
     MAX(license_data.duo_pro_enterprise_q_seats) AS duo_pro_enterprise_q_seats, -- only includes add on subscriptions - using max to avoid duplication
     MAX(dim_crm_account.parent_crm_account_name) AS parent_crm_account_name -- using max to avoid duplication

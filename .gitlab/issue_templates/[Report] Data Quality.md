@@ -29,15 +29,15 @@ The Data Quality Problem reporter should review all questions in the below secti
 ## Problem Description
 
 ### What is the problem?
-_(Provide detailed description of the data quality issue)_
+<!-- Provide detailed description of the data quality issue --> 
 
 
 ### Where did you discover this data quality problem?
-_(Specify dashboard, report, system, or process where issue was found)_
+<!--Specify dashboard, report, system, or process where issue was found--> 
 
 
 ### When did you first discover this data quality problem?
-_(Date and time of discovery)_
+<!--Date and time of discovery--> 
 
 
 ## Impact Assessment
@@ -71,16 +71,16 @@ _(Date and time of discovery)_
 - [ ] Training Issues - User error patterns, misinterpretation
 
 ### Identifying Fields
-_(UUID/Hostname, Namespace_ID, Subscription ID, etc._)
+<!-- UUID/Hostname, Namespace_ID, Subscription ID, etc.--> 
 
 ### Technical Details
-_(Provide technical root cause explanation, SQL queries, code snippets, Screenshots of incorrect data, Specific Record examples, Error messages or logs, Before/after comparisons if applicable_)
+<!-- Provide technical root cause explanation, SQL queries, code snippets, Screenshots of incorrect data, Specific Record examples, Error messages or logs, Before/after comparisons if applicable--> 
 ```sql
 -- Include relevant SQL or code here
 ```
 
 ### Correct Values/Expected Behavior
-_(If possible, provide what the correct values/numbers should be_)
+<!-- If possible, provide what the correct values/numbers should be--> 
 
 
 ## Systems & Data Sources
@@ -98,7 +98,7 @@ _(If possible, provide what the correct values/numbers should be_)
 - [ ] Other 
 
 ### Source Systems Creating This Data
-_(Check all that apply)_
+<!-- Check all that apply-->
 - [ ] Versions App
 - [ ] Salesforce
 - [ ] Zuora
@@ -129,24 +129,24 @@ _(Check all that apply)_
 - [ ] Not Sure
 
 ### Accountable (Who owns the outcome?)
-_(Usually Data team or Domain Owner)_
+<!-- Usually Data team or Domain Owner)_
 
 
 ### Consulted (Who needs to provide input?)
-_(List teams/individuals)_
+<!-- List teams/individuals-->
 
 
 ### Informed (Who needs updates?)
-_(List stakeholders)_
+<!-- List stakeholders-->
 
 
 ## Resolution, Prevention & Retrospective
-_(To be completed by the assignee or resolving person/team)_
+<!-- To be completed by the assignee or resolving person/team-->
 
 ### Immediate Fix Required
-_(Describe SPECIFIC actions needed:
+<!-- Describe SPECIFIC actions needed:
 Exact queries/code to run, Systems to update, Data to correct, Temporary workarounds if applicable.
-Be detailed enough that another team member could execute the fix)_
+Be detailed enough that another team member could execute the fix-->
 
 
 ### Validation Steps
@@ -173,11 +173,11 @@ Be detailed enough that another team member could execute the fix)_
 ## Related Issues & Context
 
 ### Related to Existing DQ Issues?
-_(Link to related issues from Product Usage Data Quality Issues Epic or other epics -->)_
+<!-- Link to related issues from Product Usage Data Quality Issues Epic or other epics -->
 - Related issues: #
 
 ### Similar Patterns
-_(Have we seen this type of issue before? Link to similar resolved issues -->_)
+<!-- Have we seen this type of issue before? Link to similar resolved issues -->
 
 
 ### External Team Issue Created?
@@ -219,7 +219,7 @@ _(Have we seen this type of issue before? Link to similar resolved issues -->_)
 ---
 
 ## ⚠️ FINAL CHECKLIST BEFORE SUBMISSION
-_(Ensure these are complete or the issue will be returned -->)_
+<!-- Ensure these are complete or the issue will be returned -->
 - [ ] All required sections filled with specific details
 - [ ] Priority level matches the defined criteria
 - [ ] Evidence included (queries, screenshots, data samples)

@@ -362,7 +362,7 @@ This macro generates incremental backfill filtering logic for dbt incremental mo
 **Variables (in order of precedence):**
 - `incremental_backfill_start_date`: Explicit override for backfill start date, inclusive (highest precedence)
 - `incremental_backfill_end_date`: Explicit override for backfill end date, exclusive (highest precedence)
-- `incremental_backfill_date`: Base date for deriving start/end dates when explicit dates aren't provided (creates one-month window)
+- `incremental_backfill_date`: Base date for deriving start/end dates when explicit dates aren't provided. Creates a one-month window starting from the specified date
 
 **Behavior:**
 
@@ -370,7 +370,7 @@ This macro generates incremental backfill filtering logic for dbt incremental mo
 - **Without overrides**: Filters data from `MAX(this_filter_date)` to `MAX(this_filter_date) + 1 date_part`
 - **With explicit start/end overrides**: Uses provided dates exactly as specified
 - **With base date**: Uses `incremental_backfill_date` as start and calculates end as one month later
-- **With only start override**: Uses provided start date and calculates end from existing data
+- **With only start override**: Uses provided start date through one date_part beyond the latest existing date in the model (both inclusive)
 
 *Full refresh:*
 - **Without override**: Filters data to be greater than -1 date_part

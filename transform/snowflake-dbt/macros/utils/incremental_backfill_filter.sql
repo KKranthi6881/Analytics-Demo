@@ -28,7 +28,7 @@
         
         -- Using base date (automatically creates one-month window)
         dbt run --vars '{"incremental_backfill_date": "2024-02-01"}'
-        -- Results in: behavior_at >= '2024-02-01' AND behavior_at < '2024-02-01'
+        -- Results in: behavior_at >= '2024-02-01' AND behavior_at < '2024-03-01'
         
         -- Using only start date (end date calculated from existing data)
         dbt run --vars '{"incremental_backfill_start_date": "2024-01-01"}'

@@ -188,7 +188,7 @@ GROUP BY ALL
 
 SELECT
     first_week.dim_installation_id,
-    ping.dim_crm_account_id,
+    first_week.dim_crm_account_id,
     first_ping_edition,
     first_week.sales_segment,
     DATE_TRUNC('month',first_free_week) AS reporting_month,
@@ -217,8 +217,7 @@ WHERE first_trial_week IS NULL
 AND first_free_week IS NOT NULL
 
 AND first_free_week < IFNULL(first_paid_week,CURRENT_DATE)
-AND
-    ping.dim_crm_account_id IS NOT NULL
+
 GROUP BY ALL
 QUALIFY ROW_NUMBER() OVER (PARTITION BY ping.dim_crm_account_id ORDER BY reporting_month DESC) =1
 
@@ -303,34 +302,6 @@ FROM
 prep_unify p 
 GROUP BY ALL 
 QUALIFY ROW_NUMBER() OVER (PARTITION BY IDENTIFIER_TO_AGGREGATE ORDER BY created_date DESC) = 1
-),fo_mapper_prep AS (
-SELECT
-d.identifier_to_aggregate,
-a.dim_crm_account_id,
-a.arr_month,
-MAX(a.is_landed_arr_first_order) AS is_landed_arr_first_order,
-SUM(a.arr) AS arr
-FROM
-{{ ref('mart_arr') }} a 
-LEFT JOIN 
-dedup d ON d.dim_crm_account_id = a.dim_crm_account_id
-WHERE
-a.is_landed_arr_first_order = TRUE
-AND
-a.arr_month < CURRENT_DATE
-GROUP BY ALL
-
-),fo_mapper AS (
-SELECT
-d.identifier_to_aggregate,
-d.dim_crm_account_id,
-d.arr_month AS fo_arr_month,
-d.is_landed_arr_first_order,
-d.arr
-FROM
-fo_mapper_prep d
-QUALIFY ROW_NUMBER() OVER (PARTITION BY d.dim_crm_account_id ORDER BY d.arr_month DESC) = 1
-
 ), data AS (
 SELECT
 --f.* EXCLUDE (identifier_to_aggregate,dim_crm_account_id),

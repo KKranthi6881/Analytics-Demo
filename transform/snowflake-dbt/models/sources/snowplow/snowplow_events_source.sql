@@ -325,7 +325,7 @@ context_flattening AS (
           OR LOWER(user_agent) LIKE '%semalt%'
         )
       )
-      OR COALESCE(browser_type, 'unknown') IN ('Bot/Crawler', 'Robot')
+      OR browser_type IN ('Bot/Crawler', 'Robot')
       , TRUE
       , FALSE
       )                                                                                                                                                      AS is_web_bot

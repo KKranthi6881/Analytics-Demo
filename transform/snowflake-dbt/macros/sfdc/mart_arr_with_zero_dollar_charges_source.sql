@@ -9,7 +9,14 @@
     ('dim_crm_opportunity','dim_crm_opportunity')
 ]) }}
 
-, fct_mrr_all AS (
+, is_arpu_charge_override AS (
+
+SELECT *
+FROM {{ref('is_arpu_charge_override')}}
+
+),
+
+fct_mrr_all AS (
 
     SELECT
       dim_date_id,
@@ -127,7 +134,7 @@
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
       dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
       dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
-      dim_product_detail.is_arpu                                                      AS is_arpu,
+      COALESCE(is_arpu_charge_override.is_arpu, dim_product_detail.is_arpu)           AS is_arpu,
       dim_product_detail.is_oss_or_edu_rate_plan                                      AS is_oss_or_edu_rate_plan,
 
       -- MRR values
@@ -151,6 +158,8 @@
       ON dim_billing_account.dim_billing_account_id = fct_mrr_all.dim_billing_account_id
     LEFT JOIN dim_crm_account
       ON dim_billing_account.dim_crm_account_id = dim_crm_account.dim_crm_account_id
+    LEFT JOIN is_arpu_charge_override
+      ON dim_subscription.subscription_name = is_arpu_charge_override.subscription_name
     WHERE dim_crm_account.is_jihu_account != 'TRUE'
 
 )

@@ -222,44 +222,6 @@ AND
 GROUP BY ALL
 QUALIFY ROW_NUMBER() OVER (PARTITION BY ping.dim_crm_account_id ORDER BY reporting_month DESC) =1
 
-), opportunity_mapper AS (
-SELECT
-o.dim_crm_account_id,
-p.sfdc_record_id,
-subscription_start_date,
-is_mid_market_plus,
-CASE WHEN REPORT_ROLE_LEVEL_1 = 'SMB' THEN TRUE ELSE FALSE END AS smb_flag,
-sales_qualified_source_name,
-CASE WHEN SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated' THEN TRUE ELSE FALSE END as web_direct_or_sales_assisted,
-REPORT_ROLE_LEVEL_1,
-o.is_new_logo_first_order,
-o.new_logo_count,
-o.created_date AS opportunity_created_date
-FROM
-{{ ref('mart_crm_opportunity') }} o
-LEFT JOIN 
-{{ ref('mart_crm_person') }} p ON p.dim_crm_account_id = o.dim_crm_account_id
-
-),crm_account_mapper AS (
-SELECT
-*
-FROM
-opportunity_mapper
-QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id ORDER BY opportunity_created_date DESC) = 1
-), sm_trials_prep AS (
-SELECT
-m.campaign_member_created_date,
-p.dim_crm_account_id,
-p.sfdc_record_id
-
-FROM
-{{ ref('sfdc_campaign_member') }} m 
-LEFT JOIN 
-{{ ref('mart_crm_person') }} p ON p.sfdc_record_id::VARCHAR = m.lead_or_contact_id::VARCHAR
-WHERE
-m.campaign_id = '70161000000VwZbAAK'
-GROUP BY ALL
-
 ), dotcom_prep AS (
 SELECT
 o.ultimate_parent_namespace_id::VARCHAR AS identifier_to_aggregate,
@@ -267,19 +229,18 @@ m.dim_crm_account_id,
 o.namespace_type,
 o.first_trial_start_date,
 o.namespace_created_date AS created_date,
-is_mid_market_plus,
-smb_flag,
-sales_qualified_source_name,
-web_direct_or_sales_assisted,
-REPORT_ROLE_LEVEL_1,
-new_logo_count,
+NULL AS is_mid_market_plus,
+NULL AS smb_flag,
+NULL AS sales_qualified_source_name,
+NULL AS web_direct_or_sales_assisted,
+NULL AS REPORT_ROLE_LEVEL_1,
+NULL AS new_logo_count,
 o.namespace_contains_valuable_signup,
 o.has_team_activation,
 CASE WHEN o.first_trial_type IN (1, 5) THEN 'Trial' ELSE 'Free' END AS source_type,
 '.com' AS delivery_type,
 FROM
 {{ ref('rpt_namespace_onboarding') }} o
-LEFT JOIN opportunity_mapper m ON m.sfdc_record_id::VARCHAR = o.sfdc_record_id::VARCHAR
 WHERE 
   IFNULL(is_deleted, FALSE) = FALSE --namespace not deleted
   AND (first_paid_subscription_start_date >= namespace_created_date --namespace converted on/after creation date
@@ -297,20 +258,18 @@ d.first_free_week AS created_date,
 --d.is_landed_first_order,
 --d.sales_segment,
 --d.first_paid_week,
-is_mid_market_plus,
-smb_flag,
-sales_qualified_source_name,
-web_direct_or_sales_assisted,
-REPORT_ROLE_LEVEL_1,
-new_logo_count,
+NULL AS is_mid_market_plus,
+NULL AS smb_flag,
+NULL AS sales_qualified_source_name,
+NULL AS web_direct_or_sales_assisted,
+NULL AS REPORT_ROLE_LEVEL_1,
+NULL AS new_logo_count,
 NULL AS namespace_contains_valuable_signup,
 d.has_team_activation,
 CASE WHEN first_trial_week IS NOT NULL THEN 'Trial' ELSE 'Free' END AS source_type,
 d.ping_deployment_type
 FROM
 daves_sm d
-LEFT JOIN 
-crm_account_mapper m ON m.dim_crm_account_id = d.dim_crm_account_id
 WHERE d.FIRST_PING_EDITION = 'EE'
 ), prep_unify AS (
 SELECT

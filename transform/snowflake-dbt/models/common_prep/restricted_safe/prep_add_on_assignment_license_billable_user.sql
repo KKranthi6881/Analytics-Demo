@@ -50,13 +50,6 @@ dotcom_add_on_purchases AS (
     END                                                               AS assignable_feature_set,
     'GitLab.com'                                                      AS product_deployment_type
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base
-  -- get the most recent record for each namespace/subscription combination.
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY
-      gitlab_dotcom_subscription_add_on_purchases_snapshots_base.namespace_id,
-      gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id
-    ORDER BY gitlab_dotcom_subscription_add_on_purchases_snapshots_base.valid_from DESC
-  ) = 1
 
 ),
 

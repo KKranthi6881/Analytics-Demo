@@ -94,16 +94,7 @@ structured_behavior AS (
     cache_read
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
-    {% if is_incremental() %}
-
-      AND behavior_at > (SELECT MAX({{ var('incremental_backfill_date', 'behavior_at') }}) FROM {{ this }})
-      AND behavior_at <= (SELECT DATEADD(MONTH, 1, MAX({{ var('incremental_backfill_date', 'behavior_at') }})) FROM {{ this }})
-
-    {% else %}
-      -- This will cover the first creation of the table or a full refresh and requires that the table be backfilled
-      AND behavior_at > DATEADD('day', -30, CURRENT_DATE())
-
-    {% endif %}
+  AND {{ incremental_backfill_filter('behavior_at','behavior_at') }}
 
 ),
 

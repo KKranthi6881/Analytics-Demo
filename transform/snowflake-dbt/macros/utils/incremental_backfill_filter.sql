@@ -28,11 +28,11 @@
         
         -- Using base date (automatically creates one-month window)
         dbt run --vars '{"incremental_backfill_date": "2024-02-01"}'
-        -- Results in: behavior_at > '2024-02-01' AND behavior_at <= '2024-02-29'
+        -- Results in: behavior_at >= '2024-02-01' AND behavior_at < '2024-03-01'
         
         -- Using only start date (end date calculated from existing data)
         dbt run --vars '{"incremental_backfill_start_date": "2024-01-01"}'
-        -- Results in: behavior_at > '2024-01-01' AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM table)
+        -- Results in: behavior_at >= '2024-01-01' AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM table)
   #}
   
   {%- set base_backfill_date = var('incremental_backfill_date', none) -%}
@@ -46,14 +46,14 @@
   
   {#- Derive end_date_override from incremental_backfill_date if not explicitly provided -#}
   {%- if not end_date_override and base_backfill_date -%}
-    {%- set end_date_override = (modules.datetime.datetime.strptime(base_backfill_date, '%Y-%m-%d') + modules.datetime.timedelta(days=32)).replace(day=1) - modules.datetime.timedelta(days=1) -%}
+    {%- set end_date_override = (modules.datetime.datetime.strptime(base_backfill_date, '%Y-%m-%d') + modules.datetime.timedelta(days=32)).replace(day=1)  -%}
     {%- set end_date_override = end_date_override.strftime('%Y-%m-%d') -%}
   {%- endif -%}
   
   {% if is_incremental() %}
     {%- if start_date_override -%}
       {%- set start_condition -%}
-        {{ filter_date }} > '{{ start_date_override }}'
+        {{ filter_date }} >= '{{ start_date_override }}'
       {%- endset -%}
     {%- else -%}
       {%- set start_condition -%}
@@ -63,7 +63,7 @@
     
     {%- if end_date_override -%}
       {%- set end_condition -%}
-        {{ filter_date }} <= '{{ end_date_override }}'
+        {{ filter_date }} < '{{ end_date_override }}'
       {%- endset -%}
     {%- else -%}
       {%- set end_condition -%}

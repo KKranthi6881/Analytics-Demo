@@ -33,7 +33,7 @@ SELECT
       THEN 'Engineering'
     WHEN department_split = 'UX'
       THEN 'Product'
-    WHEN department_split in ('Enterprise Data', 'Enterprise Data (inactive)', 'Enterprise Applications')
+    WHEN department_split in ('Enterprise Data', 'Enterprise Applications')
       THEN 'CIO' 
     WHEN department_split = 'Security'
       THEN 'Security'

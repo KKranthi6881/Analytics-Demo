@@ -698,8 +698,9 @@ base_with_area AS (
             WHEN global_geo = 'APJ' THEN 'APJ'
             ELSE 'UNKNOWN'
         END
-    WHEN child_account_billingcountrycode = 'US' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
-    WHEN child_account_billingcountrycode = 'US' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
+    WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
+    WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
+    WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Mid-Market' AND carving_region = 'FINS' THEN 'COMM'
     WHEN child_account_billingcountrycode = 'US' AND carving_region = 'COMM' AND child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','IA','IL','IN','MI','MN','WI','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN') THEN 'EAST'
     WHEN child_account_billingcountrycode = 'US' AND carving_region = 'COMM' AND child_account_billingstatecode IN ('AS','AK','HI','ID','MT','ND','SD','WA','WY','KS','NE','OK','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
     WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' THEN 

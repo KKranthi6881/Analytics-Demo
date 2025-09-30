@@ -13,27 +13,27 @@
 token_aggregation AS (
 
   SELECT
-    DATE_TRUNC('MONTH', behavior_date)                              AS month,
+    DATE_TRUNC('MONTH', behavior_date)                                               AS month,
     app_id,
     event_action,
     delivery_type,
-    ''                                                              AS feature_enablement_type,                              -- do not use - data is incomplete, but leaving column name to avoid breaking any dependencies
+    ''                                                                               AS feature_enablement_type,                              -- do not use - data is incomplete, but leaving column name to avoid breaking any dependencies
     model_provider,
     model_engine,
     model_name,
     gsc_correlation_id,                                         -- Keep this for joining to enriched data
     gitlab_global_user_id,
     -- Newly added fields needed for Duo Agent Platforms specific AI adoption
-    contexts:data[0]:data:extra:agent_name::STRING
-                                                                    AS agent_name,
-    contexts:data[0]:data:extra:workflow_type::STRING
-                                                                    AS workflow_type,
-    SUM(input_tokens)                                               AS input_tokens,
-    SUM(output_tokens)                                              AS output_tokens,
-    SUM(total_tokens)                                               AS total_tokens,
-    SUM(contexts:data[0]:data:extra:ephemeral_5m_input_tokens::INT) AS ephemeral_5m_input_tokens,
-    SUM(contexts:data[0]:data:extra:ephemeral_1h_input_tokens::INT) AS ephemeral_1h_input_tokens,
-    SUM(contexts:data[0]:data:extra:cache_read::INT)                AS cache_read
+    contexts:data[0]:data:extra:agent_name::STRING                                   AS agent_name,
+    contexts:data[0]:data:extra:workflow_type::STRING                                AS workflow_type,
+    SUM(input_tokens)                                                                AS input_tokens,
+    SUM(output_tokens)                                                               AS output_tokens,
+    SUM(total_tokens)                                                                AS total_tokens,
+    SUM(contexts:data[0]:data:extra:ephemeral_5m_input_tokens::INT)                  AS ephemeral_5m_input_tokens,
+    SUM(contexts:data[0]:data:extra:ephemeral_1h_input_tokens::INT)                  AS ephemeral_1h_input_tokens,
+    SUM(contexts:data[0]:data:extra:cache_read::INT)                                 AS cache_read,
+    COUNT(DISTINCT behavior_structured_event_pk)                                     AS llm_requests,
+    COUNT(DISTINCT CONCAT(COALESCE(workflow_id, ''), COALESCE(dim_instance_id, ''))) AS workflow_count
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
     AND app_id IN ('gitlab_duo_workflow', 'gitlab_ai_gateway')
@@ -62,6 +62,8 @@ enriched_tokens AS (
     token_aggregation.ephemeral_5m_input_tokens,
     token_aggregation.ephemeral_1h_input_tokens,
     token_aggregation.cache_read,
+    token_aggregation.llm_requests,
+    token_aggregation.workflow_count,
     MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_category)                     AS enabled_by_duo_category, -- Including MAX() to avoid duplicating token granularity
     MAX(mart_behavior_structured_event_ai_gateway_flattened.is_paid_duo)                                 AS is_paid_duo,
     MAX(mart_behavior_structured_event_ai_gateway_flattened.is_internal_usage_any)                       AS is_internal_usage_any,
@@ -70,7 +72,7 @@ enriched_tokens AS (
   FROM token_aggregation
   LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
     ON token_aggregation.gsc_correlation_id = mart_behavior_structured_event_ai_gateway_flattened.gsc_correlation_id
-  {{ dbt_utils.group_by(18) }}
+  {{ dbt_utils.group_by(20) }}
 -- Uniqueness test passed at month, event_action, delivery_type, model_provider, model_engine, model_name, gsc_correlation_id, gitlab_global_user_id grain
 
 ),
@@ -99,6 +101,8 @@ aggregated_report AS (
     SUM(ephemeral_5m_input_tokens)        AS ephemeral_5m_input_tokens,
     SUM(ephemeral_1h_input_tokens)        AS ephemeral_1h_input_tokens,
     SUM(cache_read)                       AS cache_read,
+    SUM(llm_requests)                     AS llm_requests,
+    SUM(workflow_count)                   AS workflow_count,
     COUNT(DISTINCT gitlab_global_user_id) AS active_users
   FROM enriched_tokens
   {{ dbt_utils.group_by(15) }}
@@ -141,6 +145,8 @@ final AS (
     aggregated_report.ephemeral_5m_input_tokens,
     aggregated_report.ephemeral_1h_input_tokens,
     aggregated_report.cache_read,
+    aggregated_report.workflow_count,
+    aggregated_report.llm_requests,
     aggregated_report.active_users,
     aggregated_report.agent_name,
     aggregated_report.workflow_type,
@@ -152,7 +158,7 @@ final AS (
       AND aggregated_report.month = license_data.reporting_month
   LEFT JOIN dim_crm_account
     ON license_data.dim_parent_crm_account_id = dim_crm_account.dim_parent_crm_account_id
-  {{ dbt_utils.group_by(22) }}
+  {{ dbt_utils.group_by(24) }}
 
 )
 

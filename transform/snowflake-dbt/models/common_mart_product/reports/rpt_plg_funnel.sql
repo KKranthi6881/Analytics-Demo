@@ -225,7 +225,7 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY ping.dim_crm_account_id ORDER BY reporti
 ), dotcom_prep AS (
 SELECT
 o.ultimate_parent_namespace_id::VARCHAR AS identifier_to_aggregate,
-m.dim_crm_account_id,
+NULL AS dim_crm_account_id,
 o.namespace_type,
 o.first_trial_start_date,
 o.namespace_created_date AS created_date,

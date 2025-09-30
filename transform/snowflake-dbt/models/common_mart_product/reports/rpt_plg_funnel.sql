@@ -188,7 +188,7 @@ GROUP BY ALL
 
 SELECT
     first_week.dim_installation_id,
-    first_week.dim_crm_account_id,
+    ping.dim_crm_account_id,
     first_ping_edition,
     first_week.sales_segment,
     DATE_TRUNC('month',first_free_week) AS reporting_month,

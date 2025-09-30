@@ -219,7 +219,7 @@ AND first_free_week IS NOT NULL
 AND first_free_week < IFNULL(first_paid_week,CURRENT_DATE)
 
 GROUP BY ALL
-QUALIFY ROW_NUMBER() OVER (PARTITION BY ping.dim_crm_account_id ORDER BY reporting_month DESC) =1
+QUALIFY ROW_NUMBER() OVER (PARTITION BY first_week.dim_installation_id ORDER BY reporting_month DESC) =1
 
 ), dotcom_prep AS (
 SELECT

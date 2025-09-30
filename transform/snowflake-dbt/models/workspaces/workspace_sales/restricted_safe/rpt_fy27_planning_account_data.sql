@@ -745,42 +745,50 @@ base_with_area AS (
 ),
 
 parent_lam_calc AS (
-    WITH parent_segments AS (
-        SELECT DISTINCT
-            global_ultimate_parent_account_id,
-            carving_segment AS parent_segment
-        FROM base_with_area
-        WHERE dim_crm_account_id = global_ultimate_parent_account_id 
-    )
-    SELECT DISTINCT
+    SELECT 
         base_with_area.global_ultimate_parent_account_id AS parent_id,
-        base_with_area.parent_industry,
-        ps.parent_segment AS carving_segment,
-        base_with_area.global_max_emp_count,
-        MAX(arr.cur_arr) AS parent_total_arr,
-        MAX(dp.median_dev_pct) AS dev_pct_used,
-        ROUND(base_with_area.global_max_emp_count * MAX(dp.median_dev_pct) / 100) AS parent_estimated_dev_count,
-        LEAST(
-            GREATEST(
-                0,
-                ROUND(base_with_area.global_max_emp_count * MAX(dp.median_dev_pct) / 100 * 780) - COALESCE(MAX(arr.cur_arr), 0)
-            ),
-            10000000
-        ) AS parent_lam_2_0
+        MAX(COALESCE(
+            p.Parent_LAM_Industry_Acct_Heirarchy__c,
+            base_with_area.parent_industry
+        )) AS parent_industry,
+        MAX(COALESCE(
+            p.Account_Demographics_Sales_Segment__c,
+            base_with_area.carving_segment
+        )) AS parent_segment,
+        MAX(base_with_area.global_max_emp_count) AS parent_total_emp_count,
+        SUM(arr.cur_arr) AS parent_total_arr
     FROM base_with_area
-    INNER JOIN parent_segments ps
-        ON base_with_area.global_ultimate_parent_account_id = ps.global_ultimate_parent_account_id
+    LEFT JOIN "RAW".salesforce_v2_stitch.account p
+        ON base_with_area.global_ultimate_parent_account_id = p.ID
     LEFT JOIN arr
         ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id
-    LEFT JOIN dev_percentages AS dp
-        ON base_with_area.parent_industry = dp.industry
-        AND ps.parent_segment = dp.segment
-    GROUP BY
-        base_with_area.global_ultimate_parent_account_id,
-        base_with_area.parent_industry,
-        ps.parent_segment,
-        base_with_area.global_max_emp_count
+    --WHERE base_with_area.global_max_emp_count > 0
+    GROUP BY base_with_area.global_ultimate_parent_account_id
+),
 
+parent_lam_with_calc AS (
+    SELECT 
+        p.*,
+        dp.median_dev_pct AS dev_pct_used,
+        CASE 
+            WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
+            THEN ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100)
+            ELSE NULL
+        END AS parent_estimated_dev_count,
+        CASE
+            WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
+            THEN LEAST(
+                GREATEST(0, 
+                    ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100 * 780) - COALESCE(p.parent_total_arr, 0)
+                ),
+                10000000
+            )
+            ELSE NULL
+        END AS parent_lam_2_0
+    FROM parent_lam_calc p
+    LEFT JOIN dev_percentages dp
+        ON p.parent_industry = dp.industry 
+        AND p.parent_segment = dp.segment
 ),
 
 domestic_parent_regions AS (
@@ -923,7 +931,7 @@ LEFT JOIN duo_arr AS duo
 LEFT JOIN dev_percentages AS dp
   ON base_with_area.parent_industry = dp.industry
     AND base_with_area.carving_segment = dp.segment
-LEFT JOIN parent_lam_calc AS plc
+LEFT JOIN parent_lam_with_calc AS plc
   ON base_with_area.global_ultimate_parent_account_id = plc.parent_id
 LEFT JOIN valid_domestic_parents AS vdp
   ON base_with_area.global_ultimate_parent_account_id = vdp.parent_id

@@ -57,14 +57,15 @@ seat_link_base AS (
   SELECT
     report_date,
     dim_installation_id,
-    MAX(duo_pro_license_users)          AS duo_pro_license_users_seat_link,
-    MAX(duo_pro_billable_users)         AS duo_pro_billable_users_seat_link,
-    MAX(duo_enterprise_license_users)   AS duo_enterprise_license_users_seat_link,
-    MAX(duo_enterprise_billable_users)  AS duo_enterprise_billable_users_seat_link,
-    MAX(duo_amazon_q_license_users)     AS duo_amazon_q_license_users_seat_link,
-    MAX(duo_amazon_q_billable_users)    AS duo_amazon_q_billable_users_seat_link
+    MAX(CASE WHEN assignable_feature_set = 'Duo Pro' THEN license_user_count ELSE NULL END) AS duo_pro_license_users_seat_link,
+    MAX(CASE WHEN assignable_feature_set = 'Duo Pro' THEN active_user_count ELSE NULL END) AS duo_pro_billable_users_seat_link,
+    MAX(CASE WHEN assignable_feature_set = 'Duo Enterprise' THEN license_user_count ELSE NULL END) AS duo_enterprise_license_users_seat_link,
+    MAX(CASE WHEN assignable_feature_set = 'Duo Enterprise' THEN active_user_count ELSE NULL END) AS duo_enterprise_billable_users_seat_link,
+    MAX(CASE WHEN assignable_feature_set = 'Duo with Amazon Q' THEN license_user_count ELSE NULL END) AS duo_amazon_q_license_users_seat_link,
+    MAX(CASE WHEN assignable_feature_set = 'Duo with Amazon Q' THEN active_user_count ELSE NULL END) AS duo_amazon_q_billable_users_seat_link
   FROM prep_seat_link_installation_daily
   WHERE dim_installation_id IS NOT NULL
+    AND assignable_feature_set IN ('Duo Pro', 'Duo Enterprise', 'Duo with Amazon Q')
   GROUP BY report_date, dim_installation_id
 
 ),

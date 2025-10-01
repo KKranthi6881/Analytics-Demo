@@ -7,10 +7,14 @@ WITH source AS (
   FROM {{ source('gainsight_customer_success','sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k') }}
 ),
 
+csat_sheetload AS (
+  SELECT *
+  FROM {{ source('sheetload','csat_open_text_themes_upload_source') }}
+
 renamed AS (
 
   SELECT
-    gsid::VARCHAR                           AS gsid,
+    source.gsid::VARCHAR                    AS gsid,
     _fivetran_deleted::BOOLEAN              AS _fivetran_deleted,
     _fivetran_synced::TIMESTAMP             AS _fivetran_synced,
     sq_000574_value::VARCHAR                AS sq_000574_value,
@@ -38,8 +42,11 @@ renamed AS (
     person_id::VARCHAR                      AS person_id,
     sq_000576_value::VARCHAR                AS sq_000576_value,
     saa_0002360_sq_000579_value::NUMBER     AS saa_0002360_sq_000579_value,
-    sq_000579_answers::VARCHAR              AS sq_000579_answers
+    sq_000579_answers::VARCHAR              AS sq_000579_answers,
+    comment_themes::VARCHAR                 AS csat_open_text_themes
   FROM source
+  left join csat_sheetload 
+    ON csat_sheetload.gsid = source.gsid
 )
 
 SELECT *

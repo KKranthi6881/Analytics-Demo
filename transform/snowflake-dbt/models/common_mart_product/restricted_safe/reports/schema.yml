@@ -805,13 +805,13 @@ models:
       - name: duo_amazon_q_billable_users_coalesced
         description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
       - name: is_duo_pro_trial
-        description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
+        description: '{{ doc("is_duo_pro_trial") }}'
       - name: is_duo_enterprise_trial
-        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
+        description: '{{ doc("is_duo_enterprise_trial") }}'
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
       - name: is_duo_core_features_enabled
-        description: Boolean flag indicating whether GitLab Duo Core features are enabled for the namespace. This is determined from either service ping data or namespace settings.
+        description: '{{ doc("is_duo_core_features_enabled") }}'
 
   - name: rpt_duo_license_utilization_monthly
     description: This model provides reporting on monthly Duo seat utilization. Metric nuances described in column descriptions.
@@ -1002,26 +1002,38 @@ models:
             - dim_installation_id
     columns:
       - name: reporting_date
-        description: Date of reported license/billable user count associated with Duo Pro and Duo Enterprise and EAP.
+        description: Date of reported license/billable user count associated with a particular add-on.
       - name: dim_installation_id
-        description: Unique identifier for Self-Managed/Dedicated installations.
+        description: '{{ doc("dim_installation_id") }}'
       - name: dim_namespace_id
-        description: Unique identifier for GitLab.com namespaces.
-      - name: duo_pro_license_users_coalesced
-        description: '{{ doc("duo_pro_license_users_coalesced") }}'
-      - name: duo_pro_billable_users
-        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
-      - name: duo_enterprise_license_users
-        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
-      - name: duo_enterprise_billable_users
-        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
-      - name: duo_amazon_q_license_users
-        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
-      - name: duo_amazon_q_billable_users
-        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+        description: '{{ doc("dim_namespace_id") }}'
       - name: is_duo_pro_trial
-        description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
+        description: '{{ doc("is_duo_pro_trial") }}'
       - name: is_duo_enterprise_trial
-        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
+        description: '{{ doc("is_duo_enterprise_trial") }}'
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
+      - name: is_duo_core_features_enabled
+        description: '{{ doc("is_duo_core_features_enabled") }}'
+      - name: duo_core_status
+        description: '{{ doc("duo_core_status") }}'
+      - name: duo_core_license_users_coalesced
+        description: Number of users eligible for Duo Core features (calculated as base license users minus add-on billable users) when Duo Core is enabled.
+      - name: duo_core_billable_users_coalesced
+        description: Number of users with access to Duo Core features (calculated as base billable users minus add-on billable users) when Duo Core is enabled.
+      - name: duo_pro_license_users_coalesced
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_users_coalesced
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_users_coalesced
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_users_coalesced
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_users_coalesced
+        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+      - name: duo_amazon_q_billable_users_coalesced
+        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+      - name: gitlab_license_users_coalesced
+        description: Number of licensed users for the GitLab base product.
+      - name: gitlab_billable_users_coalesced
+        description: Number of billable users for the GitLab base product.

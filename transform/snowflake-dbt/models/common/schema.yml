@@ -11109,6 +11109,10 @@ models:
         description: '{{ doc("dim_product_tier_id") }}'
       - name: product_deployment_type
         description: '{{ doc("product_deployment_type") }}'
+      - name: is_duo_core_features_enabled
+        description: '{{ doc("is_duo_core_features_enabled") }}'
+      - name: duo_core_status
+        description: '{{ doc("duo_core_status") }}'
       - name: license_users_source
         description: '{{ doc("license_users_source") }}'
       - name: billable_users_source

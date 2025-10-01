@@ -10,9 +10,10 @@ WITH pivoted AS (
     report_date                       AS reporting_date,
     dim_installation_id,
     dim_namespace_id,
-    -- Take the first non-null value across all records for the same reporting_date, installation/namespace
+    -- Take the first non-null value across all records for the same reporting_date, installation/namespace using MAX
     MAX(namespace_is_internal)        AS namespace_is_internal,
     MAX(is_duo_core_features_enabled) AS is_duo_core_features_enabled,
+    MAX(duo_core_status)              AS duo_core_status,
     MAX(is_duo_pro_trial)             AS is_duo_pro_trial,
     MAX(is_duo_enterprise_trial)      AS is_duo_enterprise_trial,
     {{ dbt_utils.pivot(

@@ -114,7 +114,7 @@ LEFT JOIN team_activation_mapper ON team_activation_mapper.dim_installation_id =
 ), dotcom_prep AS (
 SELECT
 o.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
-o.user_group_or_ping_edition,
+o.namespace_type AS user_group_or_ping_edition,
 o.first_trial_start_date,
 o.namespace_created_date AS created_date,
 o.namespace_contains_valuable_signup,

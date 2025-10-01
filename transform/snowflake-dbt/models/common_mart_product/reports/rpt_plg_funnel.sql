@@ -78,7 +78,11 @@ GROUP BY ALL
 )
 SELECT 
 first_week.*,
-MAX(CASE WHEN ping.dim_installation_id IS NOT NULL THEN TRUE ELSE FALSE END) AS has_team_activation
+COUNT(DISTINCT IFF(ping.metric_value > 0, ping.stage_name,NULL)) AS stages_adopted,
+    MAX(IFF(
+        IFNULL(umau,0) >= 3 OR IFNULL(stages_adopted >= 1,0),
+        1,NULL)) AS has_team_activation
+
 FROM first_week 
 LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping
     ON ping.dim_installation_id = first_week.dim_installation_id
@@ -87,7 +91,8 @@ LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping
     AND ((ping.is_smau = TRUE AND ping.stage_name IN ('verify','plan')) OR (ping.metrics_path = 'usage_activity_by_stage_monthly.create.merge_requests'))
     AND ping.is_internal = FALSE
     AND ping.is_paid_subscription = FALSE
-    AND ping.is_trial = FALSE
+    --AND ping.is_trial = FALSE -- DOUBLE CHECK? Can activate while off trial
+
 GROUP BY ALL 
 
 ), dotcom_prep AS (

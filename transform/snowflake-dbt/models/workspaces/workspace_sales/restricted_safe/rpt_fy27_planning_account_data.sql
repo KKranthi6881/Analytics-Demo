@@ -699,20 +699,29 @@ base_with_area AS (
             ELSE 'UNKNOWN'
         END
     WHEN carving_region = 'PUBSEC' THEN crm_account_owner_area
-    WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
-    WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
+    WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS'  THEN
+        CASE
+            WHEN child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
+            WHEN child_account_billingstatecode IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
+            ELSE 'UNKNOWN'
+        END
     WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Mid-Market' AND carving_region = 'FINS' THEN 'COMM'
-    WHEN child_account_billingcountrycode = 'US' AND carving_region = 'COMM' AND child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','IA','IL','IN','MI','MN','WI','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN') THEN 'EAST'
-    WHEN child_account_billingcountrycode = 'US' AND carving_region = 'COMM' AND child_account_billingstatecode IN ('AS','AK','HI','ID','MT','ND','SD','WA','WY','KS','NE','OK','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
+    WHEN child_account_billingcountrycode = 'US' AND carving_region = 'COMM' THEN
+        CASE
+            WHEN child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','IA','IL','IN','MI','MN','WI','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN') THEN 'EAST'
+            WHEN child_account_billingstatecode IN ('AS','AK','HI','ID','MT','ND','SD','WA','WY','KS','NE','OK','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
+            ELSE 'UNKNOWN'
+        END
     WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' THEN 
-      CASE
-        WHEN child_account_billingstatecode IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
-        WHEN child_account_billingstatecode IN ('AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'SE'
-        WHEN child_account_billingstatecode IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
-        WHEN child_account_billingstatecode IN ('AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN') THEN 'SW'
-        WHEN child_account_billingstatecode IN ('AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WESTCOAST'
-        ELSE 'California SPLIT' 
-      END
+        CASE
+            WHEN child_account_billingstatecode IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
+            WHEN child_account_billingstatecode IN ('AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'SE'
+            WHEN child_account_billingstatecode IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
+            WHEN child_account_billingstatecode IN ('AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN') THEN 'SW'
+            WHEN child_account_billingstatecode IN ('AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WESTCOAST'
+            WHEN child_account_billingstatecode = 'CA' THEN 'California SPLIT' 
+            ELSE 'UNKNOWN'
+        END
     WHEN child_account_billingcountrycode = 'CA' THEN 'CAN'
     WHEN child_account_billingcountrycode = 'BR' THEN 'BRAZIL'
     WHEN child_account_billingcountrycode IN ('AI','AG','AR','AW','BS','BB','BZ','BM','BO','BQ','KY','CL','CO','CR','CU','CW','DM','DO','EC','SV','FK','GF','GD','GP','GT','GY','HT','HN','JM','MQ','MX','MS','NI','PA','PY','PE','BL','KN','LC','MF','PM','VC','SX','GS','SR','TT','TC','UY','VE','VG','WF') THEN 'LATAM'

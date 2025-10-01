@@ -62,7 +62,8 @@ SELECT
     MAX(parent_crm_account_sales_segment)                                           AS sales_segment,
     MIN(IFF(is_paid_subscription = TRUE, ping_created_date_week,NULL))              AS first_paid_week,
     MIN(IFF(mart_ping_instance_metric.is_paid_subscription = FALSE AND is_trial = FALSE, ping_created_date_week,NULL))         AS first_free_week,
-    MIN(IFF(is_trial = TRUE, ping_created_date_week,NULL))                          AS first_trial_week
+    MIN(IFF(is_trial = TRUE, ping_created_date_week,NULL))                          AS first_trial_week,
+    MIN(ping_created_date_week) AS first_ping_week
 FROM {{ ref('mart_ping_instance_metric') }}
 INNER JOIN first_ping_edition
     ON first_ping_edition.dim_installation_id = mart_ping_instance_metric.dim_installation_id

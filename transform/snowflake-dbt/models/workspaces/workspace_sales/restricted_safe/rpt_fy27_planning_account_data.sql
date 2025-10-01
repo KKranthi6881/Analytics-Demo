@@ -812,13 +812,13 @@ domestic_parent_regions AS (
     COUNT(DISTINCT base_with_area.dim_crm_account_id)                AS child_count,
     MAX(base_with_area.child_account_employee_count)                 AS domestic_parent_max_emp_count,
     MAX(CASE
-      WHEN COALESCE(base_with_area.successful_profile, 0) = 1 OR COALESCE(base_with_area.f500, 0) = 1 OR COALESCE(base_with_area.target_industry, 0) = 1 THEN 1
+      WHEN (COALESCE(base_with_area.successful_profile, 0) = 1 OR COALESCE(base_with_area.f500, 0) = 1 OR COALESCE(base_with_area.target_industry, 0) = 1) AND COALESCE(base_with_area.high_ptp, 0) = 1 THEN 1
       ELSE 0
-    END)                                                             AS has_tier1_icp,
+    END)                                                                AS has_tier1_icp,
     MAX(CASE
-      WHEN COALESCE(base_with_area.high_ptp, 0) = 1 THEN 1
+      WHEN (COALESCE(base_with_area.successful_profile, 0) = 1 OR COALESCE(base_with_area.f500, 0) = 1 OR COALESCE(base_with_area.target_industry, 0) = 1) OR COALESCE(base_with_area.high_ptp, 0) = 1 THEN 1
       ELSE 0
-    END)                                                             AS has_tier2_icp
+    END)                                                                AS has_tier2_icp
   FROM base_with_area
   LEFT JOIN arr
     ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id

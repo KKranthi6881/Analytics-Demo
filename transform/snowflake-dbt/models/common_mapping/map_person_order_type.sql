@@ -136,5 +136,7 @@ final_mapping AS (
     ON person_data.dim_crm_person_id = derived_order_type_last.dim_crm_person_id 
 )
 
-SELECT * 
-FROM final_mapping
+SELECT 
+  * 
+FROM 
+  final_mapping

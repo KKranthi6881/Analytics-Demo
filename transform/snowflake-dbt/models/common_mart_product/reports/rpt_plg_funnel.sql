@@ -81,7 +81,7 @@ first_week.*,
 COUNT(DISTINCT IFF(ping.metric_value > 0, ping.stage_name,NULL)) AS stages_adopted,
     MAX(IFF(
         IFNULL(umau_value,0) >= 3 OR IFNULL(stages_adopted >= 1,0),
-        1,NULL)) AS has_team_activation
+        TRUE,FALSE)) AS has_team_activation
 
 FROM first_week 
 LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping

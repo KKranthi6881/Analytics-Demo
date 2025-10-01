@@ -335,3 +335,15 @@ models:
       - name: effective_end_date
         description: The end date of the product rate plan.
         data_type: timestamp_tz
+
+  - name: map_person_order_type
+    description: Model that incorporates the logic that maps leads and contacts (marketing persons) to the right order type - First Order or Growth, based on the first pipeline eligible opportunity created after the creation / MQL date. 
+    columns:
+      - name: dim_crm_person_id
+        description: Unique identifier of the person record. 
+        data_tests:
+          - unique
+      - name: person_order_type_first
+        description: Order type at the time of the Inquiry or First MQL Date 
+      - name: person_order_type_last
+        description: Order type at the time of the Inquiry or First MQL Date 

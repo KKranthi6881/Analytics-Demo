@@ -136,3 +136,5 @@ models:
           - dim_sales_qualified_source_id
           - dim_order_type_id
 
+  - name: rpt_forecast_metrics_pack_aggregate
+    description: wip

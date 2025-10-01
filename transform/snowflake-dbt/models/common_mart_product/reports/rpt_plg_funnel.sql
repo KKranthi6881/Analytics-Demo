@@ -139,7 +139,7 @@ d.first_ping_week AS created_date,
 --d.is_landed_first_order,
 --d.sales_segment,
 --d.first_paid_week,
-
+NULL AS namespace_contains_valuable_signup,
 d.has_team_activation,
 CASE WHEN first_trial_week IS NOT NULL THEN 'Trial' ELSE 'Free' END AS source_type,
 d.ping_deployment_type

@@ -100,9 +100,9 @@ MAX(CASE
 WHEN umau_over_3 = TRUE THEN TRUE
 WHEN stages_adopted >= 1 THEN TRUE
 ELSE FALSE END
-)
 FROM
 team_activation_prep_sm t
+GROUP BY ALL
 ),
 SELECT 
 first_week.*,

@@ -294,9 +294,9 @@ context_flattening AS (
       {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                                                       AS glm_source,
 
       --web bot flag
-      IFF((browser_name != 'Robot/Spider' OR browser_name IS NULL)
-      AND (
-        NOT (
+      IFF((browser_name = 'Robot/Spider')
+      OR (
+         (
           LOWER(user_agent) LIKE '%bot%'
           OR LOWER(user_agent) LIKE '%crawl%'
           OR LOWER(user_agent) LIKE '%slurp%'
@@ -324,12 +324,11 @@ context_flattening AS (
           OR LOWER(user_agent) LIKE '%360user-agent%'
           OR LOWER(user_agent) LIKE '%semalt%'
         )
-        OR user_agent IS NULL
       )
-      AND COALESCE(browser_type, 'unknown') NOT IN ('Bot/Crawler', 'Robot')
+      OR browser_type IN ('Bot/Crawler', 'Robot')
       , TRUE
       , FALSE
-      )                                                                                                                                                      AS is_web_bot,
+      )                                                                                                                                                      AS is_web_bot
     FROM context_flattening
 
 )

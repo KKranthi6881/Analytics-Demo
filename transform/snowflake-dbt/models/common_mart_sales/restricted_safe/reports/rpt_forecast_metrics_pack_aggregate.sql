@@ -640,12 +640,12 @@ current_quarter_targets_avp AS (
 
   SELECT
     report_role_value,
-    0                                                             AS cq_target_churn,
-    0                                                             AS cq_target_gross,
-    0                                                             AS cq_target_growth,
+    0                                                                AS cq_target_churn,
+    0                                                                AS cq_target_gross,
+    0                                                                AS cq_target_growth,
     SUM(IFF(kpi_name = 'Clari Net ARR AVP', cq_target_value, NULL))  AS cq_target_net_arr,
     SUM(IFF(kpi_name = 'New Logos', cq_target_value, NULL))          AS cq_target_new_logo,
-    0                                                             AS cq_target_professional_services
+    0                                                                AS cq_target_professional_services
   FROM current_quarter_targets_base_avp
   GROUP BY 1
 
@@ -670,12 +670,12 @@ next_quarter_targets_avp AS (
 
   SELECT
     report_role_value,
-    0                                                             AS nq_target_churn,
-    0                                                             AS nq_target_gross,
-    0                                                             AS nq_target_growth,
+    0                                                                AS nq_target_churn,
+    0                                                                AS nq_target_gross,
+    0                                                                AS nq_target_growth,
     SUM(IFF(kpi_name = 'Clari Net ARR AVP', nq_target_value, NULL))  AS nq_target_net_arr,
     SUM(IFF(kpi_name = 'New Logos', nq_target_value, NULL))          AS nq_target_new_logo,
-    0                                                             AS nq_target_professional_services
+    0                                                                AS nq_target_professional_services
   FROM next_quarter_targets_base_avp
   GROUP BY 1
 
@@ -700,12 +700,12 @@ qtd_targets_avp AS (
 
   SELECT
     report_role_value,
-    0                                                                       AS qtd_target_churn,
-    0                                                                       AS qtd_target_gross,
-    0                                                                       AS qtd_target_growth,
+    0                                                                                  AS qtd_target_churn,
+    0                                                                                  AS qtd_target_gross,
+    0                                                                                  AS qtd_target_growth,
     SUM(IFF(kpi_name IN ('Net ARR', 'Churn', 'Contraction'), qtd_target_value, NULL))  AS qtd_target_net_arr,
     SUM(IFF(kpi_name = 'New Logos', qtd_target_value, NULL))                           AS qtd_target_new_logo,
-    0                                                                       AS qtd_target_professional_services
+    0                                                                                  AS qtd_target_professional_services
   FROM qtd_targets_base_avp
   GROUP BY 1
 

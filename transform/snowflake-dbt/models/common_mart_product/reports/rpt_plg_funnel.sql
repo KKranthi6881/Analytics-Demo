@@ -167,7 +167,7 @@ p.created_date,
 MAX(p.namespace_contains_valuable_signup) AS namepsace_contains_valuable_signup,
 MAX(p.has_team_activation) AS has_team_activation,
 MAX(CASE WHEN SOURCE_TYPE = 'Trial' THEN 1 ELSE 0 END) AS Trialed,
-p.ping_deployment_type
+p.ping_deployment_type AS deployment_type
 FROM
 prep_unify p 
 GROUP BY ALL 

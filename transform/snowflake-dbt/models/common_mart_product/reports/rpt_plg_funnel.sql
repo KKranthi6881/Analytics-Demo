@@ -127,7 +127,7 @@ NULL AS new_logo_count,
 o.namespace_contains_valuable_signup,
 o.has_team_activation,
 CASE WHEN o.first_trial_type IN (1, 5) THEN 'Trial' ELSE 'Free' END AS source_type,
-'.com' AS delivery_type,
+'GitLab.com' AS deployment_type,
 FROM
 {{ ref('rpt_namespace_onboarding') }} o
 WHERE 

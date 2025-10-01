@@ -70,8 +70,8 @@ product_details AS (
     report_date,
     created_at,
     updated_at,
-    'GitLab_base' AS add_on_type_original,
-    'GitLab' AS assignable_feature_set,
+    'GitLab_base'                 AS add_on_type_original,
+    'GitLab'                      AS assignable_feature_set,
     active_user_count,
     license_user_count,
     max_historical_user_count
@@ -105,8 +105,8 @@ product_details AS (
         THEN 'Duo Core'
       ELSE add_on_type_original
     END                                                                 AS assignable_feature_set,
-    unnest.value['purchased_seats']                                     AS license_user_count,
     unnest.value['assigned_seats']                                      AS active_user_count,
+    unnest.value['purchased_seats']                                     AS license_user_count,
     NULL                                                                AS max_historical_user_count
   FROM seat_link
   LEFT JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(seat_link.add_on_metrics_user_count), OUTER => FALSE) AS unnest

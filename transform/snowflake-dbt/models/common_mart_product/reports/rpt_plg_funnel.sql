@@ -75,14 +75,11 @@ GROUP BY ALL
 
 --Join in MART ARR
 
-)
-SELECT 
-first_week.*,
+), team_activation_prep_sm AS (
+SELECT
+first_week.dim_installation_id,
 COUNT(DISTINCT IFF(ping.metric_value > 0, ping.stage_name,NULL)) AS stages_adopted,
-    MAX(IFF(
-        IFNULL(umau_value,0) >= 3 OR IFNULL(stages_adopted >= 1,0),
-        TRUE,FALSE)) AS has_team_activation
-
+MAX(IFNULL(umau_value,0) >= 3) AS umau_over_3
 FROM first_week 
 LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping
     ON ping.dim_installation_id = first_week.dim_installation_id
@@ -94,6 +91,25 @@ LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping
     --AND ping.is_trial = FALSE -- DOUBLE CHECK? Can activate while off trial
 
 GROUP BY ALL 
+
+), 
+team_activation_mapper AS (
+SELECT
+t.dim_installation_id,
+MAX(CASE 
+WHEN umau_over_3 = TRUE THEN TRUE
+WHEN stages_adopted >= 1 THEN TRUE
+ELSE FALSE END
+)
+FROM
+team_activation_prep_sm t
+),
+SELECT 
+first_week.*,
+team_activation_mapper.has_team_activation
+
+FROM first_week 
+LEFT JOIN team_activation_mapper ON team_activation.dim_installation_id = first_week.dim_installation_id
 
 ), dotcom_prep AS (
 SELECT

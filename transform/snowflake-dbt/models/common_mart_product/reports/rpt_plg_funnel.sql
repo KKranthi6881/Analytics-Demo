@@ -84,7 +84,7 @@ MAX(IFNULL(umau_value,0) >= 3) AS umau_over_3
 FROM first_week 
 LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping
     ON ping.dim_installation_id = first_week.dim_installation_id
-    AND DATEDIFF('day',first_free_week,ping_created_date_week) BETWEEN 0 AND 14
+    AND DATEDIFF('day',first_ping_week,ping_created_date_week) BETWEEN 0 AND 14
     AND ping.is_last_ping_of_week = TRUE
     AND ((ping.is_smau = TRUE AND ping.stage_name IN ('verify','plan')) OR (ping.metrics_path = 'usage_activity_by_stage_monthly.create.merge_requests'))
     AND ping.is_internal = FALSE
@@ -113,17 +113,10 @@ LEFT JOIN team_activation_mapper ON team_activation_mapper.dim_installation_id =
 
 ), dotcom_prep AS (
 SELECT
-o.ultimate_parent_namespace_id::VARCHAR AS identifier_to_aggregate,
-NULL AS dim_crm_account_id,
-o.namespace_type,
+o.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
+o.user_group_or_ping_edition,
 o.first_trial_start_date,
 o.namespace_created_date AS created_date,
-NULL AS is_mid_market_plus,
-NULL AS smb_flag,
-NULL AS sales_qualified_source_name,
-NULL AS web_direct_or_sales_assisted,
-NULL AS REPORT_ROLE_LEVEL_1,
-NULL AS new_logo_count,
 o.namespace_contains_valuable_signup,
 o.has_team_activation,
 CASE WHEN o.first_trial_type IN (1, 5) THEN 'Trial' ELSE 'Free' END AS source_type,
@@ -138,28 +131,20 @@ WHERE
     OR first_trial_type IS NULL) --or namespace did not trial
 ), not_dotcom AS (
 SELECT
-d.dim_installation_id::VARCHAR AS identifier_to_aggregate,
-d.dim_crm_account_id,
-NULL AS namespace_type,
+d.dim_installation_id::VARCHAR AS product_entity_id,
+d.FIRST_PING_EDITION AS user_group_or_ping_edition,
 d.first_trial_week AS first_trial_start_date,
 d.first_ping_week AS created_date,
 --d.first_edition,
 --d.is_landed_first_order,
 --d.sales_segment,
 --d.first_paid_week,
-NULL AS is_mid_market_plus,
-NULL AS smb_flag,
-NULL AS sales_qualified_source_name,
-NULL AS web_direct_or_sales_assisted,
-NULL AS REPORT_ROLE_LEVEL_1,
-NULL AS new_logo_count,
-NULL AS namespace_contains_valuable_signup,
+
 d.has_team_activation,
 CASE WHEN first_trial_week IS NOT NULL THEN 'Trial' ELSE 'Free' END AS source_type,
 d.ping_deployment_type
 FROM
 daves_sm d
-WHERE d.FIRST_PING_EDITION = 'EE'
 ), prep_unify AS (
 SELECT
 *
@@ -172,18 +157,11 @@ FROM
 dotcom_prep
 ), dedup AS (
 SELECT
-p.identifier_to_aggregate,
-p.dim_crm_account_id,
-p.namespace_type,
+p.product_entity_id,
+p.user_group_or_ping_edition,
 COALESCE(p.first_trial_start_date,p.created_date) AS date_day, -- intention of this is to have one column for reporting that will defaul to fo_month, trial then created as that seems to be consistent grain wanted.
 p.first_trial_start_date,
 p.created_date,
-MAX(p.is_mid_market_plus) AS is_mid_market_plus,
-MAX(p.smb_flag) AS smb_flag,
-p.SALES_QUALIFIED_SOURCE_NAME,
-MAX(p.WEB_DIRECT_OR_SALES_ASSISTED) AS web_direct_or_sales_assisted,
-p.report_role_level_1,
-MAX(p.new_logo_count) AS new_logo_count,
 MAX(p.namespace_contains_valuable_signup) AS namepsace_contains_valuable_signup,
 MAX(p.has_team_activation) AS has_team_activation,
 MAX(CASE WHEN SOURCE_TYPE = 'Trial' THEN 1 ELSE 0 END) AS Trialed,
@@ -191,16 +169,15 @@ p.ping_deployment_type
 FROM
 prep_unify p 
 GROUP BY ALL 
-QUALIFY ROW_NUMBER() OVER (PARTITION BY IDENTIFIER_TO_AGGREGATE ORDER BY created_date DESC) = 1
 ), data AS (
 SELECT
---f.* EXCLUDE (identifier_to_aggregate,dim_crm_account_id),
+--f.* EXCLUDE (product_entity_id,dim_crm_account_id),
 d.* EXCLUDE trialed,
 CASE WHEN d.trialed = 1 THEN 'Trial' ELSE 'Free' END AS source_type
 FROM
 dedup d
 --JOIN {{ ref('dim_date') }} dd ON dd.date_day = d.created_date
---LEFT JOIN fo_mapper f ON f.identifier_to_aggregate = d.identifier_to_aggregate
+--LEFT JOIN fo_mapper f ON f.product_entity_id = d.product_entity_id
 WHERE
 DATE_TRUNC(MONTH,d.date_day) > DATEADD(MONTH,-36,CURRENT_DATE)
 

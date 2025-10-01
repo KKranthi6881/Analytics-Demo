@@ -541,6 +541,7 @@ unioned AS (
         'Web Direct Generated' as sales_qualified_source_name,
         smb_daily_allocated_target_month as total_daily_allocated_target,
         smb_booked_target_month AS total_booked_target_month,
+        smb_booked_target_week AS total_booked_target_week,
         smb_booked_target_fq AS total_booked_target_fq,
         smb_booked_target_fy AS total_booked_target_fy,
         smb_mtd_target AS total_mtd_target,
@@ -559,6 +560,7 @@ UNION ALL
         'Web Direct Generated' as sales_qualified_source_name,
         NEW_LOGOS_DAILY_ALLOCATED_TARGET,
         NEW_LOGOS_MONTHLY_ALLOCATED_TARGET,
+        NULL AS total_booked_target_week, -- Weekly targets not available for main targets
         NEW_LOGOS_QUARTERLY_ALLOCATED_TARGET,
         NEW_LOGOS_YEARLY_ALLOCATED_TARGET,
         NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET,

@@ -54,19 +54,40 @@ zuora_base AS (
 
 seat_link_base AS (
 
-  SELECT
-    report_date,
-    dim_installation_id,
-    MAX(CASE WHEN assignable_feature_set = 'Duo Pro' THEN license_user_count ELSE NULL END) AS duo_pro_license_users_seat_link,
-    MAX(CASE WHEN assignable_feature_set = 'Duo Pro' THEN active_user_count ELSE NULL END) AS duo_pro_billable_users_seat_link,
-    MAX(CASE WHEN assignable_feature_set = 'Duo Enterprise' THEN license_user_count ELSE NULL END) AS duo_enterprise_license_users_seat_link,
-    MAX(CASE WHEN assignable_feature_set = 'Duo Enterprise' THEN active_user_count ELSE NULL END) AS duo_enterprise_billable_users_seat_link,
-    MAX(CASE WHEN assignable_feature_set = 'Duo with Amazon Q' THEN license_user_count ELSE NULL END) AS duo_amazon_q_license_users_seat_link,
-    MAX(CASE WHEN assignable_feature_set = 'Duo with Amazon Q' THEN active_user_count ELSE NULL END) AS duo_amazon_q_billable_users_seat_link
-  FROM prep_seat_link_installation_daily
-  WHERE dim_installation_id IS NOT NULL
-    AND assignable_feature_set IN ('Duo Pro', 'Duo Enterprise', 'Duo with Amazon Q')
-  GROUP BY report_date, dim_installation_id
+  SELECT *
+  FROM (
+    SELECT
+      report_date,
+      dim_installation_id,
+      MAX(CASE WHEN assignable_feature_set = 'Duo Pro' THEN license_user_count ELSE NULL END) AS duo_pro_license_users_seat_link,
+      MAX(CASE WHEN assignable_feature_set = 'Duo Pro' THEN active_user_count ELSE NULL END) AS duo_pro_billable_users_seat_link,
+      MAX(CASE WHEN assignable_feature_set = 'Duo Enterprise' THEN license_user_count ELSE NULL END) AS duo_enterprise_license_users_seat_link,
+      MAX(CASE WHEN assignable_feature_set = 'Duo Enterprise' THEN active_user_count ELSE NULL END) AS duo_enterprise_billable_users_seat_link,
+      MAX(CASE WHEN assignable_feature_set = 'Duo with Amazon Q' THEN license_user_count ELSE NULL END) AS duo_amazon_q_license_users_seat_link,
+      /* 
+      For Amazon Q billable users, we only want to use the GitLab base tier active_user_count
+      when the installation actually has Amazon Q. This ensures we don't create records
+      for installations that only have GitLab but no Amazon Q.
+      */
+      CASE 
+        WHEN MAX(CASE WHEN assignable_feature_set = 'Duo with Amazon Q' THEN 1 ELSE 0 END) = 1 
+        THEN MAX(CASE WHEN assignable_feature_set = 'GitLab' THEN active_user_count ELSE NULL END)
+        ELSE NULL
+      END AS duo_amazon_q_billable_users_seat_link
+    FROM prep_seat_link_installation_daily
+    WHERE dim_installation_id IS NOT NULL
+      AND assignable_feature_set IN ('Duo Pro', 'Duo Enterprise', 'Duo with Amazon Q', 'GitLab')
+    GROUP BY report_date, dim_installation_id
+  )
+  -- Reduce the row count by filtering out rows with no Duo data
+  WHERE COALESCE(
+    duo_pro_license_users_seat_link,
+    duo_pro_billable_users_seat_link,
+    duo_enterprise_license_users_seat_link,
+    duo_enterprise_billable_users_seat_link,
+    duo_amazon_q_license_users_seat_link,
+    duo_amazon_q_billable_users_seat_link
+  ) IS NOT NULL
 
 ),
 

@@ -101,7 +101,8 @@ MAX(CASE
 FROM
 team_activation_prep_sm t
 GROUP BY ALL
-),
+)
+
 SELECT 
 first_week.*,
 team_activation_mapper.has_team_activation

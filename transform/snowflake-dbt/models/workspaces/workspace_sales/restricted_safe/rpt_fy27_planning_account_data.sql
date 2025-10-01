@@ -603,9 +603,25 @@ base AS (
     CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingcity ELSE global_ultimate_billingcity END                                                         AS final_city,
     CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingpostalcode ELSE global_ultimate_billingpostalcode END                                             AS final_postalcode,
 
-    --if domestic split, use du geo; otherwise use global geo
-    CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END                                                                       AS final_geo,
-
+    CASE
+      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
+      WHEN global_ultimate_billingcountrycode IN ('AU', 'CK', 'CX', 'FJ', 'HM', 'IO', 'KI', 'MH', 'NC', 'NF', 'NR', 'NU', 'PF', 'PG', 'PN', 'SB', 'TK', 'TL', 'TO', 'TV', 'VU', 'WS', 'NZ') THEN 'ANZ'
+      WHEN global_ultimate_billingcountrycode IN ('AQ', 'BN', 'CC', 'ID', 'KH', 'KP', 'KR', 'LA', 'MM', 'MN', 'MY', 'PH', 'SG', 'TF', 'TH', 'TW', 'VN') THEN 'ASIA'
+      WHEN global_ultimate_billingcountrycode IN ('AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'IL', 'LT', 'LV', 'EE') THEN 'EGC'
+      WHEN global_ultimate_billingcountrycode = 'CA' THEN 'CAN'
+      WHEN global_ultimate_billingcountrycode IN ('BE', 'LU', 'DZ', 'EH', 'MA', 'TN', 'FR', 'MC', 'RE', 'AD', 'ES', 'PT', 'IT', 'SM', 'VA') THEN 'SEUR'
+      WHEN global_ultimate_billingcountrycode IN ('AT', 'CH', 'DE', 'LI') THEN 'DACH'
+      WHEN global_ultimate_billingcountrycode IN ('BR', 'AG', 'AI', 'AR', 'AW', 'BB', 'BL', 'BM', 'BO', 'BQ', 'BS', 'BZ', 'CL', 'CO', 'CR', 'CU', 'CW', 'DM', 'DO', 'EC', 'FK', 'GD', 'GF', 'GP', 'GS', 'GT', 'GY', 'HN', 'HT', 'JM', 'KN', 'KY', 'LC', 'MF', 'MQ', 'MS', 'MX', 'NI', 'PA', 'PE', 'PM', 'PY', 'SR', 'SV', 'SX', 'TC', 'TT', 'UY', 'VC', 'VE', 'VG', 'WF') THEN 'LATAM'
+      WHEN global_ultimate_billingcountrycode IN ('BD', 'BT', 'IN', 'LK', 'MV', 'NP') THEN 'IN'
+      WHEN global_ultimate_billingcountrycode = 'JP' THEN 'JAPAN'
+      WHEN global_ultimate_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'SA', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'TR') THEN 'META'
+      WHEN global_ultimate_billingcountrycode IN ('NL', 'AX', 'BV', 'DK', 'FI', 'FO', 'GL', 'IS', 'NO', 'SE', 'SJ', 'GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'NEUR'
+      WHEN global_ultimate_billingcountrycode IN ('BY', 'RU') THEN 'RUS'
+      WHEN global_ultimate_billingcountrycode IN ('CN', 'HK', 'MO') THEN 'JIHU'
+      WHEN global_ultimate_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
+      WHEN global_ultimate_billingcountrycode = 'US' THEN 'AMER'
+    END                                                                                                                                                                AS global_region,
+    
     CASE
       WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
       WHEN child_account_billingcountrycode IN ('AU', 'CK', 'CX', 'FJ', 'HM', 'IO', 'KI', 'MH', 'NC', 'NF', 'NR', 'NU', 'PF', 'PG', 'PN', 'SB', 'TK', 'TL', 'TO', 'TV', 'VU', 'WS', 'NZ') THEN 'ANZ'
@@ -624,6 +640,10 @@ base AS (
       WHEN child_account_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
       WHEN child_account_billingcountrycode = 'US' THEN 'AMER'
     END                                                                                                                                                                AS du_region,
+
+        --if domestic split, use du value; otherwise use global value
+    CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END                                                                       AS final_geo,
+    CASE WHEN domestic_split_hierarchy = 1 OR global_region IS NULL THEN du_region ELSE global_region END AS final_region,
 
     COALESCE(raw.number_of_employees_manual_admin__c, raw.zi_employees__c, a.crm_account_employee_count)                                                               AS child_account_employee_count,
 

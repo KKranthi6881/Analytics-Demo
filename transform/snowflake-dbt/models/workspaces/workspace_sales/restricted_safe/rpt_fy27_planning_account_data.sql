@@ -671,7 +671,7 @@ base AS (
     AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
     AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
     AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-  {{ dbt_utils.group_by(n=37) }}
+  {{ dbt_utils.group_by(n=39) }}
 
 ),
 

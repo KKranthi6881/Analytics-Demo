@@ -13,7 +13,7 @@
     ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags')
 ]) }}
 
-WITH person_data AS (
+, person_data AS (
   SELECT 
     fct_crm_person.dim_crm_person_id,
     fct_crm_person.dim_crm_account_id,

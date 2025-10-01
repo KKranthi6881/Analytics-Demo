@@ -12,21 +12,47 @@
     ])
 }},
 
+dev_percentages_raw AS (
+  SELECT 
+    subq.Parent_LAM_Industry_Acct_Heirarchy__c as industry,
+    subq.PARENT_CRM_ACCOUNT_SALES_SEGMENT as segment,
+    ROUND(MEDIAN(subq.Parent_LAM_Max_Decision_Makers_LinkedIn__c * 100.0 / 
+                 subq.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE), 2) as median_dev_pct
+  FROM (
+    SELECT DISTINCT
+      l.ParentId,
+      l.Parent_LAM_Industry_Acct_Heirarchy__c,
+      s.PARENT_CRM_ACCOUNT_SALES_SEGMENT,
+      l.Parent_LAM_Max_Decision_Makers_LinkedIn__c,
+      s.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE
+    FROM RAW.SALESFORCE_V2_STITCH.ACCOUNT l
+    INNER JOIN PROD.RESTRICTED_SAFE_COMMON.DIM_CRM_ACCOUNT_DAILY_SNAPSHOT s
+      ON l.ID = s.DIM_CRM_ACCOUNT_ID  
+    WHERE s.SNAPSHOT_DATE = '2024-05-24'
+      AND s.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE > 0
+      AND l.Parent_LAM_Max_Decision_Makers_LinkedIn__c > 0
+      AND l.Parent_LAM_Max_Decision_Makers_LinkedIn__c < s.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE
+      AND s.PARENT_CRM_ACCOUNT_SALES_SEGMENT IN ('Mid-Market', 'Large', 'SMB', 'PubSec')
+      AND l.ParentId IS NOT NULL
+      AND l.Parent_LAM_Industry_Acct_Heirarchy__c IS NOT NULL
+  ) subq
+  GROUP BY subq.Parent_LAM_Industry_Acct_Heirarchy__c, subq.PARENT_CRM_ACCOUNT_SALES_SEGMENT
+),
+
 dev_percentages AS (
-  SELECT
-    l.industry,
-    s.crm_account_owner_sales_segment                                                        AS segment,
-    ROUND(MEDIAN(l.decision_maker_count_linkedin * 100.0 / s.crm_account_employee_count), 2) AS median_dev_pct
-  FROM {{ ref('sfdc_account_source') }} AS l
-  INNER JOIN {{ ref('dim_crm_account_daily_snapshot') }} AS s
-    ON l.account_id = s.dim_crm_account_id
-  WHERE s.snapshot_date = '2024-05-24'
-    AND s.crm_account_employee_count >= 0
-    AND l.decision_maker_count_linkedin > 0
-    AND l.decision_maker_count_linkedin < s.crm_account_employee_count
-    AND s.crm_account_owner_sales_segment IN ('Mid-Market', 'Large', 'SMB', 'PubSec')
-    AND l.industry IS NOT NULL
-  GROUP BY l.industry, s.crm_account_owner_sales_segment
+  SELECT 
+    raw.industry,
+    raw.segment,
+    CASE 
+      WHEN raw.segment = 'PubSec' THEN 5.82
+      WHEN raw.segment = 'SMB' THEN COALESCE(mm.median_dev_pct, raw.median_dev_pct)
+      ELSE raw.median_dev_pct
+    END as median_dev_pct
+  FROM dev_percentages_raw raw
+  LEFT JOIN dev_percentages_raw mm
+    ON raw.industry = mm.industry
+    AND mm.segment = 'Mid-Market'
+    AND raw.segment = 'SMB'  
 ),
 
 -- using raw fields

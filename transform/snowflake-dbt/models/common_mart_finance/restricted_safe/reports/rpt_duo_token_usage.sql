@@ -10,6 +10,22 @@
     ('dim_crm_account', 'dim_crm_account')
 ]) }},
 
+deduped_flattened AS (
+
+  -- Deduplicate the flattened table to prevent fan-out when joining on gsc_correlation_id.
+  -- One event can be enabled by multiple namespaces, causing duplicate rows in the flattened table.
+  -- We collapse to one row per gsc_correlation_id, treating an event as "paid" if ANY of its namespaces are paid.
+  SELECT
+    gsc_correlation_id,
+    MAX(CASE WHEN is_paid_duo = TRUE THEN TRUE ELSE FALSE END) AS is_paid_duo,
+    MAX(enabled_by_duo_category) AS enabled_by_duo_category,
+    MAX(CASE WHEN is_internal_usage_any = TRUE THEN TRUE ELSE FALSE END) AS is_internal_usage_any,
+    MAX(enabled_by_dim_crm_account_id_at_event_time) AS dim_crm_account_id,
+    MAX(enabled_by_product_tier) AS enabled_by_product_tier
+  FROM mart_behavior_structured_event_ai_gateway_flattened
+  GROUP BY gsc_correlation_id
+),
+
 token_aggregation AS (
 
   SELECT
@@ -64,14 +80,14 @@ enriched_tokens AS (
     token_aggregation.cache_read,
     token_aggregation.llm_requests,
     token_aggregation.workflow_count,
-    MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_category)                     AS enabled_by_duo_category, -- Including MAX() to avoid duplicating token granularity
-    MAX(mart_behavior_structured_event_ai_gateway_flattened.is_paid_duo)                                 AS is_paid_duo,
-    MAX(mart_behavior_structured_event_ai_gateway_flattened.is_internal_usage_any)                       AS is_internal_usage_any,
-    MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_dim_crm_account_id_at_event_time) AS dim_crm_account_id,
-    MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_tier)                     AS tier
+    MAX(deduped_flattened.enabled_by_duo_category)                     AS enabled_by_duo_category, -- Including MAX() to avoid duplicating token granularity
+    MAX(deduped_flattened.is_paid_duo)                                 AS is_paid_duo,
+    MAX(deduped_flattened.is_internal_usage_any)                       AS is_internal_usage_any,
+    MAX(deduped_flattened.dim_crm_account_id)                          AS dim_crm_account_id,
+    MAX(deduped_flattened.enabled_by_product_tier)                     AS tier
   FROM token_aggregation
-  LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
-    ON token_aggregation.gsc_correlation_id = mart_behavior_structured_event_ai_gateway_flattened.gsc_correlation_id
+  LEFT JOIN deduped_flattened
+    ON token_aggregation.gsc_correlation_id = deduped_flattened.gsc_correlation_id
   {{ dbt_utils.group_by(20) }}
 -- Uniqueness test passed at month, event_action, delivery_type, model_provider, model_engine, model_name, gsc_correlation_id, gitlab_global_user_id grain
 

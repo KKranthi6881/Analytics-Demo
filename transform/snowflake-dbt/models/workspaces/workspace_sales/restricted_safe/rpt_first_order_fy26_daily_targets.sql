@@ -1,14 +1,24 @@
-with dim_date AS ( SELECT * FROM prod.common.DIM_DATE),
+{{ simple_cte([
+    ('dim_date','dim_date'),
+    ('sheetload_static_targets_web_direct_fy26','sheetload_static_targets_web_direct_fy26'),
+    ('sheetload_smb_fy26_new_logo_targets','sheetload_smb_fy26_new_logo_targets'),
+    ('fct_sales_funnel_target_pivoted','fct_sales_funnel_target_pivoted'),
+    ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
+]) }},
 
-wd_targets AS ( SELECT * FROM PROD.legacy.sheetload_static_targets_web_direct_fy26),
+-- Transformed base tables
+wd_targets AS (
+    SELECT * FROM sheetload_static_targets_web_direct_fy26
+),
 
-smb_targets AS ( SELECT
-      role_level_1,
-      fiscal_quarter,
-      sales_qualified_source_name,
-      quarterly_target_smb
-  FROM PROD.legacy.sheetload_smb_fy26_new_logo_targets
-  ),
+smb_targets AS (
+    SELECT
+        role_level_1,
+        fiscal_quarter,
+        sales_qualified_source_name,
+        quarterly_target_smb
+    FROM sheetload_smb_fy26_new_logo_targets
+),
 
 
 wd_targets_fy AS (
@@ -523,8 +533,8 @@ SELECT
     SUM(NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET) AS NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET,
     SUM(NEW_LOGOS_QUARTER_TO_DATE_ALLOCATED_TARGET) AS NEW_LOGOS_QUARTER_TO_DATE_ALLOCATED_TARGET,
     SUM(NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET) AS NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET
-FROM prod.RESTRICTED_SAFE_COMMON.FCT_SALES_FUNNEL_TARGET_PIVOTED target
-LEFT JOIN prod.COMMON.DIM_CRM_USER_HIERARCHY user
+FROM fct_sales_funnel_target_pivoted target
+LEFT JOIN dim_crm_user_hierarchy user
 ON target.DIM_CRM_USER_HIERARCHY_SK = user.DIM_CRM_USER_HIERARCHY_SK
 WHERE target.FISCAL_YEAR BETWEEN 2024 AND 2027
 GROUP BY 1,2,3,4,5),
@@ -572,10 +582,10 @@ UNION ALL
 
 ,final AS (
 SELECT unioned.*,
-       dim_date.FIRST_DAY_OF_YEAR
+       dim_date_final.FIRST_DAY_OF_YEAR
 FROM unioned
-LEFT JOIN PROD.COMMON.DIM_DATE
-ON unioned.target_date = dim_date.DATE_ACTUAL)
+LEFT JOIN dim_date AS dim_date_final
+ON unioned.target_date = dim_date_final.DATE_ACTUAL)
 
 SELECT *
 FROM final

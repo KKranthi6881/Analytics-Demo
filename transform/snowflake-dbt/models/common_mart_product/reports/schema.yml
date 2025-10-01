@@ -856,14 +856,16 @@ models:
       description: Date of 'Hand Raise PQL' product_interation from customers_db_leads
     - name: is_namespace_created_within_2min_of_creator_invite_acceptance
       description: Creator invite accepted at timestamp within 2min of creating the ultimate parent namespace. This can be used to filter out namespaces that may have lower intent to purchase.
+    - name: all_trials
+      description: Array of values containing information about all trials associated with the ultimate parent namespace. Fields include trial_type, trial_type_name, trial_start_date, trial_end_date, and days_since_namespace_creation_at_trial.
     - name: trial_start_date
-      description: First trial start date associated with the ultimate parent namespace from customers_db_trial_histories.
+      description: (Column associated with a deprecated trial type) Trial type 1 start date associated with the ultimate parent namespace from customers_db_trial_histories.
     - name: trial_type
-      description: Indicates the type of trial offering, such as Premium/Ultimate subscription or GitLab Duo Pro add-on. This is type 1 by default.
+      description: (Column associated with a deprecated trial type) Indicates the type of trial offering, such as Premium/Ultimate subscription or GitLab Duo Pro add-on. This is type 1 by default.
     - name: trial_type_name
-      description: Specifies the name of the trial offering type. The value 1 corresponds to Premium/Ultimate trials.
+      description: (Column associated with a deprecated trial type) Specifies the name of the trial offering type. The value 1 corresponds to Premium/Ultimate trials.
     - name: days_since_namespace_creation_at_trial
-      description: Date difference in days between ultimate parent namespace creation and trial type 1 start.
+      description: (Column associated with a deprecated trial type) Date difference in days between ultimate parent namespace creation and trial type 1 start.
     - name: trial_2_start_date
       description: Trial type 2's start date associated with the ultimate parent namespace from customers_db_trial_histories.
     - name: trial_2_type
@@ -872,6 +874,26 @@ models:
       description: Specifies the name of the trial offering type. The value 2 corresponds to GitLab Duo Pro Trial.
     - name: days_since_namespace_creation_at_trial_2
       description: Date difference in days between ultimate parent namespace creation and trial type 2 start.
+    - name: first_trial_type
+      description: Indicates the type of trial offering for the ultimate parent namespace's first trial.
+    - name: first_trial_type_name
+      description: Specifies the name of the namespace's first trial offering type.
+    - name: first_trial_start_date
+      description: Start date for the ultimate parent namespace's first trial.
+    - name: first_trial_end_date
+      description: End date for the ultimate parent namespace's first trial.
+    - name: days_since_namespace_creation_at_first_trial
+      description: Date difference in days between ultimate parent namespace creation and first trial start.
+    - name: latest_trial_type
+      description: Indicates the type of trial offering for the ultimate parent namespace's latest trial.
+    - name: latest_trial_type_name
+      description: Specifies the name of the namespace's latest trial offering type.
+    - name: latest_trial_start_date
+      description: Start date for the ultimate parent namespace's latest trial.
+    - name: latest_trial_end_date
+      description: End date for the ultimate parent namespace's latest trial.
+    - name: days_since_namespace_creation_at_latest_trial
+      description: Date difference in days between ultimate parent namespace creation and latest trial start.
     - name: first_paid_subscription_start_date
       description: Date of first paid ultimate parent namespace subscription from mart_charge model.
     - name: days_since_namespace_creation_at_first_paid_subscription

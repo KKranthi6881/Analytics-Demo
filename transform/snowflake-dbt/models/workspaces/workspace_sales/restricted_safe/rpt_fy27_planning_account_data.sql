@@ -860,8 +860,8 @@ SELECT
   END                                                                                                                                                          AS account_type,
 
   CASE
-    WHEN COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1 THEN 'ICP Tier 1'
-    WHEN COALESCE(high_ptp, 0) = 1 THEN 'ICP Tier 2'
+    WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) AND COALESCE(high_ptp, 0) = 1 THEN 'ICP Tier 1'
+    WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) OR COALESCE(high_ptp, 0) = 1 THEN 'ICP Tier 2'
     ELSE 'Non-ICP'
   END                                                                                                                                                          AS icp_tier,
 

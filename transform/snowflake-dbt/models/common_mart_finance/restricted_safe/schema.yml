@@ -49,11 +49,12 @@ models:
   - name: mart_available_to_renew_perpetuity_snapshot_model
     description: '{{ doc("mart_available_to_renew_perpetuity_snapshot_model") }}'
     columns:
-        - name: primary_key
+        - name: mart_available_to_renew_perpetuity_snapshot_id
           description: Unique record identifier
           data_tests:
             - not_null
             - unique
+        - name: primary_key          
         - name: dim_charge_id
           description: Zuora charge ID
         - name: dim_subscription_id

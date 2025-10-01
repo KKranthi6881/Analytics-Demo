@@ -108,7 +108,7 @@ first_week.*,
 team_activation_mapper.has_team_activation
 
 FROM first_week 
-LEFT JOIN team_activation_mapper ON team_activation.dim_installation_id = first_week.dim_installation_id
+LEFT JOIN team_activation_mapper ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
 
 ), dotcom_prep AS (
 SELECT

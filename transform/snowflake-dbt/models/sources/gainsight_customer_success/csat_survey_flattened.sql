@@ -9,7 +9,7 @@ WITH source AS (
 
 csat_sheetload AS (
   SELECT *
-  FROM {{ source('sheetload','csat_open_text_themes_upload') }}
+  FROM {{ source('prep','csat_open_text_themes_upload_source') }}
 ),
 
 renamed AS (

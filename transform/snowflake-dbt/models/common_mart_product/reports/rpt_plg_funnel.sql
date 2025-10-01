@@ -80,7 +80,7 @@ SELECT
 first_week.*,
 COUNT(DISTINCT IFF(ping.metric_value > 0, ping.stage_name,NULL)) AS stages_adopted,
     MAX(IFF(
-        IFNULL(umau,0) >= 3 OR IFNULL(stages_adopted >= 1,0),
+        IFNULL(umau_value,0) >= 3 OR IFNULL(stages_adopted >= 1,0),
         1,NULL)) AS has_team_activation
 
 FROM first_week 

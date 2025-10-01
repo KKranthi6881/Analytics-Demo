@@ -91,15 +91,13 @@ LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping
     --AND ping.is_trial = FALSE -- DOUBLE CHECK? Can activate while off trial
 
 GROUP BY ALL 
-
-), 
-team_activation_mapper AS (
+), team_activation_mapper AS (
 SELECT
 t.dim_installation_id,
 MAX(CASE 
-WHEN umau_over_3 = TRUE THEN TRUE
-WHEN stages_adopted >= 1 THEN TRUE
-ELSE FALSE END
+    WHEN umau_over_3 = TRUE THEN TRUE
+    WHEN stages_adopted >= 1 THEN TRUE
+    ELSE FALSE END) AS has_team_activation
 FROM
 team_activation_prep_sm t
 GROUP BY ALL

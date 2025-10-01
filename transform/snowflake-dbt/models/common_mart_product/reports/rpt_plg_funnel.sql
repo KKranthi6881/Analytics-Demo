@@ -150,6 +150,8 @@ SELECT
 *
 FROM
 not_dotcom 
+WHERE
+ping_deployment_type = 'Self-Managed'
 UNION ALL 
 SELECT
 *

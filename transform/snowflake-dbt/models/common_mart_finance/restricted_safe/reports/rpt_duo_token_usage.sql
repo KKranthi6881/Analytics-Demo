@@ -67,7 +67,7 @@ enriched_tokens AS (
     MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_category)                     AS enabled_by_duo_category, -- Including MAX() to avoid duplicating token granularity
     MAX(mart_behavior_structured_event_ai_gateway_flattened.is_paid_duo)                                 AS is_paid_duo,
     MAX(mart_behavior_structured_event_ai_gateway_flattened.is_internal_usage_any)                       AS is_internal_usage_any,
-    MAX(mart_behavior_structured_event_ai_gateway_flattened.dim_crm_account_id)                          AS dim_crm_account_id,
+    MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_dim_crm_account_id_at_event_time) AS dim_crm_account_id,
     MAX(mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_tier)                     AS tier
   FROM token_aggregation
   LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened

@@ -698,6 +698,7 @@ base_with_area AS (
             WHEN global_geo = 'APJ' THEN 'APJ'
             ELSE 'UNKNOWN'
         END
+    WHEN carving_region = 'PUBSEC' THEN crm_account_owner_area
     WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
     WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS' AND child_account_billingstatecode IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
     WHEN child_account_billingcountrycode = 'US' AND carving_segment = 'Mid-Market' AND carving_region = 'FINS' THEN 'COMM'

@@ -55,7 +55,6 @@ AND LOWER(SPLIT_PART(product_tier_name,' - ',2)) = LOWER(ping_product_tier)
 
 SELECT
     mart_ping_instance_metric.dim_installation_id,
-    dim_crm_account_id,
     ping_deployment_type,
     first_ping_edition,
     MAX(IFF(is_landed_arr_first_order = TRUE, mart_ping_instance_metric.dim_installation_id,NULL))            AS is_landed_first_order,

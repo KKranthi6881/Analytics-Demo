@@ -7,6 +7,21 @@
     ('rpt_sales_clari_net_arr_forecast', 'rpt_sales_clari_net_arr_forecast')
 ]) }},
 
+/*
+VP level (role level 1) and AVP level (role level 2) data are calculated separately instead of using both role level 1 and role level 2 columns in each CTE,
+because for the forecast and targets models, the sum of AVP data doesn't add up to VP level data.
+
+Therefore, we calculate VP level and AVP level separately and union them in the final CTE.
+
+The following forecast, target, and booking metrics are included in this model:
+- Churn and contraction
+- Gross ARR
+- Growth
+- Net ARR
+- New logo
+- Professional services
+*/
+
 scaffold_vp AS (
 
   SELECT DISTINCT
@@ -30,7 +45,6 @@ scaffold_avp AS (
     AND crm_user_geo_pubsec_segment != 'ALL'
 
 ),
-
 
 --------------------------------------- base CTEs for further aggregation
 -- forecasts
@@ -76,7 +90,6 @@ current_quarter_forecasts_base_avp AS (
 
 ),
 
-
 next_quarter_forecasts_base_vp AS (
 
   SELECT
@@ -85,7 +98,7 @@ next_quarter_forecasts_base_vp AS (
     forecast_value                  AS nq_forecast_value
   FROM rpt_sales_clari_net_arr_forecast
   JOIN dim_date
-    ON rpt_sales_clari_net_arr_forecast.week_start_date = dateadd('quarter', 1, dim_date.date_actual)
+    ON rpt_sales_clari_net_arr_forecast.week_start_date = DATEADD('quarter', 1, dim_date.date_actual)
   LEFT JOIN dim_crm_user
     ON rpt_sales_clari_net_arr_forecast.crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE
@@ -104,7 +117,7 @@ next_quarter_forecasts_base_avp AS (
     forecast_value                  AS nq_forecast_value
   FROM rpt_sales_clari_net_arr_forecast
   JOIN dim_date
-    ON rpt_sales_clari_net_arr_forecast.week_start_date = dateadd('quarter', 1, dim_date.date_actual)
+    ON rpt_sales_clari_net_arr_forecast.week_start_date = DATEADD('quarter', 1, dim_date.date_actual)
   LEFT JOIN dim_crm_user
     ON rpt_sales_clari_net_arr_forecast.crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE
@@ -165,7 +178,7 @@ next_quarter_targets_base_vp AS (
   JOIN dim_date
     ON mart_sales_funnel_target.target_month = dim_date.date_actual
   WHERE
-    dim_date.first_day_of_fiscal_quarter = dateadd(q,1,dim_date.current_first_day_of_fiscal_quarter)
+    dim_date.first_day_of_fiscal_quarter = DATEADD('quarter', 1, dim_date.current_first_day_of_fiscal_quarter)
     AND kpi_name IN ('Net ARR', 'Churn', 'Contraction', 'New Logos', 'PS Value')
   GROUP BY 1,2,3
 
@@ -182,7 +195,7 @@ next_quarter_targets_base_avp AS (
   JOIN dim_date
     ON mart_sales_funnel_target.target_month = dim_date.date_actual
   WHERE
-    dim_date.first_day_of_fiscal_quarter = dateadd(q,1,dim_date.current_first_day_of_fiscal_quarter)
+    dim_date.first_day_of_fiscal_quarter = DATEADD('quarter', 1, dim_date.current_first_day_of_fiscal_quarter)
     AND kpi_name IN ('Net ARR', 'Churn', 'Contraction', 'New Logos', 'PS Value')
   GROUP BY 1,2,3
 
@@ -228,18 +241,18 @@ qtd_targets_base_avp AS (
 prior_year_completed_quarters_bookings_base_vp AS (
 
   SELECT
-      report_role_level_1                AS report_role_value,
+      report_role_level_1                                                              AS report_role_value,
       order_type,
-      SUM(net_arr)                       AS prior_year_completed_quarters_bookings_value,   --last_fy_current_completed_bookings
-      SUM(new_logo_count)                AS prior_year_completed_quarters_bookings_new_logo_count,
-      SUM(professional_services_value)   AS prior_year_completed_quarters_bookings_ps_value
+      SUM(net_arr)                                                                     AS prior_year_completed_quarters_bookings_value,   --last_fy_current_completed_bookings
+      SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS prior_year_completed_quarters_bookings_new_logo_count,
+      SUM(professional_services_value)                                                 AS prior_year_completed_quarters_bookings_ps_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
       mart_crm_opportunity.is_booked_net_arr = TRUE
       AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 1
-      AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD(YEAR, -1, dim_date.current_first_day_of_fiscal_quarter)
+      AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('year', -1, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -258,7 +271,7 @@ prior_year_completed_quarters_bookings_base_avp AS (
   WHERE
       mart_crm_opportunity.is_booked_net_arr = TRUE
       AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 1
-      AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD(YEAR, -1, dim_date.current_first_day_of_fiscal_quarter)
+      AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('year', -1, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -266,11 +279,11 @@ prior_year_completed_quarters_bookings_base_avp AS (
 ytd_bookings_base_vp AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS ytd_bookings_value,
-    SUM(new_logo_count)                AS ytd_bookings_new_logo_count,
-    SUM(professional_services_value)   AS ytd_bookings_ps_value
+    SUM(net_arr)                                                                     AS ytd_bookings_value,
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS ytd_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS ytd_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -304,11 +317,11 @@ ytd_bookings_base_avp AS (
 current_fiscal_year_completed_quarters_bookings_base_vp AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS cfy_completed_quarters_bookings_value,
-    SUM(new_logo_count)                AS cfy_completed_quarters_bookings_new_logo_count,
-    SUM(professional_services_value)   AS cfy_completed_quarters_bookings_ps_value
+    SUM(net_arr)                                                                     AS cfy_completed_quarters_bookings_value,
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS cfy_completed_quarters_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS cfy_completed_quarters_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -342,17 +355,17 @@ current_fiscal_year_completed_quarters_bookings_base_avp AS (
 prior_year_current_quarter_bookings_base_vp  AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS prior_year_current_quarter_bookings_value,         --last_year_same_quarter_bookings
-    SUM(new_logo_count)                AS prior_year_current_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)   AS prior_year_current_quarter_bookings_ps_value
+    SUM(net_arr)                                                                     AS prior_year_current_quarter_bookings_value,         --last_year_same_quarter_bookings
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS prior_year_current_quarter_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS prior_year_current_quarter_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -4, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -4, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -370,7 +383,7 @@ prior_year_current_quarter_bookings_base_avp  AS (
     ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -4, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -4, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -378,17 +391,17 @@ prior_year_current_quarter_bookings_base_avp  AS (
 prior_year_next_quarter_bookings_base_vp AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS prior_year_next_quarter_bookings_value,       --NQ_last_year_same_quarter_bookings
-    SUM(new_logo_count)                AS prior_year_next_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)   AS prior_year_next_quarter_bookings_ps_value
+    SUM(net_arr)                                                                     AS prior_year_next_quarter_bookings_value,       --NQ_last_year_same_quarter_bookings
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS prior_year_next_quarter_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS prior_year_next_quarter_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -3, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -3, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -406,7 +419,7 @@ prior_year_next_quarter_bookings_base_avp AS (
     ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -3, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -3, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -414,11 +427,11 @@ prior_year_next_quarter_bookings_base_avp AS (
 current_quarter_bookings_base_vp AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS cq_bookings_value,
-    SUM(new_logo_count)                AS cq_bookings_new_logo_count,
-    SUM(professional_services_value)   AS cq_bookings_ps_value
+    SUM(net_arr)                                                                     AS cq_bookings_value,
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS cq_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS cq_bookings_ps_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -452,17 +465,17 @@ current_quarter_bookings_base_avp AS (
 two_years_ago_current_quarter_bookings_base_vp AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS two_years_ago_current_quarter_bookings_value,        --two_years_ago_same_quarter_bookings
-    SUM(new_logo_count)                AS two_years_ago_current_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)   AS two_years_ago_current_quarter_bookings_ps_value
+    SUM(net_arr)                                                                     AS two_years_ago_current_quarter_bookings_value,        --two_years_ago_same_quarter_bookings
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS two_years_ago_current_quarter_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS two_years_ago_current_quarter_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
   ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -8, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -8, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -480,7 +493,7 @@ two_years_ago_current_quarter_bookings_base_avp AS (
   ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -8, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -8, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -488,17 +501,17 @@ two_years_ago_current_quarter_bookings_base_avp AS (
 two_years_ago_next_quarter_quarter_bookings_base_vp AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS two_years_ago_next_quarter_bookings_value,                --NQ_two_years_ago_same_quarter_bookings
-    SUM(new_logo_count)                AS two_years_ago_next_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)   AS two_years_ago_next_quarter_bookings_ps_value
+    SUM(net_arr)                                                                     AS two_years_ago_next_quarter_bookings_value,                --NQ_two_years_ago_same_quarter_bookings
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS two_years_ago_next_quarter_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS two_years_ago_next_quarter_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
       mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -7, dim_date.current_first_day_of_fiscal_quarter)
+      AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -7, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -516,7 +529,7 @@ two_years_ago_next_quarter_quarter_bookings_base_avp AS (
     ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
       mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD(QUARTER, -7, dim_date.current_first_day_of_fiscal_quarter)
+      AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -7, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -524,18 +537,18 @@ two_years_ago_next_quarter_quarter_bookings_base_avp AS (
 two_years_ago_current_completed_quarters_bookings_base_vp AS (
 
   SELECT
-    report_role_level_1                AS report_role_value,
+    report_role_level_1                                                              AS report_role_value,
     order_type,
-    SUM(net_arr)                       AS two_years_ago_current_completed_quarters_bookings_value,           --two_years_ago_same_current_completed_bookings
-    SUM(new_logo_count)                AS two_years_ago_current_completed_quarters_bookings_new_logo_count,
-    SUM(professional_services_value)   AS two_years_ago_current_completed_quarters_bookings_ps_value
+    SUM(net_arr)                                                                     AS two_years_ago_current_completed_quarters_bookings_value,           --two_years_ago_same_current_completed_bookings
+    SUM(IFF(report_role_level_2 NOT IN ('SMB_AMER', 'SMB_EMEA'), new_logo_count, 0)) AS two_years_ago_current_completed_quarters_bookings_new_logo_count,
+    SUM(professional_services_value)                                                 AS two_years_ago_current_completed_quarters_bookings_ps_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
   ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
     AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 2
-    AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD(QUARTER, -8, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('quarter', -8, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -554,7 +567,7 @@ two_years_ago_current_completed_quarters_bookings_base_avp AS (
   WHERE
     mart_crm_opportunity.is_booked_net_arr = TRUE
     AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 2
-    AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD(QUARTER, -8, dim_date.current_first_day_of_fiscal_quarter)
+    AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('quarter', -8, dim_date.current_first_day_of_fiscal_quarter)
   GROUP BY 1,2
 
 ),
@@ -1260,7 +1273,6 @@ joined_avp AS (
     scaffold_avp.report_role_value NOT LIKE 'SMB%'
     AND scaffold_avp.report_role_value NOT IN ('AMER', 'EMEA', 'APJ', 'PUBSEC', 'EMEA_RUS')
     AND scaffold_avp.report_geo_pubsec_segment NOT IN ('BDR', 'COMM', 'ENTG', 'GLOBAL', 'PUBSEC-PUBSEC', 'SDR', 'VP', 'Missing crm_user_geo_pubsec_segment')
-
 
 ),
 

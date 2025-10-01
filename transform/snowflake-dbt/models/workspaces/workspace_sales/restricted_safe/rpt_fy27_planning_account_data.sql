@@ -681,15 +681,17 @@ base_with_area AS (
     WHEN base_with_segment.final_geo IS NULL THEN 'UNKNOWN'
     ELSE base_with_segment.final_geo 
   END                                                                                  AS carving_geo,
-  CASE 
-    WHEN carving_geo = 'SMB' AND base_with_segment.final_geo = 'AMER' THEN 'AMER'
-    WHEN carving_geo = 'SMB' AND base_with_segment.final_geo = 'APJ' THEN 'APJ'
-    WHEN carving_geo = 'SMB' AND base_with_segment.final_geo = 'EMEA' THEN 'EMEA'
+  CASE WHEN carving_geo = 'SMB' AND final_geo = 'AMER' THEN 'AMER'
+    WHEN carving_geo = 'SMB' AND final_geo = 'APJ' THEN 'APJ'
+    WHEN carving_geo = 'SMB' AND final_geo = 'EMEA' THEN 'EMEA'
     WHEN final_country IN ('CA', 'NZ', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'COMM'
-    WHEN (base_with_segment.carving_segment = 'Mid-Market' AND base_with_segment.du_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NORNET', 'DACH', 'EGC', 'UKI', 'SEUR')) THEN 'COMM'
-    WHEN base_with_segment.du_region IS NULL THEN 'UNKNOWN'
-    ELSE base_with_segment.du_region
-  END                                                                                  AS carving_region,
+    WHEN carving_segment = 'Mid-Market' AND final_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NORNET', 'DACH', 'EGC', 'UKI', 'SEUR') THEN 'COMM'
+    WHEN final_region IS NULL THEN 'UNKNOWN'
+    WHEN final_region = 'LATAM' THEN 'EAST'
+    WHEN final_region = 'CAN' THEN 'COMM'
+    --TO DO: Olga wants to add EAST/WEST as carving regions, based on highest ARR or emp count within each domestic if split
+    ELSE final_region
+  END AS carving_region,
   CASE 
     WHEN carving_segment = 'SMB' THEN
         CASE

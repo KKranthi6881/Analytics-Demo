@@ -804,51 +804,68 @@ base_with_area AS (
 
 ),
 
+parent_industry_mode AS (
+  SELECT 
+    base_with_area.global_ultimate_parent_account_id AS parent_id,
+    base_with_area.parent_industry AS industry,
+    COUNT(*) AS industry_count,
+    ROW_NUMBER() OVER (
+      PARTITION BY base_with_area.global_ultimate_parent_account_id 
+      ORDER BY COUNT(*) DESC, base_with_area.parent_industry
+    ) AS rn
+  FROM base_with_area
+  WHERE base_with_area.parent_industry IS NOT NULL
+  GROUP BY base_with_area.global_ultimate_parent_account_id, base_with_area.parent_industry
+),
+
 parent_lam_calc AS (
-    SELECT 
-        base_with_area.global_ultimate_parent_account_id AS parent_id,
-        MAX(COALESCE(
-            p.Parent_LAM_Industry_Acct_Heirarchy__c,
-            base_with_area.parent_industry
-        )) AS parent_industry,
-        MAX(COALESCE(
-            p.Account_Demographics_Sales_Segment__c,
-            base_with_area.carving_segment
-        )) AS parent_segment,
-        MAX(base_with_area.global_max_emp_count) AS parent_total_emp_count,
-        SUM(arr.cur_arr) AS parent_total_arr
-    FROM base_with_area
-    LEFT JOIN "RAW".salesforce_v2_stitch.account p
-        ON base_with_area.global_ultimate_parent_account_id = p.ID
-    LEFT JOIN arr
-        ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id
-    --WHERE base_with_area.global_max_emp_count > 0
-    GROUP BY base_with_area.global_ultimate_parent_account_id
+  SELECT 
+    base_with_area.global_ultimate_parent_account_id AS parent_id,
+    pim.industry AS parent_industry, 
+    MAX(base_with_area.global_max_emp_count) AS parent_total_emp_count,
+    SUM(arr.cur_arr) AS parent_total_arr,
+    
+    CASE
+      WHEN SUM(CASE WHEN base_with_area.carving_segment = 'PubSec' THEN 1 ELSE 0 END) >= COUNT(*) * 0.75 
+        THEN 'PubSec'
+      WHEN MAX(base_with_area.global_max_emp_count) IS NULL THEN NULL
+      WHEN MAX(base_with_area.global_max_emp_count) > 4000 THEN 'Large'
+      WHEN MAX(base_with_area.global_max_emp_count) > 250 THEN 'Mid-Market'
+      ELSE 'SMB'
+    END AS calculated_segment
+    
+  FROM base_with_area
+  LEFT JOIN parent_industry_mode pim
+    ON base_with_area.global_ultimate_parent_account_id = pim.parent_id 
+    AND pim.rn = 1
+  LEFT JOIN arr
+    ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id
+  GROUP BY base_with_area.global_ultimate_parent_account_id, pim.industry
 ),
 
 parent_lam_with_calc AS (
-    SELECT 
-        p.*,
-        dp.median_dev_pct AS dev_pct_used,
-        CASE 
-            WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
-            THEN ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100)
-            ELSE NULL
-        END AS parent_estimated_dev_count,
-        CASE
-            WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
-            THEN LEAST(
-                GREATEST(0, 
-                    ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100 * 780) - COALESCE(p.parent_total_arr, 0)
-                ),
-                10000000
-            )
-            ELSE NULL
-        END AS parent_lam_2_0
-    FROM parent_lam_calc p
-    LEFT JOIN dev_percentages dp
-        ON p.parent_industry = dp.industry 
-        AND p.parent_segment = dp.segment
+  SELECT 
+    p.*,
+    dp.median_dev_pct AS dev_pct_used,
+    CASE 
+      WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
+      THEN ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100)
+      ELSE NULL
+    END AS parent_estimated_dev_count,
+    CASE
+      WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
+      THEN LEAST(
+        GREATEST(0, 
+          ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100 * 780) - COALESCE(p.parent_total_arr, 0)
+        ),
+        10000000
+      )
+      ELSE NULL
+    END AS parent_lam_2_0
+  FROM parent_lam_calc p
+  LEFT JOIN dev_percentages dp
+    ON p.parent_industry = dp.industry 
+    AND p.calculated_segment = dp.segment 
 ),
 
 domestic_parent_regions AS (

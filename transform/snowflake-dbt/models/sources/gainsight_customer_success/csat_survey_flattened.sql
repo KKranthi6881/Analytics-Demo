@@ -40,7 +40,7 @@ renamed AS (
     source.sq_000576_value::VARCHAR                AS sq_000576_value,
     source.saa_0002360_sq_000579_value::NUMBER     AS saa_0002360_sq_000579_value,
     source.sq_000579_answers::VARCHAR              AS sq_000579_answers,
-    sourcecomment_themes::VARCHAR                  AS csat_open_text_themes
+    csat_sheetload.comment_themes::VARCHAR         AS csat_open_text_themes
   FROM source
   left join csat_sheetload 
     ON csat_sheetload.gsid = source.gsid

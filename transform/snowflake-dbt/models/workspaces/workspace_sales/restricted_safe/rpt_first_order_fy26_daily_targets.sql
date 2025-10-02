@@ -7,7 +7,6 @@
 ]) }},
 
 -- Transformed base tables
-
 smb_targets AS (
 
     SELECT
@@ -18,7 +17,6 @@ smb_targets AS (
     FROM sheetload_smb_fy26_new_logo_targets
 
 ),
-
 
 wd_targets_fy AS (
 
@@ -551,7 +549,6 @@ aggregated_main_targets AS (
   GROUP BY 1,2,3,4,5
 
 ),
-
 
 unioned AS (
 

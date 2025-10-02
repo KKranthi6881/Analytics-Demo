@@ -51,8 +51,6 @@ models:
       description: Sales role type, for instance Global Partners_PAM, Global Partners_Help Desk, PS Opex_Partner Enablement
     - name: sales_territory
       description: Sales territory, for example AMER Large West, CSM_EAST_1
-    - name: temp_employee_id
-      description: Temporary employee ID
 - name: sheetload_abuse_top_storage_data_source
   description: Trust and Safety currently tracks largest namespaces and report on the volume implicated in abuse.
 - name: sheetload_abm_account_baselines_source

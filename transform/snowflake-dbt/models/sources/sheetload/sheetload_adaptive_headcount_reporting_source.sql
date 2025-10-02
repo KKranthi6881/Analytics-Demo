@@ -14,7 +14,6 @@ WITH source AS (
       country::VARCHAR                                       AS country,
       start_date::DATE                                       AS start_date,
       end_date::DATE                                         AS end_date,
-      planned_hiring_date::VARCHAR                           AS planned_hiring_date,
       hire_status::VARCHAR                                   AS hire_status,
       employee_name::VARCHAR                                 AS employee_name,
       bhr_job_title::VARCHAR                                 AS bhr_job_title,
@@ -25,8 +24,7 @@ WITH source AS (
       sales_area::VARCHAR                                    AS sales_area,
       sales_segment::VARCHAR                                 AS sales_segment,
       sales_role_type::VARCHAR                               AS sales_role_type,
-      sales_territory::VARCHAR                               AS sales_territory,
-      temp_employee_id::VARCHAR                              AS temp_employee_id
+      sales_territory::VARCHAR                               AS sales_territory
     FROM source
 
 )

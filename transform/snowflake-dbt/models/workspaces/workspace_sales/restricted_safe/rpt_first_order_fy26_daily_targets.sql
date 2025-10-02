@@ -1,22 +1,10 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('wd_targets','sheetload_static_targets_web_direct_fy26'),
-    ('sheetload_smb_fy26_new_logo_targets','sheetload_smb_fy26_new_logo_targets'),
+    ('smb_targets','sheetload_smb_fy26_new_logo_targets'),
     ('fct_sales_funnel_target_pivoted','fct_sales_funnel_target_pivoted'),
     ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
 ]) }},
-
--- Transformed base tables
-smb_targets AS (
-
-    SELECT
-        role_level_1,
-        fiscal_quarter,
-        sales_qualified_source_name,
-        quarterly_target_smb
-    FROM sheetload_smb_fy26_new_logo_targets
-
-),
 
 wd_targets_fy AS (
 

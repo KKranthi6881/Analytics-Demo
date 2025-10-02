@@ -36,10 +36,6 @@ flattened AS (
     PARSE_JSON("$1")['ZuoraSubscriptionName']::VARCHAR                                         AS zuora_subscription_name,
     date_part::DATE                                                                            AS date_part
   FROM source
-  {% if is_incremental() %}
-WHERE date_part >= (SELECT MAX(date_part) FROM {{ this }})
-
-  {% endif %}
 )
 SELECT *
 FROM flattened

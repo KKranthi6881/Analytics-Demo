@@ -6,7 +6,7 @@ models:
   description: Trust and Safety currently tracks top ci usage and report on the volume implicated in abuse.
 - name: sheetload_abuse_top_download_data_source
   description: Trust and Safety currently tracks top downloaded content and report on the volume implicated in abuse.
-- name: sheetload_adaptive_headcount_reporting
+- name: sheetload_adaptive_headcount_reporting_source
   description: Employee headcount data from Adaptive Planning including start/end dates, job titles, sales territories, and hiring status. Contains sensitive employee information stored in restricted workspace for GTM reporting automation.
   columns:
     - name: include_in_sales_strat_report
@@ -28,8 +28,6 @@ models:
         - not_null
     - name: end_date
       description: End date
-    - name: planned_hiring_date
-      description: Planned hiring data
     - name: hire_status
       description: Hire status
     - name: employee_name

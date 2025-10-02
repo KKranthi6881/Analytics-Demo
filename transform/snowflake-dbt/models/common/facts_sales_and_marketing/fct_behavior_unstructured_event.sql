@@ -47,15 +47,7 @@ unstruct_event AS (
     environment
   FROM events
   WHERE event = 'unstruct'
-
-
-  {% if is_incremental() %}
-
-      AND behavior_at > (SELECT MAX({{ var('incremental_backfill_date', 'behavior_at') }}) FROM {{ this }})
-      AND behavior_at <= (SELECT DATEADD(month, 1,  MAX({{ var('incremental_backfill_date', 'behavior_at') }}) )  FROM {{ this }})
-
-    {% endif %}
-
+  AND {{ incremental_backfill_filter('behavior_at','behavior_at') }}
 ),
 
 unstruct_event_with_dims AS (

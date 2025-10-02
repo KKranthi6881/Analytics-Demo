@@ -1,0 +1,131 @@
+version: 2
+
+models:
+  - name: stg_clickhouse_usage_billing_enriched
+    description: "Staging model for ClickHouse usage billing data from S3 external stage"
+    columns:
+      - name: unique_key
+        description: "Composite unique key for incremental processing"
+        data_tests:
+          - not_null
+          - unique
+      
+      - name: date_part
+        description: "Date partition for the billing data"
+        data_tests:
+          - not_null
+      
+      - name: billing_timestamp
+        description: "Timestamp when the billing event occurred"
+        data_tests:
+          - not_null
+      
+      - name: service_id
+        description: "Unique identifier for the ClickHouse service"
+        data_tests:
+          - not_null
+      
+      - name: entity_id
+        description: "Unique identifier for the billing entity"
+        data_tests:
+          - not_null
+      
+      - name: entity_name
+        description: "Name of the billing entity"
+        meta:
+          masking_policy: analyst_general_sensitive
+      
+      - name: entity_type
+        description: "Type of the billing entity (e.g., project, organization)"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['project', 'organization', 'workspace', 'user']
+      
+      - name: environment_name
+        description: "Environment where the usage occurred"
+        data_tests:
+          - accepted_values:
+              values: ['production', 'staging', 'development']
+      
+      - name: organization_tier
+        description: "Tier level of the organization"
+        data_tests:
+          - accepted_values:
+              values: ['free', 'premium', 'ultimate', 'enterprise']
+      
+      - name: total_chc
+        description: "Total ClickHouse Credits consumed"
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: compute_chc
+        description: "ClickHouse Credits used for compute operations"
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: grand_total_chc
+        description: "Grand total of all ClickHouse Credits"
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: discount
+        description: "Discount amount applied to the billing"
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: currency
+        description: "Currency code for the billing amounts"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'EUR', 'GBP']
+      
+      - name: inter_region_tier1_chc
+        description: "ClickHouse Credits for tier 1 inter-region data transfer"
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: inter_region_tier2_chc
+        description: "ClickHouse Credits for tier 2 inter-region data transfer"
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: inter_region_tier3_chc
+        description: "ClickHouse Credits for tier 3 inter-region data transfer"
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: inter_region_tier4_chc
+        description: "ClickHouse Credits for tier 4 inter-region data transfer"
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: public_data_transfer_chc
+        description: "ClickHouse Credits for public data transfer"
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      
+      - name: data_warehouse_id
+        description: "Identifier for the data warehouse instance"
+        meta:
+          masking_policy: analyst_general_sensitive
+      
+      - name: cost_date
+        description: "Date when the cost was incurred"
+        data_tests:
+          - not_null
+      
+      - name: raw_json_data
+        description: "Original JSON data for reference and debugging"

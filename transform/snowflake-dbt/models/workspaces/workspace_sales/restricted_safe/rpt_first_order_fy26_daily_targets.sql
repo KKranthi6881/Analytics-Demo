@@ -1,7 +1,7 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
-    ('wd_targets','sheetload_static_targets_web_direct_fy26'),
-    ('smb_targets','sheetload_smb_fy26_new_logo_targets'),
+    ('wd_targets','sheetload_static_targets_web_direct_fy26_source'),
+    ('smb_targets','sheetload_smb_fy26_new_logo_targets_source'),
     ('fct_sales_funnel_target_pivoted','fct_sales_funnel_target_pivoted'),
     ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
 ]) }},

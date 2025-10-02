@@ -474,9 +474,6 @@ models:
         +schema: workday
         +materialized: table
 
-      zendesk:
-        +schema: zendesk
-
       zendesk_fivetran:
         +schema: zendesk_fivetran
 

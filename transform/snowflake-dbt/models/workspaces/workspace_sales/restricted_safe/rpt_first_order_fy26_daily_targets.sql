@@ -1,23 +1,22 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
-    ('sheetload_static_targets_web_direct_fy26','sheetload_static_targets_web_direct_fy26'),
+    ('wd_targets','sheetload_static_targets_web_direct_fy26'),
     ('sheetload_smb_fy26_new_logo_targets','sheetload_smb_fy26_new_logo_targets'),
     ('fct_sales_funnel_target_pivoted','fct_sales_funnel_target_pivoted'),
     ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
 ]) }},
 
 -- Transformed base tables
-wd_targets AS (
-    SELECT * FROM sheetload_static_targets_web_direct_fy26
-),
 
 smb_targets AS (
+
     SELECT
         role_level_1,
         fiscal_quarter,
         sales_qualified_source_name,
         quarterly_target_smb
     FROM sheetload_smb_fy26_new_logo_targets
+
 ),
 
 
@@ -66,6 +65,7 @@ wd_targets_daily_year AS (
   FROM wd_targets_fy
   INNER JOIN dim_date
     ON wd_targets_fy.first_day_of_fiscal_year = dim_date.first_day_of_fiscal_year
+
 ),
 
 -- SMB daily targets by year
@@ -82,6 +82,7 @@ smb_targets_daily_year AS (
   FROM smb_targets_fy
   INNER JOIN dim_date
     ON smb_targets_fy.first_day_of_fiscal_year = dim_date.first_day_of_fiscal_year
+
 ),
 
 wd_targets_fq AS (
@@ -94,6 +95,7 @@ wd_targets_fq AS (
     MIN(wd_targets.fiscal_quarter_start_date)      AS first_day_of_fiscal_year
   FROM wd_targets AS wd_targets
   GROUP BY 1, 2, 3
+
 ),
 
 -- SMB targets by fiscal quarter
@@ -106,6 +108,7 @@ smb_targets_fq AS (
     SUM(smb_targets.quarterly_target_smb) AS booked_target_smb_fq
   FROM smb_targets AS smb_targets
   GROUP BY 1, 2, 3
+
 ),
 
 wd_targets_daily_quarter AS (
@@ -123,6 +126,7 @@ wd_targets_daily_quarter AS (
   FROM wd_targets_fq
   INNER JOIN dim_date
     ON wd_targets_fq.fiscal_quarter_start_date = dim_date.first_day_of_fiscal_quarter
+
 ),
 
 -- SMB daily targets by quarter
@@ -140,6 +144,7 @@ smb_targets_daily_quarter AS (
   FROM smb_targets_fq
   INNER JOIN dim_date
     ON smb_targets_fq.time_period = dim_date.fiscal_quarter_name_fy
+
 ),
 
 wd_targets_month_flattened AS (
@@ -188,7 +193,7 @@ wd_targets_week_flattened AS (
     dim_date.first_day_of_week,
     --dim_date.fiscal_quarter_name_fy, -- not adding fiscal quarter in the group by as there are weeks that span 2 quarters
     wd_targets_daily_quarter.geo,
-    SUM(wd_targets_daily_quarter.daily_allocated_target_quarter) AS booked_target_week
+    SUM(wd_targets_daily_quarter.daily_allocated_target_quarter)     AS booked_target_week
   FROM wd_targets_daily_quarter
   INNER JOIN dim_date
     ON wd_targets_daily_quarter.target_date = dim_date.date_day
@@ -227,6 +232,7 @@ wd_targets_daily_month AS (
   FROM wd_targets_month_flattened
   INNER JOIN dim_date
     ON wd_targets_month_flattened.first_day_of_month = dim_date.first_day_of_month
+
 ),
 
 -- SMB daily targets by month
@@ -245,6 +251,7 @@ smb_targets_daily_month AS (
   FROM smb_targets_month_flattened
   INNER JOIN dim_date
     ON smb_targets_month_flattened.first_day_of_month = dim_date.first_day_of_month
+
 ),
 
 -- Web Direct period-to-date calculations
@@ -359,12 +366,12 @@ smb_period_to_date AS (
     NULL AS wd_ytd_target,
 
     -- SMB targets
-    smb_scaffold.daily_allocated_target_smb_quarter AS smb_daily_allocated_target_quarter,
-    smb_targets_fy.booked_target_smb_fy AS smb_booked_target_fy,
-    smb_targets_fq.booked_target_smb_fq AS smb_booked_target_fq,
-    smb_targets_daily_year.daily_allocated_target_smb_year AS smb_daily_allocated_target_year,
-    smb_monthly_targets.booked_target_smb_month AS smb_booked_target_month,
-    smb_weekly_targets.booked_target_smb_week AS smb_booked_target_week,
+    smb_scaffold.daily_allocated_target_smb_quarter          AS smb_daily_allocated_target_quarter,
+    smb_targets_fy.booked_target_smb_fy                      AS smb_booked_target_fy,
+    smb_targets_fq.booked_target_smb_fq                      AS smb_booked_target_fq,
+    smb_targets_daily_year.daily_allocated_target_smb_year   AS smb_daily_allocated_target_year,
+    smb_monthly_targets.booked_target_smb_month              AS smb_booked_target_month,
+    smb_weekly_targets.booked_target_smb_week                AS smb_booked_target_week,
     smb_targets_daily_month.daily_allocated_target_smb_month AS smb_daily_allocated_target_month,
 
     -- SMB period-to-date calculations
@@ -418,12 +425,15 @@ smb_period_to_date AS (
 ),
 
 period_to_date AS (
+
   SELECT * FROM web_direct_period_to_date
   UNION ALL
   SELECT * FROM smb_period_to_date
+
 ),
 
 smb_wd_final AS (
+
   SELECT
     period_to_date.fiscal_quarter_name_fy,
     period_to_date.target_date,
@@ -442,25 +452,25 @@ smb_wd_final AS (
     -- Web Direct period targets (only show on first day of period)
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_fiscal_year
-      THEN period_to_date.wd_booked_target_fy
+        THEN period_to_date.wd_booked_target_fy
       ELSE NULL
     END AS wd_booked_target_fy,
 
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_fiscal_quarter
-      THEN period_to_date.wd_booked_target_fq
+        THEN period_to_date.wd_booked_target_fq
       ELSE NULL
     END AS wd_booked_target_fq,
 
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_month
-      THEN period_to_date.wd_booked_target_month
+        THEN period_to_date.wd_booked_target_month
       ELSE NULL
     END AS wd_booked_target_month,
 
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_week
-      THEN period_to_date.wd_booked_target_week
+        THEN period_to_date.wd_booked_target_week
       ELSE NULL
     END AS wd_booked_target_week,
 
@@ -477,25 +487,25 @@ smb_wd_final AS (
     -- SMB period targets (only show on first day of period)
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_fiscal_year
-      THEN period_to_date.smb_booked_target_fy
+        THEN period_to_date.smb_booked_target_fy
       ELSE NULL
     END AS smb_booked_target_fy,
 
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_fiscal_quarter
-      THEN period_to_date.smb_booked_target_fq
+        THEN period_to_date.smb_booked_target_fq
       ELSE NULL
     END AS smb_booked_target_fq,
 
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_month
-      THEN period_to_date.smb_booked_target_month
+        THEN period_to_date.smb_booked_target_month
       ELSE NULL
     END AS smb_booked_target_month,
 
     CASE
       WHEN current_year.date_actual = current_year.first_day_of_week
-      THEN period_to_date.smb_booked_target_week
+        THEN period_to_date.smb_booked_target_week
       ELSE NULL
     END AS smb_booked_target_week,
 
@@ -519,73 +529,80 @@ smb_wd_final AS (
 ),
 
 aggregated_main_targets AS (
-SELECT
-    TARGET_DATE,
-    FISCAL_QUARTER_NAME_FY,
-    target.FISCAL_YEAR,
-    CRM_USER_ROLE_LEVEL_1,
-    CRM_USER_ROLE_LEVEL_2,
-    'Sales Assisted' AS sales_qualified_source_name,
-    SUM(NEW_LOGOS_DAILY_ALLOCATED_TARGET) AS NEW_LOGOS_DAILY_ALLOCATED_TARGET,
-    SUM(NEW_LOGOS_MONTHLY_ALLOCATED_TARGET) AS NEW_LOGOS_MONTHLY_ALLOCATED_TARGET,
-    SUM(NEW_LOGOS_QUARTERLY_ALLOCATED_TARGET) AS NEW_LOGOS_QUARTERLY_ALLOCATED_TARGET,
-    SUM(NEW_LOGOS_YEARLY_ALLOCATED_TARGET) AS NEW_LOGOS_YEARLY_ALLOCATED_TARGET,
-    SUM(NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET) AS NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET,
-    SUM(NEW_LOGOS_QUARTER_TO_DATE_ALLOCATED_TARGET) AS NEW_LOGOS_QUARTER_TO_DATE_ALLOCATED_TARGET,
-    SUM(NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET) AS NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET
-FROM fct_sales_funnel_target_pivoted target
-LEFT JOIN dim_crm_user_hierarchy user
-ON target.DIM_CRM_USER_HIERARCHY_SK = user.DIM_CRM_USER_HIERARCHY_SK
-WHERE target.FISCAL_YEAR BETWEEN 2024 AND 2027
-GROUP BY 1,2,3,4,5),
+
+  SELECT
+    target_date,
+    fiscal_quarter_name_fy,
+    target.fiscal_year,
+    crm_user_role_level_1,
+    crm_user_role_level_2,
+    'Sales Assisted'                                AS sales_qualified_source_name,
+    SUM(new_logos_daily_allocated_target)           AS new_logos_daily_allocated_target,
+    SUM(new_logos_monthly_allocated_target)         AS new_logos_monthly_allocated_target,
+    SUM(new_logos_quarterly_allocated_target)       AS new_logos_quarterly_allocated_target,
+    SUM(new_logos_yearly_allocated_target)          AS new_logos_yearly_allocated_target,
+    SUM(new_logos_month_to_date_allocated_target)   AS new_logos_month_to_date_allocated_target,
+    SUM(new_logos_quarter_to_date_allocated_target) AS new_logos_quarter_to_date_allocated_target,
+    SUM(new_logos_year_to_date_allocated_target)    AS new_logos_year_to_date_allocated_target
+  FROM fct_sales_funnel_target_pivoted target
+  LEFT JOIN dim_crm_user_hierarchy user
+    ON target.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
+  WHERE target.fiscal_year BETWEEN 2024 AND 2027
+  GROUP BY 1,2,3,4,5
+
+),
 
 
 unioned AS (
 
-    SELECT
-        TARGET_DATE,
-        FISCAL_QUARTER_NAME_FY,
-        FISCAL_YEAR,
-        geo as role_level_1,
-        ROLE_LEVEL_2,
-        'Web Direct Generated' as sales_qualified_source_name,
-        smb_daily_allocated_target_month as total_daily_allocated_target,
-        smb_booked_target_month AS total_booked_target_month,
-        smb_booked_target_week AS total_booked_target_week,
-        smb_booked_target_fq AS total_booked_target_fq,
-        smb_booked_target_fy AS total_booked_target_fy,
-        smb_mtd_target AS total_mtd_target,
-        smb_qtd_target AS total_qtd_target,
-        smb_ytd_target AS total_ytd_target
-    FROM smb_wd_final
+  SELECT
+    target_date,
+    fiscal_quarter_name_fy,
+    fiscal_year,
+    geo as role_level_1,
+    role_level_2,
+    'Web Direct Generated' as sales_qualified_source_name,
+    smb_daily_allocated_target_month as total_daily_allocated_target,
+    smb_booked_target_month AS total_booked_target_month,
+    smb_booked_target_week AS total_booked_target_week,
+    smb_booked_target_fq AS total_booked_target_fq,
+    smb_booked_target_fy AS total_booked_target_fy,
+    smb_mtd_target AS total_mtd_target,
+    smb_qtd_target AS total_qtd_target,
+    smb_ytd_target AS total_ytd_target
+  FROM smb_wd_final
 
-UNION ALL
+  UNION ALL
 
-    SELECT
-        TARGET_DATE,
-        FISCAL_QUARTER_NAME_FY,
-        FISCAL_YEAR,
-        CRM_USER_ROLE_LEVEL_1,
-        CRM_USER_ROLE_LEVEL_2,
-        'Web Direct Generated' as sales_qualified_source_name,
-        NEW_LOGOS_DAILY_ALLOCATED_TARGET,
-        NEW_LOGOS_MONTHLY_ALLOCATED_TARGET,
-        NULL AS total_booked_target_week, -- Weekly targets not available for main targets
-        NEW_LOGOS_QUARTERLY_ALLOCATED_TARGET,
-        NEW_LOGOS_YEARLY_ALLOCATED_TARGET,
-        NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET,
-        NEW_LOGOS_QUARTER_TO_DATE_ALLOCATED_TARGET,
-        NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET
-    FROM aggregated_main_targets)
+  SELECT
+    target_date,
+    fiscal_quarter_name_fy,
+    fiscal_year,
+    crm_user_role_level_1,
+    crm_user_role_level_2,
+    'Web Direct Generated' as sales_qualified_source_name,
+    new_logos_daily_allocated_target,
+    new_logos_monthly_allocated_target,
+    NULL AS total_booked_target_week, -- Weekly targets not available for main targets
+    new_logos_quarterly_allocated_target,
+    new_logos_yearly_allocated_target,
+    new_logos_month_to_date_allocated_target,
+    new_logos_quarter_to_date_allocated_target,
+    new_logos_year_to_date_allocated_target
+  FROM aggregated_main_targets
 
+),
 
+final AS (
 
-,final AS (
-SELECT unioned.*,
-       dim_date_final.FIRST_DAY_OF_YEAR
-FROM unioned
-LEFT JOIN dim_date AS dim_date_final
-ON unioned.target_date = dim_date_final.DATE_ACTUAL)
+  SELECT 
+    unioned.*,
+    dim_date_final.first_day_of_year
+  FROM unioned
+  LEFT JOIN dim_date AS dim_date_final
+    ON unioned.target_date = dim_date_final.date_actual
+
+)
 
 SELECT *
 FROM final

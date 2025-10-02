@@ -723,13 +723,14 @@ base_with_area AS (
   SELECT
   base_with_segment.*,
   CASE 
-    WHEN base_with_segment.carving_segment = 'SMB' THEN 'SMB' 
-    WHEN base_with_segment.final_geo IS NULL THEN 'UNKNOWN'
-    ELSE base_with_segment.final_geo 
+    WHEN carving_segment = 'SMB' THEN 'SMB' 
+    WHEN final_geo IS NULL THEN 'UNKNOWN'
+    WHEN carving_segment = 'PUBSEC' THEN 'AMER'
+    ELSE final_geo 
   END                                                                                  AS carving_geo,
-  CASE WHEN carving_geo = 'SMB' AND final_geo = 'AMER' THEN 'AMER'
-    WHEN carving_geo = 'SMB' AND final_geo = 'APJ' THEN 'APJ'
-    WHEN carving_geo = 'SMB' AND final_geo = 'EMEA' THEN 'EMEA'
+  CASE WHEN carving_segment = 'SMB' AND final_geo = 'AMER' THEN 'AMER'
+    WHEN carving_segment = 'SMB' AND final_geo = 'APJ' THEN 'APJ'
+    WHEN carving_segment = 'SMB' AND final_geo = 'EMEA' THEN 'EMEA'
     WHEN final_country IN ('CA', 'NZ', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'COMM'
     WHEN carving_segment = 'Mid-Market' AND final_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NORNET', 'DACH', 'EGC', 'UKI', 'SEUR') THEN 'COMM'
     WHEN final_region IS NULL THEN 'UNKNOWN'
@@ -737,24 +738,24 @@ base_with_area AS (
     WHEN final_region = 'CAN' THEN 'COMM'
     --TO DO: Olga wants to add EAST/WEST as carving regions, based on highest ARR or emp count within each domestic if split
     ELSE final_region
-  END AS carving_region,
+  END AS prep_region,
   CASE 
     WHEN carving_segment = 'SMB' THEN
         CASE
-            WHEN global_geo = 'AMER' THEN 'AMER'
-            WHEN global_geo = 'EMEA' THEN 'EMEA'
-            WHEN global_geo = 'APJ' THEN 'APJ'
+            WHEN final_geo = 'AMER' THEN 'AMER'
+            WHEN final_geo = 'EMEA' THEN 'EMEA'
+            WHEN final_geo = 'APJ' THEN 'APJ'
             ELSE 'UNKNOWN'
         END
-    WHEN carving_region = 'PUBSEC' THEN crm_account_owner_area
-    WHEN final_country = 'US' AND carving_segment = 'Large' AND carving_region = 'FINS'  THEN
+    WHEN prep_region = 'PUBSEC' THEN crm_account_owner_area
+    WHEN final_country = 'US' AND carving_segment = 'Large' AND prep_region = 'FINS'  THEN
         CASE
             WHEN final_state IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
             WHEN final_state IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
             ELSE 'UNKNOWN'
         END
-    WHEN final_country = 'US' AND carving_segment = 'Mid-Market' AND carving_region = 'FINS' THEN 'COMM'
-    WHEN cfinal_country = 'US' AND carving_region = 'COMM' THEN
+    WHEN final_country = 'US' AND carving_segment = 'Mid-Market' AND prep_region = 'FINS' THEN 'COMM'
+    WHEN final_country = 'US' AND prep_region = 'COMM' THEN
         CASE
             WHEN final_state IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','IA','IL','IN','MI','MN','WI','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN') THEN 'EAST'
             WHEN final_state IN ('AS','AK','HI','ID','MT','ND','SD','WA','WY','KS','NE','OK','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
@@ -763,11 +764,11 @@ base_with_area AS (
     WHEN final_country = 'US' AND carving_segment = 'Large' THEN 
         CASE
             WHEN final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
-            WHEN final_state IN ('AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'SE'
+            WHEN final_state IN ('DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','AS','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN','KS','NE','OK') THEN 'SE'
             WHEN final_state IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
-            WHEN final_state IN ('AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN') THEN 'SW'
-            WHEN final_state IN ('AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WESTCOAST'
-            WHEN final_state= 'CA' THEN 'California SPLIT' 
+            WHEN final_state IN ('AZ','CO','NM','NV','TX','UT') THEN 'SW'
+            WHEN final_state IN ('OR') THEN 'WESTCOAST'
+            WHEN final_state = 'CA' THEN 'WESTCOAST/SW SPLIT' 
             ELSE 'UNKNOWN'
         END
     WHEN final_country = 'CA' THEN 'CAN'
@@ -799,7 +800,12 @@ base_with_area AS (
     WHEN final_country IN ('DZ','BE','LU','MA','TN','EH') THEN 'SEUR'
     WHEN final_country IN ('CN','HK','MO') THEN 'JIHU'
     ELSE 'UNKNOWN' 
-   END AS carving_area
+   END AS carving_area,
+
+   CASE WHEN carving_area IN ('SW','WESTCOAST','NORTH','WESTCOAST/SW SPLIT') THEN 'WEST'
+      WHEN carving_area IN ('SE','NE') THEN 'EAST'
+        ELSE prep_region END AS carving_region
+
   FROM base_with_segment
 
 ),
@@ -876,14 +882,7 @@ domestic_parent_regions AS (
     MAX(CASE WHEN arr.cur_arr > 0 THEN 1 ELSE 0 END)                 AS has_customer,
     COUNT(DISTINCT base_with_area.dim_crm_account_id)                AS child_count,
     MAX(base_with_area.child_account_employee_count)                 AS domestic_parent_max_emp_count,
-    MAX(CASE
-      WHEN (COALESCE(base_with_area.successful_profile, 0) = 1 OR COALESCE(base_with_area.f500, 0) = 1 OR COALESCE(base_with_area.target_industry, 0) = 1) AND COALESCE(base_with_area.high_ptp, 0) = 1 THEN 1
-      ELSE 0
-    END)                                                                AS has_tier1_icp,
-    MAX(CASE
-      WHEN (COALESCE(base_with_area.successful_profile, 0) = 1 OR COALESCE(base_with_area.f500, 0) = 1 OR COALESCE(base_with_area.target_industry, 0) = 1) OR COALESCE(base_with_area.high_ptp, 0) = 1 THEN 1
-      ELSE 0
-    END)                                                                AS has_tier2_icp
+ 
   FROM base_with_area
   LEFT JOIN arr
     ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id

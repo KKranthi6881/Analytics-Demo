@@ -1,131 +1,55 @@
 version: 2
 
 models:
-  - name: stg_clickhouse_usage_billing_enriched
-    description: "Staging model for ClickHouse usage billing data from S3 external stage"
+  - name: clickhouse_stg_usage_billing_enriched_source
+    description: "ClickHouse usage billing enriched data with parsed JSON fields"
     columns:
-      - name: unique_key
-        description: "Composite unique key for incremental processing"
-        data_tests:
-          - not_null
-          - unique
-      
+      - name: consumer_ids
+        description: "Array of consumer identifiers"
+      - name: consumer_ids_key
+        description: "Masked consumer key for security"
+      - name: correlation_id
+        description: "Correlation identifier for tracking related events"
+      - name: enriched_at
+        description: "Timestamp when the data was enriched"
+      - name: enrichment_version
+        description: "Version of the enrichment process used"
+      - name: event_id
+        description: "Unique event identifier (32-character hex string)"
+      - name: event_type
+        description: "Type of usage event (e.g., 'event_type_1')"
+      - name: gitlab_units
+        description: "Calculated GitLab units for billing purposes"
+      - name: global_user_id
+        description: "Global user identifier across GitLab instances"
+      - name: host_name
+        description: "Hostname where the event occurred"
+      - name: instance_id
+        description: "GitLab instance identifier"
+      - name: metadata
+        description: "Additional metadata (often empty)"
+      - name: namespace_id
+        description: "GitLab namespace ID where the event occurred"
+      - name: project_id
+        description: "GitLab project ID where the event occurred"
+      - name: quantity
+        description: "Usage quantity for the event"
+      - name: realm
+        description: "Deployment realm (e.g., 'saas' for GitLab.com)"
+      - name: root_namespace_id
+        description: "Root namespace ID in the GitLab hierarchy"
+      - name: event_timestamp
+        description: "Timestamp when the event occurred (converted from nanoseconds)"
+      - name: unique_instance_id
+        description: "Unique instance identifier (32-character hex string)"
+      - name: unit_of_measure
+        description: "Unit of measurement for the usage (e.g., 'minutes')"
+      - name: zuora_account_number
+        description: "Zuora billing account number"
+      - name: zuora_subscription_id
+        description: "Zuora subscription identifier"
+      - name: zuora_subscription_name
+        description: "Zuora subscription name"
       - name: date_part
-        description: "Date partition for the billing data"
-        data_tests:
-          - not_null
-      
-      - name: billing_timestamp
-        description: "Timestamp when the billing event occurred"
-        data_tests:
-          - not_null
-      
-      - name: service_id
-        description: "Unique identifier for the ClickHouse service"
-        data_tests:
-          - not_null
-      
-      - name: entity_id
-        description: "Unique identifier for the billing entity"
-        data_tests:
-          - not_null
-      
-      - name: entity_name
-        description: "Name of the billing entity"
-        meta:
-          masking_policy: analyst_general_sensitive
-      
-      - name: entity_type
-        description: "Type of the billing entity (e.g., project, organization)"
-        data_tests:
-          - not_null
-          - accepted_values:
-              values: ['project', 'organization', 'workspace', 'user']
-      
-      - name: environment_name
-        description: "Environment where the usage occurred"
-        data_tests:
-          - accepted_values:
-              values: ['production', 'staging', 'development']
-      
-      - name: organization_tier
-        description: "Tier level of the organization"
-        data_tests:
-          - accepted_values:
-              values: ['free', 'premium', 'ultimate', 'enterprise']
-      
-      - name: total_chc
-        description: "Total ClickHouse Credits consumed"
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: compute_chc
-        description: "ClickHouse Credits used for compute operations"
-        data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: grand_total_chc
-        description: "Grand total of all ClickHouse Credits"
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: discount
-        description: "Discount amount applied to the billing"
-        data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: currency
-        description: "Currency code for the billing amounts"
-        data_tests:
-          - not_null
-          - accepted_values:
-              values: ['USD', 'EUR', 'GBP']
-      
-      - name: inter_region_tier1_chc
-        description: "ClickHouse Credits for tier 1 inter-region data transfer"
-        data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: inter_region_tier2_chc
-        description: "ClickHouse Credits for tier 2 inter-region data transfer"
-        data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: inter_region_tier3_chc
-        description: "ClickHouse Credits for tier 3 inter-region data transfer"
-        data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: inter_region_tier4_chc
-        description: "ClickHouse Credits for tier 4 inter-region data transfer"
-        data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: public_data_transfer_chc
-        description: "ClickHouse Credits for public data transfer"
-        data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-      
-      - name: data_warehouse_id
-        description: "Identifier for the data warehouse instance"
-        meta:
-          masking_policy: analyst_general_sensitive
-      
-      - name: cost_date
-        description: "Date when the cost was incurred"
-        data_tests:
-          - not_null
-      
-      - name: raw_json_data
-        description: "Original JSON data for reference and debugging"
+        description: "Date partition for the data (extracted from file path)"
+        data_type: date

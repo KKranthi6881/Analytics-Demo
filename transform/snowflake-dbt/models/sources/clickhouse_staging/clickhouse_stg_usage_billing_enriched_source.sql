@@ -1,13 +1,10 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('clickhouse_s3','usage_billing_enriched') }}
+  FROM {{ source('clickhouse_staging','usage_billing_enriched') }}
 
 ),
 
-SELECT *
-  FROM {{ source('clickhouse_s3','usage_billing_enriched') }}
-),
 flattened AS (
 
   SELECT    

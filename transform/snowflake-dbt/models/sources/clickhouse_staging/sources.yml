@@ -1,26 +1,25 @@
 version: 2
-
 sources:
-  - name: clickhouse_s3
+  - name: clickhouse_staging 
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
-    schema: clickhouse 
+    schema: clickhouse_staging  
     loaded_at_field: uploaded_at
     loader: Airflow, ClickHouse S3
     description: ClickHouse data from S3 storage for usage billing analytics
-
+    
     quoting:
       database: true
       schema: false
       identifier: false
-
+    
     tables:
       - name: usage_billing_enriched
         description: "ClickHouse usage billing enriched data from S3"
         external:
-          location: "@RAW.CLICKHOUSE.S3_CLICKHOUSE/usage_billing_enriched/"
-          file_format: "( type = parquet )"  
+          location: "@RAW.CLICKHOUSE_STAGING.S3_CLICKHOUSE_STAGING/usage_billing_enriched/"  # Updated path
+          file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
             - name: date_part
               data_type: date
-              expression: to_date(split_part(metadata$filename, '/', -2),'YYYYMMDD')
+              expression: to_date(split_part(metadata$filename, '/', -2), 'YYYYMMDD')

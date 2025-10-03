@@ -8,10 +8,9 @@
 
 SELECT *
 FROM {{ source('gitlab_dotcom', 'ci_builds') }}
-WHERE created_at <= CURRENT_DATE
 {% if is_incremental() %}
 
-  AND updated_at >= (SELECT MAX(updated_at) FROM {{this}})
+  WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
 
 {% endif %}
 QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1

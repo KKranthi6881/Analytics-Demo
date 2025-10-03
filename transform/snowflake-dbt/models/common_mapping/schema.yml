@@ -346,4 +346,4 @@ models:
       - name: person_order_type_first
         description: Order type at the time of the Inquiry or First MQL Date 
       - name: person_order_type_last
-        description: Order type at the time of the Inquiry or First MQL Date 
+        description: Order type at the time of the Inquiry or Last MQL Date 

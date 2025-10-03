@@ -1,4 +1,5 @@
-{{ simple_cte([
+{{
+  simple_cte([
     ('prep_ptpt_scores_by_user', 'prep_ptpt_scores_by_user'),
     ('prep_ptpf_scores_by_user', 'prep_ptpf_scores_by_user'),
     ('prep_ptpl_scores_by_user', 'prep_ptpl_scores_by_user'),
@@ -8,175 +9,195 @@
     ('mart_marketing_contact_no_pii', 'mart_marketing_contact_no_pii'),
     ('mart_arr', 'mart_arr'),
     ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
-    ('rpt_product_usage_health_score_account_roll_up', 'rpt_product_usage_health_score_account_roll_up')
-    ])
+    ('rpt_product_usage_health_score_account_roll_up', 'rpt_product_usage_health_score_account_roll_up'),
+    ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot')
+  ])
 }},
 
+-- Raw Salesforce account data - required for various fields
+account AS (
+  SELECT *
+  FROM {{ source('salesforce', 'account') }}
+),
+
+-- Calculate developer percentages by industry and segment
 dev_percentages_raw AS (
-  SELECT 
-    subq.Parent_LAM_Industry_Acct_Heirarchy__c as industry,
-    subq.PARENT_CRM_ACCOUNT_SALES_SEGMENT as segment,
-    ROUND(MEDIAN(subq.Parent_LAM_Max_Decision_Makers_LinkedIn__c * 100.0 / 
-                 subq.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE), 2) as median_dev_pct
+  SELECT
+    subq.parent_lam_industry_acct_heirarchy__c AS industry,
+    subq.parent_crm_account_sales_segment      AS segment,
+    ROUND(
+      MEDIAN(
+        subq.parent_lam_max_decision_makers_linkedin__c * 100.0
+        / subq.parent_crm_account_max_family_employee
+      ),
+      2
+    )                                          AS median_dev_pct
   FROM (
     SELECT DISTINCT
-      l.ParentId,
-      l.Parent_LAM_Industry_Acct_Heirarchy__c,
-      s.PARENT_CRM_ACCOUNT_SALES_SEGMENT,
-      l.Parent_LAM_Max_Decision_Makers_LinkedIn__c,
-      s.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE
-    FROM RAW.SALESFORCE_V2_STITCH.ACCOUNT l
-    INNER JOIN PROD.RESTRICTED_SAFE_COMMON.DIM_CRM_ACCOUNT_DAILY_SNAPSHOT s
-      ON l.ID = s.DIM_CRM_ACCOUNT_ID  
-    WHERE s.SNAPSHOT_DATE = '2024-05-24'
-      AND s.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE > 0
-      AND l.Parent_LAM_Max_Decision_Makers_LinkedIn__c > 0
-      AND l.Parent_LAM_Max_Decision_Makers_LinkedIn__c < s.PARENT_CRM_ACCOUNT_MAX_FAMILY_EMPLOYEE
-      AND s.PARENT_CRM_ACCOUNT_SALES_SEGMENT IN ('Mid-Market', 'Large', 'SMB', 'PubSec')
-      AND l.ParentId IS NOT NULL
-      AND l.Parent_LAM_Industry_Acct_Heirarchy__c IS NOT NULL
-  ) subq
-  GROUP BY subq.Parent_LAM_Industry_Acct_Heirarchy__c, subq.PARENT_CRM_ACCOUNT_SALES_SEGMENT
+      l.parentid,
+      l.parent_lam_industry_acct_heirarchy__c,
+      s.parent_crm_account_sales_segment,
+      l.parent_lam_max_decision_makers_linkedin__c,
+      s.parent_crm_account_max_family_employee
+    FROM account AS l
+    INNER JOIN dim_crm_account_daily_snapshot AS s
+      ON l.id = s.dim_crm_account_id
+    WHERE s.snapshot_date = '2024-05-24'
+      AND s.parent_crm_account_max_family_employee > 0
+      AND l.parent_lam_max_decision_makers_linkedin__c > 0
+      AND l.parent_lam_max_decision_makers_linkedin__c < s.parent_crm_account_max_family_employee
+      AND s.parent_crm_account_sales_segment IN ('Mid-Market', 'Large', 'SMB', 'PubSec')
+      AND l.parentid IS NOT NULL
+      AND l.parent_lam_industry_acct_heirarchy__c IS NOT NULL
+  ) AS subq
+  GROUP BY
+    subq.parent_lam_industry_acct_heirarchy__c,
+    subq.parent_crm_account_sales_segment
 ),
 
 dev_percentages AS (
-  SELECT 
+  SELECT
     raw.industry,
     raw.segment,
-    CASE 
+    CASE
       WHEN raw.segment = 'PubSec' THEN 5.82
       WHEN raw.segment = 'SMB' THEN COALESCE(mm.median_dev_pct, raw.median_dev_pct)
       ELSE raw.median_dev_pct
-    END as median_dev_pct
-  FROM dev_percentages_raw raw
-  LEFT JOIN dev_percentages_raw mm
+    END AS median_dev_pct
+  FROM dev_percentages_raw AS raw
+  LEFT JOIN dev_percentages_raw AS mm
     ON raw.industry = mm.industry
-    AND mm.segment = 'Mid-Market'
-    AND raw.segment = 'SMB'  
-),
-
--- using raw fields
-account AS (
-
-  SELECT *
-  FROM {{ source('salesforce', 'account') }}
-
+      AND mm.segment = 'Mid-Market'
+      AND raw.segment = 'SMB'
 ),
 
 country_codes AS (
---country/state name and code mapping
-
+  -- Country/state name and code mapping - deduplicated to prevent exploding joins
   SELECT DISTINCT
     billingcountrycode,
     billingcountry,
     billingstate,
-    billingstatecode,
-    billingcity,
-    billingpostalcode
+    billingstatecode
   FROM account
-  WHERE (billingcountrycode IN ('AU', 'BR', 'CA', 'CN', 'IN', 'IR', 'IT', 'MX', 'US') AND billingstatecode IS NOT NULL) OR billingcountrycode NOT IN ('AU', 'BR', 'CA', 'CN', 'IN', 'IR', 'IT', 'MX', 'US')
-
+  WHERE billingcountrycode IS NOT NULL
+    AND billingcountry IS NOT NULL
+    AND (
+      (billingcountrycode IN ('AU', 'BR', 'CA', 'CN', 'IN', 'IR', 'IT', 'MX', 'US') AND billingstatecode IS NOT NULL)
+      OR billingcountrycode NOT IN ('AU', 'BR', 'CA', 'CN', 'IN', 'IR', 'IT', 'MX', 'US')
+    )
 ),
 
 global_ultimate_account AS (
--- get global ultimate account id and country
-
+  -- Get global ultimate account id and country
   SELECT DISTINCT
     id   AS global_ultimate_parent_account_id,
     name AS global_ultimate_parent_account_name,
     trachier__primary_master_account__c,
 
-    --use updated ZI data when available
-    CASE
-      WHEN account_country_manual_admin__c = country_codes.billingcountry THEN country_codes.billingcountrycode
-      WHEN zi_country__c = country_codes.billingcountry THEN country_codes.billingcountrycode
-      ELSE account.billingcountrycode
-    END  AS global_ultimate_billingcountrycode,
-    CASE
-      WHEN account_state_manual_admin__c = country_codes.billingstate THEN country_codes.billingstatecode
-      WHEN zi_state_province__c = country_codes.billingstate THEN country_codes.billingstatecode
-      ELSE account.billingstatecode
-    END  AS global_ultimate_billingstatecode,
-    CASE
-      WHEN account_city_manual_admin__c IS NOT NULL THEN account_city_manual_admin__c
-      WHEN zi_city__c IS NOT NULL THEN zi_city__c
-      ELSE account.billingcity
-    END  AS global_ultimate_billingcity,
-    CASE
-      WHEN account_zip_manual_admin__c IS NOT NULL THEN account_zip_manual_admin__c
-      WHEN zi_zip_postal_code__c IS NOT NULL THEN zi_zip_postal_code__c
-      ELSE account.billingpostalcode
-    END  AS global_ultimate_billingpostalcode
-  FROM raw.salesforce_v2_stitch.account
-  LEFT JOIN country_codes
-    ON (
-      account.billingcountrycode = country_codes.billingcountrycode
-      AND (account.billingstatecode = country_codes.billingstatecode OR country_codes.billingstatecode IS NULL)
-    )
+    -- Use updated ZI data when available, with improved country code lookup
+    COALESCE(
+      cc_manual.billingcountrycode,
+      cc_zi.billingcountrycode,
+      account.billingcountrycode
+    )    AS global_ultimate_billingcountrycode,
+
+    COALESCE(
+      cc_manual.billingstatecode,
+      cc_zi.billingstatecode,
+      account.billingstatecode
+    )    AS global_ultimate_billingstatecode,
+
+    COALESCE(
+      account.account_city_manual_admin__c,
+      account.zi_city__c,
+      account.billingcity
+    )    AS global_ultimate_billingcity,
+
+    COALESCE(
+      account.account_zip_manual_admin__c,
+      account.zi_zip_postal_code__c,
+      account.billingpostalcode
+    )    AS global_ultimate_billingpostalcode
+
+  FROM account
+  LEFT JOIN country_codes AS cc_manual
+    ON account.account_country_manual_admin__c = cc_manual.billingcountry
+      AND (account.account_state_manual_admin__c = cc_manual.billingstate OR cc_manual.billingstatecode IS NULL)
+  LEFT JOIN country_codes AS cc_zi
+    ON account.zi_country__c = cc_zi.billingcountry
+      AND (account.zi_state_province__c = cc_zi.billingstate OR cc_zi.billingstatecode IS NULL)
   WHERE trachier__duns_global_ultimate_parent__c IS NULL
     AND NOT isdeleted
-
 ),
 
 child_account AS (
---get child account id and country
-
+  -- Get child account id and country
   SELECT
     id   AS child_account_id,
     name AS child_account_name,
-    CASE
-      WHEN account.account_country_manual_admin__c = country_codes.billingcountry THEN country_codes.billingcountrycode
-      WHEN account.zi_country__c = country_codes.billingcountry THEN country_codes.billingcountrycode
-      ELSE account.billingcountrycode
-    END  AS child_account_billingcountrycode,
-    CASE
-      WHEN account.account_state_manual_admin__c = country_codes.billingstatecode THEN country_codes.billingstatecode
-      WHEN account.zi_state_province__c = country_codes.billingstate THEN country_codes.billingstatecode
-      ELSE account.billingstatecode
-    END  AS child_account_billingstatecode,
-    CASE
-      WHEN account.account_city_manual_admin__c IS NOT NULL THEN account_city_manual_admin__c
-      WHEN account.zi_city__c IS NOT NULL THEN zi_city__c
-      ELSE account.billingcity
-    END  AS child_account_billingcity,
-    CASE
-      WHEN account.account_zip_manual_admin__c IS NOT NULL THEN account_zip_manual_admin__c
-      WHEN account.zi_zip_postal_code__c IS NOT NULL THEN zi_zip_postal_code__c
-      ELSE account.billingpostalcode
-    END  AS child_account_billingpostalcode
-  FROM raw.salesforce_v2_stitch.account
-  LEFT JOIN country_codes
-    ON (
-      account.billingcountrycode = country_codes.billingcountrycode
-      AND (account.billingstatecode = country_codes.billingstatecode OR country_codes.billingstatecode IS NULL)
-    )
-  WHERE NOT isdeleted
 
+    -- Use updated ZI data when available, with improved country code lookup
+    COALESCE(
+      cc_manual.billingcountrycode,
+      cc_zi.billingcountrycode,
+      account.billingcountrycode
+    )    AS child_account_billingcountrycode,
+
+    COALESCE(
+      cc_manual.billingstatecode,
+      cc_zi.billingstatecode,
+      account.billingstatecode
+    )    AS child_account_billingstatecode,
+
+    COALESCE(
+      account.account_city_manual_admin__c,
+      account.zi_city__c,
+      account.billingcity
+    )    AS child_account_billingcity,
+
+    COALESCE(
+      account.account_zip_manual_admin__c,
+      account.zi_zip_postal_code__c,
+      account.billingpostalcode
+    )    AS child_account_billingpostalcode
+
+  FROM account
+  LEFT JOIN country_codes AS cc_manual
+    ON account.account_country_manual_admin__c = cc_manual.billingcountry
+      AND (account.account_state_manual_admin__c = cc_manual.billingstate OR cc_manual.billingstatecode IS NULL)
+  LEFT JOIN country_codes AS cc_zi
+    ON account.zi_country__c = cc_zi.billingcountry
+      AND (account.zi_state_province__c = cc_zi.billingstate OR cc_zi.billingstatecode IS NULL)
+  WHERE NOT isdeleted
 ),
 
+-- Get a count of child accounts by industry for each parent
 accounts_by_industry AS (
-
-  --get a count of child accounts by industry for each parent
-  SELECT DISTINCT
+  SELECT
     trachier__primary_master_account__c,
     industry,
-    COUNT(id)                                                                                   AS accounts,
-    ROW_NUMBER() OVER (PARTITION BY trachier__primary_master_account__c ORDER BY accounts DESC) AS row_number
+    COUNT(id) AS accounts,
+    ROW_NUMBER() OVER (
+      PARTITION BY trachier__primary_master_account__c
+      ORDER BY COUNT(id) DESC
+    )         AS row_number
   FROM account
-  GROUP BY 1, 2
-  ORDER BY 1, 3 DESC
-
+  GROUP BY
+    trachier__primary_master_account__c,
+    industry
+  ORDER BY
+    trachier__primary_master_account__c ASC,
+    accounts DESC
 ),
 
+-- Choose a single industry value for each parent based on which industry 
+-- has highest count of child accounts
 get_parent_industry AS (
-
-  --choose a single industry value for each parent based on which industry has highest count of child accounts
-  SELECT DISTINCT
+  SELECT
     trachier__primary_master_account__c,
     industry AS parent_industry
   FROM accounts_by_industry
   WHERE row_number = 1
-
 ),
 
 atr_base AS (
@@ -218,13 +239,12 @@ ci_utilization AS (
 
   SELECT
     dim_crm_account_id,
-    MAX(account_weighted_ci_utilization)                AS ci_utilization,
-    MAX(account_weighted_license_utilization)           AS license_utilization,
-    MAX(account_weighted_duo_total_license_utilization) AS duo_license_utilization
+    account_weighted_ci_utilization                AS ci_utilization,
+    account_weighted_license_utilization           AS license_utilization,
+    account_weighted_duo_total_license_utilization AS duo_license_utilization
   FROM rpt_product_usage_health_score_account_roll_up
   WHERE reporting_month > DATE('2024-02-01')
     AND reporting_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE)) --use data from most recent fully completed month 
-  GROUP BY 1
 
 ),
 
@@ -270,7 +290,7 @@ version_17_2_seat_count_cte_1 AS (
   LEFT JOIN rpt_product_usage_health_score
     ON mart_arr.dim_subscription_id = rpt_product_usage_health_score.dim_subscription_id
   WHERE arr_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
-    AND snapshot_month = DATEADD('month', -1, DATE_TRUNC(month, CURRENT_DATE)) --use data from most recent fully completed month
+    AND snapshot_month = DATEADD('month', -1, DATE_TRUNC(MONTH, CURRENT_DATE)) --use data from most recent fully completed month
     AND instance_type = 'Production' -- use data from production instances only
   -- keeping GROUP BY ALL with gitlab_version calculation and referencing it in the case statements
   GROUP BY ALL
@@ -397,26 +417,26 @@ arr AS (
 
   SELECT
     dim_crm_account_id,
-    SUM(CASE WHEN fiscal_year = 2022 THEN arr END)                                                                                                       AS fy22_arr,
-    SUM(CASE WHEN fiscal_year = 2023 THEN arr END)                                                                                                       AS fy23_arr,
-    SUM(CASE WHEN fiscal_year = 2024 THEN arr END)                                                                                                       AS fy24_arr,
-    SUM(CASE WHEN fiscal_year = 2025 THEN arr END)                                                                                                       AS fy25_arr,
-    SUM(CASE WHEN fiscal_year = 2026 THEN arr END)                                                                                                       AS fy26_arr,
-    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                    AS cur_arr,
+    SUM(CASE WHEN fiscal_year = 2022 THEN arr END)                                                                                                                                                                   AS fy22_arr,
+    SUM(CASE WHEN fiscal_year = 2023 THEN arr END)                                                                                                                                                                   AS fy23_arr,
+    SUM(CASE WHEN fiscal_year = 2024 THEN arr END)                                                                                                                                                                   AS fy24_arr,
+    SUM(CASE WHEN fiscal_year = 2025 THEN arr END)                                                                                                                                                                   AS fy25_arr,
+    SUM(CASE WHEN fiscal_year = 2026 THEN arr END)                                                                                                                                                                   AS fy26_arr,
+    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                                                                                AS cur_arr,
 
-    SUM(CASE WHEN fiscal_year = 2022 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy22_seats,
-    SUM(CASE WHEN fiscal_year = 2023 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy23_seats,
-    SUM(CASE WHEN fiscal_year = 2024 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy24_seats,
-    SUM(CASE WHEN fiscal_year = 2025 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy25_seats,
-    SUM(CASE WHEN fiscal_year = 2026 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                               AS fy26_seats,
-    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                            AS cur_seats,
+    SUM(CASE WHEN fiscal_year = 2022 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                                                  AS fy22_seats,
+    SUM(CASE WHEN fiscal_year = 2023 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                                                  AS fy23_seats,
+    SUM(CASE WHEN fiscal_year = 2024 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                                                  AS fy24_seats,
+    SUM(CASE WHEN fiscal_year = 2025 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                                                  AS fy25_seats,
+    SUM(CASE WHEN fiscal_year = 2026 AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                                                                                  AS fy26_seats,
+    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END)                                               AS cur_seats,
 
     -- for 2YCAGR calc
-    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD(MONTH, -13, CURRENT_DATE())) THEN arr END)                                                     AS py_cur_arr,
-    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD(MONTH, -25, CURRENT_DATE())) THEN arr END)                                                     AS py2_cur_arr,
+    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD(MONTH, -13, CURRENT_DATE())) THEN arr END)                                                                                                                 AS py_cur_arr,
+    SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD(MONTH, -25, CURRENT_DATE())) THEN arr END)                                                                                                                 AS py2_cur_arr,
 
-    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)     AS cur_ultimate_arr,
-    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)      AS cur_premium_arr,
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                                 AS cur_ultimate_arr,
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                                  AS cur_premium_arr,
     SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END) AS cur_ultimate_seats,
     SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END) AS cur_premium_seats
 
@@ -647,7 +667,7 @@ base AS (
       WHEN global_ultimate_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
       WHEN global_ultimate_billingcountrycode = 'US' THEN 'AMER'
     END                                                                                                                                                                AS global_region,
-    
+
     CASE
       WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
       WHEN child_account_billingcountrycode IN ('AU', 'CK', 'CX', 'FJ', 'HM', 'IO', 'KI', 'MH', 'NC', 'NF', 'NR', 'NU', 'PF', 'PG', 'PN', 'SB', 'TK', 'TL', 'TO', 'TV', 'VU', 'WS', 'NZ') THEN 'ANZ'
@@ -667,9 +687,9 @@ base AS (
       WHEN child_account_billingcountrycode = 'US' THEN 'AMER'
     END                                                                                                                                                                AS du_region,
 
-        --if domestic split, use du value; otherwise use global value
+    --if domestic split, use du value; otherwise use global value
     CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END                                                                       AS final_geo,
-    CASE WHEN domestic_split_hierarchy = 1 OR global_region IS NULL THEN du_region ELSE global_region END AS final_region,
+    CASE WHEN domestic_split_hierarchy = 1 OR global_region IS NULL THEN du_region ELSE global_region END                                                              AS final_region,
 
     COALESCE(raw.number_of_employees_manual_admin__c, raw.zi_employees__c, a.crm_account_employee_count)                                                               AS child_account_employee_count,
 
@@ -709,7 +729,7 @@ base_with_segment AS (
       WHEN pubsec_type = 'US-PubSec' THEN 'PubSec'
       WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
       WHEN global_max_emp_count > 4000 THEN 'Large'
-      WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250) OR du_region IN ('JAPAN','LATAM') OR cur_arr > 30000) THEN 'Mid-Market'
+      WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250) OR du_region IN ('JAPAN', 'LATAM') OR cur_arr > 30000) THEN 'Mid-Market'
       ELSE 'SMB'
     END AS carving_segment
   FROM base
@@ -721,168 +741,174 @@ base_with_segment AS (
 base_with_area AS (
 
   SELECT
-  base_with_segment.*,
-  CASE 
-    WHEN carving_segment = 'SMB' THEN 'SMB' 
-    WHEN final_geo IS NULL THEN 'UNKNOWN'
-    WHEN carving_segment = 'PUBSEC' THEN 'AMER'
-    ELSE final_geo 
-  END                                                                                  AS carving_geo,
-  CASE WHEN carving_segment = 'SMB' AND final_geo = 'AMER' THEN 'AMER'
-    WHEN carving_segment = 'SMB' AND final_geo = 'APJ' THEN 'APJ'
-    WHEN carving_segment = 'SMB' AND final_geo = 'EMEA' THEN 'EMEA'
-    WHEN final_country IN ('CA', 'NZ', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'COMM'
-    WHEN carving_segment = 'Mid-Market' AND final_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NORNET', 'DACH', 'EGC', 'UKI', 'SEUR') THEN 'COMM'
-    WHEN final_region IS NULL THEN 'UNKNOWN'
-    WHEN final_region = 'LATAM' THEN 'EAST'
-    WHEN final_region = 'CAN' THEN 'COMM'
-    --TO DO: Olga wants to add EAST/WEST as carving regions, based on highest ARR or emp count within each domestic if split
-    ELSE final_region
-  END AS prep_region,
-  CASE 
-    WHEN carving_segment = 'SMB' THEN
-        CASE
-            WHEN final_geo = 'AMER' THEN 'AMER'
-            WHEN final_geo = 'EMEA' THEN 'EMEA'
-            WHEN final_geo = 'APJ' THEN 'APJ'
-            ELSE 'UNKNOWN'
-        END
-    WHEN prep_region = 'PUBSEC' THEN crm_account_owner_area
-    WHEN final_country = 'US' AND carving_segment = 'Large' AND prep_region = 'FINS'  THEN
-        CASE
-            WHEN final_state IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','AS','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV') THEN 'EAST'
-            WHEN final_state IN ('AK','HI','IA','ID','IL','IN','MI','MN','MT','ND','SD','WA','WI','WY','AL','AR','FL','GA','KS','KY','LA','MO','MS','NC','NE','OH','OK','SC','TN','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
-            ELSE 'UNKNOWN'
-        END
-    WHEN final_country = 'US' AND carving_segment = 'Mid-Market' AND prep_region = 'FINS' THEN 'COMM'
-    WHEN final_country = 'US' AND prep_region = 'COMM' THEN
-        CASE
-            WHEN final_state IN ('CT','MA','ME','NH','NJ','NY','PA','RI','VT','DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','IA','IL','IN','MI','MN','WI','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN') THEN 'EAST'
-            WHEN final_state IN ('AS','AK','HI','ID','MT','ND','SD','WA','WY','KS','NE','OK','CA','AZ','CO','NM','NV','TX','UT','OR') THEN 'WEST'
-            ELSE 'UNKNOWN'
-        END
-    WHEN final_country = 'US' AND carving_segment = 'Large' THEN 
-        CASE
-            WHEN final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
-            WHEN final_state IN ('DC','DE','GU','MD','MH','PR','U.S.V.I.','UM','VA','WV','AS','AL','AR','FL','GA','KY','LA','MO','MS','NC','OH','SC','TN','KS','NE','OK') THEN 'SE'
-            WHEN final_state IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
-            WHEN final_state IN ('AZ','CO','NM','NV','TX','UT') THEN 'SW'
-            WHEN final_state IN ('OR') THEN 'WESTCOAST'
-            WHEN final_state = 'CA' THEN 'WESTCOAST/SW SPLIT' 
-            ELSE 'UNKNOWN'
-        END
-    WHEN final_country = 'CA' THEN 'CAN'
-    WHEN final_country = 'BR' THEN 'BRAZIL'
-    WHEN final_country IN ('AI','AG','AR','AW','BS','BB','BZ','BM','BO','BQ','KY','CL','CO','CR','CU','CW','DM','DO','EC','SV','FK','GF','GD','GP','GT','GY','HT','HN','JM','MQ','MX','MS','NI','PA','PY','PE','BL','KN','LC','MF','PM','VC','SX','GS','SR','TT','TC','UY','VE','VG','WF') THEN 'LATAM'
-    WHEN final_country = 'JP' AND carving_segment = 'Large' THEN 'JPENT'
-    WHEN final_country = 'JP' THEN 'JPCOMM'
-    WHEN final_country IN ('AQ','AU','BD','BT','IO','BN','KH','CX','CC','CK','FJ','PF','TF','HM','IN','ID','KI','KP','KR','LA','MY','MV','MH','MN','MM','NR','NP','NC','NZ','NU','NF','PG','PH','PN','WS','SG','SB','LK','TW','TH','TL','TK','TO','TV','VU','VN') THEN
-      CASE
-        WHEN carving_segment = 'Large' THEN
+    base_with_segment.*,
+    CASE
+      WHEN base_with_segment.carving_segment = 'SMB' THEN 'SMB'
+      WHEN base_with_segment.final_geo IS NULL THEN 'UNKNOWN'
+      WHEN base_with_segment.carving_segment = 'PUBSEC' THEN 'AMER'
+      ELSE base_with_segment.final_geo
+    END AS carving_geo,
+    CASE WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'AMER' THEN 'AMER'
+      WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'APJ' THEN 'APJ'
+      WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'EMEA' THEN 'EMEA'
+      WHEN base_with_segment.final_country IN ('CA', 'NZ', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'COMM'
+      WHEN base_with_segment.carving_segment = 'Mid-Market' AND base_with_segment.final_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NORNET', 'DACH', 'EGC', 'UKI', 'SEUR') THEN 'COMM'
+      WHEN base_with_segment.final_region IS NULL THEN 'UNKNOWN'
+      WHEN base_with_segment.final_region = 'LATAM' THEN 'EAST'
+      WHEN base_with_segment.final_region = 'CAN' THEN 'COMM'
+      --TO DO: Olga wants to add EAST/WEST as carving regions, based on highest ARR or emp count within each domestic if split
+      ELSE base_with_segment.final_region
+    END AS prep_region,
+    CASE
+      WHEN base_with_segment.carving_segment = 'SMB'
+        THEN
           CASE
-              WHEN final_country IN ('AQ','BN','KH','CC','TF','ID','KP','KR','LA','MY','MN','MM','PH','SG','TW','TH','VN') THEN 'ASIA'
-              WHEN final_country IN ('AU','CX','CK','FJ','PF','HM','IO','KI','MH','NR','NC','NU','NF','PG','PN','WS','SB','TL','TK','TO','TV','VU') THEN 'ANZ'
-              WHEN final_country IN ('BD','BT','IN','MV','NP','LK') THEN 'IN'
-              WHEN final_country = 'NZ' THEN 'COMM'
+            WHEN base_with_segment.final_geo = 'AMER' THEN 'AMER'
+            WHEN base_with_segment.final_geo = 'EMEA' THEN 'EMEA'
+            WHEN base_with_segment.final_geo = 'APJ' THEN 'APJ'
+            ELSE 'UNKNOWN'
           END
+      WHEN prep_region = 'PUBSEC' THEN base_with_segment.crm_account_owner_area
+      WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Large' AND prep_region = 'FINS'
+        THEN
+          CASE
+            WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT', 'AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'EAST'
+            WHEN base_with_segment.final_state IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY', 'AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN', 'CA', 'AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WEST'
+            ELSE 'UNKNOWN'
+          END
+      WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Mid-Market' AND prep_region = 'FINS' THEN 'COMM'
+      WHEN base_with_segment.final_country = 'US' AND prep_region = 'COMM'
+        THEN
+          CASE
+            WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV', 'IA', 'IL', 'IN', 'MI', 'MN', 'WI', 'AL', 'AR', 'FL', 'GA', 'KY', 'LA', 'MO', 'MS', 'NC', 'OH', 'SC', 'TN') THEN 'EAST'
+            WHEN base_with_segment.final_state IN ('AS', 'AK', 'HI', 'ID', 'MT', 'ND', 'SD', 'WA', 'WY', 'KS', 'NE', 'OK', 'CA', 'AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WEST'
+            ELSE 'UNKNOWN'
+          END
+      WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Large'
+        THEN
+          CASE
+            WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
+            WHEN base_with_segment.final_state IN ('DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV', 'AS', 'AL', 'AR', 'FL', 'GA', 'KY', 'LA', 'MO', 'MS', 'NC', 'OH', 'SC', 'TN', 'KS', 'NE', 'OK') THEN 'SE'
+            WHEN base_with_segment.final_state IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
+            WHEN base_with_segment.final_state IN ('AZ', 'CO', 'NM', 'NV', 'TX', 'UT') THEN 'SW'
+            WHEN base_with_segment.final_state IN ('OR') THEN 'WESTCOAST'
+            WHEN base_with_segment.final_state = 'CA' THEN 'WESTCOAST/SW SPLIT'
+            ELSE 'UNKNOWN'
+          END
+      WHEN base_with_segment.final_country = 'CA' THEN 'CAN'
+      WHEN base_with_segment.final_country = 'BR' THEN 'BRAZIL'
+      WHEN base_with_segment.final_country IN ('AI', 'AG', 'AR', 'AW', 'BS', 'BB', 'BZ', 'BM', 'BO', 'BQ', 'KY', 'CL', 'CO', 'CR', 'CU', 'CW', 'DM', 'DO', 'EC', 'SV', 'FK', 'GF', 'GD', 'GP', 'GT', 'GY', 'HT', 'HN', 'JM', 'MQ', 'MX', 'MS', 'NI', 'PA', 'PY', 'PE', 'BL', 'KN', 'LC', 'MF', 'PM', 'VC', 'SX', 'GS', 'SR', 'TT', 'TC', 'UY', 'VE', 'VG', 'WF') THEN 'LATAM'
+      WHEN base_with_segment.final_country = 'JP' AND base_with_segment.carving_segment = 'Large' THEN 'JPENT'
+      WHEN base_with_segment.final_country = 'JP' THEN 'JPCOMM'
+      WHEN base_with_segment.final_country IN ('AQ', 'AU', 'BD', 'BT', 'IO', 'BN', 'KH', 'CX', 'CC', 'CK', 'FJ', 'PF', 'TF', 'HM', 'IN', 'ID', 'KI', 'KP', 'KR', 'LA', 'MY', 'MV', 'MH', 'MN', 'MM', 'NR', 'NP', 'NC', 'NZ', 'NU', 'NF', 'PG', 'PH', 'PN', 'WS', 'SG', 'SB', 'LK', 'TW', 'TH', 'TL', 'TK', 'TO', 'TV', 'VU', 'VN')
+        THEN
+          CASE
+            WHEN base_with_segment.carving_segment = 'Large'
+              THEN
+                CASE
+                  WHEN base_with_segment.final_country IN ('AQ', 'BN', 'KH', 'CC', 'TF', 'ID', 'KP', 'KR', 'LA', 'MY', 'MN', 'MM', 'PH', 'SG', 'TW', 'TH', 'VN') THEN 'ASIA'
+                  WHEN base_with_segment.final_country IN ('AU', 'CX', 'CK', 'FJ', 'PF', 'HM', 'IO', 'KI', 'MH', 'NR', 'NC', 'NU', 'NF', 'PG', 'PN', 'WS', 'SB', 'TL', 'TK', 'TO', 'TV', 'VU') THEN 'ANZ'
+                  WHEN base_with_segment.final_country IN ('BD', 'BT', 'IN', 'MV', 'NP', 'LK') THEN 'IN'
+                  WHEN base_with_segment.final_country = 'NZ' THEN 'COMM'
+                END
             ELSE 'COMM'
-      END
-    WHEN final_country IN ('AT','LI','CH') THEN 'ALPS'
-    WHEN final_country = 'DE' THEN 'DE'
-    WHEN final_country IN ('AL','AM','AZ','BA','BG','HR','CY','CZ','EE','GE','GR','HU','IL','KZ','KG','LV','LT','MK','MT','MD','ME','PL','RO','RS','SK','SI','TJ','UA','UZ') THEN 'EGC'
-    WHEN final_country IN ('AD','VA','IT','PT','SM','ES') THEN 'ITIB'
-    WHEN final_country IN ('AF','AO','BH','BJ','BW','BF','BI','CM','CV','CF','TD','KM','CG','CD','CI','DJ','EG','GQ','ER','ET','GA','GM','GH','GN','GW','IR','IQ','JO','KE','KW','LB','LS','LR','LY','MG','MW','ML','MR','MU','YT','MZ','NA','NE','NG','OM','PK','PS','QA','RW','SH','ST','SA','SN','SC','SL','SO','ZA','SS','SD','SZ','SY','TZ','TG','TR','TM','UG','AE','YE','ZM','ZW') THEN 'META'
-    WHEN final_country IN ('BY','RU') THEN 'RUS'
-    WHEN final_country IN ('AX','BV','DK','FO','FI','GL','IS','NL','NO','SJ','SE') THEN 'NORNET'
-    WHEN final_country IN ('GB','GG','GI','IE','IM','JE') THEN 'UKI'
-    WHEN final_country IN ('FR','MC','RE') AND carving_segment = 'Large' THEN 'FR'
-    WHEN final_country IN ('FR','MC','RE') THEN 'SEUR'
-    WHEN final_country IN ('DZ','BE','LU','MA','TN','EH') THEN 'SEUR'
-    WHEN final_country IN ('CN','HK','MO') THEN 'JIHU'
-    ELSE 'UNKNOWN' 
-   END AS carving_area,
+          END
+      WHEN base_with_segment.final_country IN ('AT', 'LI', 'CH') THEN 'ALPS'
+      WHEN base_with_segment.final_country = 'DE' THEN 'DE'
+      WHEN base_with_segment.final_country IN ('AL', 'AM', 'AZ', 'BA', 'BG', 'HR', 'CY', 'CZ', 'EE', 'GE', 'GR', 'HU', 'IL', 'KZ', 'KG', 'LV', 'LT', 'MK', 'MT', 'MD', 'ME', 'PL', 'RO', 'RS', 'SK', 'SI', 'TJ', 'UA', 'UZ') THEN 'EGC'
+      WHEN base_with_segment.final_country IN ('AD', 'VA', 'IT', 'PT', 'SM', 'ES') THEN 'ITIB'
+      WHEN base_with_segment.final_country IN ('AF', 'AO', 'BH', 'BJ', 'BW', 'BF', 'BI', 'CM', 'CV', 'CF', 'TD', 'KM', 'CG', 'CD', 'CI', 'DJ', 'EG', 'GQ', 'ER', 'ET', 'GA', 'GM', 'GH', 'GN', 'GW', 'IR', 'IQ', 'JO', 'KE', 'KW', 'LB', 'LS', 'LR', 'LY', 'MG', 'MW', 'ML', 'MR', 'MU', 'YT', 'MZ', 'NA', 'NE', 'NG', 'OM', 'PK', 'PS', 'QA', 'RW', 'SH', 'ST', 'SA', 'SN', 'SC', 'SL', 'SO', 'ZA', 'SS', 'SD', 'SZ', 'SY', 'TZ', 'TG', 'TR', 'TM', 'UG', 'AE', 'YE', 'ZM', 'ZW') THEN 'META'
+      WHEN base_with_segment.final_country IN ('BY', 'RU') THEN 'RUS'
+      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE') THEN 'NORNET'
+      WHEN base_with_segment.final_country IN ('GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'UKI'
+      WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE') AND base_with_segment.carving_segment = 'Large' THEN 'FR'
+      WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE') THEN 'SEUR'
+      WHEN base_with_segment.final_country IN ('DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'SEUR'
+      WHEN base_with_segment.final_country IN ('CN', 'HK', 'MO') THEN 'JIHU'
+      ELSE 'UNKNOWN'
+    END AS carving_area,
 
-   CASE WHEN carving_area IN ('SW','WESTCOAST','NORTH','WESTCOAST/SW SPLIT') THEN 'WEST'
-      WHEN carving_area IN ('SE','NE') THEN 'EAST'
-        ELSE prep_region END AS carving_region
+    CASE WHEN carving_area IN ('SW', 'WESTCOAST', 'NORTH', 'WESTCOAST/SW SPLIT') THEN 'WEST'
+      WHEN carving_area IN ('SE', 'NE') THEN 'EAST'
+      ELSE prep_region
+    END AS carving_region
 
   FROM base_with_segment
 
 ),
 
 parent_industry_mode AS (
-  SELECT 
+  SELECT
     base_with_area.global_ultimate_parent_account_id AS parent_id,
-    base_with_area.parent_industry AS industry,
-    COUNT(*) AS industry_count,
+    base_with_area.parent_industry                   AS industry,
+    COUNT(*)                                         AS industry_count,
     ROW_NUMBER() OVER (
-      PARTITION BY base_with_area.global_ultimate_parent_account_id 
+      PARTITION BY base_with_area.global_ultimate_parent_account_id
       ORDER BY COUNT(*) DESC, base_with_area.parent_industry
-    ) AS rn
+    )                                                AS rn
   FROM base_with_area
   WHERE base_with_area.parent_industry IS NOT NULL
   GROUP BY base_with_area.global_ultimate_parent_account_id, base_with_area.parent_industry
 ),
 
 parent_lam_calc AS (
-  SELECT 
+  SELECT
     base_with_area.global_ultimate_parent_account_id AS parent_id,
-    pim.industry AS parent_industry, 
-    MAX(base_with_area.global_max_emp_count) AS parent_total_emp_count,
-    SUM(arr.cur_arr) AS parent_total_arr,
-    
+    pim.industry                                     AS parent_industry,
+    MAX(base_with_area.global_max_emp_count)         AS parent_total_emp_count,
+    SUM(arr.cur_arr)                                 AS parent_total_arr,
+
     CASE
-      WHEN SUM(CASE WHEN base_with_area.carving_segment = 'PubSec' THEN 1 ELSE 0 END) >= COUNT(*) * 0.75 
+      WHEN SUM(CASE WHEN base_with_area.carving_segment = 'PubSec' THEN 1 ELSE 0 END) >= COUNT(*) * 0.75
         THEN 'PubSec'
       WHEN MAX(base_with_area.global_max_emp_count) IS NULL THEN NULL
       WHEN MAX(base_with_area.global_max_emp_count) > 4000 THEN 'Large'
       WHEN MAX(base_with_area.global_max_emp_count) > 250 THEN 'Mid-Market'
       ELSE 'SMB'
-    END AS calculated_segment
-    
+    END                                              AS calculated_segment
+
   FROM base_with_area
-  LEFT JOIN parent_industry_mode pim
-    ON base_with_area.global_ultimate_parent_account_id = pim.parent_id 
-    AND pim.rn = 1
+  LEFT JOIN parent_industry_mode AS pim
+    ON base_with_area.global_ultimate_parent_account_id = pim.parent_id
+      AND pim.rn = 1
   LEFT JOIN arr
     ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id
   GROUP BY base_with_area.global_ultimate_parent_account_id, pim.industry
 ),
 
 parent_lam_with_calc AS (
-  SELECT 
+  SELECT
     p.*,
     dp.median_dev_pct AS dev_pct_used,
-    CASE 
-      WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
-      THEN ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100)
-      ELSE NULL
-    END AS parent_estimated_dev_count,
     CASE
       WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
-      THEN LEAST(
-        GREATEST(0, 
-          ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100 * 780) - COALESCE(p.parent_total_arr, 0)
-        ),
-        10000000
-      )
-      ELSE NULL
-    END AS parent_lam_2_0
-  FROM parent_lam_calc p
-  LEFT JOIN dev_percentages dp
-    ON p.parent_industry = dp.industry 
-    AND p.calculated_segment = dp.segment 
+        THEN ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100)
+    END               AS parent_estimated_dev_count,
+    CASE
+      WHEN COALESCE(p.parent_total_emp_count, 0) > 0 AND dp.median_dev_pct IS NOT NULL
+        THEN LEAST(
+            GREATEST(
+              0,
+              ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100 * 780) - COALESCE(p.parent_total_arr, 0)
+            ),
+            10000000
+          )
+    END               AS parent_lam_2_0
+  FROM parent_lam_calc AS p
+  LEFT JOIN dev_percentages AS dp
+    ON p.parent_industry = dp.industry
+      AND p.calculated_segment = dp.segment
 ),
 
 domestic_parent_regions AS (
   SELECT
-    base_with_area.global_ultimate_parent_account_id                 AS parent_id,
+    base_with_area.global_ultimate_parent_account_id  AS parent_id,
     base_with_area.du_region,
     base_with_area.final_geo,
-    MAX(CASE WHEN arr.cur_arr > 0 THEN 1 ELSE 0 END)                 AS has_customer,
-    COUNT(DISTINCT base_with_area.dim_crm_account_id)                AS child_count,
-    MAX(base_with_area.child_account_employee_count)                 AS domestic_parent_max_emp_count,
- 
+    MAX(CASE WHEN arr.cur_arr > 0 THEN 1 ELSE 0 END)  AS has_customer,
+    COUNT(DISTINCT base_with_area.dim_crm_account_id) AS child_count,
+    MAX(base_with_area.child_account_employee_count)  AS domestic_parent_max_emp_count
+
   FROM base_with_area
   LEFT JOIN arr
     ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id
@@ -910,77 +936,77 @@ domestic_parent_totals AS (
 
 SELECT
   --add error handling for null global_ultimate_parent_account_ids
-  COALESCE(base_with_area.global_ultimate_parent_account_id, base_with_area.dim_crm_account_id)                                                          AS global_ultimate_parent_account_id,
-  COALESCE(base_with_area.global_ultimate_parent_account_name, base_with_area.crm_account_name)                                                          AS global_ultimate_parent_account_name,
+  COALESCE(base_with_area.global_ultimate_parent_account_id, base_with_area.dim_crm_account_id)                           AS global_ultimate_parent_account_id,
+  COALESCE(base_with_area.global_ultimate_parent_account_name, base_with_area.crm_account_name)                           AS global_ultimate_parent_account_name,
   base_with_area.* EXCLUDE (global_ultimate_parent_account_id, global_ultimate_parent_account_name),
-  COALESCE(ci.ci_utilization, 0)                                                                                                                               AS ci_utilization,
-  COALESCE(duo.duo_arr, 0)                                                                                                                                     AS duo_arr,
-  COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+", 0)                                                                                               AS "Total Ultimate Seats on Gitlab 17.2+",
-  COALESCE(versioning."Total Premium Seats on Gitlab 17.2+", 0)                                                                                                AS "Total Premium Seats on Gitlab 17.2+",
+  COALESCE(ci.ci_utilization, 0)                                                                                          AS ci_utilization,
+  COALESCE(duo.duo_arr, 0)                                                                                                AS duo_arr,
+  COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+", 0)                                                          AS "Total Ultimate Seats on Gitlab 17.2+",
+  COALESCE(versioning."Total Premium Seats on Gitlab 17.2+", 0)                                                           AS "Total Premium Seats on Gitlab 17.2+",
   open_renewal_opps.count_of_open_renewal_opportunities__c,
   CASE WHEN arr.cur_arr > 0
       THEN 'Customer'
     ELSE 'Prospect'
-  END                                                                                                                                                          AS account_type,
+  END                                                                                                                     AS account_type,
 
   CASE
     WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) AND COALESCE(high_ptp, 0) = 1 THEN 'ICP Tier 1'
     WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) OR COALESCE(high_ptp, 0) = 1 THEN 'ICP Tier 2'
     ELSE 'Non-ICP'
-  END                                                                                                                                                          AS icp_tier,
+  END                                                                                                                     AS icp_tier,
 
-  dp.median_dev_pct                                                                                                                                            AS child_dev_pct,
+  dp.median_dev_pct                                                                                                       AS child_dev_pct,
 
   vdp.domestic_parent_max_emp_count,
   dpt.sum_of_domestic_parent_max_emp_counts,
-  ROUND(base_with_area.child_account_employee_count * dp.median_dev_pct / 100)                                                                              AS lam_dev_count_child,
-  plc.parent_lam_2_0                                                                                                                                           AS parent_lam_total,
-  ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2)                                      AS parent_lam_distributed,
+  ROUND(base_with_area.child_account_employee_count * dp.median_dev_pct / 100)                                            AS lam_dev_count_child,
+  plc.parent_lam_2_0                                                                                                      AS parent_lam_total,
+  ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS parent_lam_distributed,
 
-  COALESCE(atr.fy24_atr, 0)                                                                                                                               AS fy24_atr,
-  COALESCE(atr.fy25_atr, 0)                                                                                                                               AS fy25_atr,
-  COALESCE(atr.fy26_atr, 0)                                                                                                                               AS fy26_atr,
-  COALESCE(atr.fy27_atr, 0)                                                                                                                               AS fy27_atr,
-  COALESCE(atr.fy25_sub_atr, 0)                                                                                                                           AS fy25_sub_atr,
-  COALESCE(atr.fy26_sub_atr, 0)                                                                                                                           AS fy26_sub_atr,
-  COALESCE(atr.fy27_sub_atr, 0)                                                                                                                           AS fy27_sub_atr,
-  COALESCE(net_arr_ttm.ttm_net_arr, 0)                                                                                                                    AS ttm_net_arr,
-  COALESCE(net_arr_ttm.ttm_net_arr_non_web, 0)                                                                                                            AS ttm_net_arr_non_web,
-  COALESCE(op.fy25_op, 0)                                                                                                                                 AS fy25_open_pipe,
-  COALESCE(op.fy26_op, 0)                                                                                                                                 AS fy26_open_pipe,
-  COALESCE(op.fy27_op, 0)                                                                                                                                 AS fy27_open_pipe,
-  COALESCE(pg.fy23_pg, 0)                                                                                                                                 AS fy23_pipe_gen,
-  COALESCE(pg.fy24_pg, 0)                                                                                                                                 AS fy24_pipe_gen,
-  COALESCE(pg.fy25_pg, 0)                                                                                                                                 AS fy25_pipe_gen,
-  COALESCE(pg.fy26_pg, 0)                                                                                                                                 AS fy26_pipe_gen,
-  COALESCE(ps_pg.fy25_ps_pg, 0)                                                                                                                           AS fy25_ps_pipe_gen,
-  COALESCE(ps_pg.fy26_ps_pg, 0)                                                                                                                           AS fy26_ps_pg_pipe_gen,
-  COALESCE(arr.fy22_arr, 0)                                                                                                                               AS fy22_arr,
-  COALESCE(arr.fy23_arr, 0)                                                                                                                               AS fy23_arr,
-  COALESCE(arr.fy24_arr, 0)                                                                                                                               AS fy24_arr,
-  COALESCE(arr.fy25_arr, 0)                                                                                                                               AS fy25_arr,
-  COALESCE(arr.fy26_arr, 0)                                                                                                                               AS fy26_arr,
-  COALESCE(arr.fy22_seats, 0)                                                                                                                             AS fy22_seats,
-  COALESCE(arr.fy23_seats, 0)                                                                                                                             AS fy23_seats,
-  COALESCE(arr.fy24_seats, 0)                                                                                                                             AS fy24_seats,
-  COALESCE(arr.fy25_seats, 0)                                                                                                                             AS fy25_seats,
-  COALESCE(arr.fy26_seats, 0)                                                                                                                             AS fy26_seats,
-  COALESCE(arr.cur_seats, 0)                                                                                                                              AS cur_seats,
-  COALESCE(arr.cur_arr, 0)                                                                                                                                AS cur_arr,
-  COALESCE(arr.py_cur_arr, 0)                                                                                                                             AS py_cur_arr,
-  COALESCE(arr.py2_cur_arr, 0)                                                                                                                            AS py2_cur_arr,
-  COALESCE(arr.cur_ultimate_arr, 0)                                                                                                                       AS cur_ultimate_arr,
-  COALESCE(arr.cur_premium_arr, 0)                                                                                                                        AS cur_premium_arr,
-  COALESCE(arr.cur_ultimate_seats, 0)                                                                                                                     AS cur_ultimate_seats,
-  COALESCE(arr.cur_premium_seats, 0)                                                                                                                      AS cur_premium_seats,
-  COALESCE(net_arr_fiscal.fy23_net_arr, 0)                                                                                                                AS fy23_net_arr,
-  COALESCE(net_arr_fiscal.fy24_net_arr, 0)                                                                                                                AS fy24_net_arr,
-  COALESCE(net_arr_fiscal.fy25_net_arr, 0)                                                                                                                AS fy25_net_arr,
-  COALESCE(net_arr_fiscal.fy26_net_arr, 0)                                                                                                                AS fy26_net_arr,
-  COALESCE(net_arr_fiscal.fy23_churn_contraction_arr, 0)                                                                                                  AS fy23_churn_contraction_arr,
-  COALESCE(net_arr_fiscal.fy24_churn_contraction_arr, 0)                                                                                                  AS fy24_churn_contraction_arr,
-  COALESCE(net_arr_fiscal.fy25_churn_contraction_arr, 0)                                                                                                  AS fy25_churn_contraction_arr,
-  COALESCE(net_arr_fiscal.fy26_churn_contraction_arr, 0)                                                                                                  AS fy26_churn_contraction_arr
+  COALESCE(atr.fy24_atr, 0)                                                                                               AS fy24_atr,
+  COALESCE(atr.fy25_atr, 0)                                                                                               AS fy25_atr,
+  COALESCE(atr.fy26_atr, 0)                                                                                               AS fy26_atr,
+  COALESCE(atr.fy27_atr, 0)                                                                                               AS fy27_atr,
+  COALESCE(atr.fy25_sub_atr, 0)                                                                                           AS fy25_sub_atr,
+  COALESCE(atr.fy26_sub_atr, 0)                                                                                           AS fy26_sub_atr,
+  COALESCE(atr.fy27_sub_atr, 0)                                                                                           AS fy27_sub_atr,
+  COALESCE(net_arr_ttm.ttm_net_arr, 0)                                                                                    AS ttm_net_arr,
+  COALESCE(net_arr_ttm.ttm_net_arr_non_web, 0)                                                                            AS ttm_net_arr_non_web,
+  COALESCE(op.fy25_op, 0)                                                                                                 AS fy25_open_pipe,
+  COALESCE(op.fy26_op, 0)                                                                                                 AS fy26_open_pipe,
+  COALESCE(op.fy27_op, 0)                                                                                                 AS fy27_open_pipe,
+  COALESCE(pg.fy23_pg, 0)                                                                                                 AS fy23_pipe_gen,
+  COALESCE(pg.fy24_pg, 0)                                                                                                 AS fy24_pipe_gen,
+  COALESCE(pg.fy25_pg, 0)                                                                                                 AS fy25_pipe_gen,
+  COALESCE(pg.fy26_pg, 0)                                                                                                 AS fy26_pipe_gen,
+  COALESCE(ps_pg.fy25_ps_pg, 0)                                                                                           AS fy25_ps_pipe_gen,
+  COALESCE(ps_pg.fy26_ps_pg, 0)                                                                                           AS fy26_ps_pg_pipe_gen,
+  COALESCE(arr.fy22_arr, 0)                                                                                               AS fy22_arr,
+  COALESCE(arr.fy23_arr, 0)                                                                                               AS fy23_arr,
+  COALESCE(arr.fy24_arr, 0)                                                                                               AS fy24_arr,
+  COALESCE(arr.fy25_arr, 0)                                                                                               AS fy25_arr,
+  COALESCE(arr.fy26_arr, 0)                                                                                               AS fy26_arr,
+  COALESCE(arr.fy22_seats, 0)                                                                                             AS fy22_seats,
+  COALESCE(arr.fy23_seats, 0)                                                                                             AS fy23_seats,
+  COALESCE(arr.fy24_seats, 0)                                                                                             AS fy24_seats,
+  COALESCE(arr.fy25_seats, 0)                                                                                             AS fy25_seats,
+  COALESCE(arr.fy26_seats, 0)                                                                                             AS fy26_seats,
+  COALESCE(arr.cur_seats, 0)                                                                                              AS cur_seats,
+  COALESCE(arr.cur_arr, 0)                                                                                                AS cur_arr,
+  COALESCE(arr.py_cur_arr, 0)                                                                                             AS py_cur_arr,
+  COALESCE(arr.py2_cur_arr, 0)                                                                                            AS py2_cur_arr,
+  COALESCE(arr.cur_ultimate_arr, 0)                                                                                       AS cur_ultimate_arr,
+  COALESCE(arr.cur_premium_arr, 0)                                                                                        AS cur_premium_arr,
+  COALESCE(arr.cur_ultimate_seats, 0)                                                                                     AS cur_ultimate_seats,
+  COALESCE(arr.cur_premium_seats, 0)                                                                                      AS cur_premium_seats,
+  COALESCE(net_arr_fiscal.fy23_net_arr, 0)                                                                                AS fy23_net_arr,
+  COALESCE(net_arr_fiscal.fy24_net_arr, 0)                                                                                AS fy24_net_arr,
+  COALESCE(net_arr_fiscal.fy25_net_arr, 0)                                                                                AS fy25_net_arr,
+  COALESCE(net_arr_fiscal.fy26_net_arr, 0)                                                                                AS fy26_net_arr,
+  COALESCE(net_arr_fiscal.fy23_churn_contraction_arr, 0)                                                                  AS fy23_churn_contraction_arr,
+  COALESCE(net_arr_fiscal.fy24_churn_contraction_arr, 0)                                                                  AS fy24_churn_contraction_arr,
+  COALESCE(net_arr_fiscal.fy25_churn_contraction_arr, 0)                                                                  AS fy25_churn_contraction_arr,
+  COALESCE(net_arr_fiscal.fy26_churn_contraction_arr, 0)                                                                  AS fy26_churn_contraction_arr
 FROM base_with_area
 LEFT JOIN open_renewal_opps
   ON base_with_area.dim_crm_account_id = open_renewal_opps.dim_crm_account_id

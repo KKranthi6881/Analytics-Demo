@@ -150,7 +150,6 @@ final AS (
     aggregated_report.llm_requests,
     aggregated_report.workflow_count,
     aggregated_report.active_users,
-
     MAX(license_data.duo_pro_enterprise_q_seats) AS duo_pro_enterprise_q_seats, -- only includes add on subscriptions - using max to avoid duplication
     MAX(dim_crm_account.parent_crm_account_name) AS parent_crm_account_name -- using max to avoid duplication
   FROM aggregated_report

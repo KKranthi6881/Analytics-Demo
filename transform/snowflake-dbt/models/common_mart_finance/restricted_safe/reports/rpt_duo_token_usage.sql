@@ -37,7 +37,7 @@ token_aggregation AS (
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
     AND app_id IN ('gitlab_duo_workflow', 'gitlab_ai_gateway')
-  {{ dbt_utils.group_by(12) }}
+  {{ dbt_utils.group_by(14) }}
 
 ),
 

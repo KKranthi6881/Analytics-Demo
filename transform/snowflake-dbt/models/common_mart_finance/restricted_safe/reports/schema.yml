@@ -431,6 +431,12 @@ models:
       - name: tier
         description: The product tier associated with the usage
         data_type: varchar
+      - name: agent_name
+        description: The specific AI agent component within the Duo Agent Platform flow (e.g., 'context_builder')
+        data_type: varchar
+      - name: workflow_type
+        description: The type of Duo Agent Platform flow that generated the token usage (e.g., 'software_development')
+        data_type: varchar
       - name: duo_pro_enterprise_q_seats
         description: Number of paid Duo Pro/Enterprise seats (quarterly) associated with the account
         data_type: number
@@ -440,6 +446,18 @@ models:
       - name: parent_crm_account_name
         description: The name of the parent CRM account for account hierarchy reporting
         data_type: varchar
+      - name: llm_requests
+        description: Count of distinct LLM request events during the period
+        data_type: number
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: workflow_count
+        description: Count of distinct workflows that generated token usage during the period
+        data_type: number
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
 
   - name: rpt_delta_arr_parent_quarter_on_quarter
     description: The rpt_delta_arr_quarter_on_quarter model is designed to provide a comprehensive view of the changes in Annual Recurring Revenue (ARR) on a quarter-on-quarter basis. It includes details such as the parent CRM account details, product categories, product rankings, ARR bands, MRR (Monthly Recurring Revenue), ARR, new ARR, churn ARR, gross retention ARR, and quantity for both the current and prior quarters. It also provides insights into the type of ARR change (expansion, contraction, etc.) and the ARR changes due to seat changes, price changes, and tier changes. The model is filtered for fiscal quarters starting from 'FY21-Q1'.

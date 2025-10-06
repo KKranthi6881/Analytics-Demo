@@ -125,7 +125,7 @@ renaming AS (
       se_label::VARCHAR                                                                                      AS event_label,
       se_property::VARCHAR                                                                                   AS event_property,
       se_value::FLOAT                                                                                        AS event_value,
-      unstruct_event::VARIANT                                                                                AS unstructured_event,
+      TRY_PARSE_JSON(unstruct_event)::VARIANT                                                                AS unstructured_event,
       user_fingerprint::INT                                                                                  AS user_fingerprint,
       useragent::VARCHAR                                                                                     AS user_agent,
       v_collector::VARCHAR                                                                                   AS collector_version,

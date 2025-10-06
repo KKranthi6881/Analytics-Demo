@@ -347,3 +347,12 @@ models:
         description: Order type at the time of the Inquiry or First MQL Date 
       - name: person_order_type_last
         description: Order type at the time of the Inquiry or Last MQL Date 
+
+  - name: map_person_territory
+    description: Territory mapping of leads for Geo / Region / Area
+    columns:
+      - name: dim_crm_person_id
+        description: Unique key for this model.
+        data_tests:
+          - not_null
+          - unique

@@ -698,3 +698,11 @@ models:
         description: '{{ doc("dbt_updated_at") }}'
       - name: dbt_created_at
         description: '{{ doc("dbt_created_at") }}'
+
+  - name: rpt_plg_funnel
+    description: 'PLG base model to combine SM and Gitlab.com Data'
+    columns:
+      - name: product_entity_id
+        data_tests:
+          - not_null
+          - unique

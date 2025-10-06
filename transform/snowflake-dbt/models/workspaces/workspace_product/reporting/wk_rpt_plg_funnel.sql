@@ -161,7 +161,7 @@ p.user_group_or_ping_edition,
 COALESCE(p.first_trial_start_date,p.created_date) AS date_day, -- intention of this is to have one column for reporting that will defaul to fo_month, trial then created as that seems to be consistent grain wanted.
 p.first_trial_start_date,
 p.created_date,
-p.namespace_contains_valuable_signup) ,
+p.namespace_contains_valuable_signup ,
 p.has_team_activation,
 p.SOURCE_TYPE,
 p.ping_deployment_type AS deployment_type

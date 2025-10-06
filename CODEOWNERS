@@ -8,7 +8,7 @@
 # ======================================================================
 
 # ======================================================================
-# [Admin] - Administrative files and directories
+[Admin]
 # ======================================================================
 /.gitlab/                           @dvanrooijen2 @nmcavinue @amiebright
 /admin/                             @dvanrooijen2 @nmcavinue @amiebright
@@ -24,7 +24,7 @@ README.md                           @dvanrooijen2 @nmcavinue @amiebright
 .gitignore                          @jjstark @paul_armstrong @vedprakash2021
 
 # ======================================================================
-# [Data Engineering] - Core data infrastructure
+[Data Engineering]
 # ======================================================================
 /extract/                           @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /load/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
@@ -36,7 +36,7 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 .gitlab-ci.yml                      @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 
 # ======================================================================
-# [dbt] - Data transformation and modeling
+[dbt]
 # ======================================================================
 
 # Transform root directories
@@ -201,7 +201,7 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 /transform/snowflake-dbt/models/workspaces/workspace_marketing/                      @gitlab-data/data-team-gtm @rkohnke @degan @dmicovic @snalamaru @lisvinueza
 
 # ======================================================================
-# [dbt Seed Data] - Static reference data
+[dbt Seed Data]
 # ======================================================================
 /transform/snowflake-dbt/seeds/                                                      @gitlab-data/engineers
 
@@ -210,6 +210,6 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv     @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
 
 # ======================================================================
-# [MNPI] - Material Non-Public Information (Sensitive)
+[MNPI]
 # ======================================================================
 /transform/snowflake-dbt/dbt_ci_utils.py                                            @dvanrooijen2 @jjstark

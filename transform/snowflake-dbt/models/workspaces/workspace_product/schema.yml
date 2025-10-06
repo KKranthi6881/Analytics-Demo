@@ -298,7 +298,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - workflow_id
-            - session_id
+            - 
             - deployment_type
     columns:
       - name: workflow_id

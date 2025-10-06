@@ -141,3 +141,14 @@ It provides a daily snapshot of active subscription product(s) for each installa
 Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Type, and Ranking.
 
 {% enddocs %}
+
+{% docs map_namespace_opportunity %}
+
+Maps GitLab.com namespaces to CRM opportunities through their first paid subscription.
+This model enables analysis of First Order conversions by connecting product usage 
+(namespaces) with sales data (opportunities). Only includes ultimate parent namespaces 
+(top-level namespaces) that are not deleted. Namespaces without paid subscriptions 
+will have NULL values for subscription and opportunity fields.
+
+{% enddocs %}
+

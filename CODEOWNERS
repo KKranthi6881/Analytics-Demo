@@ -1,173 +1,215 @@
-# ======
-# Documentation
-# ======
-
-# https://docs.gitlab.com/ee/user/project/code_owners.html
-
-# Ending a path in a `/` will specify the code owners for every file
+# ======================================================================
+# GitLab Data Team - CODEOWNERS
+# ======================================================================
+# Documentation: https://docs.gitlab.com/user/project/codeowners/
+#
+# Note: Ending a path in a `/` will specify the code owners for every file
 # nested in that directory, on any level
+# ======================================================================
 
-[Admin]
-/.gitlab/       @dvanrooijen2 @nmcavinue @amiebright
-/admin/         @dvanrooijen2 @nmcavinue @amiebright
-/analyze/       @dvanrooijen2 @nmcavinue @amiebright
+# ======================================================================
+# [Admin] - Administrative files and directories
+# ======================================================================
+/.gitlab/                           @dvanrooijen2 @nmcavinue @amiebright
+/admin/                             @dvanrooijen2 @nmcavinue @amiebright
+/analyze/                           @dvanrooijen2 @nmcavinue @amiebright
 
-CODEOWNERS         @dvanrooijen2 @nmcavinue @amiebright
-.gitignore         @jjstark @paul_armstrong @vedprakash2021
-CONTRIBUTING.md    @dvanrooijen2 @nmcavinue @amiebright
-LICENSE.md         @dvanrooijen2 @nmcavinue @amiebright
-README.md          @dvanrooijen2 @nmcavinue @amiebright
+# Root-level administrative files
+CODEOWNERS                          @dvanrooijen2 @nmcavinue @amiebright
+CONTRIBUTING.md                     @dvanrooijen2 @nmcavinue @amiebright
+LICENSE.md                          @dvanrooijen2 @nmcavinue @amiebright
+README.md                           @dvanrooijen2 @nmcavinue @amiebright
 
-[Data Engineering]
-/dags/                              @paul_armstrong @vedprakash2021 @rbacovic @jjstark
+# Version control and development files
+.gitignore                          @jjstark @paul_armstrong @vedprakash2021
+
+# ======================================================================
+# [Data Engineering] - Core data infrastructure
+# ======================================================================
 /extract/                           @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /load/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /orchestration/                     @jjstark @paul_armstrong @vedprakash2021 @rbacovic @juwong
-/permissions/                       @dvanrooijen2 @paul_armstrong @jjstark @juwong
-/pump/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
-/extract/gitlab_saas_postgres_pipeline/ @jjstark @paul_armstrong @vedprakash2021 @rbacovic @juwong
 
-[Data Science]
-/dags/data_science/ @paul_armstrong @rigerta
+# Build and deployment files
+Makefile                            @jjstark @paul_armstrong @vedprakash2021 @rbacovic
+docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
+.gitlab-ci.yml                      @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 
-[Sales Analytics]
-/dags/sales_analytics/ @rigerta @paul_armstrong
+# ======================================================================
+# [dbt] - Data transformation and modeling
+# ======================================================================
 
-Makefile            @jjstark @paul_armstrong @vedprakash2021 @rbacovic
-docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
-.gitlab-ci.yml      @jjstark @paul_armstrong @vedprakash2021 @rbacovic
-
-# ======
-# dbt Overwrites
-# ======
-
-[dbt]
+# Transform root directories
 /transform/                                         @jjstark @paul_armstrong @vedprakash2021
 /transform/general/                                 @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/                           @jjstark @paul_armstrong @vedprakash2021 @pempey @snalamaru @chrissharp
+
+# dbt configuration files
 /transform/snowflake-dbt/snowflake-dbt-ci.yml       @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/generate_dbt_schema.py     @jjstark @paul_armstrong @vedprakash2021
 
+# dbt core directories
 /transform/snowflake-dbt/analysis/                  @jjstark @paul_armstrong @vedprakash2021 @pempey @snalamaru @chrissharp
 /transform/snowflake-dbt/docs/                      @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/macros/                    @chrissharp @snalamaru @pempey
 
+# ----------------------------------------------------------------------
+# Legacy Models - Source-specific transformations
+# ----------------------------------------------------------------------
 /transform/snowflake-dbt/models/legacy/bamboohr/    @pempey @rakhireddy @lisvinueza 
-/transform/snowflake-dbt/models/legacy/covid19/     @pempey @chrissharp 
 
+# ----------------------------------------------------------------------
+# Common Models - Shared business logic and dimensions
+# ----------------------------------------------------------------------
+
+# Bridge tables
 /transform/snowflake-dbt/models/common/bridge/                                       @chrissharp @snalamaru @pempey @lisvinueza
+
+# Dimensions by business area
 /transform/snowflake-dbt/models/common/dimensions_local/financial/                   @chrissharp @snalamaru @annapiaseczna
 /transform/snowflake-dbt/models/common/dimensions_local/general_and_administrative/  @pempey @lisvinueza @chrissharp 
 /transform/snowflake-dbt/models/common/dimensions_local/product_and_engineering/     @chrissharp @snalamaru @pempey @lisvinueza
 /transform/snowflake-dbt/models/common/dimensions_local/sales_and_marketing/         @chrissharp @snalamaru @lisvinueza @dantenel @j_kim
 /transform/snowflake-dbt/models/common/dimensions_shared/                            @chrissharp @snalamaru @pempey @lisvinueza
+
+# Facts by business area
+/transform/snowflake-dbt/models/common/facts_financial/                              @chrissharp @snalamaru @annapiaseczna
 /transform/snowflake-dbt/models/common/facts_general_and_administrative/             @pempey @lisvinueza @chrissharp 
 /transform/snowflake-dbt/models/common/facts_product_and_engineering/                @chrissharp @snalamaru @pempey @lisvinueza
 /transform/snowflake-dbt/models/common/facts_sales_and_marketing/                    @chrissharp @snalamaru @lisvinueza @dantenel @j_kim
-/transform/snowflake-dbt/models/common/facts_financial/                              @chrissharp @snalamaru @annapiaseczna
 
-/transform/snowflake-dbt/models/common_mapping/     @chrissharp @snalamaru @pempey @lisvinueza
-/transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @pempey @lisvinueza
+# Common utilities
+/transform/snowflake-dbt/models/common_mapping/                                      @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common_prep/                                         @chrissharp @snalamaru @pempey @lisvinueza
 
-/transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @pempey @lisvinueza
-/transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @snalamaru @lisvinueza @annapiaseczna
-/transform/snowflake-dbt/models/common_mart_marketing/  @chrissharp @snalamaru @dantenel @j_kim
-/transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @pempey @lisvinueza 
-/transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @snalamaru @lisvinueza @j_kim @dantenel
+# Common marts by business area
+/transform/snowflake-dbt/models/common_mart/                                         @chrissharp @snalamaru @pempey @lisvinueza
+/transform/snowflake-dbt/models/common_mart_finance/                                 @chrissharp @snalamaru @lisvinueza @annapiaseczna
+/transform/snowflake-dbt/models/common_mart_marketing/                               @chrissharp @snalamaru @dantenel @j_kim
+/transform/snowflake-dbt/models/common_mart_product/                                 @chrissharp @snalamaru @pempey @lisvinueza 
+/transform/snowflake-dbt/models/common_mart_sales/                                   @chrissharp @snalamaru @lisvinueza @j_kim @dantenel
 
-/transform/snowflake-dbt/models/legacy/smau_events/ @chrissharp @snalamaru @lisvinueza @pempey 
-/transform/snowflake-dbt/models/legacy/snapshots/   @chrissharp @snalamaru @pempey
-/transform/snowflake-dbt/models/legacy/snowplow/    @chrissharp @snalamaru @pempey
+# Legacy analytics models
+/transform/snowflake-dbt/models/legacy/smau_events/                                  @chrissharp @snalamaru @lisvinueza @pempey 
+/transform/snowflake-dbt/models/legacy/snapshots/                                   @chrissharp @snalamaru @pempey
+/transform/snowflake-dbt/models/legacy/snowplow/                                     @chrissharp @snalamaru @pempey
 
-/transform/snowflake-dbt/models/sources/customers/  @vedprakash2021 @rbacovic @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/customers/   @chrissharp @snalamaru @lisvinueza @pempey 
+# ----------------------------------------------------------------------
+# Source Models - Data source integrations (sources/ and legacy/)
+# ----------------------------------------------------------------------
 
-/transform/snowflake-dbt/models/sources/dbt         @jjstark @paul_armstrong @pempey
-/transform/snowflake-dbt/models/legacy/dbt          @pempey @chrissharp
+# Customer data
+/transform/snowflake-dbt/models/sources/customers/                                   @vedprakash2021 @rbacovic @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/customers/                                    @chrissharp @snalamaru @lisvinueza @pempey 
 
-/transform/snowflake-dbt/models/sources/engineering/        @jjstark @paul_armstrong @pempey @lisvinueza
-/transform/snowflake-dbt/models/legacy/engineering/         @pempey @lisvinueza 
+# dbt metadata
+/transform/snowflake-dbt/models/sources/dbt/                                         @jjstark @paul_armstrong @pempey
+/transform/snowflake-dbt/models/legacy/dbt/                                          @pempey @chrissharp
 
-/transform/snowflake-dbt/models/sources/gainsight_customer_success/ @jjstark @rbacovic @lisvinueza @pempey
+# Engineering data
+/transform/snowflake-dbt/models/sources/engineering/                                 @jjstark @paul_armstrong @pempey @lisvinueza
+/transform/snowflake-dbt/models/legacy/engineering/                                  @pempey @lisvinueza 
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/ @chrissharp @snalamaru @lisvinueza @pempey
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/    @chrissharp @snalamaru @lisvinueza @pempey
+# Customer success (Gainsight)
+/transform/snowflake-dbt/models/sources/gainsight_customer_success/                  @jjstark @rbacovic @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/feature_flags_source.sql          @chrissharp @snalamaru @lisvinueza @pempey
+# GitLab data YAML
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/                            @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/                             @chrissharp @snalamaru @lisvinueza @pempey
+
+# Feature flags (specific files)
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/feature_flags_source.sql    @chrissharp @snalamaru @lisvinueza @pempey
 /transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_latest.sql      @chrissharp @snalamaru @lisvinueza @pempey
 /transform/snowflake-dbt/models/legacy/gitlab_data_yaml/feature_flags_yaml_historical.sql  @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_data_yaml/flaky_tests_source.sql            @chrissharp @snalamaru @lisvinueza @pempey
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_latest.sql        @chrissharp @snalamaru @lisvinueza @pempey
-/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_historical.sql    @chrissharp @snalamaru @lisvinueza @pempey
+# Flaky tests (specific files)
+/transform/snowflake-dbt/models/sources/gitlab_data_yaml/flaky_tests_source.sql      @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_latest.sql  @chrissharp @snalamaru @lisvinueza @pempey
+/transform/snowflake-dbt/models/legacy/gitlab_data_yaml/base/flaky_tests_historical.sql @chrissharp @snalamaru @lisvinueza @pempey
 
-/transform/snowflake-dbt/models/sources/gitlab_dotcom/      @vedprakash2021 @rbacovic @jjstark @chrissharp @snalamaru @lisvinueza
-/transform/snowflake-dbt/models/legacy/gitlab_dotcom/       @chrissharp @snalamaru @lisvinueza
+# GitLab.com data
+/transform/snowflake-dbt/models/sources/gitlab_dotcom/                               @vedprakash2021 @rbacovic @jjstark @chrissharp @snalamaru @lisvinueza
+/transform/snowflake-dbt/models/legacy/gitlab_dotcom/                                @chrissharp @snalamaru @lisvinueza
 
-/transform/snowflake-dbt/models/sources/greenhouse/         @jjstark @rigerta @paul_armstrong @pempey @lisvinueza
-/transform/snowflake-dbt/models/legacy/greenhouse/          @pempey @lisvinueza
+# HR data (Greenhouse)
+/transform/snowflake-dbt/models/sources/greenhouse/                                  @jjstark @rigerta @paul_armstrong @pempey @lisvinueza
+/transform/snowflake-dbt/models/legacy/greenhouse/                                   @pempey @lisvinueza
 
-/transform/snowflake-dbt/models/sources/handbook/           @pempey @jjstark @paul_armstrong
-/transform/snowflake-dbt/models/legacy/handbook/            @pempey @jjstark @paul_armstrong
+# Handbook data
+/transform/snowflake-dbt/models/sources/handbook/                                    @pempey @jjstark @paul_armstrong
+/transform/snowflake-dbt/models/legacy/handbook/                                     @pempey @jjstark @paul_armstrong
 
-/transform/snowflake-dbt/models/sources/license/            @rbacovic @jjstark @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/license/             @chrissharp @snalamaru
+# License data
+/transform/snowflake-dbt/models/sources/license/                                     @rbacovic @jjstark @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/license/                                      @chrissharp @snalamaru
 
-/transform/snowflake-dbt/models/sources/netsuite/           @jjstark @paul_armstrong @chrissharp
-/transform/snowflake-dbt/models/legacy/netsuite/            @chrissharp @pempey
+# Financial data (NetSuite)
+/transform/snowflake-dbt/models/sources/netsuite/                                    @jjstark @paul_armstrong @chrissharp
+/transform/snowflake-dbt/models/legacy/netsuite/                                     @chrissharp @pempey
 
-/transform/snowflake-dbt/models/sources/qualtrics           @jjstark @paul_armstrong
-/transform/snowflake-dbt/models/legacy/qualtrics            @chrissharp @pempey @lisvinueza
+# Survey data (Qualtrics)
+/transform/snowflake-dbt/models/sources/qualtrics/                                   @jjstark @paul_armstrong
+/transform/snowflake-dbt/models/legacy/qualtrics/                                    @chrissharp @pempey @lisvinueza
 
-/transform/snowflake-dbt/models/sources/saas_usage_ping     @vedprakash2021 @rbacovic @jjstark
+# Usage ping data
+/transform/snowflake-dbt/models/sources/saas_usage_ping/                             @vedprakash2021 @rbacovic @jjstark
 
-/transform/snowflake-dbt/models/sources/sfdc/               @jjstark @paul_armstrong @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/sfdc/                @chrissharp @snalamaru @lisvinueza
+# Sales data (Salesforce)
+/transform/snowflake-dbt/models/sources/sfdc/                                        @jjstark @paul_armstrong @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/sfdc/                                         @chrissharp @snalamaru @lisvinueza
 
-/transform/snowflake-dbt/models/sources/snowflake/          @jjstark @paul_armstrong @pempey
-/transform/snowflake-dbt/models/legacy/snowflake/           @pempey @chrissharp
+# Snowflake metadata
+/transform/snowflake-dbt/models/sources/snowflake/                                   @jjstark @paul_armstrong @pempey
+/transform/snowflake-dbt/models/legacy/snowflake/                                    @pempey @chrissharp
 
-/transform/snowflake-dbt/models/sources/version/            @jjstark @paul_armstrong @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/version/             @chrissharp @snalamaru @pempey 
+# Version data
+/transform/snowflake-dbt/models/sources/version/                                     @jjstark @paul_armstrong @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/version/                                      @chrissharp @snalamaru @pempey 
 
-/transform/snowflake-dbt/models/sources/zendesk             @rigerta @vedprakash2021
-/transform/snowflake-dbt/models/legacy/zendesk              @snalamaru @dantenel @chrissharp 
+# Support data (Zendesk)
+/transform/snowflake-dbt/models/sources/zendesk/                                     @rigerta @vedprakash2021
+/transform/snowflake-dbt/models/legacy/zendesk/                                      @snalamaru @dantenel @chrissharp 
 
-/transform/snowflake-dbt/models/sources/zuora               @rigerta @vedprakash2021 @snalamaru
-/transform/snowflake-dbt/models/legacy/zuora                @snalamaru @chrissharp @pempey @annapiaseczna
+# Billing data (Zuora)
+/transform/snowflake-dbt/models/sources/zuora/                                       @rigerta @vedprakash2021 @snalamaru
+/transform/snowflake-dbt/models/legacy/zuora/                                        @snalamaru @chrissharp @pempey @annapiaseczna
 
-/transform/snowflake-dbt/models/marts/arr                   @paul_armstrong @snalamaru @chrissharp @annapiaseczna 
-/transform/snowflake-dbt/models/marts/sales_funnel          @snalamaru @chrissharp @j_kim @dantenel 
+# ----------------------------------------------------------------------
+# Marts - Business-ready data models
+# ----------------------------------------------------------------------
+/transform/snowflake-dbt/models/marts/arr/                                           @paul_armstrong @snalamaru @chrissharp @annapiaseczna 
+/transform/snowflake-dbt/models/marts/sales_funnel/                                  @snalamaru @chrissharp @j_kim @dantenel 
 
-transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong @lisvinueza @pempey 
-transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @utkarsh060 @lisvinueza @pempey 
-transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql @utkarsh060 @lisvinueza @pempey 
-transform/snowflake-dbt/models/marts/pumps/pump_sfdc_seat_utilization.sql @utkarsh060 @lisvinueza @pempey 
-transform/snowflake-dbt/models/marts/pumps/schema.yml       @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
-transform/snowflake-dbt/models/marts/pumps/pumps.md         @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
-transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong @lisvinueza @pempey          
+# Data pumps (external system feeds)
+/transform/snowflake-dbt/models/marts/pumps/                                         @jjstark @paul_armstrong @lisvinueza @pempey 
+/transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @utkarsh060 @lisvinueza @pempey 
+/transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql @utkarsh060 @lisvinueza @pempey 
+/transform/snowflake-dbt/models/marts/pumps/pump_sfdc_seat_utilization.sql           @utkarsh060 @lisvinueza @pempey 
+/transform/snowflake-dbt/models/marts/pumps/schema.yml                               @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
+/transform/snowflake-dbt/models/marts/pumps/pumps.md                                 @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
+/transform/snowflake-dbt/models/marts/pumps_sensitive/                               @jjstark @paul_armstrong @lisvinueza @pempey          
 
-/transform/snowflake-dbt/models/workspaces/workspace_sales/          @mvilain @snalamaru @chrissharp @lisvinueza @dantenel @j_kim 
+# ----------------------------------------------------------------------
+# Workspaces - Team-specific data models
+# ----------------------------------------------------------------------
+/transform/snowflake-dbt/models/workspaces/workspace_sales/                          @gitlab-data/data-team-gtm @mvilain @snalamaru @lisvinueza 
+/transform/snowflake-dbt/models/workspaces/workspace_finance/                        @gitlab-data/data-team-gtm @vagrawalg @snalamaru @lisvinueza
+/transform/snowflake-dbt/models/workspaces/workspace_engineering/                    @pempey @lmai1 @lisvinueza @utkarsh060 
+/transform/snowflake-dbt/models/workspaces/workspace_people/                         @pempey @aperez349 @mccormack514 @lisvinueza @rakhireddy @chrissharp
+/transform/snowflake-dbt/models/workspaces/workspace_customer_success/               @snalamaru @chrissharp @bbutterfield @lisvinueza @ukotak
+/transform/snowflake-dbt/models/workspaces/workspace_product/                        @cbraza @matthewpetersen @efergen @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
+/transform/snowflake-dbt/models/workspaces/workspace_marketing/                      @gitlab-data/data-team-gtm @rkohnke @degan @dmicovic @snalamaru @lisvinueza
 
-/transform/snowflake-dbt/models/workspaces/workspace_finance/        @vagrawalg @snalamaru @annapiaseczna @lisvinueza @chrissharp
+# ======================================================================
+# [dbt Seed Data] - Static reference data
+# ======================================================================
+/transform/snowflake-dbt/seeds/                                                      @gitlab-data/engineers
 
-/transform/snowflake-dbt/models/workspaces/workspace_engineering/    @pempey @lmai1 @lisvinueza @utkarsh060 
+# Engineering project classifications
+/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv         @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
+/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv     @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
 
-/transform/snowflake-dbt/models/workspaces/workspace_people/         @pempey @aperez349 @mccormack514 @lisvinueza @rakhireddy
-
-/transform/snowflake-dbt/models/workspaces/workspace_customer_success/  @snalamaru @chrissharp @bbutterfield @lisvinueza @ukotak
-
-/transform/snowflake-dbt/models/workspaces/workspace_product/           @cbraza @matthewpetersen @efergen @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
-
-/transform/snowflake-dbt/models/workspaces/workspace_marketing/         @rkohnke @degan @dmicovic @snalamaru @chrissharp @lisvinueza @dantenel @j_kim
-
-# ======
-# dbt data file Overwrites
-# ======
-[dbt Seed Data]
-/transform/snowflake-dbt/seeds/                                                         @gitlab-data/engineers
-/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv            @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
-/transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
-
-[MNPI]
-/transform/snowflake-dbt/dbt_ci_utils.py                                    @dvanrooijen2 @jjstark
+# ======================================================================
+# [MNPI] - Material Non-Public Information (Sensitive)
+# ======================================================================
+/transform/snowflake-dbt/dbt_ci_utils.py                                            @dvanrooijen2 @jjstark

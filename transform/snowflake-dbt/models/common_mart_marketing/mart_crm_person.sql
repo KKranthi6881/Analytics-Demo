@@ -10,8 +10,22 @@
     ('dim_date','dim_date'),
     ('dim_crm_user', 'dim_crm_user'),
     ('map_person_title_to_persona_group', 'map_person_title_to_persona_group'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
+    ('map_person_order_type', 'map_person_order_type'),
+    ('map_person_territory', 'map_person_territory'),
+    ('fct_sales_dev_lead_conversion', 'fct_sales_dev_lead_conversion')
 ]) }}
+
+, sales_dev_lead_conversion_prep AS ( --necessary as the fct_sales_dev_lead_conversion is on the person, opportunity grain
+    SELECT 
+      dim_crm_person_id,
+      MAX(is_sales_dev_converted)              AS is_sales_dev_converted,
+      MAX(last_sales_dev_activity_date)        AS last_sales_dev_activity_date,
+    FROM 
+      fct_sales_dev_lead_conversion
+    {{ dbt_utils.group_by(1) }} 
+)
+
 
 , final AS (
 
@@ -314,9 +328,29 @@
       dim_crm_person.bizible_most_recent_sfdc_campaign_id,
       dim_crm_person.bizible_most_recent_ad_campaign_name,
       dim_crm_person.bizible_most_recent_marketing_channel,
-      dim_crm_person.bizible_most_recent_marketing_channel_path
+      dim_crm_person.bizible_most_recent_marketing_channel_path,
+
+      -- Report Person Geo fields 
+      map_person_territory.report_geo                                     AS report_person_geo,
+      map_person_territory.report_region                                  AS report_person_region,
+      map_person_territory.report_area                                    AS report_person_area,
+      map_person_territory.report_country                                 AS report_person_country,
+      map_person_territory.report_country_iso_2_country_code              AS report_person_country_iso_2_country_code,
+      map_person_territory.report_sales_segment                           AS report_person_sales_segment,
+
+      -- Report Order Type fields 
+      map_person_order_type.person_order_type_first                       AS report_person_order_type,
+
+      -- Sales Dev Worked Fields
+      sales_dev_lead_conversion_prep.is_sales_dev_converted,
+      IFF(
+        sales_dev_lead_conversion_prep.last_sales_dev_activity_date >= 
+        mql_date_first_pt.date_day, TRUE, FALSE)                          AS is_sales_dev_worked_mql,
+      IFF(
+        sales_dev_lead_conversion_prep.last_sales_dev_activity_date >=
+        inquiry_date_pt.date_day, TRUE, FALSE)                            AS is_sales_dev_worked_inquiry 
     FROM fct_crm_person
-    LEFT JOIN dim_crm_person
+    INNER JOIN dim_crm_person
       ON fct_crm_person.dim_crm_person_id = dim_crm_person.dim_crm_person_id
     LEFT JOIN dim_sales_segment
       ON fct_crm_person.dim_account_sales_segment_id = dim_sales_segment.dim_sales_segment_id
@@ -408,6 +442,12 @@
       ON dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk = fct_crm_person.dim_account_demographics_hierarchy_sk
     LEFT JOIN map_person_title_to_persona_group
       ON fct_crm_person.dim_crm_person_id = map_person_title_to_persona_group.dim_crm_person_id
+    INNER JOIN map_person_order_type
+      ON fct_crm_person.dim_crm_person_id = map_person_order_type.dim_crm_person_id
+    INNER JOIN map_person_territory
+      ON fct_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
+    INNER JOIN sales_dev_lead_conversion_prep
+      ON fct_crm_person.dim_crm_person_id = sales_dev_lead_conversion_prep.dim_crm_person_id  
 
 )
 

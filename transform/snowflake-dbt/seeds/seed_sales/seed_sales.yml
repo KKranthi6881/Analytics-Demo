@@ -53,3 +53,16 @@ seeds:
       description: ''
     - name: is_pipe_gen_day
       description: ''
+  - name: inflated_pipeline_opportunity_override_fy26
+    description: A static file containing opportunity IDs with override values to correct inflated pipeline metrics caused by an auto quote creation error. Each row specifies an opportunity (`dim_crm_opportunity_id`) with override values for `override_net_arr` (set to 0) and `override_iacv_created_date` (set to NULL), applicable during the validity period defined by `override_valid_from` and `override_valid_to` dates.
+    columns:
+      - name: dim_crm_opportunity_id
+        description: ''
+      - name: override_iacv_created_date
+        description: ''
+      - name: override_net_arr
+        description: ''
+      - name: override_valid_from
+        description: ''
+      - name: override_valid_to
+        description: ''

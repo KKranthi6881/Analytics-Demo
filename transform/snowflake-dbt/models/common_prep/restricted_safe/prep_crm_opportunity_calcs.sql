@@ -10,17 +10,29 @@
   Fields can be added to the exclude list in the `star` macro to prevent it from being pulled in.
 */
 
-WITH source AS (
+{{ simple_cte([
+    ('source', 'sfdc_opportunity_snapshots_source'),
+    ('order_type_of_decommissioned_opportunity', 'prep_crm_opportunity_order_type_decommissioned_opportunity_ids'),
+    ('inflated_pipeline_override', 'inflated_pipeline_opportunity_override_fy26')
+]) }},
 
-  SELECT *
-  FROM {{ ref('sfdc_opportunity_snapshots_source') }}
+source_with_inflated_pipeline_opportunity_fix AS (
 
-),
+  SELECT
+    source.* EXCLUDE (net_arr, iacv_created_date),
 
-order_type_of_decommissioned_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('prep_crm_opportunity_order_type_decommissioned_opportunity_ids') }}
+    -- Override net_arr and iacv_created_date for inflated pipeline opportunities due to an auto quote creation error
+    COALESCE(inflated_pipeline_override.override_net_arr, source.net_arr)                                           AS net_arr,
+    CASE 
+      WHEN inflated_pipeline_override.dim_crm_opportunity_id IS NOT NULL 
+        THEN NULL
+      ELSE source.iacv_created_date
+    END                                                                                                             AS iacv_created_date
+  FROM source
+  LEFT JOIN inflated_pipeline_override
+    ON source.opportunity_id = inflated_pipeline_override.dim_crm_opportunity_id
+    AND source.dbt_valid_from::DATE >= inflated_pipeline_override.override_valid_from::DATE
+    AND source.dbt_valid_from::DATE < inflated_pipeline_override.override_valid_to::DATE
 
 ),
 
@@ -40,7 +52,7 @@ updated_source_with_net_arr_logic AS (
         THEN NULL
       ELSE net_arr
     END                                                                                                             AS net_arr_updated
-  FROM source
+  FROM source_with_inflated_pipeline_opportunity_fix
 
 ),
 

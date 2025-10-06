@@ -44,7 +44,6 @@ INNER JOIN {{ ref('mart_arr') }}
 ON latest_subscription_id = dim_subscription_id
 AND is_licensed_user_base_product = TRUE
 AND subscription_sales_type = 'Self-Service'
---AND ping_created_date_month = arr_month
 AND LOWER(SPLIT_PART(product_tier_name,' - ',2)) = LOWER(ping_product_tier)
 
 ), first_week AS (

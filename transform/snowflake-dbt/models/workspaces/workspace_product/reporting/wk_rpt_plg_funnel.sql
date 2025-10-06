@@ -29,7 +29,6 @@ SELECT
     ping_edition_product_tier,
     ping_edition AS first_ping_edition
 FROM {{ ref('mart_ping_instance') }}
---WHERE is_umau = TRUE
 QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_at ASC) = 1
 
 ), first_subscription_and_arr AS (

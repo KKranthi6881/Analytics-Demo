@@ -124,8 +124,9 @@ installation_to_opportunity AS (
   -- Left join to preserve all installations, even those without subscriptions yet
   LEFT JOIN first_installation_subscription
     ON dim_installation.dim_installation_id = first_installation_subscription.dim_installation_id
+  WHERE dim_installation.product_deployment_type != 'Missing product_deployment_type'
     -- Should we filter out internal and staging installations?
-  -- WHERE dim_installation.is_internal = FALSE
+  --  AND dim_installation.is_internal = FALSE
   --  AND dim_installation.is_staging = FALSE
 
 ),

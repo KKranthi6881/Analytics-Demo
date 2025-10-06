@@ -263,7 +263,7 @@ final AS (
       WHEN combined_touchpoints.bizible_marketing_channel IN ('SDR Generated')
         THEN 'Outbound Demand'
       WHEN combined_touchpoints.bizible_marketing_channel IN ('Referral')
-        THEN 'Partner'
+        THEN 'Partner (Non-Hyperscaler)'
       ELSE CONCAT('not-grouped - ', combined_touchpoints.bizible_marketing_channel)
     END                                                                    AS marketing_review_channel_grouping,
     combined_touchpoints.bizible_medium,

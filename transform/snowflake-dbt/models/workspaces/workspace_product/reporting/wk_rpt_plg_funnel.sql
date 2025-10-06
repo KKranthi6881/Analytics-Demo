@@ -84,7 +84,6 @@ LEFT JOIN {{ ref('mart_ping_instance_metric') }} ping
     AND ((ping.is_smau = TRUE AND ping.stage_name IN ('verify','plan')) OR (ping.metrics_path = 'usage_activity_by_stage_monthly.create.merge_requests'))
     AND ping.is_internal = FALSE
     AND ping.is_paid_subscription = FALSE
-    --AND ping.is_trial = FALSE -- DOUBLE CHECK? Can activate while off trial
 
 GROUP BY ALL 
 ), team_activation_mapper AS (

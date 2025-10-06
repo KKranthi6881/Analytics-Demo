@@ -70,7 +70,6 @@ WHERE is_last_ping_of_week = TRUE
     AND is_internal = FALSE
 GROUP BY ALL
 
---Join in MART ARR
 
 ), team_activation_prep_sm AS (
 SELECT

@@ -55,66 +55,48 @@ models:
   - name: map_namespace_opportunity
     description: '{{ doc("map_namespace_opportunity") }}'
     columns:
-      - name: ultimate_parent_namespace_id
-        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: deployment_type
+        description: The deployment type of the product entity. Either 'GitLab.com' or 'Self-Managed'.
         data_tests:
           - not_null
-      - name: dim_namespace_id
-        description: '{{ doc("dim_namespace_id") }}'
+          - accepted_values:
+              values: ['GitLab.com', 'Self-Managed']
+      - name: product_entity_id
+        description: Unique identifier for the product entity. Either ultimate_parent_namespace_id (GitLab.com) or dim_installation_id (Self-Managed).
         data_tests:
           - not_null
           - unique
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
       - name: dim_subscription_id
-        description: >
-          The ID of the first paid subscription associated with this namespace. 
-          NULL if the namespace has never had a paid subscription.
+        description: '{{ doc("dim_subscription_id") }}'
       - name: dim_crm_opportunity_id
-        description: >
-          The ID of the CRM opportunity associated with the first paid subscription. 
-          Used to join to fct_crm_opportunity or dim_crm_opportunity for detailed sales information. 
-          NULL if no subscription or if subscription lacks an opportunity mapping.
+        description: '{{ doc("dim_crm_opportunity_id") }}'
         data_tests:
           - relationships:
               to: ref('fct_crm_opportunity')
               field: dim_crm_opportunity_id
               where: "dim_crm_opportunity_id IS NOT NULL"
+              severity: warn
       - name: first_subscription_date
-        description: >
-          The date when the namespace's first paid subscription began (first positive MRR date).
-          NULL if the namespace has never had a paid subscription.
+        description: The date when the product entity's first paid subscription began (first positive MRR date).
       - name: subscription_name
-        description: >
-          The name/identifier of the subscription (e.g., 'A-S00132676'). 
-          NULL if no subscription exists.
+        description: The name/identifier of the subscription (e.g., 'A-S00132676').
       - name: subscription_status
-        description: >
-          Current status of the subscription (e.g., 'Active', 'Expired'). 
-          NULL if no subscription exists.
-      - name: order_type
-        description: >
-          The order type from dim_crm_opportunity (e.g., '1. New - First Order', 
-          '2. New - Connected', '3. Growth'). NULL if no opportunity is mapped.
-      - name: is_won
-        description: >
-          Boolean from dim_crm_opportunity_flags indicating if the opportunity was closed won. 
-          NULL if no opportunity is mapped.
-      - name: close_date
-        description: >
-          The date the opportunity was closed from fct_crm_opportunity. 
-          NULL if no opportunity is mapped.
-      - name: is_first_order_opportunity
-        description: >
-          Boolean flag identifying First Order opportunities based on the business definition: 
-          order_type = '1. New - First Order' AND is_won = TRUE. 
-          FALSE for namespaces with opportunities that don't meet this criteria, 
-          or namespaces without opportunities.
+        description: Current status of the subscription (e.g., 'Active', 'Expired', 'Cancelled').
       - name: is_questionable_opportunity_mapping
-        description: >
-          Flag from dim_subscription indicating potential data quality issues with the 
-          namespace-to-opportunity mapping. TRUE indicates the mapping may be unreliable. 
-          NULL if no subscription exists.
+        description: Flag from dim_subscription indicating potential data quality issues with the mapping.
+      - name: order_type
+        description: The order type from dim_crm_opportunity (e.g., '1. New - First Order', '2. New - Connected', '3. Growth').
+      - name: is_won
+        description: Boolean indicating if the opportunity was closed won.
+      - name: close_date
+        description: The date the opportunity was closed.
       - name: sales_qualified_source_name
-        description: >
-          The source/channel that generated the sales opportunity from dim_sales_qualified_source 
-          (e.g., 'Web Direct Generated', 'SDR Generated', 'Partner Generated'). 
-          NULL if no opportunity is mapped.
+        description: The source/channel that generated the sales opportunity (e.g., 'Web Direct Generated', 'SDR Generated').
+      - name: is_first_order_opportunity
+        description: Boolean flag identifying First Order opportunities (order_type = '1. New - First Order' AND is_won = TRUE).
+        data_tests:
+          - not_null

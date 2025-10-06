@@ -6,9 +6,6 @@
     )
 }}
 
-WITH 
-daves_sm AS 
-(
 WITH first_subscription AS (
 
 SELECT
@@ -101,7 +98,8 @@ MAX(CASE
 FROM
 team_activation_prep_sm t
 GROUP BY ALL
-)
+),daves_sm AS 
+(
 
 SELECT 
 first_week.*,
@@ -156,32 +154,19 @@ SELECT
 *
 FROM
 dotcom_prep
-), dedup AS (
+), data AS (
 SELECT
 p.product_entity_id,
 p.user_group_or_ping_edition,
 COALESCE(p.first_trial_start_date,p.created_date) AS date_day, -- intention of this is to have one column for reporting that will defaul to fo_month, trial then created as that seems to be consistent grain wanted.
 p.first_trial_start_date,
 p.created_date,
-MAX(p.namespace_contains_valuable_signup) AS namepsace_contains_valuable_signup,
-MAX(p.has_team_activation) AS has_team_activation,
-MAX(CASE WHEN SOURCE_TYPE = 'Trial' THEN 1 ELSE 0 END) AS Trialed,
+p.namespace_contains_valuable_signup) ,
+p.has_team_activation,
+p.SOURCE_TYPE,
 p.ping_deployment_type AS deployment_type
 FROM
 prep_unify p 
-GROUP BY ALL 
-), data AS (
-SELECT
---f.* EXCLUDE (product_entity_id,dim_crm_account_id),
-d.* EXCLUDE trialed,
-CASE WHEN d.trialed = 1 THEN 'Trial' ELSE 'Free' END AS source_type
-FROM
-dedup d
---JOIN {{ ref('dim_date') }} dd ON dd.date_day = d.created_date
---LEFT JOIN fo_mapper f ON f.product_entity_id = d.product_entity_id
-WHERE
-DATE_TRUNC(MONTH,d.date_day) > DATEADD(MONTH,-36,CURRENT_DATE)
-
 )
 
 SELECT

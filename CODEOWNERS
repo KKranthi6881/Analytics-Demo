@@ -5,11 +5,10 @@
 #
 # Note: Ending a path in a `/` will specify the code owners for every file
 # nested in that directory, on any level
-# ======================================================================
 
-# ======================================================================
+
+
 [Admin]
-# ======================================================================
 /.gitlab/                           @dvanrooijen2 @nmcavinue @amiebright
 /admin/                             @dvanrooijen2 @nmcavinue @amiebright
 /analyze/                           @dvanrooijen2 @nmcavinue @amiebright
@@ -23,9 +22,8 @@ README.md                           @dvanrooijen2 @nmcavinue @amiebright
 # Version control and development files
 .gitignore                          @jjstark @paul_armstrong @vedprakash2021
 
-# ======================================================================
+
 [Data Engineering]
-# ======================================================================
 /extract/                           @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /load/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /orchestration/                     @jjstark @paul_armstrong @vedprakash2021 @rbacovic @juwong
@@ -35,10 +33,8 @@ Makefile                            @jjstark @paul_armstrong @vedprakash2021 @rb
 docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 .gitlab-ci.yml                      @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 
-# ======================================================================
-[dbt]
-# ======================================================================
 
+[dbt]
 # Transform root directories
 /transform/                                         @jjstark @paul_armstrong @vedprakash2021
 /transform/general/                                 @jjstark @paul_armstrong @vedprakash2021
@@ -53,14 +49,12 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 /transform/snowflake-dbt/docs/                      @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/macros/                    @chrissharp @snalamaru @pempey
 
-# ----------------------------------------------------------------------
+
 # Legacy Models - Source-specific transformations
-# ----------------------------------------------------------------------
+
 /transform/snowflake-dbt/models/legacy/bamboohr/    @pempey @rakhireddy @lisvinueza 
 
-# ----------------------------------------------------------------------
 # Common Models - Shared business logic and dimensions
-# ----------------------------------------------------------------------
 
 # Bridge tables
 /transform/snowflake-dbt/models/common/bridge/                                       @chrissharp @snalamaru @pempey @lisvinueza
@@ -91,12 +85,11 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 
 # Legacy analytics models
 /transform/snowflake-dbt/models/legacy/smau_events/                                  @chrissharp @snalamaru @lisvinueza @pempey 
-/transform/snowflake-dbt/models/legacy/snapshots/                                   @chrissharp @snalamaru @pempey
+/transform/snowflake-dbt/models/legacy/snapshots/                                    @chrissharp @snalamaru @pempey
 /transform/snowflake-dbt/models/legacy/snowplow/                                     @chrissharp @snalamaru @pempey
 
-# ----------------------------------------------------------------------
+
 # Source Models - Data source integrations (sources/ and legacy/)
-# ----------------------------------------------------------------------
 
 # Customer data
 /transform/snowflake-dbt/models/sources/customers/                                   @vedprakash2021 @rbacovic @chrissharp @snalamaru
@@ -174,13 +167,13 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 /transform/snowflake-dbt/models/sources/zuora/                                       @rigerta @vedprakash2021 @snalamaru
 /transform/snowflake-dbt/models/legacy/zuora/                                        @snalamaru @chrissharp @pempey @annapiaseczna
 
-# ----------------------------------------------------------------------
 # Marts - Business-ready data models
-# ----------------------------------------------------------------------
+
 /transform/snowflake-dbt/models/marts/arr/                                           @paul_armstrong @snalamaru @chrissharp @annapiaseczna 
 /transform/snowflake-dbt/models/marts/sales_funnel/                                  @snalamaru @chrissharp @j_kim @dantenel 
 
 # Data pumps (external system feeds)
+
 /transform/snowflake-dbt/models/marts/pumps/                                         @jjstark @paul_armstrong @lisvinueza @pempey 
 /transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @utkarsh060 @lisvinueza @pempey 
 /transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql @utkarsh060 @lisvinueza @pempey 
@@ -189,9 +182,9 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 /transform/snowflake-dbt/models/marts/pumps/pumps.md                                 @utkarsh060 @jjstark @paul_armstrong @lisvinueza @pempey 
 /transform/snowflake-dbt/models/marts/pumps_sensitive/                               @jjstark @paul_armstrong @lisvinueza @pempey          
 
-# ----------------------------------------------------------------------
+
 # Workspaces - Team-specific data models
-# ----------------------------------------------------------------------
+
 /transform/snowflake-dbt/models/workspaces/workspace_sales/                          @gitlab-data/data-team-gtm @mvilain @snalamaru @lisvinueza 
 /transform/snowflake-dbt/models/workspaces/workspace_finance/                        @gitlab-data/data-team-gtm @vagrawalg @snalamaru @lisvinueza
 /transform/snowflake-dbt/models/workspaces/workspace_engineering/                    @pempey @lmai1 @lisvinueza @utkarsh060 
@@ -200,16 +193,14 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 /transform/snowflake-dbt/models/workspaces/workspace_product/                        @cbraza @matthewpetersen @efergen @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
 /transform/snowflake-dbt/models/workspaces/workspace_marketing/                      @gitlab-data/data-team-gtm @rkohnke @degan @dmicovic @snalamaru @lisvinueza
 
-# ======================================================================
-[dbt Seed Data]
-# ======================================================================
+
+[dbt Seed Data]                                                                      @gitlab-data/engineers
 /transform/snowflake-dbt/seeds/                                                      @gitlab-data/engineers
 
 # Engineering project classifications
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv         @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv     @sgoldstein @dsatcher @m_gill @jeromezng @mnohr
 
-# ======================================================================
+
 [MNPI]
-# ======================================================================
 /transform/snowflake-dbt/dbt_ci_utils.py                                            @dvanrooijen2 @jjstark

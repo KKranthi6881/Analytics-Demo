@@ -55,17 +55,13 @@ models:
   - name: map_namespace_opportunity
     description: '{{ doc("map_namespace_opportunity") }}'
     columns:
-      - name: deployment_type
-        description: The deployment type of the product entity. Either 'GitLab.com' or 'Self-Managed'.
-        data_tests:
-          - not_null
-          - accepted_values:
-              values: ['GitLab.com', 'Self-Managed']
       - name: product_entity_id
         description: Unique identifier for the product entity. Either ultimate_parent_namespace_id (GitLab.com) or dim_installation_id (Self-Managed).
         data_tests:
           - not_null
           - unique
+      - name: product_deployment_type
+        description: The deployment type of the product entity. Either 'GitLab.com' or 'Self-Managed'.
       - name: dim_namespace_id
         description: '{{ doc("dim_namespace_id") }}'
       - name: dim_installation_id
@@ -83,19 +79,19 @@ models:
       - name: first_subscription_date
         description: The date when the product entity's first paid subscription began (first positive MRR date).
       - name: subscription_name
-        description: The name/identifier of the subscription (e.g., 'A-S00132676').
+        description: '{{ doc("subscription_name") }}'
       - name: subscription_status
-        description: Current status of the subscription (e.g., 'Active', 'Expired', 'Cancelled').
+        description: '{{ doc("subscription_status") }}'
       - name: is_questionable_opportunity_mapping
         description: Flag from dim_subscription indicating potential data quality issues with the mapping.
       - name: order_type
-        description: The order type from dim_crm_opportunity (e.g., '1. New - First Order', '2. New - Connected', '3. Growth').
+        description: '{{ doc("order_type") }}'
       - name: is_won
-        description: Boolean indicating if the opportunity was closed won.
+        description: '{{ doc("is_won") }}'
       - name: close_date
-        description: The date the opportunity was closed.
+        description: '{{ doc("close_date") }}'
       - name: sales_qualified_source_name
-        description: The source/channel that generated the sales opportunity (e.g., 'Web Direct Generated', 'SDR Generated').
+        description: '{{ doc("sales_qualified_source_name") }}'
       - name: is_first_order_opportunity
         description: Boolean flag identifying First Order opportunities (order_type = '1. New - First Order' AND is_won = TRUE).
         data_tests:

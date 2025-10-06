@@ -53,7 +53,7 @@ first_namespace_subscription AS (
 namespace_to_opportunity AS (
 
   SELECT
-    'GitLab.com'                                        AS deployment_type,
+    'GitLab.com'                                        AS product_deployment_type,
     dim_namespace.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
     dim_namespace.dim_namespace_id,
     NULL                                                AS dim_installation_id,
@@ -113,7 +113,7 @@ first_installation_subscription AS (
 installation_to_opportunity AS (
 
   SELECT
-    COALESCE(dim_installation.product_deployment_type, 'Self-Managed') AS deployment_type,
+    COALESCE(dim_installation.product_deployment_type, 'Self-Managed') AS product_deployment_type, -- currently including Dedicated. Should we only have Self-Managed?
     dim_installation.dim_installation_id::VARCHAR                      AS product_entity_id,
     NULL                                                               AS dim_namespace_id,
     dim_installation.dim_installation_id,
@@ -124,11 +124,9 @@ installation_to_opportunity AS (
   -- Left join to preserve all installations, even those without subscriptions yet
   LEFT JOIN first_installation_subscription
     ON dim_installation.dim_installation_id = first_installation_subscription.dim_installation_id
-    -- Filter out internal and staging installations
-  WHERE COALESCE(dim_installation.is_internal, FALSE) = FALSE
-    AND COALESCE(dim_installation.is_staging, FALSE) = FALSE
-    -- Only include Self-Managed deployment types
-    AND COALESCE(dim_installation.product_deployment_type, 'Self-Managed') = 'Self-Managed'
+    -- Should we filter out internal and staging installations?
+  -- WHERE dim_installation.is_internal = FALSE
+  --  AND dim_installation.is_staging = FALSE
 
 ),
 
@@ -151,8 +149,8 @@ unified_mapping AS (
 final AS (
 
   SELECT
-    unified_mapping.deployment_type,
     unified_mapping.product_entity_id,
+    unified_mapping.product_deployment_type,
     unified_mapping.dim_namespace_id,
     unified_mapping.dim_installation_id,
     unified_mapping.dim_subscription_id,

@@ -122,7 +122,7 @@ WITH first_subscription AS (
     onboarding.namespace_type AS namespace_type_or_ping_edition,
     onboarding.first_trial_start_date,
     onboarding.namespace_created_date AS created_date,
-    onboarding.namespace_contains_valuable_signup,
+    onboarding.namespace_contains_valuable_signup AS product_entity_contains_valuable_signup,
     onboarding.has_team_activation,
     CASE 
       WHEN onboarding.first_trial_type IN (1, 5) THEN 'Trial' 
@@ -140,29 +140,29 @@ WITH first_subscription AS (
 
   SELECT
     self_managed_prep.dim_installation_id::VARCHAR AS product_entity_id,
-    self_managed_prep.first_ping_edition AS user_group_or_ping_edition,
+    self_managed_prep.first_ping_edition AS namespace_type_or_ping_edition,
     self_managed_prep.first_trial_week AS first_trial_start_date,
     self_managed_prep.first_ping_week AS created_date,
-    NULL AS namespace_contains_valuable_signup,
+    NULL AS product_entity_contains_valuable_signup,
     self_managed_prep.has_team_activation,
     CASE 
       WHEN self_managed_prep.first_trial_week IS NOT NULL THEN 'Trial' 
       ELSE 'Free' 
     END AS source_type,
-    self_managed_prep.ping_deployment_type
+    self_managed_prep.ping_deployment_type AS deployment_type
   FROM self_managed_prep
 
 ), prep_unify AS (
 
   SELECT
     not_dotcom.product_entity_id,
-    not_dotcom.user_group_or_ping_edition,
+    not_dotcom.namespace_type_or_ping_edition,
     not_dotcom.first_trial_start_date,
     not_dotcom.created_date,
-    not_dotcom.namespace_contains_valuable_signup,
+    not_dotcom.product_entity_contains_valuable_signup,
     not_dotcom.has_team_activation,
     not_dotcom.source_type,
-    not_dotcom.ping_deployment_type
+    not_dotcom.ping_deployment_type AS deployment_type
   FROM not_dotcom 
   WHERE not_dotcom.ping_deployment_type = 'Self-Managed'
   
@@ -173,7 +173,7 @@ WITH first_subscription AS (
     dotcom_prep.namespace_type_or_ping_edition,
     dotcom_prep.first_trial_start_date,
     dotcom_prep.created_date,
-    dotcom_prep.namespace_contains_valuable_signup,
+    dotcom_prep.product_entity_contains_valuable_signup,
     dotcom_prep.has_team_activation,
     dotcom_prep.source_type,
     dotcom_prep.deployment_type
@@ -183,26 +183,26 @@ WITH first_subscription AS (
 
   SELECT
     prep_unify.product_entity_id,
-    prep_unify.user_group_or_ping_edition,
+    prep_unify.namespace_type_or_ping_edition,
     COALESCE(prep_unify.first_trial_start_date, prep_unify.created_date) AS date_day,
     prep_unify.first_trial_start_date,
     prep_unify.created_date,
-    prep_unify.namespace_contains_valuable_signup,
+    prep_unify.product_entity_contains_valuable_signup,
     prep_unify.has_team_activation,
     prep_unify.source_type,
-    prep_unify.user_group_or_ping_edition AS ping_deployment_type
+    prep_unify.deployment_type
   FROM prep_unify
 
 )
 
 SELECT
   data.product_entity_id,
-  data.user_group_or_ping_edition,
+  data.namespace_type_or_ping_edition,
   data.date_day,
   data.first_trial_start_date,
   data.created_date,
-  data.namespace_contains_valuable_signup AS entity_contains_valuable_signup,
+  data.product_entity_contains_valuable_signup AS product_entity_contains_valuable_signup,
   data.has_team_activation,
   data.source_type,
-  data.ping_deployment_type AS deployment_type
+  data.deployment_type
 FROM data

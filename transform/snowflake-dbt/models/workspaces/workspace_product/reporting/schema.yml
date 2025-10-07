@@ -223,7 +223,7 @@ models:
       - name: entity_contains_valuable_signup
         description: For Self-Managed this is NULL until a solution to link logic is found and for Gitlab.com the flag from rpt_namespace_onboarding.
       - name: has_team_activation
-        description: For Self-Managed this is a flag defined by the code block in CTE team_activation_prep_sm and for Gitlab.com the flag from rpt_namespace_onboarding.
+        description: For Self-Managed this is a flag defined by the code and for Gitlab.com the flag from rpt_namespace_onboarding.
       - name: source_type
         description: Logic to bin entities to Trial or Free depending on whether they used a trial or not.
       - name: deployment_type

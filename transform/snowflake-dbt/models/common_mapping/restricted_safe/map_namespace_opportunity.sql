@@ -66,7 +66,7 @@ namespace_to_opportunity AS (
     ON dim_namespace.dim_namespace_id = first_namespace_subscription.dim_namespace_id
     -- Only include ultimate parent namespaces (top-level)
   WHERE dim_namespace.namespace_is_ultimate_parent = TRUE
-    AND dim_namespace.is_deleted = FALSE
+    AND IFNULL(dim_namespace.is_deleted, FALSE) = FALSE
 
 ),
 

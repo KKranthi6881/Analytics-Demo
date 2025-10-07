@@ -11,8 +11,9 @@ The Data Quality Problem reporter should review all questions in the below secti
 - Include evidence: SQL queries, screenshots, specific examples
 - Check for existing similar issues before creating new one
 
-## Issue Classification & Priority
-**Priority Level:** 
+## Issue Classification & Severity
+**Severity Level:** 
+<!-- Include this in the label too --> 
 - [ ] Sev1 - Critical (4hr response) - Revenue/customer affecting
 - [ ] Sev2 - High (24hr response) - Executive reporting/strategy affected  
 - [ ] Sev3 - Medium (72hr response) - Operational inefficiency
@@ -212,7 +213,7 @@ Be detailed enough that another team member could execute the fix-->
 ## ⚠️ FINAL CHECKLIST BEFORE SUBMISSION
 <!-- Ensure these are complete or the issue will be returned -->
 - [ ] All required sections filled with specific details
-- [ ] Priority level matches the defined criteria
+- [ ] Severity level matches the defined criteria
 - [ ] Evidence included (queries, screenshots, data samples)
 - [ ] One option selected from each checkbox group
 - [ ] Labels command prepared at bottom
@@ -227,41 +228,25 @@ Be detailed enough that another team member could execute the fix-->
 1. **Core Label** (always apply):
    - `Data Quality Issue`
 
-2. **Priority** (select one):
-   - `DQ-Priority-P0` / `DQ-Priority-P1` / `DQ-Priority-P2` / `DQ-Priority-P3`
+2. **Severity** (select one):
+   - `Sev1` / `Sev2` / `Sev3` / `Sev4`
 
-3. **Domain** (select one):
-   - `Domain: Sales` / `Domain: Finance` / `Domain: Product` / `Domain: Marketing` / `Domain: People`
+3. **Champion** (select one from the list of available values)
 
-4. **Responsible Team** (select one):
-   - `Team: Analytics Engineering`
-   - `Team: Analytics Instrumentation`
-   - `Team: Product Data Insights`
-   - `Team: Data Platform`
-   - `Team: Customer Success`
-   - `Team: Product Fulfillment`
-   - `Team: Engineering`
-   - `Team: Sales Systems`
-   - `Team: Zuora Billing`
-   - `Team: Data Governance`
-   - `Team: Other`
-   - `Team: Not Sure`
+4. **Team** (select one from the list of available values)
 
-5. **Prevention Score** (select one):
-   - `Prevention-Score-1` through `Prevention-Score-5`
-
-6. **DQ Dimension** (select one):
+5. **DQ Dimension** (select one):
    - `DQ-Accuracy` / `DQ-Completeness` / `DQ-Consistency` / `DQ-Timeliness` / `DQ-Validity` / `DQ-Uniqueness`
 
-7. **Root Cause** (select one):
+6. **Root Cause** (select one):
    - `RC-Source-System` / `RC-Integration` / `RC-Business-Rules` / `RC-Process` / `RC-Infrastructure` / `RC-Training`
 
 ### Quick Label Command Template:
 ```
-/label ~"Data Quality Issue" ~"DQ-Priority-XX" ~"Domain: XX" ~"Team: XX" ~"Prevention-Score-X" ~"DQ-XX" ~"RC-XX" ~"workflow::1 - triage & validation"
+/label ~"Data Quality Issue" ~"Sev1" ~"Champion: XX" ~"Team: XX" ~"DQ-XX" ~"RC-XX" ~"workflow::1 - triage & validation"
 ```
 
 ### Example for P0 Product Issue owned by Analytics Engineering:
 ```
-/label ~"Data Quality Issue" ~"DQ-Priority-P0" ~"Domain: Product" ~"Team: Analytics Engineering" ~"Prevention-Score-4" ~"DQ-Accuracy" ~"RC-Integration" ~"workflow::1 - triage & validation"
+/label ~"Data Quality Issue" ~"Sev1" ~"Champion: Product Data Insights" ~"Team: Analytics Engineering" ~"DQ-Accuracy" ~"RC-Integration" ~"workflow::1 - triage & validation"
 ```

@@ -14,10 +14,12 @@ WITH database_metrics AS (
     ping_name,
     {{ dbt_utils.generate_surrogate_key(['ping_name']) }} AS ping_metric_id,
     ping_date,
-    counter_value
+    uploaded_at,
+    counter_value,
+    'saas_usage' AS source_type
   FROM {{ ref('prep_saas_usage_ping_namespace') }}
   {% if is_incremental() %}
-  WHERE ping_date >= (SELECT MAX(ping_created_at) FROM {{this}})
+  WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}} where source_type = 'saas_usage')
   {% endif %}
 
 
@@ -31,10 +33,12 @@ internal_events_metrics AS (
     ping_name,
     {{ dbt_utils.generate_surrogate_key(['ping_name']) }} AS ping_metric_id,
     ping_date,
-    counter_value
+    uploaded_at,
+    counter_value,
+    'internal_events' AS source_type
   FROM {{ ref('prep_internal_events_ping_namespace') }}
   {% if is_incremental() %}
-  WHERE ping_date >= (SELECT MAX(ping_created_at) FROM {{this}})
+  WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}} WHERE source_type = 'internal_events')
   {% endif %}
 
 ),
@@ -71,9 +75,11 @@ SELECT
 
   --Time attributes
   unioned.ping_date                          AS ping_created_at,
+  unioned.uploaded_at,
 
   --Dimensional value
   unioned.ping_name                          AS metrics_path,
+  unioned.source_type,
 
   --Measurement
   unioned.counter_value                      AS metric_value

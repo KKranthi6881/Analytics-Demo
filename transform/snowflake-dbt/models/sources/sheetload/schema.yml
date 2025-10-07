@@ -6,7 +6,7 @@ models:
   description: Trust and Safety currently tracks top ci usage and report on the volume implicated in abuse.
 - name: sheetload_abuse_top_download_data_source
   description: Trust and Safety currently tracks top downloaded content and report on the volume implicated in abuse.
-- name: sheetload_adaptive_headcount_reporting
+- name: sheetload_adaptive_headcount_reporting_source
   description: Employee headcount data from Adaptive Planning including start/end dates, job titles, sales territories, and hiring status. Contains sensitive employee information stored in restricted workspace for GTM reporting automation.
   columns:
     - name: include_in_sales_strat_report
@@ -28,8 +28,6 @@ models:
         - not_null
     - name: end_date
       description: End date
-    - name: planned_hiring_date
-      description: Planned hiring data
     - name: hire_status
       description: Hire status
     - name: employee_name
@@ -53,8 +51,6 @@ models:
       description: Sales role type, for instance Global Partners_PAM, Global Partners_Help Desk, PS Opex_Partner Enablement
     - name: sales_territory
       description: Sales territory, for example AMER Large West, CSM_EAST_1
-    - name: temp_employee_id
-      description: Temporary employee ID
 - name: sheetload_abuse_top_storage_data_source
   description: Trust and Safety currently tracks largest namespaces and report on the volume implicated in abuse.
 - name: sheetload_abm_account_baselines_source
@@ -803,3 +799,5 @@ models:
   description: AE Success Formula targets including meetings, opportunities, and PipeGen Day activities for sales reps to achieve quotas and company goals.
 - name: sheetload_smb_fy26_new_logo_targets_source
   description: SMB New Logo Targets for New Logo reporting outside of the main MM+ target.
+- name: sheetload_cpmo_weekly_marketing_metrics_source
+  description: Provides metrics that don't exist as separately computed metrics in our data warehouse. These include Share of Voice, Buyer Engagements and Partner Integrations Added. Support CPMO weekly review reporting. 

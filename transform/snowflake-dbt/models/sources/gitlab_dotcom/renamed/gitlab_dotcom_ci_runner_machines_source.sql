@@ -14,7 +14,8 @@ renamed AS (
     created_at::TIMESTAMP AS created_at,
     updated_at::TIMESTAMP AS updated_at,
     version::VARCHAR      AS version,
-    runner_type::NUMBER   AS runner_type
+    runner_type::NUMBER   AS runner_type,
+    labels::VARIANT       AS labels
 
   FROM source
 

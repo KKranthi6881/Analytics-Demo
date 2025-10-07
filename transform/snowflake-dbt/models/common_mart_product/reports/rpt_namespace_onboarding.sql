@@ -7,16 +7,17 @@
 {{ simple_cte([
   ('dim_namespace','dim_namespace'),
   ('prep_gitlab_dotcom_plan', 'prep_gitlab_dotcom_plan'),
-	('dim_user', 'dim_user'),
-	('prep_lead', 'prep_lead'),
-	('gitlab_dotcom_members', 'gitlab_dotcom_members'),
-	('prep_namespace_order_trial', 'prep_namespace_order_trial'),
+  ('dim_user', 'dim_user'),
+  ('prep_lead', 'prep_lead'),
+  ('gitlab_dotcom_members', 'gitlab_dotcom_members'),
+  ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
+  ('fct_trial', 'fct_trial'),
   ('mart_charge', 'mart_charge'),
   ('dim_product_tier', 'dim_product_tier'),
-	('mart_event_namespace_daily', 'mart_event_namespace_daily'),
+  ('mart_event_namespace_daily', 'mart_event_namespace_daily'),
   ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
-	('mart_event_valid', 'mart_event_valid'),
-	('fct_usage_storage', 'fct_usage_storage'),
+  ('mart_event_valid', 'mart_event_valid'),
+  ('fct_usage_storage', 'fct_usage_storage'),
   ('dim_marketing_contact_no_pii', 'dim_marketing_contact_no_pii'),
   ('mart_crm_person', 'mart_crm_person')
     ])
@@ -68,14 +69,19 @@ trials_prep AS ( -- Current trial data does not specify what type of trial was s
     namespaces.ultimate_parent_namespace_id,
     trials.order_start_date::DATE                                                                                      AS trial_start_date,
     trials.order_created_at                                                                                            AS trial_start_at, --timestamp is useful for registration_type
+    fct_trial.trial_end_date                                                                                           AS trial_end_date,
     trials.trial_type,
     trials.trial_type_name,
-    DATEDIFF('days', namespace_created_date, trial_start_date)                                                         AS days_since_namespace_creation_at_trial,
+    DATEDIFF('days', namespaces.namespace_created_date, trials.order_start_date::DATE)                                 AS days_since_namespace_creation_at_trial,
     ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY trials.order_created_at) = 1      AS is_first_trial,
     ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY trials.order_created_at DESC) = 1 AS is_latest_trial
   FROM namespaces
   INNER JOIN prep_namespace_order_trial AS trials
     ON namespaces.ultimate_parent_namespace_id = trials.dim_namespace_id
+  LEFT JOIN fct_trial
+    ON namespaces.ultimate_parent_namespace_id = fct_trial.dim_namespace_id
+    AND trials.trial_type = fct_trial.trial_type
+    AND trials.order_start_date::DATE = fct_trial.trial_start_date
 
 ),
 
@@ -91,6 +97,8 @@ trials_grouping AS (
         trial_type_name,
         'trial_start_date',
         trial_start_date,
+        'trial_end_date',
+        trial_end_date,
         'days_since_namespace_creation_at_trial',
         days_since_namespace_creation_at_trial
       )
@@ -119,13 +127,16 @@ trials AS (
     MAX(IFF(trials_prep.is_first_trial = TRUE, trials_prep.trial_type, NULL))                              AS first_trial_type,
     MAX(IFF(trials_prep.is_first_trial = TRUE, trials_prep.trial_type_name, NULL))                         AS first_trial_type_name,
     MAX(IFF(trials_prep.is_first_trial = TRUE, trials_prep.trial_start_date, NULL))                        AS first_trial_start_date,
+    MAX(IFF(trials_prep.is_first_trial = TRUE, trials_prep.trial_end_date, NULL))                          AS first_trial_end_date,
     MAX(IFF(trials_prep.is_first_trial = TRUE, trials_prep.days_since_namespace_creation_at_trial, NULL))  AS days_since_namespace_creation_at_first_trial,
     MAX(IFF(trials_prep.is_latest_trial = TRUE, trials_prep.trial_type, NULL))                             AS latest_trial_type,
     MAX(IFF(trials_prep.is_latest_trial = TRUE, trials_prep.trial_type_name, NULL))                        AS latest_trial_type_name,
     MAX(IFF(trials_prep.is_latest_trial = TRUE, trials_prep.trial_start_date, NULL))                       AS latest_trial_start_date,
+    MAX(IFF(trials_prep.is_latest_trial = TRUE, trials_prep.trial_end_date, NULL))                         AS latest_trial_end_date,
     MAX(IFF(trials_prep.is_latest_trial = TRUE, trials_prep.days_since_namespace_creation_at_trial, NULL)) AS days_since_namespace_creation_at_latest_trial
   FROM trials_prep
-  LEFT JOIN trials_grouping ON trials_prep.ultimate_parent_namespace_id = trials_grouping.ultimate_parent_namespace_id
+  LEFT JOIN trials_grouping 
+    ON trials_prep.ultimate_parent_namespace_id = trials_grouping.ultimate_parent_namespace_id
   GROUP BY ALL
 
 ),
@@ -471,10 +482,12 @@ base AS (
     trials.first_trial_type,
     trials.first_trial_type_name,
     trials.first_trial_start_date,
+    trials.first_trial_end_date,
     trials.days_since_namespace_creation_at_first_trial,
     trials.latest_trial_type,
     trials.latest_trial_type_name,
     trials.latest_trial_start_date,
+    trials.latest_trial_end_date,
     trials.days_since_namespace_creation_at_latest_trial,
     charges.first_paid_subscription_start_date,
     charges.days_since_namespace_creation_at_first_paid_subscription,
@@ -561,7 +574,7 @@ base AS (
 {{ dbt_audit(
     cte_ref="base",
     created_by="@snalamaru",
-    updated_by="@ddeng1",
+    updated_by="@cbraza",
     created_date="2023-11-10",
-    updated_date="2025-04-17"
+    updated_date="2025-08-28"
 ) }}

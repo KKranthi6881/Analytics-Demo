@@ -556,3 +556,13 @@ Pulls from `rpt_product_usage_health_score_account_calcs`, reducing the granular
 This data model stores Snowplow events related to the purchases on the Webstore for GitLab.com. This dataset can be used to understand user purchase journeys in detail and run funnel analysis to commute metrics like conversion rate, drop-off points etc. The model only includes events from March 7, 2022 onward, when the correct tracking was  first implemented for the purchase funnel.
 
 {% enddocs %}
+
+{% docs rpt_internal_runner_activity %}
+
+Grain: One row per reporting_day + dim_project_id + dim_ci_runner_id
+
+Daily aggregation of CI/CD runner activity for internal GitLab namespaces using shared runners.
+
+Provides metrics on pipeline execution, build activity, and compute resource consumption.
+
+{% enddocs %}

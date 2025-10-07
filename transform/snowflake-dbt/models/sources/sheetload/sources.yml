@@ -165,5 +165,8 @@ sources:
       - name: smb_fy26_new_logo_targets
         description: >
           SMB New Logo Targets for New Logo reporting outside of the main MM+ target.
+      - name: cpmo_weekly_marketing_metrics
+        description: >
+          Provides metrics that don't exist as separately computed metrics in our data warehouse. These include Share of Voice, Buyer Engagements and Partner Integrations Added. Support CPMO weekly review reporting. 
 
 

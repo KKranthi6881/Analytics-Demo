@@ -23,7 +23,7 @@
       MAX(last_sales_dev_activity_date)        AS last_sales_dev_activity_date,
     FROM 
       fct_sales_dev_lead_conversion
-    {{ dbt_utils.group_by(1) }} 
+    GROUP BY 1
 )
 
 

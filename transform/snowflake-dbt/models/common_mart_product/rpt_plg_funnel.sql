@@ -201,7 +201,7 @@ SELECT
   data.date_day,
   data.first_trial_start_date,
   data.created_date,
-  data.product_entity_contains_valuable_signup,
+  data.product_entity_contains_valuable_signup AS product_entity_contains_valuable_signup,
   data.has_team_activation,
   data.source_type,
   data.deployment_type

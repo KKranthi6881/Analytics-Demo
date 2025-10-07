@@ -105,7 +105,13 @@ product_details AS (
         THEN 'Duo Core'
       ELSE add_on_type_original
     END                                                                 AS assignable_feature_set,
-    unnest.value['assigned_seats']                                      AS active_user_count,
+    /* Since there is no seat assignment for Gitlab Duo with Amazon Q at launch and the product is sold 1:1 with base tier seats,
+      we assume the Duo with Amazon Q billable seats are equal to the base tier billable seats. */
+    CASE 
+      WHEN add_on_type_original = 'duo_amazon_q' 
+        THEN seat_link.active_user_count  -- Use base tier billable users
+      ELSE unnest.value['assigned_seats']  -- Use add-on assigned seats for other products
+    END                                                                 AS active_user_count,
     unnest.value['purchased_seats']                                     AS license_user_count,
     NULL                                                                AS max_historical_user_count
   FROM seat_link

@@ -39,6 +39,7 @@ renamed AS (
     opportunity_owner__c::VARCHAR                             AS opportunity_owner,
     manager_current__c::VARCHAR                               AS opportunity_owner_manager,
     sales_market__c::VARCHAR                                  AS opportunity_owner_department,
+    stamped_opportunity_owner__c::VARCHAR                     AS opportunity_owner_id_stamped,
     sdr_lu__c::VARCHAR                                        AS crm_sales_dev_rep_id,
     business_development_representative__c::VARCHAR           AS crm_business_dev_rep_id,
     bdr_lu__c::VARCHAR                                        AS crm_business_dev_rep_id_lookup,

@@ -45,7 +45,6 @@ sources:
       - name: compensation_certificate
       - name: crowdin_translation_contributions
       - name: data_team_capacity
-      - name: days_sales_outstanding
       - name: days_to_close
       - name: deleted_mrs
       - name: engineering_infra_prod_console_access

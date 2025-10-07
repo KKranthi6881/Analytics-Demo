@@ -40,36 +40,6 @@ The Data Quality Problem reporter should review all questions in the below secti
 <!--Date and time of discovery--> 
 
 
-## Impact Assessment
-
-### Business Impact
-**Customer Impact:** <!-- Number of customers affected or "None" -->
-
-**ARR Impact:** <!-- Dollar amount or "None" -->
-
-**Records Impacted:** <!-- Number of records affected -->
-
-**Strategic Impact (Other):**
-
-
-### Affected Data Domain
-- [ ] Sales (pipeline, customer retention metrics)
-- [ ] Finance (billing, revenue, subscriptions)
-- [ ] Product (usage, feature adoption, instrumentation)
-- [ ] Marketing (campaigns, attribution)
-- [ ] People (employee data, organizational metrics)
-- [ ] Other
-
-## Root Cause Analysis
-
-### Root Cause Category
-- [ ] Source System Issues - Data entry problems, instrumentation issues
-- [ ] Integration Issues - ETL/pipeline failures, sync errors
-- [ ] Business Rule Issues - Logic errors, calculation mistakes
-- [ ] Process Issues - Manual validation failures, workflow gaps
-- [ ] Infrastructure Issues - System performance, reliability
-- [ ] Training Issues - User error patterns, misinterpretation
-
 ### Identifying Fields
 <!-- UUID/Hostname, Namespace_ID, Subscription ID, etc.--> 
 
@@ -82,6 +52,24 @@ The Data Quality Problem reporter should review all questions in the below secti
 ### Correct Values/Expected Behavior
 <!-- If possible, provide what the correct values/numbers should be--> 
 
+## Impact Assessment
+
+### Business Impact
+**Customer Impact:** <!-- Number of customers affected or "None" -->
+
+**ARR Impact:** <!-- Dollar amount or "None" -->
+
+**Records Impacted:** <!-- Number of records affected -->
+
+**Strategic Impact (Other):**
+
+### Affected Data Domain
+- [ ] Sales (pipeline, customer retention metrics)
+- [ ] Finance (billing, revenue, subscriptions)
+- [ ] Product (usage, feature adoption, instrumentation)
+- [ ] Marketing (campaigns, attribution)
+- [ ] People (employee data, organizational metrics)
+- [ ] Other
 
 ## Systems & Data Sources
 
@@ -110,7 +98,6 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Marketo
 - [ ] Other
 
-
 ## Team Ownership & RACI
 
 ### Responsible Team (Who will fix this?)
@@ -129,7 +116,7 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Not Sure
 
 ### Accountable (Who owns the outcome?)
-<!-- Usually Data team or Domain Owner)_
+<!-- Usually Data team or Domain Owner)-->
 
 
 ### Consulted (Who needs to provide input?)
@@ -142,6 +129,16 @@ The Data Quality Problem reporter should review all questions in the below secti
 
 ## Resolution, Prevention & Retrospective
 <!-- To be completed by the assignee or resolving person/team-->
+
+## Root Cause Analysis
+
+### Root Cause Category
+- [ ] Source System Issues - Data entry problems, instrumentation issues
+- [ ] Integration Issues - ETL/pipeline failures, sync errors
+- [ ] Business Rule Issues - Logic errors, calculation mistakes
+- [ ] Process Issues - Manual validation failures, workflow gaps
+- [ ] Infrastructure Issues - System performance, reliability
+- [ ] Training Issues - User error patterns, misinterpretation
 
 ### Immediate Fix Required
 <!-- Describe SPECIFIC actions needed:
@@ -156,13 +153,6 @@ Be detailed enough that another team member could execute the fix-->
 - [ ] Historical data impact assessed
 - [ ] Documentation updated
 
-### Prevention Measures
-- [ ] Engineering validation checklist updated
-- [ ] CI/CD pipeline validation added
-- [ ] Cross-team notification process established
-- [ ] Automated monitoring implemented
-- [ ] Process documentation created
-
 ### Prevention Score:
 - [ ] 1 - Not Preventable (External factors, vendor issues)
 - [ ] 2 - Difficult to Prevent (Complex dependencies, multiple systems)
@@ -170,14 +160,15 @@ Be detailed enough that another team member could execute the fix-->
 - [ ] 4 - Easily Preventable (Simple validation or monitoring would catch)
 - [ ] 5 - Highly Preventable (Basic checks or existing processes should have caught)
 
+### Prevention Measures (Optional)
+<!-- If prevention score is 4 or 5, what are the recommended prevention measures -->
+
+
 ## Related Issues & Context
 
-### Related to Existing DQ Issues?
-<!-- Link to related issues from Product Usage Data Quality Issues Epic or other epics -->
+### Related to Existing DQ Issues or Similar Patterns Observed?
+<!-- Link to related issues or similar resolved issues -->
 - Related issues: #
-
-### Similar Patterns
-<!-- Have we seen this type of issue before? Link to similar resolved issues -->
 
 
 ### External Team Issue Created?
@@ -193,7 +184,7 @@ Be detailed enough that another team member could execute the fix-->
 - [ ] Level 3 - Director (customer impact)
 - [ ] Level 4 - Executive (revenue >$1M, systemic failures)
 
-### Customer Communication Required?
+### Internal Stakeholder Communication Required?
 - [ ] Yes <!-- (For example: CSMs notified via slack etc.) -->
 - [ ] No
 
@@ -211,7 +202,7 @@ Be detailed enough that another team member could execute the fix-->
 - [ ] Prevention measures implemented
 
 ### Data Quality Program Tracking
-- [ ] Issue added to FY26 Q[X] DQ tracking
+- [ ] Appropriate labels applied to the issue
 - [ ] Prevention score assessed
 - [ ] Pattern documented for future prevention
 - [ ] Team capability gaps identified

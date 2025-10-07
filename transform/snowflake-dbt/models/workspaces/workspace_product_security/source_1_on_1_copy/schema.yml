@@ -4,6 +4,9 @@ models:
   - name: wk_vulnmapper_advisories
     description: "Security advisories with vulnerability details and remediation guidance"
 
+  - name: wk_vulnmapper_vulnerabilities_advisories_mapping
+    description: "Security advisories with vulnerability details and remediation guidance mapping"
+
   - name: wk_vulnmapper_container_fix_statuses
     description: "Container vulnerability fix status tracking and remediation progress"
 

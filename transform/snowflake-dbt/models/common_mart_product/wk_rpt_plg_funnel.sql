@@ -162,9 +162,9 @@ WITH first_subscription AS (
     not_dotcom.product_entity_contains_valuable_signup,
     not_dotcom.has_team_activation,
     not_dotcom.source_type,
-    not_dotcom.ping_deployment_type AS deployment_type
+    not_dotcom.deployment_type
   FROM not_dotcom 
-  WHERE not_dotcom.ping_deployment_type = 'Self-Managed'
+  WHERE not_dotcom.deployment_type = 'Self-Managed'
   
   UNION ALL 
   

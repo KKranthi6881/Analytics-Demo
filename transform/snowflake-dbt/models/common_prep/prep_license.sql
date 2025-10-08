@@ -13,6 +13,12 @@ WITH customers_db_licenses AS (
     SELECT *
     FROM {{ ref('sheetload_license_md5_to_subscription_mapping') }}
 
+), email_classification AS (
+
+    SELECT *
+    FROM {{ ref('driveload_email_domain_classification_source') }}
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY domain ORDER BY domain DESC) = 1 --dedupe list
+
 ), licenses AS (
 
     SELECT
@@ -29,6 +35,8 @@ WITH customers_db_licenses AS (
           LOWER(customers_db_licenses.email) LIKE '%@gitlab.com' AND LOWER(customers_db_licenses.company) LIKE '%gitlab%',
           TRUE, FALSE
          ) AS is_internal,
+      SPLIT_PART(customers_db_licenses.email, '@', 2) AS email_domain,
+      email_classification.classification AS email_domain_classification,
       customers_db_licenses.company,
       customers_db_licenses.license_start_date,
       customers_db_licenses.license_expire_date,
@@ -37,6 +45,8 @@ WITH customers_db_licenses AS (
     FROM customers_db_licenses
     LEFT JOIN license_md5_subscription_mapping
       ON customers_db_licenses.license_md5 = license_md5_subscription_mapping.license_md5
+    LEFT JOIN email_classification
+      ON SPLIT_PART(customers_db_licenses.email, '@', 2) = email_classification.domain
 
 ), renamed AS (
 
@@ -58,6 +68,7 @@ WITH customers_db_licenses AS (
       licenses.license_plan,
       licenses.is_trial,
       licenses.is_internal,
+      licenses.email_domain_classification,
       licenses.company,
       licenses.license_start_date,
       licenses.license_expire_date,
@@ -74,7 +85,7 @@ WITH customers_db_licenses AS (
 {{ dbt_audit(
     cte_ref="renamed",
     created_by="@snalamaru",
-    updated_by="@rbacovic",
+    updated_by="@cbraza",
     created_date="2021-01-08",
-    updated_date="2022-12-01"
+    updated_date="2025-10-08"
 ) }}

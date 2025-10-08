@@ -86,7 +86,7 @@ use contact the Data Engineer assigned below for confirmation.
     - [ ] Legal Privacy (@emccrann).
 * [ ] Will the Personal Data to be extracted include "sensitive Personal Data," which is data related to race/ethnicity, health or medical details, biometric or genetic data, religion, political affiliation or philosophy, sexual orientation, criminal offenses, citizenship/immigraion, or trade unions. Sensitive Personal Data may be prohibited from being processed under certain privacy legislation. If checked, the following approvals are required:
     - [ ] Legal Privacy (@emccrann)
-    - [ ] People Operations, if sensitive Personal Data is related to Team Members (@mpatel8).
+    - [ ] People Compliance, if sensitive Personal Data is related to Team Members (@cgudgenov).
 * [ ] If this requrest is related to ****Workday**, look in the [handbook](https://internal.gitlab.com/handbook/enterprise-data/platform/pipelines/#fivetranworkday---change-management) for additional steps to perform. 
  
 **Admin**

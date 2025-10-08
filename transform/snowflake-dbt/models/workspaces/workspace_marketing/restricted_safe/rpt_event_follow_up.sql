@@ -277,11 +277,15 @@ final AS (
     campaign_members_snapshot_base.utm_source,
     campaign_members_snapshot_base.last_form_submission_page,
     -- person
-    map_person_territory.report_geo                             AS report_person_geo,
-    map_person_territory.report_region                          AS report_person_region,
-    map_person_territory.report_area                            AS report_person_area,
-    map_person_territory.report_sales_segment                   AS report_person_segment,
+    mart_crm_person.report_geo                                  AS report_person_geo,
+    mart_crm_person.report_region                               AS report_person_region,
+    mart_crm_person.report_area                                 AS report_person_area,
+    mart_crm_person.report_sales_segment                        AS report_person_segment,
     mart_crm_person.dim_crm_user_id                             AS person_owner_id,
+    person_owner.user_name                                      AS person_owner_user_name,
+    person_owner.user_role_name                                 AS person_owner_user_role_name,
+    person_owner.department                                     AS person_owner_department,
+    person_owner.manager_name                                   AS person_owner_manager_name,
     mart_crm_person.mql_date_first_pt,
     mart_crm_person.mql_date_latest_pt,
     mart_crm_person.created_date                                AS person_created_date,
@@ -367,6 +371,8 @@ final AS (
   FROM campaign_members_snapshot_base
   LEFT JOIN mart_crm_person
     ON campaign_members_snapshot_base.sfdc_record_id = mart_crm_person.sfdc_record_id
+  LEFT JOIN dim_crm_user person_owner 
+    ON mart_crm_person.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   LEFT JOIN lead_status_daily  snapshot_status
     ON campaign_members_snapshot_base.sfdc_record_id = snapshot_status.sfdc_record_id
     AND campaign_members_snapshot_base.event_snapshot_date = snapshot_status.snapshot_date

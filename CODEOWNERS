@@ -185,13 +185,13 @@ docker-compose.yml                  @jjstark @paul_armstrong @vedprakash2021 @rb
 
 # Workspaces - Team-specific data models
 
-/transform/snowflake-dbt/models/workspaces/workspace_sales/                          @gitlab-data/data-team-gtm @mvilain @snalamaru @lisvinueza 
-/transform/snowflake-dbt/models/workspaces/workspace_finance/                        @gitlab-data/data-team-gtm @vagrawalg @snalamaru @lisvinueza
+/transform/snowflake-dbt/models/workspaces/workspace_sales/                          @mvilain @snalamaru @chrissharp @lisvinueza @dantenel @j_kim  
+/transform/snowflake-dbt/models/workspaces/workspace_finance/                        @vagrawalg @snalamaru @annapiaseczna @lisvinueza @chrissharp
 /transform/snowflake-dbt/models/workspaces/workspace_engineering/                    @pempey @lmai1 @lisvinueza @utkarsh060 
 /transform/snowflake-dbt/models/workspaces/workspace_people/                         @pempey @aperez349 @mccormack514 @lisvinueza @rakhireddy @chrissharp
 /transform/snowflake-dbt/models/workspaces/workspace_customer_success/               @snalamaru @chrissharp @bbutterfield @lisvinueza @ukotak
 /transform/snowflake-dbt/models/workspaces/workspace_product/                        @cbraza @matthewpetersen @efergen @nraisinghani @snalamaru @dpeterson1 @nhervas @utkarsh060 @lmai1 @ddeng1 @lisvinueza 
-/transform/snowflake-dbt/models/workspaces/workspace_marketing/                      @gitlab-data/data-team-gtm @rkohnke @degan @dmicovic @snalamaru @lisvinueza
+/transform/snowflake-dbt/models/workspaces/workspace_marketing/                      @rkohnke @degan @dmicovic @snalamaru @chrissharp @lisvinueza @dantenel @j_kim
 
 
 [dbt Seed Data]                                                                      @gitlab-data/engineers

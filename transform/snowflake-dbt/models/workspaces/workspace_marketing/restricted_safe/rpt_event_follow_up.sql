@@ -372,7 +372,7 @@ final AS (
   LEFT JOIN mart_crm_person
     ON campaign_members_snapshot_base.sfdc_record_id = mart_crm_person.sfdc_record_id
   LEFT JOIN dim_crm_user person_owner 
-    ON mart_crm_person.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+    ON mart_crm_person.dim_crm_user_id = person_owner.dim_crm_user_id
   LEFT JOIN lead_status_daily  snapshot_status
     ON campaign_members_snapshot_base.sfdc_record_id = snapshot_status.sfdc_record_id
     AND campaign_members_snapshot_base.event_snapshot_date = snapshot_status.snapshot_date

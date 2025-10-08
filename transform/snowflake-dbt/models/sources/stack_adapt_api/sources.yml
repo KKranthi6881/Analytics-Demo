@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: stackadapt_api
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: stackadapt_api
+    loader: fivetran
+    loaded_at_field: _fivetran_synced
+    description: StackAdapt advertising platform data
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: conversion_tracker_stats
+           

@@ -15,7 +15,7 @@ renamed AS (
     updated_at::TIMESTAMP AS updated_at,
     version::VARCHAR      AS version,
     runner_type::NUMBER   AS runner_type,
-    labels::VARIANT       AS labels
+    try_parse_json(labels)::VARIANT       AS labels
 
   FROM source
 

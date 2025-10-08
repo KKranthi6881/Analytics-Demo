@@ -142,7 +142,7 @@ Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Typ
 
 {% enddocs %}
 
-{% docs map_namespace_opportunity %}
+{% docs map_product_entity_opportunity %}
 
 Maps GitLab.com namespaces to CRM opportunities through their first paid subscription.
 This model enables analysis of First Order conversions by connecting product usage 

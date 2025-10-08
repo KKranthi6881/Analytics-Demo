@@ -743,7 +743,7 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: user_group_or_ping_edition
+      - name: namespace_type_or_ping_edition
         description: Dimension of whether source is EE/CE for Self-Managed or User/Group for Namespace Type. Filtered before reporting as User and EE often removed.
       - name: date_day
         description: WiP date column to allow one date column for pivoting that defaults to expected grain of stakeholders. ie/ Trials should land where they started.

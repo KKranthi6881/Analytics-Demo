@@ -280,7 +280,7 @@ final AS (
     mart_crm_person.report_person_geo,
     mart_crm_person.report_person_region,
     mart_crm_person.report_person_area,
-    mart_crm_person.report_person_segment,
+    mart_crm_person.report_person_sales_segment,
     mart_crm_person.dim_crm_user_id                             AS person_owner_id,
     person_owner.user_name                                      AS person_owner_user_name,
     person_owner.user_role_name                                 AS person_owner_user_role_name,

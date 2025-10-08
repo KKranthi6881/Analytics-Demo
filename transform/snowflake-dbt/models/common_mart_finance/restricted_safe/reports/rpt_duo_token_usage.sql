@@ -56,6 +56,7 @@ enriched_tokens AS (
     token_aggregation.gsc_correlation_id,
     token_aggregation.gitlab_global_user_id,
     token_aggregation.agent_name,
+    -- Map duo_chat events to 'chat'; engineering is working on the standardization of naming for Flow
     CASE
       WHEN token_aggregation.event_action LIKE '%duo_chat%'
         THEN 'chat'

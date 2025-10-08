@@ -751,7 +751,7 @@ models:
         description: For Self-Managed the first service ping with is_trial flag and for Gitlab.com the date of trial_start_date from rpt_namespace_onboarding.
       - name: created_date
         description: For Self-Managed the first service ping and for Gitlab.com the date of creating the namespace.
-      - name: entity_contains_valuable_signup
+      - name: product_entity_contains_valuable_signup
         description: For Self-Managed this is NULL until a solution to link logic is found and for Gitlab.com the flag from rpt_namespace_onboarding.
       - name: has_team_activation
         description: For Self-Managed this is a flag defined by the code and for Gitlab.com the flag from rpt_namespace_onboarding.

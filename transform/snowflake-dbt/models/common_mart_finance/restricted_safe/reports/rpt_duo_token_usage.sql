@@ -27,6 +27,7 @@ token_aggregation AS (
     contexts:data[0]:data:extra:agent_name::STRING                   AS agent_name,
     contexts:data[0]:data:extra:workflow_type::STRING                AS workflow_type,
     behavior_structured_event_pk,
+    workflow_id,
     CONCAT(COALESCE(workflow_id, ''), COALESCE(dim_instance_id, '')) AS global_workflow_id,
     SUM(input_tokens)                                                AS input_tokens,
     SUM(output_tokens)                                               AS output_tokens,
@@ -37,7 +38,7 @@ token_aggregation AS (
   FROM mart_behavior_structured_event
   WHERE event_action LIKE 'token_usage%'
     AND app_id IN ('gitlab_duo_workflow', 'gitlab_ai_gateway')
-  {{ dbt_utils.group_by(14) }}
+  {{ dbt_utils.group_by(15) }}
 
 ),
 
@@ -72,6 +73,7 @@ enriched_tokens AS (
   FROM token_aggregation
   LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
     ON token_aggregation.gsc_correlation_id = mart_behavior_structured_event_ai_gateway_flattened.gsc_correlation_id
+    AND token_aggregation.workflow_id IS NOT NULL
   {{ dbt_utils.group_by(20) }}
 -- Uniqueness test passed at month, event_action, delivery_type, model_provider, model_engine, model_name, gsc_correlation_id, gitlab_global_user_id grain
 

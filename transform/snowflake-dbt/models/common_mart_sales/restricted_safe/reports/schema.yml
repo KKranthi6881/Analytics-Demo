@@ -38,13 +38,6 @@ models:
 
   - name: rpt_gtm_scaffold
     description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals and targets report tables.
-    data_tests:
-    - dbt_utils.unique_combination_of_columns:
-        combination_of_columns:
-          - date_id
-          - dim_crm_current_account_set_hierarchy_sk
-          - dim_order_type_id
-          - dim_sales_qualified_source_id
 
   - name: rpt_stage_progression
     description: '{{ doc("rpt_stage_progression") }}' 

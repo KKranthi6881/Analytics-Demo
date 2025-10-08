@@ -13,8 +13,7 @@
     ('bdg_crm_opportunity_contact_role','bdg_crm_opportunity_contact_role'),
     ('dim_date', 'dim_date'),
     ('dim_sales_dev_user_hierarchy', 'dim_sales_dev_user_hierarchy'),
-    ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score'),
-    ('map_person_territory', 'map_person_territory')
+    ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score')
   ]) 
 }},
 
@@ -406,7 +405,7 @@ final AS (
     mart_crm_person.report_person_area,
     mart_crm_person.report_person_country,
     mart_crm_person.report_person_sales_segment,
-    mart_crm_person.reprt_person_order_type,
+    mart_crm_person.report_person_order_type,
     mart_crm_person.is_mql,
     mart_crm_person.is_first_order_person,
     mart_crm_person.person_first_country,
@@ -461,8 +460,8 @@ final AS (
     activity_final.activity_day_of_fiscal_quarter,
     activity_final.activity_fiscal_quarter_name,
     NULL                                                                                                   AS tasks_completed,
-    IFNULL(activity_final.worked_after_mql_flag, FALSE)                                                    AS worked_after_mql_flag,
-    IFNULL(activity_final.worked_after_inquiry_flag, FALSE)                                                AS worked_after_inquiry_flag,
+    mart_crm_person.is_sales_dev_worked_mql                                                               AS worked_after_mql_flag,
+    mart_crm_person.is_sales_dev_worked_inquiry                                                           AS worked_after_inquiry_flag,
     IFF(activity_final.worked_after_mql_flag = TRUE, mart_crm_person.dim_crm_person_id, NULL)              AS worked_mql_person_id,
     IFF(activity_final.worked_after_inquiry_flag = TRUE, mart_crm_person.dim_crm_person_id, NULL)          AS worked_inquiry_person_id,
     mart_crm_account.parent_crm_account_territory,
@@ -641,8 +640,6 @@ final AS (
     activity_snapshot_hierarchy.sales_dev_rep_user_role_level_3                                            AS activity_sales_dev_rep_user_role_level_3
 
   FROM mart_crm_person
-  LEFT JOIN map_person_territory
-    ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
   LEFT JOIN dim_date AS mql_date_first
     ON mart_crm_person.mql_date_first_pt = mql_date_first.date_day
   LEFT JOIN dim_date AS dim_inquiry_date
@@ -719,6 +716,8 @@ final AS (
     NULL                                                           AS sfdc_record_type,
     NULL                                                           AS mql_worked_by_user_id,
     NULL                                                           AS mql_worked_by_user_manager_id,
+    NULL                                                           AS is_sales_dev_worked_mql,
+    NULL                                                           AS is_sales_dev_worked_inquiry,
     NULL                                                           AS last_worked_by_date,
     NULL                                                           AS last_worked_by_datetime,
     NULL                                                           AS last_worked_by_user_manager_id,

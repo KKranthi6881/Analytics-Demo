@@ -41,7 +41,12 @@ WITH prep_ci_runner AS (
     ci_runner_type_summary,
     public_projects_minutes_cost_factor,
     private_projects_minutes_cost_factor,
-    executor_type
+    executor_type,
+    ci_runner_machine_labels,
+    ci_runner_machine_labels_env,
+    ci_runner_machine_labels_shard,
+    ci_runner_machine_labels_worker,
+    ci_runner_machine_labels_version
 
   FROM {{ ref('prep_ci_runner') }}
 

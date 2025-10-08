@@ -165,7 +165,7 @@ final AS (
     fct_crm_opportunity.close_date,
     dim_sales_qualified_source.sales_qualified_source_name,
     CASE 
-      WHEN dim_crm_opportunity.new_logo_count != 0
+      WHEN fct_crm_opportunity.new_logo_count != 0
         AND dim_crm_opportunity_flags.is_booked_net_arr = TRUE
       THEN TRUE
       ELSE FALSE

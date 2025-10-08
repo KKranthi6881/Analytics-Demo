@@ -495,7 +495,6 @@
     person_touchpoint_combined.partner_prospect_id,
     person_touchpoint_combined.partner_prospect_status,
     person_touchpoint_combined.person_first_country,
-    person_touchpoint_combined.is_first_order_initial_mql_legacy,
     person_touchpoint_combined.is_first_order_person,
     CASE 
       WHEN opportunity_base.order_type = '1. New - First Order' 

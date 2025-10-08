@@ -40,7 +40,6 @@ The Data Quality Problem reporter should review all questions in the below secti
 ### When did you first discover this data quality problem?
 <!--Date and time of discovery--> 
 
-
 ### Identifying Fields
 <!-- UUID/Hostname, Namespace_ID, Subscription ID, etc.--> 
 

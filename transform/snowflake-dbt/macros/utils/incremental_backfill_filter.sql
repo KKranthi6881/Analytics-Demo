@@ -35,9 +35,14 @@
         -- Results in: behavior_at >= '2024-01-01' AND behavior_at <= (SELECT DATEADD('month', 1, MAX(behavior_at)) FROM table)
   #}
   
-  {%- set base_backfill_date = var('incremental_backfill_date', none) -%}
+  {%- set base_backfill_date = var('incremental_backfill_date', none)  -%}
   {%- set start_date_override = var('incremental_backfill_start_date', none) -%}
   {%- set end_date_override = var('incremental_backfill_end_date', none) -%}
+
+  {#- Backwards compatibly for legacy implementation of incremental_backfill_date var -#}
+  {%- if base_backfill_date -%}
+    {%- set base_backfill_date = base_backfill_date | string | replace("'", "") -%}
+  {%- endif -%}
   
   {#- Derive start_date_override from incremental_backfill_date if not explicitly provided -#}
   {%- if not start_date_override and base_backfill_date -%}

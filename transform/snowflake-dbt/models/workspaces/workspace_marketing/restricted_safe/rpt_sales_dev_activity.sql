@@ -463,7 +463,7 @@ final AS (
     mart_crm_person.is_sales_dev_worked_mql                                                                AS worked_after_mql_flag,
     mart_crm_person.is_sales_dev_worked_inquiry                                                            AS worked_after_inquiry_flag,
     IFF(mart_crm_person.is_sales_dev_worked_mql = TRUE, mart_crm_person.dim_crm_person_id, NULL)              AS worked_mql_person_id,
-    IFF(mart_crm_person.is_sales_dev_worked_inquiry, = TRUE, mart_crm_person.dim_crm_person_id, NULL)          AS worked_inquiry_person_id,
+    IFF(mart_crm_person.is_sales_dev_worked_inquiry = TRUE, mart_crm_person.dim_crm_person_id, NULL)          AS worked_inquiry_person_id,
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,

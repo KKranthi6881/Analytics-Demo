@@ -56,7 +56,12 @@ enriched_tokens AS (
     token_aggregation.gsc_correlation_id,
     token_aggregation.gitlab_global_user_id,
     token_aggregation.agent_name,
-    token_aggregation.workflow_type,
+    CASE
+      WHEN token_aggregation.event_action LIKE '%duo_chat%'
+        THEN 'chat'
+      ELSE token_aggregation.workflow_type
+    END
+      AS workflow_type,
     token_aggregation.input_tokens,
     token_aggregation.output_tokens,
     token_aggregation.total_tokens,
@@ -73,7 +78,7 @@ enriched_tokens AS (
   FROM token_aggregation
   LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
     ON token_aggregation.gsc_correlation_id = mart_behavior_structured_event_ai_gateway_flattened.gsc_correlation_id
-    AND token_aggregation.workflow_id IS NOT NULL
+      AND token_aggregation.workflow_id IS NOT NULL
   {{ dbt_utils.group_by(20) }}
 -- Uniqueness test passed at month, event_action, delivery_type, model_provider, model_engine, model_name, gsc_correlation_id, gitlab_global_user_id grain
 

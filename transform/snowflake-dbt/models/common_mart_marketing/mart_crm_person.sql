@@ -332,7 +332,7 @@
 
       -- Report Order Type fields 
       map_person_order_type.person_order_type_first                       AS report_person_order_type,
-      IFF(map_person_order.person_order_type_first = 'First Order',
+      IFF(map_person_order_type.person_order_type_first = 'First Order',
           TRUE, FALSE)                                                    AS is_first_order_person,
       
 

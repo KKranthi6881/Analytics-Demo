@@ -20,24 +20,24 @@ models:
         description: '{{ doc("event_type") }}'
       - name: gitlab_units
         description: '{{ doc("gitlab_units") }}'
-      - name: global_user_id
-        description: '{{ doc("global_user_id") }}'
+      - name: gitlab_global_user_id
+        description: '{{ doc("gitlab_global_user_id") }}'
       - name: host_name
         description: '{{ doc("host_name") }}'
       - name: instance_id
-        description: '{{ doc("instance_id") }}'
+        description: '{{ doc("dim_instance_id") }}'
       - name: metadata
         description: '{{ doc("metadata") }}'
       - name: namespace_id
-        description: '{{ doc("namespace_id") }}'
+        description: '{{ doc("dim_namespace_id") }}'
       - name: project_id
-        description: '{{ doc("project_id") }}'
+        description: '{{ doc("dim_project_id") }}'
       - name: quantity
         description: '{{ doc("quantity") }}'
       - name: realm
         description: '{{ doc("realm") }}'
       - name: root_namespace_id
-        description: '{{ doc("root_namespace_id") }}'
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
       - name: event_timestamp
         description: '{{ doc("event_timestamp") }}'
       - name: unique_instance_id

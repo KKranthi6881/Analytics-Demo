@@ -7,7 +7,7 @@ Instructions:
 The Data Quality Problem reporter should review all questions in the below section of the issue template and provide responses for all applicable questions. This will help the Team to validate the Data Quality problem and determine what is the right approach to resolve the problem.
 
 **Requirements**
-- For Sev1/Sev2 issues: Notify #data-team Slack channel immediately
+- For [Sev1/Sev2](https://handbook.gitlab.com/handbook/enterprise-data/data-governance/incident-management/#2-incident-severity) issues: Notify #data-team Slack channel immediately and tag `@data-governance`
 - Include evidence: SQL queries, screenshots, specific examples
 - Check for existing similar issues before creating new one
 

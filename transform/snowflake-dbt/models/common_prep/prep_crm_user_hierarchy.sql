@@ -271,13 +271,13 @@ user_role_hierarchy_stamped_opportunity AS (
     prep_crm_user_roles.crm_user_business_unit                                                               AS user_business_unit,
     prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk                                              AS dim_crm_user_hierarchy_sk,
     prep_crm_opportunity.crm_opp_owner_role_stamped                                                          AS user_role_name,
-    COALESCE(prep_crm_opportunity.crm_opp_owner_role_level_1_stamped, prep_crm_user_roles.user_role_level_1) AS user_role_level_1,
-    COALESCE(prep_crm_opportunity.crm_opp_owner_role_level_2_stamped, prep_crm_user_roles.user_role_level_2) AS user_role_level_2,
-    COALESCE(prep_crm_opportunity.crm_opp_owner_role_level_3_stamped, prep_crm_user_roles.user_role_level_3) AS user_role_level_3,
+    COALESCE(prep_crm_user_roles.user_role_level_1, prep_crm_opportunity.crm_opp_owner_role_level_1_stamped) AS user_role_level_1,
+    COALESCE(prep_crm_user_roles.user_role_level_2, prep_crm_opportunity.crm_opp_owner_role_level_2_stamped) AS user_role_level_2,
+    COALESCE(prep_crm_user_roles.user_role_level_3, prep_crm_opportunity.crm_opp_owner_role_level_3_stamped) AS user_role_level_3,
     prep_crm_user_roles.user_role_level_4,
     prep_crm_user_roles.user_role_level_5
   FROM prep_crm_opportunity
-  INNER JOIN prep_crm_user_roles
+  LEFT JOIN prep_crm_user_roles
     ON prep_crm_opportunity.crm_opp_owner_role_stamped = prep_crm_user_roles.user_role_name
   WHERE is_live = 1
     AND (

@@ -1,8 +1,7 @@
 {{
     config(
         tags=["product", "mnpi_exception"],
-        materialized = "table",
-        snowflake_warehouse=generate_warehouse_name('XL')
+        materialized = "table"
     )
 }}
 

@@ -98,38 +98,6 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Marketo
 - [ ] Other
 
-## Team Ownership & RACI
-
-### Responsible Team (Who will fix this?)
-- [ ] Analytics Engineering
-- [ ] Analytics Instrumentation
-- [ ] Product Data Insights
-- [ ] Data Platform
-- [ ] Customer Success Team
-- [ ] Product Fulfillment Team
-- [ ] Engineering Team
-- [ ] Sales Systems
-- [ ] Zuora Billing Team
-- [ ] Marketing Team
-- [ ] People Team
-- [ ] Other
-- [ ] Not Sure
-
-### Accountable (Who owns the outcome?)
-<!-- Usually Data team or Domain Owner)-->
-
-
-### Consulted (Who needs to provide input?)
-<!-- List teams/individuals-->
-
-
-### Informed (Who needs updates?)
-<!-- List stakeholders-->
-
-
-## Resolution, Prevention & Retrospective
-<!-- To be completed by the assignee or resolving person/team-->
-
 ## Root Cause Analysis
 
 ### Root Cause Category
@@ -190,38 +158,6 @@ Be detailed enough that another team member could execute the fix-->
 
 ---
 
-## Checklist Before Closing
-
-### Resolution Checklist
-- [ ] Root cause identified and documented
-- [ ] Fix implemented and tested
-- [ ] Downstream impacts assessed
-- [ ] Monitors/alerts configured
-- [ ] Documentation updated
-- [ ] Stakeholders notified
-- [ ] Prevention measures implemented
-
-### Data Quality Program Tracking
-- [ ] Appropriate labels applied to the issue
-- [ ] Prevention score assessed
-- [ ] Pattern documented for future prevention
-- [ ] Team capability gaps identified
-
----
-
-## ⚠️ FINAL CHECKLIST BEFORE SUBMISSION
-<!-- Ensure these are complete or the issue will be returned -->
-- [ ] All required sections filled with specific details
-- [ ] Severity level matches the defined criteria
-- [ ] Evidence included (queries, screenshots, data samples)
-- [ ] One option selected from each checkbox group
-- [ ] Labels command prepared at bottom
-- [ ] Slack notification sent for Sev1/Sev12 issues
-- [ ] Related issues searched and linked
-- [ ] RACI assignments clear and complete
-
----
-
 **Required Labels - Select One from Each Category:**
 
 1. **Core Label** (always apply):
@@ -249,3 +185,22 @@ Be detailed enough that another team member could execute the fix-->
 ```
 /label ~"Data Quality Issue" ~"Sev1" ~"Champion: Product Data Insights" ~"Team: Analytics Engineering" ~"DQ-Accuracy" ~"RC-Integration" ~"workflow::1 - triage & validation"
 ```
+
+---
+
+## Checklist Before Closing
+
+### Resolution Checklist
+- [ ] Root cause identified and documented
+- [ ] Fix implemented and tested
+- [ ] Downstream impacts assessed
+- [ ] Monitors/alerts configured
+- [ ] Documentation updated
+- [ ] Stakeholders notified
+- [ ] Prevention measures implemented
+
+### Data Quality Program Tracking
+- [ ] Appropriate labels applied to the issue
+- [ ] Prevention score assessed
+- [ ] Pattern documented for future prevention
+- [ ] Team capability gaps identified

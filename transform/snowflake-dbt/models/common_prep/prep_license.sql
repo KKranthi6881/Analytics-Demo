@@ -35,7 +35,7 @@ WITH customers_db_licenses AS (
           LOWER(customers_db_licenses.email) LIKE '%@gitlab.com' AND LOWER(customers_db_licenses.company) LIKE '%gitlab%',
           TRUE, FALSE
          ) AS is_internal,
-      SPLIT_PART(customers_db_licenses.email, '@', 2) AS email_domain,
+      customers_db_licenses.email_domain,
       email_classification.classification AS email_domain_classification,
       customers_db_licenses.company,
       customers_db_licenses.license_start_date,
@@ -46,7 +46,7 @@ WITH customers_db_licenses AS (
     LEFT JOIN license_md5_subscription_mapping
       ON customers_db_licenses.license_md5 = license_md5_subscription_mapping.license_md5
     LEFT JOIN email_classification
-      ON SPLIT_PART(customers_db_licenses.email, '@', 2) = email_classification.domain
+      ON customers_db_licenses.email_domain = email_classification.domain
 
 ), renamed AS (
 

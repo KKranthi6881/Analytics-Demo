@@ -327,7 +327,7 @@
       map_person_territory.report_country                                 AS report_person_country,
       map_person_territory.report_country_iso_2_country_code              AS report_person_country_iso_2_country_code,
       map_person_territory.report_sales_segment                           AS report_person_sales_segment,
-      IFF(map_person_territory.report_sales_segment != 'SMB',
+      IFF(map_person_territory.report_sales_segment NOT IN ('SMB', 'JIHU'),
         TRUE, FALSE)                                                      AS is_mid_market_plus,
 
       -- Report Order Type fields 

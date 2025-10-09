@@ -6,7 +6,7 @@
     ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
     ('prep_add_on_assignment_license_billable_user', 'prep_add_on_assignment_license_billable_user'),
     ('gitlab_dotcom_gitlab_subscriptions', 'gitlab_dotcom_gitlab_subscriptions'),
-    ('gitlab_dotcom_namespace_settings_snapshots_base', 'gitlab_dotcom_namespace_settings_snapshots_base'),
+    ('namespace_settings', 'gitlab_dotcom_namespace_settings_snapshots_base'),
     ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
     ('prep_date', 'prep_date')
 
@@ -196,33 +196,28 @@ service_ping_unioned AS (
 service_ping_base AS (
 
   SELECT *,
-      -- Duo Core is only available for paid add-ons and base tier subscriptions. Duo Core is only available for Ultimate and Premium subscriptions.
-      -- In order to determine if Duo Core is enabled, we need to check if the subscription has a paid add-on or a paid base tier subscription.
+      -- In order to determine the Duo Core status, we need to check if the subscription has a paid add-on or a paid base tier subscription.
         CASE
-          WHEN major_minor_version_num >= 1800 -- is_duo_core_features_enabled metric included in 18.0 and above https://docs.gitlab.com/user/gitlab_duo/turn_on_off/#change-gitlab-duo-core-availability
+          WHEN major_minor_version_num >= 1800
             AND (
-            assignable_feature_set LIKE '%Duo%'  -- Paid Duo add-ons
+            assignable_feature_set LIKE '%Duo%'
             OR (
-                assignable_feature_set = 'GitLab' -- Paid base tier subscriptions
-                AND ping_product_tier IN ('Ultimate','Premium') -- Duo Core is only available for paid base Ultimate & Premium tier subscriptions
+                assignable_feature_set = 'GitLab'
+                AND ping_product_tier IN ('Ultimate','Premium')
             )
             )
-          THEN 
+          THEN
             CASE
               WHEN is_duo_core_features_enabled = TRUE
                 THEN 'Duo Core Features Enabled'
               WHEN is_duo_core_features_enabled = FALSE
                 THEN 'Duo Core Features Disabled'
-              -- is_duo_core_features_enabled metric was classified as optional until v18.0. 
-              -- When instances choose not to send this optional metric (by not selecting the 'Include optional data in Service Ping' checkbox in the admin settings) the value will be 'Did Not Report'
-              -- In the case where this metric is not available, but Service Ping was sent with the is_duo_core_features_enabled value not selected, this will be 'No Action Taken'
               WHEN is_duo_core_features_enabled IS NULL AND major_minor_version_num = 1800
                 THEN 'Did Not Report'
-              -- starting 18.1 it was changed from optional to operational metric, so NULLs implies that customer has not performed any action 
               WHEN is_duo_core_features_enabled IS NULL AND major_minor_version_num > 1800
                 THEN 'No Action Taken'
             END
-          ELSE NULL -- when not eligible, status should be null
+          ELSE NULL
         END AS duo_core_status
   FROM service_ping_unioned
 
@@ -292,7 +287,7 @@ namespaces_with_duo_core_enabled AS (
     -- ideally this should be a subset of the add-on and the base-tier records for the namespaces, 
     -- if there are only few records coming for this assignable_feature_set then just remove it and filter non null assignable_feature_set 
     'Duo Core'                                                                AS assignable_feature_set
-  FROM gitlab_dotcom_namespace_settings_snapshots_base AS namespace_settings
+  FROM namespace_settings
   INNER JOIN prep_date
     ON prep_date.date_day >= namespace_settings.valid_from
     AND (prep_date.date_day < namespace_settings.valid_to OR namespace_settings.valid_to IS NULL)

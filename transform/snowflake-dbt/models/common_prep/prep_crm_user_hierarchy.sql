@@ -265,9 +265,9 @@ user_role_hierarchy_stamped_opportunity AS (
   SELECT DISTINCT
     prep_crm_opportunity.close_fiscal_year                                                                   AS fiscal_year,
     prep_crm_user_roles.crm_user_sales_segment                                                               AS user_segment,
-    prep_crm_user_roles.crm_user_geo                                                                         AS user_geo,
-    prep_crm_user_roles.crm_user_region                                                                      AS user_region,
-    prep_crm_user_roles.crm_user_area                                                                        AS user_area,
+    COALESCE(prep_crm_user_roles.crm_user_geo, prep_crm_opportunity.user_geo_stamped)                        AS user_geo,
+    COALESCE(prep_crm_user_roles.crm_user_region, prep_crm_opportunity.user_region_stamped)                  AS user_region,
+    COALESCE(prep_crm_user_roles.crm_user_area, prep_crm_opportunity.user_area_stamped)                      AS user_area,
     prep_crm_user_roles.crm_user_business_unit                                                               AS user_business_unit,
     prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk                                              AS dim_crm_user_hierarchy_sk,
     prep_crm_opportunity.crm_opp_owner_role_stamped                                                          AS user_role_name,

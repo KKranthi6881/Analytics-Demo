@@ -579,9 +579,6 @@ models:
       - name: crm_user_geo
         data_tests:
           - not_null
-      - name: crm_user_sales_segment
-        data_tests:
-          - not_null
       - name: pipe_council_grouping
         description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
 

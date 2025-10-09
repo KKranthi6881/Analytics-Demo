@@ -137,9 +137,9 @@ final AS (
       ELSE TO_CHAR(executor_type, '999')
     END                                                                                                                    AS executor_type,
     latest_ci_runner_machine.labels                                                                                        AS ci_runner_machine_labels,
-    latest_ci_runner_machine.labels['env']::VARCHAR                                                                        AS ci_runner_machine_labels_env,
-    latest_ci_runner_machine.labels['shard']::VARCHAR                                                                      AS ci_runner_machine_labels_shard,
-    latest_ci_runner_machine.labels['worker']::VARCHAR                                                                     AS ci_runner_machine_labels_worker
+    latest_ci_runner_machine.labels_env                                                                                    AS ci_runner_machine_labels_env,
+    latest_ci_runner_machine.labels_shard                                                                                  AS ci_runner_machine_labels_shard,
+    latest_ci_runner_machine.labels_worker                                                                                 AS ci_runner_machine_labels_worker
 
   FROM gitlab_dotcom_ci_runners_source
   LEFT JOIN prep_date

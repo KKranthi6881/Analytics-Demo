@@ -20,14 +20,15 @@ ping_instance_users_with_history AS (
          ELSE mart_ping_instance.instance_user_count
     END AS corrected_user_count,
 
-    -- Store original UMAU for reference  
-    mart_ping_instance.umau_value AS original_umau_value,
+    mart_ping_instance.umau_value AS original_umau_value, -- Store original UMAU for reference  
+    IFF(mart_ping_instance.umau_value < 0, 0, mart_ping_instance.umau_value) AS umau, -- avoid negative values
 
-    -- Use reference UMAU calculation (no floor value)
-    CASE
-      WHEN mart_ping_instance.umau_value < 0 THEN 0
-      ELSE mart_ping_instance.umau_value
-    END AS umau,
+    -- Previous month instance_user_count for growth analysis
+    LAG(CASE WHEN mart_ping_instance.instance_user_count < mart_ping_instance.umau_value 
+             THEN mart_ping_instance.umau_value
+             ELSE mart_ping_instance.instance_user_count
+        END) 
+      OVER (PARTITION BY mart_ping_instance.dim_instance_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_user_count,
 
     -- Previous month UMAU for growth analysis
     LAG(umau) OVER (PARTITION BY mart_ping_instance.dim_instance_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_umau,
@@ -36,7 +37,7 @@ ping_instance_users_with_history AS (
     umau::FLOAT / corrected_user_count AS umau_ratio,
 
     -- Flag for tracking zero UMAU (not floored)
-    CASE WHEN mart_ping_instance.umau_value = 0 THEN TRUE ELSE FALSE END AS had_zero_umau
+  IFF(mart_ping_instance.umau_value = 0, TRUE, FALSE) AS had_zero_umau
 
   FROM mart_ping_instance
   WHERE mart_ping_instance.is_internal = FALSE
@@ -50,8 +51,8 @@ ping_instance_users_with_history AS (
          OR corrected_user_count > {{ corrected_user_count_threshold }})
 ),
 
--- UMAU growth analysis
-umau_mom_growth_analysis AS (
+-- *** NEW: USER COUNT growth analysis (parallel to UMAU growth) ***
+user_count_mom_growth_analysis AS (
   SELECT
     ping_instance_users_with_history.ping_created_date_month,
     ping_instance_users_with_history.dim_ping_instance_id,
@@ -63,11 +64,35 @@ umau_mom_growth_analysis AS (
     ping_instance_users_with_history.corrected_user_count,
     ping_instance_users_with_history.original_umau_value,
     ping_instance_users_with_history.umau,
+    ping_instance_users_with_history.prev_user_count,
     ping_instance_users_with_history.prev_umau,
     ping_instance_users_with_history.umau_ratio,
     ping_instance_users_with_history.had_zero_umau,
 
-    -- UMAU growth calculation 
+    -- USER COUNT growth calculation
+    CASE
+      WHEN ping_instance_users_with_history.prev_user_count > 0 AND ping_instance_users_with_history.prev_user_count IS NOT NULL
+        THEN ((ping_instance_users_with_history.corrected_user_count - ping_instance_users_with_history.prev_user_count) / ping_instance_users_with_history.prev_user_count::FLOAT) * 100
+      WHEN ping_instance_users_with_history.prev_user_count = 0 AND ping_instance_users_with_history.corrected_user_count > 0
+        THEN 1000.0
+      ELSE 0
+    END AS user_count_growth_pct,
+
+    -- Log transformation for USER COUNT growth analysis
+    LN(
+      CASE
+        WHEN ping_instance_users_with_history.prev_user_count > 0 AND ping_instance_users_with_history.prev_user_count IS NOT NULL
+          THEN GREATEST(
+            ((ping_instance_users_with_history.corrected_user_count - ping_instance_users_with_history.prev_user_count) / ping_instance_users_with_history.prev_user_count::FLOAT) * 100 + 1000, 
+            0.001
+          )
+        WHEN ping_instance_users_with_history.prev_user_count = 0 AND ping_instance_users_with_history.corrected_user_count > 0
+          THEN 2000.0
+        ELSE 1000.001
+      END
+    ) AS log_user_count_growth,
+
+    -- UMAU growth calculation (existing)
     CASE
       WHEN ping_instance_users_with_history.prev_umau > 0 AND ping_instance_users_with_history.prev_umau IS NOT NULL
         THEN ((ping_instance_users_with_history.umau - ping_instance_users_with_history.prev_umau) / ping_instance_users_with_history.prev_umau::FLOAT) * 100
@@ -76,7 +101,7 @@ umau_mom_growth_analysis AS (
       ELSE 0
     END AS umau_growth_pct,
 
-    -- Log transformation for growth analysis
+    -- Log transformation for UMAU growth analysis (existing)
     LN(
       CASE
         WHEN ping_instance_users_with_history.prev_umau > 0 AND ping_instance_users_with_history.prev_umau IS NOT NULL
@@ -91,23 +116,41 @@ umau_mom_growth_analysis AS (
     ) AS log_umau_growth
 
   FROM ping_instance_users_with_history
-  WHERE ping_instance_users_with_history.prev_umau IS NOT NULL
+  WHERE ping_instance_users_with_history.prev_user_count IS NOT NULL
+    AND ping_instance_users_with_history.prev_umau IS NOT NULL
 ),
 
--- Growth statistics 
+-- Growth statistics for USER COUNT
+user_count_growth_statistics AS (
+  SELECT
+    user_count_mom_growth_analysis.ping_created_date_month,
+    AVG(user_count_mom_growth_analysis.user_count_growth_pct) AS avg_user_count_growth_pct,
+    STDDEV(user_count_mom_growth_analysis.user_count_growth_pct) AS stddev_user_count_growth_pct,
+    AVG(user_count_mom_growth_analysis.log_user_count_growth) AS avg_log_user_count_growth,
+    STDDEV(user_count_mom_growth_analysis.log_user_count_growth) AS stddev_log_user_count_growth,
+    PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY user_count_mom_growth_analysis.user_count_growth_pct) AS median_user_count_growth_pct,
+    PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY user_count_mom_growth_analysis.user_count_growth_pct) AS p95_user_count_growth_pct,
+    PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY user_count_mom_growth_analysis.user_count_growth_pct) AS p99_user_count_growth_pct,
+    COUNT(*) AS sample_size
+  FROM user_count_mom_growth_analysis
+  GROUP BY user_count_mom_growth_analysis.ping_created_date_month
+  HAVING COUNT(*) >= 50
+),
+
+-- Growth statistics for UMAU
 umau_growth_statistics AS (
   SELECT
-    umau_mom_growth_analysis.ping_created_date_month,
-    AVG(umau_mom_growth_analysis.umau_growth_pct) AS avg_umau_growth_pct,
-    STDDEV(umau_mom_growth_analysis.umau_growth_pct) AS stddev_umau_growth_pct,
-    AVG(umau_mom_growth_analysis.log_umau_growth) AS avg_log_umau_growth,
-    STDDEV(umau_mom_growth_analysis.log_umau_growth) AS stddev_log_umau_growth,
-    PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY umau_mom_growth_analysis.umau_growth_pct) AS median_umau_growth_pct,
-    PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY umau_mom_growth_analysis.umau_growth_pct) AS p95_umau_growth_pct,
-    PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY umau_mom_growth_analysis.umau_growth_pct) AS p99_umau_growth_pct,
+    user_count_mom_growth_analysis.ping_created_date_month,
+    AVG(user_count_mom_growth_analysis.umau_growth_pct) AS avg_umau_growth_pct,
+    STDDEV(user_count_mom_growth_analysis.umau_growth_pct) AS stddev_umau_growth_pct,
+    AVG(user_count_mom_growth_analysis.log_umau_growth) AS avg_log_umau_growth,
+    STDDEV(user_count_mom_growth_analysis.log_umau_growth) AS stddev_log_umau_growth,
+    PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY user_count_mom_growth_analysis.umau_growth_pct) AS median_umau_growth_pct,
+    PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY user_count_mom_growth_analysis.umau_growth_pct) AS p95_umau_growth_pct,
+    PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY user_count_mom_growth_analysis.umau_growth_pct) AS p99_umau_growth_pct,
     COUNT(*) AS sample_size
-  FROM umau_mom_growth_analysis
-  GROUP BY umau_mom_growth_analysis.ping_created_date_month
+  FROM user_count_mom_growth_analysis
+  GROUP BY user_count_mom_growth_analysis.ping_created_date_month
   HAVING COUNT(*) >= 50
 ),
 
@@ -143,7 +186,7 @@ reference_z_scores AS (
   FROM ping_instance_users_with_history
 ),
 
--- Enhanced ping instance data with growth analysis
+-- Enhanced ping instance data with BOTH user count and UMAU growth analysis
 ping_instance_users AS (
   SELECT
     reference_z_scores.ping_created_date_month,
@@ -164,39 +207,74 @@ ping_instance_users AS (
     reference_z_scores.avg_log_ratio,
     reference_z_scores.stddev_log_ratio,
     
-    -- Add growth analysis data
-    umau_mom_growth_analysis.umau_growth_pct,
-    umau_mom_growth_analysis.log_umau_growth,
-    umau_mom_growth_analysis.prev_umau,
+    -- *** NEW: Add USER COUNT growth analysis data ***
+    user_count_mom_growth_analysis.user_count_growth_pct,
+    user_count_mom_growth_analysis.log_user_count_growth,
+    user_count_mom_growth_analysis.prev_user_count,
+    user_count_growth_statistics.avg_user_count_growth_pct,
+    user_count_growth_statistics.stddev_user_count_growth_pct,
+    user_count_growth_statistics.avg_log_user_count_growth,
+    user_count_growth_statistics.stddev_log_user_count_growth,
+
+    -- Add UMAU growth analysis data (existing)
+    user_count_mom_growth_analysis.umau_growth_pct,
+    user_count_mom_growth_analysis.log_umau_growth,
+    user_count_mom_growth_analysis.prev_umau,
     umau_growth_statistics.avg_umau_growth_pct,
     umau_growth_statistics.stddev_umau_growth_pct,
     umau_growth_statistics.avg_log_umau_growth,
     umau_growth_statistics.stddev_log_umau_growth,
 
-    -- Z-score calculations (reference method)
+    -- Z-score calculations (reference method for UMAU ratio)
     (reference_z_scores.umau_ratio - reference_z_scores.avg_ratio) / reference_z_scores.stddev_ratio AS z_score_raw,
     (reference_z_scores.log_umau_ratio - reference_z_scores.avg_log_ratio) / reference_z_scores.stddev_log_ratio AS z_score_log,
 
     -- UMAU growth Z-scores 
     CASE
       WHEN umau_growth_statistics.stddev_umau_growth_pct > 0
-        THEN (umau_mom_growth_analysis.umau_growth_pct - umau_growth_statistics.avg_umau_growth_pct) / umau_growth_statistics.stddev_umau_growth_pct
+        THEN (user_count_mom_growth_analysis.umau_growth_pct - umau_growth_statistics.avg_umau_growth_pct) / umau_growth_statistics.stddev_umau_growth_pct
       ELSE 0
     END AS umau_growth_zscore_raw,
 
     CASE
       WHEN umau_growth_statistics.stddev_log_umau_growth > 0
-        THEN (umau_mom_growth_analysis.log_umau_growth - umau_growth_statistics.avg_log_umau_growth) / umau_growth_statistics.stddev_log_umau_growth
+        THEN (user_count_mom_growth_analysis.log_umau_growth - umau_growth_statistics.avg_log_umau_growth) / umau_growth_statistics.stddev_log_umau_growth
       ELSE 0
-    END AS umau_growth_zscore_log
+    END AS umau_growth_zscore_log,
+
+    -- USER COUNT growth Z-scores 
+    CASE
+      WHEN user_count_growth_statistics.stddev_user_count_growth_pct > 0
+        THEN (user_count_mom_growth_analysis.user_count_growth_pct - user_count_growth_statistics.avg_user_count_growth_pct) / user_count_growth_statistics.stddev_user_count_growth_pct
+      ELSE 0
+    END AS user_count_growth_zscore_raw,
+
+    CASE
+      WHEN user_count_growth_statistics.stddev_log_user_count_growth > 0
+        THEN (user_count_mom_growth_analysis.log_user_count_growth - user_count_growth_statistics.avg_log_user_count_growth) / user_count_growth_statistics.stddev_log_user_count_growth
+      ELSE 0
+    END AS user_count_growth_zscore_log
 
   FROM reference_z_scores
-  LEFT JOIN umau_mom_growth_analysis
-    ON reference_z_scores.dim_instance_id = umau_mom_growth_analysis.dim_instance_id 
-    AND reference_z_scores.dim_installation_id = umau_mom_growth_analysis.dim_installation_id
-    AND reference_z_scores.ping_created_date_month = umau_mom_growth_analysis.ping_created_date_month
+  LEFT JOIN user_count_mom_growth_analysis
+    ON reference_z_scores.dim_instance_id = user_count_mom_growth_analysis.dim_instance_id 
+    AND reference_z_scores.dim_installation_id = user_count_mom_growth_analysis.dim_installation_id
+    AND reference_z_scores.ping_created_date_month = user_count_mom_growth_analysis.ping_created_date_month
+  LEFT JOIN user_count_growth_statistics
+    ON reference_z_scores.ping_created_date_month = user_count_growth_statistics.ping_created_date_month
   LEFT JOIN umau_growth_statistics
     ON reference_z_scores.ping_created_date_month = umau_growth_statistics.ping_created_date_month
+),
+
+-- PERMANENT EXCLUSION - Identify instances that were EVER flagged 
+instances_ever_flagged AS (
+  SELECT DISTINCT
+    dim_instance_id,
+    MAX(CASE WHEN z_score_log < -5 THEN TRUE ELSE FALSE END) AS ever_flagged_ratio,
+    MAX(CASE WHEN ABS(umau_growth_zscore_log) > 5 THEN TRUE ELSE FALSE END) AS ever_flagged_umau_growth,
+    MAX(CASE WHEN ABS(user_count_growth_zscore_log) > 5 THEN TRUE ELSE FALSE END) AS ever_flagged_user_count_growth
+  FROM ping_instance_users
+  GROUP BY dim_instance_id
 ),
 
 -- Duplicate detection
@@ -234,19 +312,23 @@ final AS (
     ping_instance_users.original_umau_value,
     ping_instance_users.umau,
     ping_instance_users.prev_umau,
+    ping_instance_users.prev_user_count,
     ping_instance_users.umau_growth_pct,
+    ping_instance_users.user_count_growth_pct,
     ping_instance_users.umau_ratio,
     ping_instance_users.log_umau_ratio,
     ping_instance_users.z_score_raw,
     ping_instance_users.z_score_log,
     ping_instance_users.umau_growth_zscore_raw,
     ping_instance_users.umau_growth_zscore_log,
+    ping_instance_users.user_count_growth_zscore_raw,
+    ping_instance_users.user_count_growth_zscore_log,
     ping_instance_users.had_zero_umau,
 
-    -- Anomaly flags using reference thresholds
-    IFF(ping_instance_users.z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_umau_ratio_log,
-    IFF(ABS(ping_instance_users.umau_growth_zscore_log) > 5, TRUE, FALSE) AS is_anomalous_umau_growth_zscore,
-
+    -- Use permanent exclusion flags from instances_ever_flagged 
+    instances_ever_flagged.ever_flagged_ratio AS is_improbable_zscore_umau_ratio_log,
+    instances_ever_flagged.ever_flagged_umau_growth AS is_anomalous_umau_growth_zscore,
+    instances_ever_flagged.ever_flagged_user_count_growth AS is_anomalous_user_count_growth_zscore,
 
     -- Advanced pattern detection 
     IFF(
@@ -255,41 +337,37 @@ final AS (
       TRUE, FALSE
     ) AS is_impossible_scale_mismatch,
 
-    -- Combined flags  
+    -- *** UPDATED: Combined flags now include user count growth ***
     CASE 
-      WHEN (is_improbable_zscore_umau_ratio_log = TRUE AND is_anomalous_umau_growth_zscore = TRUE) 
+      WHEN (instances_ever_flagged.ever_flagged_ratio = TRUE 
+            AND (instances_ever_flagged.ever_flagged_umau_growth = TRUE 
+                 OR instances_ever_flagged.ever_flagged_user_count_growth = TRUE)) 
         THEN TRUE 
         ELSE FALSE 
     END AS is_high_confidence_anomaly,
-
-
-    -- Classification
-    CASE
-      WHEN is_high_confidence_anomaly = TRUE THEN 'Anomalous UMAU Ratio & Growth Pattern'
-      WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 100000 THEN 'Massive Zero Engagement'
-      WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 50000 THEN 'Enterprise Zero Engagement'
-      WHEN ABS(ping_instance_users.umau_growth_zscore_log) > 8 THEN 'Extreme Growth Anomaly'
-      WHEN ping_instance_users.umau_ratio <= 0.00001 AND ping_instance_users.corrected_user_count >= 20000 THEN 'Impossible UMAU Ratio'
-      WHEN ABS(ping_instance_users.umau_growth_zscore_log) > 5 THEN 'UMAU Growth Anomaly'
-      WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 10000 THEN 'Large Zero Engagement'
-      WHEN ping_instance_users.z_score_log < -5 THEN 'Low Ratio Anomaly'
-      WHEN ping_instance_users.had_zero_umau = TRUE AND ping_instance_users.corrected_user_count >= 1000 THEN 'Small Zero Engagement'
-      ELSE 'NORMAL: Standard Pattern'
-    END AS anomaly_pattern_classification,
 
     -- Duplicate flags
     IFF(same_user_count_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_same_large_user_count,
     IFF(multi_install_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_multiple_installs,
 
-    -- Context fields
+    -- Context fields - UMAU
     ping_instance_users.avg_umau_growth_pct AS monthly_population_avg_umau_growth,
     ping_instance_users.stddev_umau_growth_pct AS monthly_population_stddev_umau_growth,
+    
+    -- Context fields - USER COUNT 
+    ping_instance_users.avg_user_count_growth_pct AS monthly_population_avg_user_count_growth,
+    ping_instance_users.stddev_user_count_growth_pct AS monthly_population_stddev_user_count_growth,
+    
+    -- UMAU ratio context
     ping_instance_users.avg_ratio AS monthly_population_avg_ratio,
     ping_instance_users.stddev_ratio AS monthly_population_stddev_ratio,
     ping_instance_users.avg_log_ratio AS monthly_population_avg_log_ratio,
     ping_instance_users.stddev_log_ratio AS monthly_population_stddev_log_ratio
 
   FROM ping_instance_users
+  -- *** UPDATED: Join with permanent exclusion table ***
+  INNER JOIN instances_ever_flagged
+    ON ping_instance_users.dim_instance_id = instances_ever_flagged.dim_instance_id
   LEFT JOIN same_user_count_duplicates
     ON ping_instance_users.dim_instance_id = same_user_count_duplicates.dim_instance_id
       AND ping_instance_users.ping_created_date_month = same_user_count_duplicates.ping_created_date_month

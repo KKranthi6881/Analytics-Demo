@@ -42,42 +42,42 @@ final AS (
   SELECT
 
     -- SURROGATE KEY
-    {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_ci_runners_source.runner_id']) }}        AS dim_ci_runner_sk,
+    {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_ci_runners_source.runner_id']) }} AS dim_ci_runner_sk,
 
     --NATURAL KEY
-    gitlab_dotcom_ci_runners_source.runner_id                                                    AS ci_runner_id,
+    gitlab_dotcom_ci_runners_source.runner_id                                                                              AS ci_runner_id,
 
     --LEGACY NATURAL KEY
-    gitlab_dotcom_ci_runners_source.runner_id                                                    AS dim_ci_runner_id,
+    gitlab_dotcom_ci_runners_source.runner_id                                                                              AS dim_ci_runner_id,
 
     -- FOREIGN KEYS
-    prep_date.date_id                                                                            AS created_date_id,
+    prep_date.date_id                                                                                                      AS created_date_id,
 
     gitlab_dotcom_ci_runners_source.created_at,
     gitlab_dotcom_ci_runners_source.updated_at,
-    gitlab_dotcom_ci_runners_source.description                                                  AS ci_runner_description,
+    gitlab_dotcom_ci_runners_source.description                                                                            AS ci_runner_description,
     gitlab_dotcom_ci_runners_source.contacted_at,
     gitlab_dotcom_ci_runners_source.is_active,
-    gitlab_dotcom_ci_runners_source.version                                                      AS ci_runner_version,
+    gitlab_dotcom_ci_runners_source.version                                                                                AS ci_runner_version,
     gitlab_dotcom_ci_runners_source.revision,
     gitlab_dotcom_ci_runners_source.platform,
     gitlab_dotcom_ci_runners_source.is_untagged,
     gitlab_dotcom_ci_runners_source.is_locked,
     gitlab_dotcom_ci_runners_source.access_level,
     gitlab_dotcom_ci_runners_source.maximum_timeout,
-    gitlab_dotcom_ci_runners_source.runner_type                                                  AS ci_runner_type,
+    gitlab_dotcom_ci_runners_source.runner_type                                                                            AS ci_runner_type,
     gitlab_dotcom_ci_runners_source.public_projects_minutes_cost_factor,
     gitlab_dotcom_ci_runners_source.private_projects_minutes_cost_factor,
-    COALESCE(sheetload_ci_runner_machine_type_mapping_source.ci_runner_machine_type, 'Other')    AS ci_runner_machine_type,
-    COALESCE(sheetload_ci_runner_machine_type_mapping_source.cost_factor, 0)                     AS cost_factor,
+    COALESCE(sheetload_ci_runner_machine_type_mapping_source.ci_runner_machine_type, 'Other')                              AS ci_runner_machine_type,
+    COALESCE(sheetload_ci_runner_machine_type_mapping_source.cost_factor, 0)                                               AS cost_factor,
     CASE gitlab_dotcom_ci_runners_source.runner_type
-      WHEN 1 
+      WHEN 1
         THEN 'shared'
-      WHEN 2 
+      WHEN 2
         THEN 'group-runner-hosted runners'
-      WHEN 3 
+      WHEN 3
         THEN 'project-runner-hosted runners'
-    END                                                                                          AS ci_runner_type_summary,
+    END                                                                                                                    AS ci_runner_type_summary,
     CASE
       --- Private Runners
       WHEN gitlab_dotcom_ci_runners_source.description ILIKE '%private%manager%'
@@ -104,39 +104,42 @@ final AS (
         THEN 'macos-runner-mgr'
       --- Other
       ELSE 'Other'
-    END                                                                                         AS ci_runner_manager,
+    END                                                                                                                    AS ci_runner_manager,
     CASE latest_ci_runner_machine.executor_type
-      WHEN 0 
+      WHEN 0
         THEN '<unknown>'
-      WHEN 1 
+      WHEN 1
         THEN 'custom'
-      WHEN 2 
+      WHEN 2
         THEN 'shell'
-      WHEN 3 
+      WHEN 3
         THEN 'docker'
-      WHEN 4 
+      WHEN 4
         THEN 'docker+windows'
-      WHEN 5 
+      WHEN 5
         THEN 'docker+ssh'
-      WHEN 6 
+      WHEN 6
         THEN 'ssh'
-      WHEN 7 
+      WHEN 7
         THEN 'parallels'
-      WHEN 8 
+      WHEN 8
         THEN 'virtualbox'
-      WHEN 9 
+      WHEN 9
         THEN 'docker+machine'
-      WHEN 10 
+      WHEN 10
         THEN 'docker+ssh+machine'
-      WHEN 11 
+      WHEN 11
         THEN 'kubernetes'
-      WHEN 12 
+      WHEN 12
         THEN 'docker+autoscaler'
-      WHEN 13 
+      WHEN 13
         THEN 'instance'
-      ELSE to_char(executor_type, '999')
-    END                                                                                         AS executor_type
-
+      ELSE TO_CHAR(executor_type, '999')
+    END                                                                                                                    AS executor_type,
+    latest_ci_runner_machine.labels                                                                                        AS ci_runner_machine_labels,
+    latest_ci_runner_machine.labels_env                                                                                    AS ci_runner_machine_labels_env,
+    latest_ci_runner_machine.labels_shard                                                                                  AS ci_runner_machine_labels_shard,
+    latest_ci_runner_machine.labels_worker                                                                                 AS ci_runner_machine_labels_worker
 
   FROM gitlab_dotcom_ci_runners_source
   LEFT JOIN prep_date

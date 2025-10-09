@@ -160,7 +160,7 @@ models:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
       - name: created_at
         tags: ["tdf"]
-      
+
   - name: gitlab_dotcom_ci_builds_metadata_source
     description: Base model for Gitlab.com ci_builds
     columns:
@@ -1286,7 +1286,7 @@ models:
         data_tests:
           - not_null
           - unique
-  
+
   - name: gitlab_dotcom_project_security_settings_source
     description: Base model for Gitlab.com project settings
     columns:
@@ -1585,7 +1585,7 @@ models:
         tags: ["tdf"]
         data_tests:
           - not_null
-  
+
   - name: gitlab_dotcom_subscription_user_add_on_assignment_versions_source
     description: Base model for Gitlab.com subscriptions_add_ons_user_add_on_assignments
     columns:
@@ -1719,7 +1719,7 @@ models:
           - not_null
       - name: role
         description: This is the string translation of the "role" column stored as an integer in the source database. It is converted using the `user_role_mapping` macro.
-              
+
   - name: gitlab_dotcom_vulnerability_identifiers_source
     description: >-
       Base model for Gitlab.com vulnerability_identifiers.
@@ -1734,7 +1734,7 @@ models:
       - name: updated_at
         data_tests:
           - not_null
-          
+
   - name: gitlab_dotcom_vulnerability_reads_source
     description: A base model for Gitlab.com vulnerability_reads.
     columns:
@@ -1947,3 +1947,12 @@ models:
       - name: due_date_fixed
         description: Fixed due date for the work item (date, nullable)
         tags: ["tdf"]
+
+  - name: gitlab_dotcom_ci_runner_machines_source
+    description: >-
+      Base model for Gitlab.com ci runner machines
+    columns:
+      - name: labels
+      - name: labels_env
+      - name: labels_shard
+      - name: labels_worker

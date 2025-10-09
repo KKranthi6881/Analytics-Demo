@@ -234,7 +234,16 @@ map_subscription_namespace_product_gitlab AS (
     prep_product_detail.assignable_feature_set,
     prep_product_detail.dim_product_tier_id,
     prep_product_detail.product_deployment_type,
-    prep_product_detail.product_tier_name
+    prep_product_detail.product_tier_name,
+    CASE
+      WHEN prep_product_detail.assignable_feature_set LIKE '%Duo%'
+        OR (
+          prep_product_detail.assignable_feature_set = 'GitLab'
+          AND prep_product_detail.product_tier_name IN ('SaaS - Ultimate','SaaS - Premium')
+        )
+      THEN TRUE
+      ELSE FALSE
+    END AS is_duo_core_eligible
   FROM map_namespace_subscription_product
   LEFT JOIN prep_product_detail
     ON map_namespace_subscription_product.dim_product_detail_id = prep_product_detail.dim_product_detail_id
@@ -299,16 +308,8 @@ namespaces_with_duo_core_enabled AS (
         AND map_subscription_namespace_product_gitlab.dim_namespace_id = namespace_settings.dim_namespace_id
         AND map_subscription_namespace_product_gitlab.dim_subscription_id IS NOT NULL
         AND map_subscription_namespace_product_gitlab.assignable_feature_set IS NOT NULL
-        -- Duo Core is only available for subscriptions with paid duo add-ons along with paid ultimate and premium base tier subscriptions
-        AND (
-          map_subscription_namespace_product_gitlab.assignable_feature_set LIKE '%Duo%'
-          OR (
-            map_subscription_namespace_product_gitlab.assignable_feature_set = 'GitLab'
-            AND map_subscription_namespace_product_gitlab.product_tier_name IN ('SaaS - Ultimate','SaaS - Premium')
-          )
-        )
+        AND map_subscription_namespace_product_gitlab.is_duo_core_eligible = TRUE
     )
-
 ),
 
 joined AS (

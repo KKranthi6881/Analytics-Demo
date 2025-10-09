@@ -353,14 +353,12 @@ joined AS (
     COALESCE(
       service_ping_base.is_duo_core_features_enabled,
       namespaces_with_duo_core_enabled.is_duo_core_features_enabled,
-      NULL  -- Default to NULL when not found in either source
     )::BOOLEAN                                                                 AS is_duo_core_features_enabled,
 
     -- wherever duo_core_status is filled then those namespaces/installations were eligible for Duo Core, not every NULL is_duo_core_features_enabled record mean Duo Core was eligible
     COALESCE(
       service_ping_base.duo_core_status,
       namespaces_with_duo_core_enabled.duo_core_status,
-      NULL  -- Default to NULL when not found in either source
     )::VARCHAR                                                                 AS duo_core_status,
 
     -- License Users

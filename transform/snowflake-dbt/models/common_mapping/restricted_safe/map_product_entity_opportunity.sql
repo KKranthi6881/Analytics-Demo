@@ -93,8 +93,6 @@ namespace_subscriptions_with_opportunities AS (
     AND dim_subscription.subscription_status IN ('Active', 'Cancelled', 'Expired')
     AND dim_namespace.namespace_is_ultimate_parent = TRUE 
     AND IFNULL(dim_namespace.is_deleted, FALSE) = FALSE
-    -- Exclude Professional Services and other non-product subscriptions 
-    AND dim_crm_opportunity.order_type NOT IN ('7. PS / Other', '4. Contraction', '5. Churn - Partial', '6. Churn - Final') 
   
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY ultimate_parent_namespace_id

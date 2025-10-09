@@ -157,6 +157,7 @@ WITH first_subscription AS (
   SELECT
     not_dotcom.product_entity_id,
     not_dotcom.namespace_type_or_ping_edition,
+    COALESCE(not_dotcom.first_trial_start_date, not_dotcom.created_date) AS date_day,
     not_dotcom.first_trial_start_date,
     not_dotcom.created_date,
     not_dotcom.product_entity_contains_valuable_signup,
@@ -171,6 +172,7 @@ WITH first_subscription AS (
   SELECT
     dotcom_prep.product_entity_id,
     dotcom_prep.namespace_type_or_ping_edition,
+    COALESCE(dotcom_prep.first_trial_start_date, dotcom_prep.created_date) AS date_day,
     dotcom_prep.first_trial_start_date,
     dotcom_prep.created_date,
     dotcom_prep.product_entity_contains_valuable_signup,
@@ -179,30 +181,7 @@ WITH first_subscription AS (
     dotcom_prep.deployment_type
   FROM dotcom_prep
 
-), data AS (
-
-  SELECT
-    prep_unify.product_entity_id,
-    prep_unify.namespace_type_or_ping_edition,
-    COALESCE(prep_unify.first_trial_start_date, prep_unify.created_date) AS date_day,
-    prep_unify.first_trial_start_date,
-    prep_unify.created_date,
-    prep_unify.product_entity_contains_valuable_signup,
-    prep_unify.has_team_activation,
-    prep_unify.source_type,
-    prep_unify.deployment_type
-  FROM prep_unify
-
 )
 
-SELECT
-  data.product_entity_id,
-  data.namespace_type_or_ping_edition,
-  data.date_day,
-  data.first_trial_start_date,
-  data.created_date,
-  data.product_entity_contains_valuable_signup,
-  data.has_team_activation,
-  data.source_type,
-  data.deployment_type
-FROM data
+SELECT *
+FROM prep_unify

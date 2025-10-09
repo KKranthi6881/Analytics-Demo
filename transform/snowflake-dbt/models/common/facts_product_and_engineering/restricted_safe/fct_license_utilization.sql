@@ -272,38 +272,40 @@ saas_subscriptions AS (
 
 namespaces_with_duo_core_enabled AS (
 
-  SELECT DISTINCT
+  SELECT
     prep_date.date_day,
     namespace_settings.dim_namespace_id,
     namespace_settings.is_duo_core_features_enabled,
-    CASE 
+    CASE
       WHEN namespace_settings.is_duo_core_features_enabled = TRUE
         THEN 'Duo Core Features Enabled'
       WHEN namespace_settings.is_duo_core_features_enabled = FALSE
         THEN 'Duo Core Features Disabled'
       WHEN namespace_settings.is_duo_core_features_enabled IS NULL
         THEN 'No Action Taken'
-    END                                                                       AS duo_core_status,
-    -- ideally this should be a subset of the add-on and the base-tier records for the namespaces, 
-    -- if there are only few records coming for this assignable_feature_set then just remove it and filter non null assignable_feature_set 
-    'Duo Core'                                                                AS assignable_feature_set
+    END AS duo_core_status,
+    'Duo Core' AS assignable_feature_set
   FROM namespace_settings
   INNER JOIN prep_date
     ON prep_date.date_day >= namespace_settings.valid_from
-    AND (prep_date.date_day < namespace_settings.valid_to OR namespace_settings.valid_to IS NULL)
-    AND prep_date.date_day <= CURRENT_DATE  -- Limit to current date
-  INNER JOIN map_subscription_namespace_product_gitlab -- Limit to paid subscriptions
-    ON prep_date.date_day = map_subscription_namespace_product_gitlab.date_actual
-    AND namespace_settings.dim_namespace_id = map_subscription_namespace_product_gitlab.dim_namespace_id
+    AND prep_date.date_day < COALESCE(namespace_settings.valid_to, '9999-12-31'::TIMESTAMP)
+    AND prep_date.date_day <= CURRENT_DATE
   WHERE prep_date.date_day >= '2025-05-15' -- Duo Core Launch date
-    AND map_subscription_namespace_product_gitlab.dim_subscription_id IS NOT NULL
-    AND map_subscription_namespace_product_gitlab.assignable_feature_set IS NOT NULL
-    -- Duo Core is only available for subscriptions with paid duo add-ons along with paid ultimate and premium base tier subscriptions
-    AND (
-            map_subscription_namespace_product_gitlab.assignable_feature_set LIKE '%Duo%'  -- Paid Duo add-ons
-        OR (
-            map_subscription_namespace_product_gitlab.assignable_feature_set = 'GitLab' -- Paid base tier subscriptions
+    -- Limit to paid subscriptions
+    AND EXISTS (
+      SELECT 1 
+      FROM map_subscription_namespace_product_gitlab
+      WHERE map_subscription_namespace_product_gitlab.date_actual = prep_date.date_day
+        AND map_subscription_namespace_product_gitlab.dim_namespace_id = namespace_settings.dim_namespace_id
+        AND map_subscription_namespace_product_gitlab.dim_subscription_id IS NOT NULL
+        AND map_subscription_namespace_product_gitlab.assignable_feature_set IS NOT NULL
+        -- Duo Core is only available for subscriptions with paid duo add-ons along with paid ultimate and premium base tier subscriptions
+        AND (
+          map_subscription_namespace_product_gitlab.assignable_feature_set LIKE '%Duo%'
+          OR (
+            map_subscription_namespace_product_gitlab.assignable_feature_set = 'GitLab'
             AND map_subscription_namespace_product_gitlab.product_tier_name IN ('SaaS - Ultimate','SaaS - Premium')
+          )
         )
     )
 

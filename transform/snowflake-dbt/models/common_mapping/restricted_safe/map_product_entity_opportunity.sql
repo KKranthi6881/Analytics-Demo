@@ -54,17 +54,16 @@ namespace_subscriptions_with_opportunities AS (
     dim_crm_opportunity.order_type,
     dim_sales_qualified_source.sales_qualified_source_name,
     
-    -- Priority ranking for selecting the best subscription per namespace
+    -- Keep priority for reference/debugging
     CASE 
       WHEN fct_crm_opportunity.new_logo_count != 0
         AND dim_crm_opportunity_flags.is_booked_net_arr = TRUE
-      THEN 1  -- Priority 1: Strict First Order definition
+      THEN 1
       WHEN dim_crm_opportunity_source_and_path.subscription_type = 'New Business'
-      THEN 2  -- Priority 2: New Business 
-      ELSE 3  -- Priority 3: Everything else (Growth, Renewals, etc.)
+      THEN 2
+      ELSE 3
     END AS opportunity_priority,
     
-    -- Status ranking: prefer Active > Cancelled > Expired
     CASE dim_subscription.subscription_status
       WHEN 'Active' THEN 1
       WHEN 'Cancelled' THEN 2
@@ -79,7 +78,6 @@ namespace_subscriptions_with_opportunities AS (
     ON dim_subscription.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
   INNER JOIN dim_crm_opportunity
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
-  -- Join to licensed product filter
   INNER JOIN subscriptions_with_licensed_product
     ON dim_subscription.subscription_name = subscriptions_with_licensed_product.subscription_name
   LEFT JOIN dim_crm_opportunity_flags
@@ -97,12 +95,12 @@ namespace_subscriptions_with_opportunities AS (
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY ultimate_parent_namespace_id
     ORDER BY 
-      opportunity_priority ASC,
+      subscription_date ASC,  -- Date first
+      opportunity_priority ASC,  -- Then priority as tiebreaker
       status_priority ASC,
-      subscription_date ASC,
       dim_subscription.dim_subscription_id ASC
   ) = 1
-),
+)
 
 namespace_to_opportunity AS (
   SELECT
@@ -184,8 +182,8 @@ installation_subscriptions_with_opportunities AS (
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY dim_installation_id
     ORDER BY 
+      subscription_date ASC, 
       opportunity_priority ASC,
-      subscription_date ASC,
       map_installation_subscription_product.dim_subscription_id ASC
   ) = 1
 ),

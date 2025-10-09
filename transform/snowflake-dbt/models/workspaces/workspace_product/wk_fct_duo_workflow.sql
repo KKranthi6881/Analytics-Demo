@@ -73,11 +73,6 @@ WHERE
       )
       AND app_id = 'gitlab_duo_workflow'
     )
-    OR 
-    -- events firing outside of 'gitlab_duo_workflow' app
-    (
-      event_action = 'cleanup_stuck_agent_platform_session'
-    )
   )
 
 
@@ -295,13 +290,13 @@ workflow_actions AS ( -- Grouping metrics for workflows
     COUNT(DISTINCT IFF( m.event_action = 'pause_duo_workflow', gsc_correlation_id, null)) AS count_pause_flow,
     COUNT(DISTINCT IFF( m.event_action = 'retry_request_duo_workflow', gsc_correlation_id, null)) AS count_retry_flow,
     COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_success', gsc_correlation_id, null)) AS count_flow_successes,
-    COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_failure' OR m.event_action = 'cleanup_stuck_agent_platform_session' OR m.event_action = 'request_duo_workflow_aborted', gsc_correlation_id, null)) AS count_flow_failures,
+    COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_failure' OR m.event_action = 'request_duo_workflow_aborted', gsc_correlation_id, null)) AS count_flow_failures,
     COUNT(DISTINCT IFF( m.event_action = 'message_duo_workflow', gsc_correlation_id, null)) AS count_messages,
     COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_stopped', gsc_correlation_id, null)) AS count_flow_stops,
     COUNT(DISTINCT gsc_correlation_id) AS total_unique_interactions,
     COUNT(DISTINCT behavior_structured_event_pk) AS total_api_calls,
     MAX(IFF(m.event_action = 'request_duo_workflow_success', TRUE, FALSE)) AS has_flow_success,
-    MAX(IFF(m.event_action = 'request_duo_workflow_failure' OR m.event_action = 'cleanup_stuck_agent_platform_session' OR m.event_action = 'request_duo_workflow_aborted', TRUE, FALSE)) AS has_flow_failure,
+    MAX(IFF(m.event_action = 'request_duo_workflow_failure' OR m.event_action = 'request_duo_workflow_aborted', TRUE, FALSE)) AS has_flow_failure,
     MAX(IFF(m.event_action = 'duo_workflow_tool_success', TRUE, FALSE)) AS has_tool_success,
     MAX(IFF(m.event_action = 'duo_workflow_tool_failure', TRUE, FALSE)) AS has_tool_failure,
     MAX(IFF(m.event_action = 'resume_duo_workflow', TRUE, FALSE)) AS has_flow_resume,
@@ -312,8 +307,6 @@ workflow_actions AS ( -- Grouping metrics for workflows
     -- Error status classification following engineering query logic from https://session-error-rates-dashboard-87d159.gitlab.io/ exactly
     ARRAY_AGG(CASE WHEN m.event_action = 'duo_workflow_tool_failure' OR m.event_action = 'request_duo_workflow_failure' THEN failure_reason_prep END) AS failure_reason,
     CASE 
-      WHEN MAX(IFF(m.event_action = 'cleanup_stuck_agent_platform_session', 1, 0)) >= 1 
-        THEN 'Cleaned up'
       WHEN COUNT(DISTINCT m.event_action) >= 2 
         AND MAX(IFF(m.event_action = 'duo_workflow_tool_failure', 1, 0)) >= 1 
         AND MAX(IFF(m.event_action = 'request_duo_workflow_failure', 1, 0)) = 0 
@@ -387,13 +380,7 @@ SELECT DISTINCT
     -- User information
     w.count_users,
     -- Workflow metadata
-    CASE 
-      WHEN w.duo_workflow_request_category = 'chat' THEN 'Agentic Chat'
-      WHEN w.duo_workflow_request_category = 'issue_to_merge_request' THEN 'Issue to MR' 
-      WHEN w.duo_workflow_request_category = 'software_development' THEN 'Software Development' 
-      WHEN w.duo_workflow_request_category = 'convert_to_gitlab_ci' THEN 'Convert to GitLab CI/CD' 
-      ELSE w.duo_workflow_request_category
-    END AS duo_workflow_request_category,
+    INITCAP(REPLACE(w.duo_workflow_request_category, '_', ' ')) AS duo_workflow_request_category,
     w.event_action_array,
     -- Workflow status flags
     w.workflow_cancelled_by_user AS is_cancelled,
@@ -409,48 +396,6 @@ SELECT DISTINCT
     w.has_flow_stop,
     IFF(t.workflow_id IS NOT NULL, TRUE, FALSE) AS has_token_usage,
     w.has_flow_message,
-    -- Workflow status classification
-    CASE 
-      WHEN w.event_action_array LIKE '%duo_workflow_tool_failure%' 
-        THEN 'Tool Fail'
-      WHEN w.event_action_array LIKE '%request_duo_workflow_success%' 
-        AND w.workflow_cancelled_by_user = TRUE 
-        THEN 'Stopped'
-      WHEN w.event_action_array LIKE '%request_duo_workflow_success%' 
-        THEN 'Complete'
-      WHEN w.event_action_array LIKE '%request_duo_workflow_failure%' 
-        THEN 'Failure'
-      WHEN w.event_action_array LIKE '%cleanup_stuck_agent_platform_session%' 
-        THEN 'Failure'
-      WHEN w.event_action_array LIKE '%request_duo_workflow_aborted%' 
-        THEN 'Failure'
-      ELSE 'Incomplete' 
-    END AS workflow_status,
-     -- Flow status classification -- new methodology
-    CASE 
-      WHEN w.event_action_array LIKE '%request_duo_workflow_success%' 
-        AND w.workflow_cancelled_by_user = TRUE 
-        THEN 'Stopped'
-      WHEN w.event_action_array LIKE '%request_duo_workflow_success%' 
-        THEN 'Complete'
-      WHEN w.event_action_array LIKE '%request_duo_workflow_failure%' 
-        THEN 'Failure'
-      WHEN w.event_action_array LIKE '%cleanup_stuck_agent_platform_session%' 
-        THEN 'Failure'
-      WHEN w.event_action_array LIKE '%request_duo_workflow_aborted%' 
-        THEN 'Failure'
-      WHEN w.event_action_array LIKE '%duo_workflow_tool_success%' 
-        THEN 'Tool Executed'
-      ELSE 'Incomplete' 
-    END AS flow_status,
-    -- High-level finished status
-    CASE 
-      WHEN workflow_status = 'Stopped'
-        THEN 'Unfinished'
-      WHEN workflow_status = 'Incomplete' 
-        THEN 'Unfinished'
-      ELSE 'Finished' 
-    END AS finished_status,
     -- Token usage metrics
     t.input_tokens,
     t.output_tokens,
@@ -481,11 +426,6 @@ SELECT DISTINCT
       THEN ROUND(t.overall_tokens / workflow_duration_minutes, 2)
       ELSE NULL 
     END AS tokens_per_minute,
-    -- Success indicators for different business metrics
-    CASE 
-      WHEN flow_status = 'Complete' OR w.count_tool_successes > 0 THEN TRUE
-      ELSE FALSE 
-    END AS is_productive_workflow,
     -- Duration categorization
     CASE 
       WHEN workflow_duration_minutes <= 1 THEN 'Quick (≤1 min)'

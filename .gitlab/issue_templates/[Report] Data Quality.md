@@ -98,7 +98,16 @@ The Data Quality Problem reporter should review all questions in the below secti
 - [ ] Marketo
 - [ ] Other
 
-## Root Cause Analysis
+## ⚠️ FINAL CHECKLIST BEFORE SUBMISSION
+<!-- Ensure these are complete -->
+- [ ] All required sections filled with specific details
+- [ ] Severity level matches the defined criteria
+- [ ] Evidence included (queries, screenshots, data samples)
+- [ ] Atleast one option selected from each checkbox group
+- [ ] Labels command prepared at bottom
+- [ ] Slack notification sent for Sev1/Sev2 issues
+
+## Root Cause Analysis (To be filled by issue resolver)
 
 ### Root Cause Category
 - [ ] Source System Issues - Data entry problems, instrumentation issues
@@ -137,7 +146,6 @@ Be detailed enough that another team member could execute the fix-->
 ### Related to Existing DQ Issues or Similar Patterns Observed?
 <!-- Link to related issues or similar resolved issues -->
 - Related issues: #
-
 
 ### External Team Issue Created?
 - [ ] Yes - Issue #: 

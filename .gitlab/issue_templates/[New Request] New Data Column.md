@@ -48,9 +48,6 @@ If you need data from a completely new system or new objects from existing syste
 **Preferred Column Name:**  
 *Do you have a preferred name for this field in the target model(s)? If blank, will use source column name*
 
-**Data Freshness:**  
-*How often does this data need to be refreshed? (Inherited from source system refresh / Custom requirement)*
-
 **Transformation Logic:**  
 *Any specific transformations, calculations, or business logic needed? (Optional)*
 

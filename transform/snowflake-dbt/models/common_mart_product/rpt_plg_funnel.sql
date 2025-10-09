@@ -29,6 +29,37 @@ WITH first_subscription AS (
     ping_edition_product_tier,
     ping_edition AS first_ping_edition
   FROM {{ ref('mart_ping_instance') }}
+
+{{ simple_cte([
+    ('mart_ping_instance_metric', 'mart_ping_instance_metric'),
+    ('mart_ping_instance', 'mart_ping_instance'),
+    ('mart_arr', 'mart_arr'),
+    ('rpt_namespace_onboarding', 'rpt_namespace_onboarding')
+]) }},
+
+first_subscription AS (
+
+  SELECT
+    dim_installation_id,
+    ping_created_date_month,
+    ping_product_tier,
+    latest_subscription_id
+  FROM mart_ping_instance_metric
+  WHERE is_last_ping_of_week = TRUE
+    AND is_umau = TRUE
+    AND is_internal = FALSE
+    AND is_paid_subscription = TRUE
+    AND latest_subscription_id IS NOT NULL
+    AND is_trial = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_date_month) = 1
+
+), first_ping_edition AS (
+
+  SELECT
+    dim_installation_id,
+    ping_edition_product_tier,
+    ping_edition AS first_ping_edition
+  FROM mart_ping_instance
   QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_at ASC) = 1
 
 ), first_subscription_and_arr AS (
@@ -42,7 +73,7 @@ WITH first_subscription AS (
     mart_arr.dim_subscription_id,
     mart_arr.is_landed_arr_first_order
   FROM first_subscription
-  INNER JOIN {{ ref('mart_arr') }} AS mart_arr
+  INNER JOIN mart_arr
     ON first_subscription.latest_subscription_id = mart_arr.dim_subscription_id
     AND mart_arr.is_licensed_user_base_product = TRUE
     AND mart_arr.subscription_sales_type = 'Self-Service'
@@ -60,7 +91,7 @@ WITH first_subscription AS (
     MIN(IFF(mart_ping.is_paid_subscription = FALSE AND mart_ping.is_trial = FALSE, mart_ping.ping_created_date_week, NULL)) AS first_free_week,
     MIN(IFF(mart_ping.is_trial = TRUE, mart_ping.ping_created_date_week, NULL)) AS first_trial_week,
     MIN(mart_ping.ping_created_date_week) AS first_ping_week
-  FROM {{ ref('mart_ping_instance_metric') }} AS mart_ping
+  FROM mart_ping_instance_metric AS mart_ping
   INNER JOIN first_ping_edition
     ON first_ping_edition.dim_installation_id = mart_ping.dim_installation_id
   LEFT JOIN first_subscription_and_arr
@@ -77,7 +108,7 @@ WITH first_subscription AS (
     COUNT(DISTINCT IFF(ping.metric_value > 0, ping.stage_name, NULL)) AS stages_adopted,
     MAX(IFNULL(ping.umau_value, 0) >= 3) AS umau_over_3
   FROM first_week 
-  LEFT JOIN {{ ref('mart_ping_instance_metric') }} AS ping
+  LEFT JOIN mart_ping_instance_metric AS ping
     ON ping.dim_installation_id = first_week.dim_installation_id
     AND DATEDIFF('day', first_week.first_ping_week, ping.ping_created_date_week) BETWEEN 0 AND 14
     AND ping.is_last_ping_of_week = TRUE
@@ -129,7 +160,7 @@ WITH first_subscription AS (
       ELSE 'Free' 
     END AS source_type,
     'Gitlab.com' AS deployment_type
-  FROM {{ ref('rpt_namespace_onboarding') }} AS onboarding
+  FROM rpt_namespace_onboarding AS onboarding
   WHERE IFNULL(onboarding.is_deleted, FALSE) = FALSE
     AND (onboarding.first_paid_subscription_start_date >= onboarding.namespace_created_date
       OR onboarding.first_paid_subscription_start_date IS NULL)

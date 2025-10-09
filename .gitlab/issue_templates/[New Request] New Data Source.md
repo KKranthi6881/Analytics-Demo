@@ -109,6 +109,6 @@ use contact the Data Engineer assigned below for confirmation.
 
 <!-- Do not edit below this line -->
  
-/label ~"new data source" ~"workflow::1 - triage & validation" ~"Team::Data Platform" ~"Priority::3-Other"
+/label ~"new data source" ~"workflow::1 - triage & validation" ~"Team::Data Platform" ~"Work Category::Business Operations" 
  
  

@@ -61,3 +61,9 @@ If you need data from a completely new system or new objects from existing syste
 - [ ] Verified source system exists in EDW
 - [ ] Confirmed column exists in source tables
 - [ ] Privacy/Legal review completed (if Personal/Customer Data = Yes)
+
+
+
+<!-- Do not edit below this line -->
+ 
+/label ~"workflow::1 - triage & validation" ~"Team::Data Platform" ~"Work Category::Business Operations" 

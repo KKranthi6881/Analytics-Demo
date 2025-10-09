@@ -73,8 +73,8 @@ parsed_data AS (
         uploaded_at,
         CURRENT_TIMESTAMP()                                AS _loaded_at
         
-    FROM source_data,
-    LATERAL FLATTEN(INPUT => json_data)
+    FROM source_data
+    INNER JOIN LATERAL FLATTEN(INPUT => json_data)
 
 ),
 

@@ -2,54 +2,54 @@ version: 2
 
 models:
   - name: clickhouse_stg_usage_billing_enriched_source
-    description: "ClickHouse usage billing enriched data with parsed JSON fields"
+    description: '{{ doc("clickhouse_stg_usage_billing_enriched_source") }}'
     columns:
       - name: consumer_ids
-        description: "Array of consumer identifiers"
+        description: '{{ doc("consumer_ids") }}'
       - name: consumer_ids_key
-        description: "Masked consumer key for security"
+        description: '{{ doc("consumer_ids_key") }}'
       - name: correlation_id
-        description: "Correlation identifier for tracking related events"
+        description: '{{ doc("gsc_correlation_id") }}'
       - name: enriched_at
-        description: "Timestamp when the data was enriched"
+        description: '{{ doc("enriched_at") }}'
       - name: enrichment_version
-        description: "Version of the enrichment process used"
+        description: '{{ doc("enrichment_version") }}'
       - name: event_id
-        description: "Unique event identifier (32-character hex string)"
+        description: '{{ doc("event_id") }}'
       - name: event_type
-        description: "Type of usage event (e.g., 'event_type_1')"
+        description: '{{ doc("event_type") }}'
       - name: gitlab_units
-        description: "Calculated GitLab units for billing purposes"
+        description: '{{ doc("gitlab_units") }}'
       - name: global_user_id
-        description: "Global user identifier across GitLab instances"
+        description: '{{ doc("global_user_id") }}'
       - name: host_name
-        description: "Hostname where the event occurred"
+        description: '{{ doc("host_name") }}'
       - name: instance_id
-        description: "GitLab instance identifier"
+        description: '{{ doc("instance_id") }}'
       - name: metadata
-        description: "Additional metadata (often empty)"
+        description: '{{ doc("metadata") }}'
       - name: namespace_id
-        description: "GitLab namespace ID where the event occurred"
+        description: '{{ doc("namespace_id") }}'
       - name: project_id
-        description: "GitLab project ID where the event occurred"
+        description: '{{ doc("project_id") }}'
       - name: quantity
-        description: "Usage quantity for the event"
+        description: '{{ doc("quantity") }}'
       - name: realm
-        description: "Deployment realm (e.g., 'saas' for GitLab.com)"
+        description: '{{ doc("realm") }}'
       - name: root_namespace_id
-        description: "Root namespace ID in the GitLab hierarchy"
+        description: '{{ doc("root_namespace_id") }}'
       - name: event_timestamp
-        description: "Timestamp when the event occurred (converted from nanoseconds)"
+        description: '{{ doc("event_timestamp") }}'
       - name: unique_instance_id
-        description: "Unique instance identifier (32-character hex string)"
+        description: '{{ doc("unique_instance_id") }}'
       - name: unit_of_measure
-        description: "Unit of measurement for the usage (e.g., 'minutes')"
+        description: '{{ doc("unit_of_measure") }}'
       - name: zuora_account_number
-        description: "Zuora billing account number"
+        description: '{{ doc("zuora_account_number") }}'
       - name: zuora_subscription_id
-        description: "Zuora subscription identifier"
+        description: '{{ doc("zuora_subscription_id") }}'
       - name: zuora_subscription_name
-        description: "Zuora subscription name"
+        description: '{{ doc("zuora_subscription_name") }}'
       - name: date_part
-        description: "Date partition for the data (extracted from file path)"
+        description: '{{ doc("date_part") }}'
         data_type: date

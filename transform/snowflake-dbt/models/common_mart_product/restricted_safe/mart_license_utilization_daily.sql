@@ -32,7 +32,7 @@ dotcom_duo_trials AS (
     ON prep_namespace_order_trial.dim_namespace_id = dim_namespace.dim_namespace_id
   WHERE dim_namespace.namespace_creator_is_blocked = FALSE 
     AND dim_namespace.namespace_is_ultimate_parent = TRUE
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=3) }}
 
 ),
 

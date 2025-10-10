@@ -33,7 +33,7 @@ WITH pivoted AS (
           suffix='_BILLABLE_USERS_COALESCED'
       ) }}
   FROM {{ ref('mart_license_utilization_daily') }}
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=3) }}
 
 )
 

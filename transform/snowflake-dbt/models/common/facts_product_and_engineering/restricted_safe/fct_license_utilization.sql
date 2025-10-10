@@ -37,7 +37,7 @@ zuora_base AS (
           OR prep_charge_mrr_daily.dim_installation_id IS NOT NULL
         )
     AND prep_product_detail.assignable_feature_set IS NOT NULL
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=8) }}
 
 ),
 

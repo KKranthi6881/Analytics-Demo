@@ -164,7 +164,6 @@ dotcom_assignment_base AS (
         AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set = namespace_subscription_mapping.assignable_feature_set
   WHERE dotcom_add_on_daily_purchases_assignments.subscription_add_on_id IS NOT NULL
   AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set IS NOT NULL
-  GROUP BY ALL
   {{ dbt_utils.group_by(n=6) }}
 
 )

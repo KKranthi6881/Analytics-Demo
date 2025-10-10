@@ -16,6 +16,9 @@ If you need data from a completely new system or new objects from existing syste
 **Target Model(s):**  
 *Which final data model(s) should include this column? Example: dim_user*
 
+**Field Definition:**
+*Provide a clear, business-friendly definition of what this field represents. This will be used in our dbt documentation to help other users understand the data. Example: "Boolean flag indicating whether a user has admin privileges"*
+
 ## Business Context
 
 **Priority:**  
@@ -58,8 +61,6 @@ If you need data from a completely new system or new objects from existing syste
 - [ ] Verified source system exists in EDW
 - [ ] Confirmed column exists in source tables
 - [ ] Privacy/Legal review completed (if Personal/Customer Data = Yes)
-
-
 
 <!-- Do not edit below this line -->
  

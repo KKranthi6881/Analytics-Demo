@@ -56,7 +56,10 @@ fy27_base AS (
     CHILD_ACCOUNT_EMPLOYEE_COUNT,  
     GLOBAL_MAX_EMP_COUNT,
     CARVING_GEO,
-	CARVING_REGION,
+	  CARVING_REGION,
+    CRM_ACCOUNT_OWNER_GEO,          
+    CRM_ACCOUNT_OWNER_REGION,        
+    CRM_ACCOUNT_OWNER_USER_SEGMENT,  
     CRM_ACCOUNT_OWNER_AREA,
     cur_arr,
     TARGET_INDUSTRY,
@@ -232,6 +235,10 @@ domestic_parent_representative AS (
     c.carving_region,
     c.area,
     c.segment,
+    c.CRM_ACCOUNT_OWNER_GEO,           
+    c.CRM_ACCOUNT_OWNER_REGION,        
+    c.CRM_ACCOUNT_OWNER_AREA,         
+    c.CRM_ACCOUNT_OWNER_USER_SEGMENT,
     ROW_NUMBER() OVER (
       PARTITION BY c.parent_id, c.du_region, c.carving_geo 
       ORDER BY 
@@ -250,7 +257,11 @@ domestic_parent_attributes AS (
     carving_geo,
     carving_region,
     area as carving_area,
-    segment
+    segment,
+    CRM_ACCOUNT_OWNER_GEO,           
+    CRM_ACCOUNT_OWNER_REGION,        
+    CRM_ACCOUNT_OWNER_AREA,         
+    CRM_ACCOUNT_OWNER_USER_SEGMENT,
   FROM domestic_parent_representative
   WHERE rn = 1  
 ),
@@ -261,6 +272,10 @@ domestic_parent_details AS (
     dpa.carving_area,
     dpa.carving_region,
     dpa.segment,
+    dpa.CRM_ACCOUNT_OWNER_GEO,           
+    dpa.CRM_ACCOUNT_OWNER_REGION,       
+    dpa.CRM_ACCOUNT_OWNER_AREA,          
+    dpa.CRM_ACCOUNT_OWNER_USER_SEGMENT,  
     plc.parent_lam_2_0,
     dpt.sum_of_domestic_parent_max_emp_counts,
     dpt.number_of_domestic_parents,
@@ -280,10 +295,17 @@ domestic_parent_details AS (
 SELECT 
   parent_id,
   du_region,
+
+
+  CRM_ACCOUNT_OWNER_GEO as current_owner_geo,
+  CRM_ACCOUNT_OWNER_REGION as current_owner_region,
+  CRM_ACCOUNT_OWNER_AREA as current_owner_area,
+  CRM_ACCOUNT_OWNER_USER_SEGMENT as current_owner_segment,
+
   carving_geo,
   carving_region,
   carving_area,
-  segment,
+  segment as carving_segment,
 
   parent_lam_2_0 as global_parent_lam,
   parent_lam_distributed as REMAINING_LAM,

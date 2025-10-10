@@ -1,6 +1,6 @@
 WITH source AS (
   SELECT *
-  FROM {{ source('gong_salesforce','gong__gong_call_c') }}
+  FROM {{ source('gong_salesforce','GONG_GONG_CALL_C') }}
 ),
 
 renamed AS (

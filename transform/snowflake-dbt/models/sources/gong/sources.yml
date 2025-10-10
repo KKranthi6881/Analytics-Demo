@@ -36,4 +36,4 @@ sources:
      identifier: false
    
    tables:
-     - name: gong__gong_call_c
+     - name: GONG_GONG_CALL_C

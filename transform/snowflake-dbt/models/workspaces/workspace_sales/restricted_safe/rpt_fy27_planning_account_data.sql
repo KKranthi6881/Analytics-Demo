@@ -20,6 +20,11 @@ account AS (
   FROM {{ source('salesforce', 'account') }}
 ),
 
+user AS (
+  SELECT *
+  FROM {{ source('salesforce', 'user')}}
+),
+
 -- Calculate developer percentages by industry and segment
 dev_percentages_raw AS (
   SELECT
@@ -88,8 +93,9 @@ country_codes AS (
 global_ultimate_account AS (
   -- Get global ultimate account id and country
   SELECT DISTINCT
-    id   AS global_ultimate_parent_account_id,
-    name AS global_ultimate_parent_account_name,
+    account.id   AS global_ultimate_parent_account_id,
+    account.name AS global_ultimate_parent_account_name,
+    user.name AS current_global_account_owner_name,
     trachier__primary_master_account__c,
 
     --use updated ZI data when available if there is no override
@@ -176,6 +182,8 @@ global_ultimate_account AS (
   END AS global_ultimate_billingpostalcode
 
   FROM account
+  LEFT JOIN user
+    ON account.ownerid = user.id
   LEFT JOIN country_codes
     ON (
       account.billingcountrycode = country_codes.billingcountrycode
@@ -188,8 +196,9 @@ global_ultimate_account AS (
 child_account AS (
   -- Get child account id and country
   SELECT
-    id   AS child_account_id,
-    name AS child_account_name,
+    account.id   AS child_account_id,
+    account.name AS child_account_name,
+    user.name AS current_child_account_owner_name,
 
     --use updated ZI data when available if there is no override
     CASE 
@@ -274,7 +283,9 @@ child_account AS (
     ELSE billingpostalcode
   END AS child_account_billingpostalcode
  
- FROM raw.salesforce_v2_stitch.account
+ FROM account
+ LEFT JOIN user
+    ON account.ownerid = user.id
   LEFT JOIN country_codes
     ON (
       account.billingcountrycode = country_codes.billingcountrycode
@@ -689,14 +700,16 @@ base AS (
     global_ultimate_parent_account_id,
     global_ultimate_parent_account_name,
 
-    child_account_id                                                                                                                                                   AS dim_crm_account_id,
+    child_account_i,                                                                                                                                                   AS dim_crm_account_id,
     child_account_name                                                                                                                                                 AS crm_account_name,
 
     --where is child account carved currently
-    user.user_geo__c AS crm_account_owner_geo,
-    user.user_region__c AS crm_account_owner_region,
-    user.user_area__c AS crm_account_owner_area,
-    user.user_segment__c AS crm_account_owner_user_segment,
+    user.user_geo__c      AS crm_account_owner_geo,
+    user.user_region__c   AS crm_account_owner_region,
+    user.user_area__c     AS crm_account_owner_area,
+    user.user_segment__c  AS crm_account_owner_user_segment,
+    current_global_account_owner_name,
+    current_child_account_owner_name,
 
     --pubsec type
     COALESCE(a.pubsec_type, 'Non-PubSec')                                                                                                                              AS pubsec_type,
@@ -815,7 +828,7 @@ base AS (
   FROM mart_crm_account AS a
   LEFT JOIN account AS raw
     ON a.dim_crm_account_id = raw.account_id_18__c
-  LEFT JOIN raw.salesforce_v2_stitch.user AS user
+  LEFT JOIN user
     ON raw.ownerid = user.id
   LEFT JOIN global_ultimate_account
     ON raw.trachier__primary_master_account__c = global_ultimate_account.trachier__primary_master_account__c
@@ -831,7 +844,7 @@ base AS (
     AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
     AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
     AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-  {{ dbt_utils.group_by(n=39) }}
+  {{ dbt_utils.group_by(n=41) }}
 
 ),
 

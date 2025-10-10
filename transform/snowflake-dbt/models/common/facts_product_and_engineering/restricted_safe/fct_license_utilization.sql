@@ -14,7 +14,7 @@
 
 zuora_base AS (
 
--- Only licence users are avaiable from zuora
+-- Only license users are available from zuora
 
   SELECT
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS report_date,
@@ -196,29 +196,28 @@ service_ping_unioned AS (
 service_ping_base AS (
 
   SELECT *,
-      -- In order to determine the Duo Core status, we need to check if the subscription has a paid add-on or a paid base tier subscription.
-        CASE
-          WHEN major_minor_version_num >= 1800
-            AND (
-            assignable_feature_set LIKE '%Duo%'
-            OR (
-                assignable_feature_set = 'GitLab'
-                AND ping_product_tier IN ('Ultimate','Premium')
-            )
-            )
-          THEN
+        IFF(major_minor_version_num >= 1800 
+          AND (assignable_feature_set LIKE '%Duo%' 
+              OR (assignable_feature_set = 'GitLab' 
+                  AND ping_product_tier IN ('Ultimate','Premium'))
+              ),
+          TRUE,
+          FALSE)                                                    AS is_duo_core_eligible,
+
+        IFF(is_duo_core_eligible = TRUE,
             CASE
               WHEN is_duo_core_features_enabled = TRUE
                 THEN 'Duo Core Features Enabled'
               WHEN is_duo_core_features_enabled = FALSE
                 THEN 'Duo Core Features Disabled'
-              WHEN is_duo_core_features_enabled IS NULL AND major_minor_version_num = 1800
+              WHEN is_duo_core_features_enabled IS NULL 
+                  AND major_minor_version_num = 1800
                 THEN 'Did Not Report'
-              WHEN is_duo_core_features_enabled IS NULL AND major_minor_version_num > 1800
+              WHEN is_duo_core_features_enabled IS NULL 
+                  AND major_minor_version_num > 1800
                 THEN 'No Action Taken'
-            END
-          ELSE NULL
-        END AS duo_core_status
+            END,
+            NULL)                                                   AS duo_core_status
   FROM service_ping_unioned
 
 ),
@@ -235,15 +234,13 @@ map_subscription_namespace_product_gitlab AS (
     prep_product_detail.dim_product_tier_id,
     prep_product_detail.product_deployment_type,
     prep_product_detail.product_tier_name,
-    CASE
-      WHEN prep_product_detail.assignable_feature_set LIKE '%Duo%'
+    IFF(prep_product_detail.assignable_feature_set LIKE '%Duo%'
         OR (
           prep_product_detail.assignable_feature_set = 'GitLab'
           AND prep_product_detail.product_tier_name IN ('SaaS - Ultimate','SaaS - Premium')
-        )
-      THEN TRUE
-      ELSE FALSE
-    END AS is_duo_core_eligible
+        ),
+    TRUE, 
+    FALSE) AS is_duo_core_eligible
   FROM map_namespace_subscription_product
   LEFT JOIN prep_product_detail
     ON map_namespace_subscription_product.dim_product_detail_id = prep_product_detail.dim_product_detail_id
@@ -352,13 +349,13 @@ joined AS (
 
     COALESCE(
       service_ping_base.is_duo_core_features_enabled,
-      namespaces_with_duo_core_enabled.is_duo_core_features_enabled,
+      namespaces_with_duo_core_enabled.is_duo_core_features_enabled
     )::BOOLEAN                                                                 AS is_duo_core_features_enabled,
 
     -- wherever duo_core_status is filled then those namespaces/installations were eligible for Duo Core, not every NULL is_duo_core_features_enabled record mean Duo Core was eligible
     COALESCE(
       service_ping_base.duo_core_status,
-      namespaces_with_duo_core_enabled.duo_core_status,
+      namespaces_with_duo_core_enabled.duo_core_status
     )::VARCHAR                                                                 AS duo_core_status,
 
     -- License Users
@@ -412,7 +409,6 @@ joined AS (
       service_ping_base.assignable_feature_set,
       seat_link_base.assignable_feature_set,
       saas_subscriptions.assignable_feature_set,
-      service_ping_base.assignable_feature_set,
       namespaces_with_duo_core_enabled.assignable_feature_set
     )::VARCHAR                                                                 AS assignable_feature_set,
 

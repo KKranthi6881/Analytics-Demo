@@ -752,7 +752,7 @@ base_with_area AS (
       WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'APJ' THEN 'APJ'
       WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'EMEA' THEN 'EMEA'
       WHEN base_with_segment.final_country IN ('CA', 'NZ', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'COMM'
-      WHEN base_with_segment.carving_segment = 'Mid-Market' AND base_with_segment.final_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NORNET', 'DACH', 'EGC', 'UKI', 'SEUR') THEN 'COMM'
+      WHEN base_with_segment.carving_segment = 'Mid-Market' AND base_with_segment.final_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NEUR', 'DACH') THEN 'COMM'
       WHEN base_with_segment.final_region IS NULL THEN 'UNKNOWN'
       WHEN base_with_segment.final_region = 'LATAM' THEN 'EAST'
       WHEN base_with_segment.final_region = 'CAN' THEN 'COMM'

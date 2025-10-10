@@ -79,9 +79,7 @@ country_codes AS (
     billingstate,
     billingstatecode
   FROM account
-  WHERE billingcountrycode IS NOT NULL
-    AND billingcountry IS NOT NULL
-    AND (
+  WHERE (
       (billingcountrycode IN ('AU', 'BR', 'CA', 'CN', 'IN', 'IR', 'IT', 'MX', 'US') AND billingstatecode IS NOT NULL)
       OR billingcountrycode NOT IN ('AU', 'BR', 'CA', 'CN', 'IN', 'IR', 'IT', 'MX', 'US')
     )
@@ -94,38 +92,95 @@ global_ultimate_account AS (
     name AS global_ultimate_parent_account_name,
     trachier__primary_master_account__c,
 
-    -- Use updated ZI data when available, with improved country code lookup
-    COALESCE(
-      cc_manual.billingcountrycode,
-      cc_zi.billingcountrycode,
-      account.billingcountrycode
-    )    AS global_ultimate_billingcountrycode,
-
-    COALESCE(
-      cc_manual.billingstatecode,
-      cc_zi.billingstatecode,
-      account.billingstatecode
-    )    AS global_ultimate_billingstatecode,
-
-    COALESCE(
-      account.account_city_manual_admin__c,
-      account.zi_city__c,
-      account.billingcity
-    )    AS global_ultimate_billingcity,
-
-    COALESCE(
-      account.account_zip_manual_admin__c,
-      account.zi_zip_postal_code__c,
-      account.billingpostalcode
-    )    AS global_ultimate_billingpostalcode
+    --use updated ZI data when available if there is no override
+    CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL
+      AND account_country_manual_admin__c = country_codes.billingcountry
+    THEN 'address override'
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN 'zoominfo'
+    ELSE 'current address'
+  END AS address_source,
+  
+  -- Country
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL
+      AND account_country_manual_admin__c = country_codes.billingcountry
+    THEN country_codes.billingcountrycode
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN country_codes.billingcountrycode
+    ELSE account.billingcountrycode
+  END AS global_ultimate_billingcountrycode,
+  
+  -- State
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL
+      AND account_state_manual_admin__c = country_codes.billingstate
+    THEN country_codes.billingstatecode
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_state_province__c = country_codes.billingstate
+    THEN country_codes.billingstatecode
+    ELSE account.billingstatecode
+  END AS global_ultimate_billingstatecode,
+  
+  -- City
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL 
+    THEN account_city_manual_admin__c
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN zi_city__c
+    ELSE billingcity
+  END AS global_ultimate_billingcity,
+  
+  -- Zip/Postal Code
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL 
+    THEN account_zip_manual_admin__c
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN zi_zip_postal_code__c
+    ELSE billingpostalcode
+  END AS global_ultimate_billingpostalcode
 
   FROM account
-  LEFT JOIN country_codes AS cc_manual
-    ON account.account_country_manual_admin__c = cc_manual.billingcountry
-      AND (account.account_state_manual_admin__c = cc_manual.billingstate OR cc_manual.billingstatecode IS NULL)
-  LEFT JOIN country_codes AS cc_zi
-    ON account.zi_country__c = cc_zi.billingcountry
-      AND (account.zi_state_province__c = cc_zi.billingstate OR cc_zi.billingstatecode IS NULL)
+  LEFT JOIN country_codes
+    ON (
+      account.billingcountrycode = country_codes.billingcountrycode
+      AND (account.billingstatecode = country_codes.billingstatecode OR country_codes.billingstatecode IS NULL)
+    )
   WHERE trachier__duns_global_ultimate_parent__c IS NULL
     AND NOT isdeleted
 ),
@@ -136,38 +191,95 @@ child_account AS (
     id   AS child_account_id,
     name AS child_account_name,
 
-    -- Use updated ZI data when available, with improved country code lookup
-    COALESCE(
-      cc_manual.billingcountrycode,
-      cc_zi.billingcountrycode,
-      account.billingcountrycode
-    )    AS child_account_billingcountrycode,
-
-    COALESCE(
-      cc_manual.billingstatecode,
-      cc_zi.billingstatecode,
-      account.billingstatecode
-    )    AS child_account_billingstatecode,
-
-    COALESCE(
-      account.account_city_manual_admin__c,
-      account.zi_city__c,
-      account.billingcity
-    )    AS child_account_billingcity,
-
-    COALESCE(
-      account.account_zip_manual_admin__c,
-      account.zi_zip_postal_code__c,
-      account.billingpostalcode
-    )    AS child_account_billingpostalcode
-
-  FROM account
-  LEFT JOIN country_codes AS cc_manual
-    ON account.account_country_manual_admin__c = cc_manual.billingcountry
-      AND (account.account_state_manual_admin__c = cc_manual.billingstate OR cc_manual.billingstatecode IS NULL)
-  LEFT JOIN country_codes AS cc_zi
-    ON account.zi_country__c = cc_zi.billingcountry
-      AND (account.zi_state_province__c = cc_zi.billingstate OR cc_zi.billingstatecode IS NULL)
+    --use updated ZI data when available if there is no override
+    CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL
+      AND account_country_manual_admin__c = country_codes.billingcountry
+    THEN 'address override'
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN 'zoominfo'
+    ELSE 'current address'
+  END AS address_source,
+  
+  -- Country
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL
+      AND account_country_manual_admin__c = country_codes.billingcountry
+    THEN country_codes.billingcountrycode
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN country_codes.billingcountrycode
+    ELSE account.billingcountrycode
+  END AS child_account_billingcountrycode,
+  
+  -- State
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL
+      AND account_state_manual_admin__c = country_codes.billingstate
+    THEN country_codes.billingstatecode
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_state_province__c = country_codes.billingstate
+    THEN country_codes.billingstatecode
+    ELSE account.billingstatecode
+  END AS child_account_billingstatecode,
+  
+  -- City
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL 
+    THEN account_city_manual_admin__c
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL 
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN zi_city__c
+    ELSE billingcity
+  END AS child_account_billingcity,
+  
+  -- Zip/Postal Code
+  CASE 
+    WHEN account_country_manual_admin__c IS NOT NULL 
+      AND account_state_manual_admin__c IS NOT NULL 
+      AND account_city_manual_admin__c IS NOT NULL 
+      AND account_zip_manual_admin__c IS NOT NULL 
+    THEN account_zip_manual_admin__c
+    WHEN zi_country__c IS NOT NULL 
+      AND zi_state_province__c IS NOT NULL
+      AND zi_city__c IS NOT NULL 
+      AND zi_zip_postal_code__c IS NOT NULL
+      AND zi_country__c = country_codes.billingcountry
+    THEN zi_zip_postal_code__c
+    ELSE billingpostalcode
+  END AS child_account_billingpostalcode
+ 
+ FROM raw.salesforce_v2_stitch.account
+  LEFT JOIN country_codes
+    ON (
+      account.billingcountrycode = country_codes.billingcountrycode
+      AND (account.billingstatecode = country_codes.billingstatecode OR country_codes.billingstatecode IS NULL)
+    )
   WHERE NOT isdeleted
 ),
 
@@ -581,10 +693,10 @@ base AS (
     child_account_name                                                                                                                                                 AS crm_account_name,
 
     --where is child account carved currently
-    a.crm_account_owner_geo,
-    a.crm_account_owner_region,
-    a.crm_account_owner_area,
-    a.crm_account_owner_user_segment,
+    user.user_geo__c AS crm_account_owner_geo,
+    user.user_region__c AS crm_account_owner_region,
+    user.user_area__c AS crm_account_owner_area,
+    user.user_segment__c AS crm_account_owner_user_segment,
 
     --pubsec type
     COALESCE(a.pubsec_type, 'Non-PubSec')                                                                                                                              AS pubsec_type,
@@ -703,6 +815,8 @@ base AS (
   FROM mart_crm_account AS a
   LEFT JOIN account AS raw
     ON a.dim_crm_account_id = raw.account_id_18__c
+  LEFT JOIN raw.salesforce_v2_stitch.user AS user
+    ON raw.ownerid = user.id
   LEFT JOIN global_ultimate_account
     ON raw.trachier__primary_master_account__c = global_ultimate_account.trachier__primary_master_account__c
   LEFT JOIN child_account

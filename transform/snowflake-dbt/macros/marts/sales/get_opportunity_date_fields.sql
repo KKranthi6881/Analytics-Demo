@@ -27,7 +27,7 @@
     ] -%}
     
     {%- if use_snapshot -%}
-        {%- set source_table = ref('fct_crm_opportunity_daily_snapshot', v=2) -%}
+        {%- set source_table = ref('fct_crm_opportunity_daily_snapshot') -%}
     {%- else -%}
         {%- set source_table = ref('fct_crm_opportunity') -%}
     {%- endif -%}

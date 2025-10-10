@@ -25,7 +25,7 @@
 fct_crm_opportunity as (
 
   SELECT *
-  FROM {{ ref('fct_crm_opportunity_daily_snapshot', v=2) }}
+  FROM {{ ref('fct_crm_opportunity_daily_snapshot') }}
   {% if is_incremental() %}
 
   WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})

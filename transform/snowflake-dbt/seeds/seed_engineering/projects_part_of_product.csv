@@ -312,6 +312,7 @@ gitlab-com/chatops,5651817
 gitlab-cookbooks/cookbook-customers-gitlab-com,1755794
 gitlab-cookbooks/cookbook-wrapper-gitlab-runner,1755701
 gitlab-org/gl-openshift/gitlab-runner-operator,22848448
+gitlab-org/cloud-native/charts/openbao,71347816
 gitlab-org/cloud-native/gitlab-operator,18899486
 gitlab-com/gl-infra/customersdot-ansible,26392061
 gitlab-org/ruby/gems/tanuki_emoji,27628435

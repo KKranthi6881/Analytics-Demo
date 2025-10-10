@@ -700,14 +700,14 @@ base AS (
     global_ultimate_parent_account_id,
     global_ultimate_parent_account_name,
 
-    child_account_i,                                                                                                                                                   AS dim_crm_account_id,
+    child_account_id                                                                                                                                                   AS dim_crm_account_id,
     child_account_name                                                                                                                                                 AS crm_account_name,
 
     --where is child account carved currently
-    user.user_geo__c      AS crm_account_owner_geo,
-    user.user_region__c   AS crm_account_owner_region,
-    user.user_area__c     AS crm_account_owner_area,
-    user.user_segment__c  AS crm_account_owner_user_segment,
+    user.user_geo__c                                                                                                                                                   AS crm_account_owner_geo,
+    user.user_region__c                                                                                                                                                AS crm_account_owner_region,
+    user.user_area__c                                                                                                                                                  AS crm_account_owner_area,
+    user.user_segment__c                                                                                                                                               AS crm_account_owner_user_segment,
     current_global_account_owner_name,
     current_child_account_owner_name,
 

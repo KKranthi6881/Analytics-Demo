@@ -270,7 +270,11 @@ user_role_hierarchy_stamped_opportunity AS (
     COALESCE(prep_crm_user_roles.crm_user_area, prep_crm_opportunity.user_area_stamped)                      AS user_area,
     prep_crm_user_roles.crm_user_business_unit                                                               AS user_business_unit,
     prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk                                              AS dim_crm_user_hierarchy_sk,
-    prep_crm_opportunity.crm_opp_owner_role_stamped                                                          AS user_role_name,
+    COALESCE(
+      prep_crm_opportunity.crm_opp_owner_role_stamped, 
+      prep_crm_opportunity.opportunity_owner_role, 
+      prep_crm_opportunity.opportunity_account_owner_role
+    )                                                                                                        AS user_role_name,
     COALESCE(prep_crm_user_roles.user_role_level_1, prep_crm_opportunity.crm_opp_owner_role_level_1_stamped) AS user_role_level_1,
     COALESCE(prep_crm_user_roles.user_role_level_2, prep_crm_opportunity.crm_opp_owner_role_level_2_stamped) AS user_role_level_2,
     COALESCE(prep_crm_user_roles.user_role_level_3, prep_crm_opportunity.crm_opp_owner_role_level_3_stamped) AS user_role_level_3,
@@ -278,12 +282,17 @@ user_role_hierarchy_stamped_opportunity AS (
     prep_crm_user_roles.user_role_level_5
   FROM prep_crm_opportunity
   LEFT JOIN prep_crm_user_roles
-    ON prep_crm_opportunity.crm_opp_owner_role_stamped = prep_crm_user_roles.user_role_name
+    ON COALESCE(
+      prep_crm_opportunity.crm_opp_owner_role_stamped, 
+      prep_crm_opportunity.opportunity_owner_role, 
+      prep_crm_opportunity.opportunity_account_owner_role
+    ) = prep_crm_user_roles.user_role_name
   WHERE is_live = 1
     -- AND (
     --   prep_crm_user_roles.user_role_level_1 IS NOT NULL
     --   OR LOWER(prep_crm_opportunity.crm_opp_owner_role_stamped) IN ('executive', 'channel manager-programs')
     -- ) 
+    AND (user_role_name IS NOT NULL OR LOWER(user_role_name) IN ('executive', 'channel manager-programs')) 
     -- temp workaround for roles that should have a level 1 mapping
     AND prep_crm_opportunity.close_fiscal_year >= 2025
 

@@ -387,7 +387,6 @@ SELECT DISTINCT
     w.has_flow_resume,
     w.has_flow_pause,
     w.has_flow_retry,
-    w.has_flow_stop,
     IFF(t.workflow_id IS NOT NULL, TRUE, FALSE) AS has_token_usage,
     w.has_flow_message,
     -- Token usage metrics
@@ -403,7 +402,6 @@ SELECT DISTINCT
     w.count_flow_successes,
     w.count_flow_failures, 
     w.count_messages,
-    w.count_flow_stops,
     w.last_action,
     w.first_action,
     w.total_unique_interactions,

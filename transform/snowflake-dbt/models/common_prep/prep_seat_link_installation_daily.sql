@@ -5,7 +5,7 @@
 
 {{ simple_cte([
     ('prep_product_detail', 'prep_product_detail'),
-    ('customers_db_license_seat_links_source', 'customers_db_license_seat_links_source'),
+    ('seat_link_source', 'customers_db_license_seat_links_source'),
     ('prep_order', 'prep_order'),
     ('prep_host', 'prep_host'), 
     ('prep_subscription', 'prep_subscription'),
@@ -26,33 +26,33 @@ product_details AS (
 ), seat_link AS (
 
     SELECT
-      {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'source.uuid'])}}      AS dim_installation_id,
-      source.zuora_subscription_id                                                         AS dim_subscription_id,
+      {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'seat_link_source.uuid'])}}      AS dim_installation_id,
+      seat_link_source.zuora_subscription_id                                                         AS dim_subscription_id,
       prep_subscription.dim_subscription_id_original                                       AS dim_subscription_id_original,
-      source.zuora_subscription_name                                                       AS subscription_name,
-      source.hostname                                                                      AS host_name,
+      seat_link_source.zuora_subscription_name                                                       AS subscription_name,
+      seat_link_source.hostname                                                                      AS host_name,
       prep_host.dim_host_id,
-      source.uuid                                                                          AS dim_instance_id,
+      seat_link_source.uuid                                                                          AS dim_instance_id,
       {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                         AS dim_product_tier_id,
       product_details.product_delivery_type,
       product_details.product_deployment_type,
-      source.report_date,
-      source.created_at,
-      source.updated_at,
-      source.active_user_count,
-      source.license_user_count,
-      source.max_historical_user_count,
-      source.add_on_metrics_user_count
-    FROM customers_db_license_seat_links_source AS source
+      seat_link_source.report_date,
+      seat_link_source.created_at,
+      seat_link_source.updated_at,
+      seat_link_source.active_user_count,
+      seat_link_source.license_user_count,
+      seat_link_source.max_historical_user_count,
+      seat_link_source.add_on_metrics_user_count
+    FROM seat_link_source
     INNER JOIN prep_order
-      ON source.order_id = prep_order.internal_order_id
+      ON seat_link_source.order_id = prep_order.internal_order_id
     LEFT JOIN prep_host
-      ON source.hostname = prep_host.host_name
+      ON seat_link_source.hostname = prep_host.host_name
     LEFT OUTER JOIN product_details
       ON prep_order.product_rate_plan_id = product_details.product_rate_plan_id
     LEFT JOIN prep_subscription
-      ON source.zuora_subscription_id = prep_subscription.dim_subscription_id
-    WHERE prep_host.dim_host_id IS NOT NULL AND source.uuid IS NOT NULL
+      ON seat_link_source.zuora_subscription_id = prep_subscription.dim_subscription_id
+    WHERE prep_host.dim_host_id IS NOT NULL AND seat_link_source.uuid IS NOT NULL
 
 ), base_tier_records AS (
 
@@ -107,11 +107,10 @@ product_details AS (
     END                                                                 AS assignable_feature_set,
     /* Since there is no seat assignment for Gitlab Duo with Amazon Q at launch and the product is sold 1:1 with base tier seats,
       we assume the Duo with Amazon Q billable seats are equal to the base tier billable seats. */
-    CASE 
-      WHEN add_on_type_original = 'duo_amazon_q' 
-        THEN seat_link.active_user_count  -- Use base tier billable users
-      ELSE unnest.value['assigned_seats']  -- Use add-on assigned seats for other products
-    END                                                                 AS active_user_count,
+    IFF(add_on_type_original = 'duo_amazon_q', 
+        seat_link.active_user_count,  -- Use base tier billable users
+        unnest.value['assigned_seats'])  -- Use add-on assigned seats for other products
+                                                                        AS active_user_count,
     unnest.value['purchased_seats']                                     AS license_user_count,
     NULL                                                                AS max_historical_user_count
   FROM seat_link

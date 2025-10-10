@@ -5,7 +5,13 @@
     )
 }}
 
-WITH first_subscription AS (
+{{ simple_cte([
+    ('mart_ping_instance_metric', 'mart_ping_instance_metric'),
+    ('mart_ping_instance', 'mart_ping_instance'),
+    ('mart_arr', 'mart_arr'),
+    ('rpt_namespace_onboarding', 'rpt_namespace_onboarding')
+]) }}
+, first_subscription AS (
 
   SELECT
     dim_installation_id,
@@ -28,15 +34,7 @@ WITH first_subscription AS (
     ping_edition_product_tier,
     ping_edition AS first_ping_edition
   FROM {{ ref('mart_ping_instance') }}
-
-{{ simple_cte([
-    ('mart_ping_instance_metric', 'mart_ping_instance_metric'),
-    ('mart_ping_instance', 'mart_ping_instance'),
-    ('mart_arr', 'mart_arr'),
-    ('rpt_namespace_onboarding', 'rpt_namespace_onboarding')
-]) }},
-
-first_subscription AS (
+), first_subscription AS (
 
   SELECT
     dim_installation_id,
@@ -128,23 +126,6 @@ first_subscription AS (
   FROM team_activation_prep_sm AS team_activation_prep
   GROUP BY 1
 
-), self_managed_prep AS (
-
-  SELECT 
-    first_week.dim_installation_id,
-    first_week.ping_deployment_type,
-    first_week.first_ping_edition,
-    first_week.is_landed_first_order,
-    first_week.sales_segment,
-    first_week.first_paid_week,
-    first_week.first_free_week,
-    first_week.first_trial_week,
-    first_week.first_ping_week,
-    team_activation_mapper.has_team_activation
-  FROM first_week 
-  LEFT JOIN team_activation_mapper 
-    ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
-
 ), dotcom_prep AS (
 
   SELECT
@@ -168,19 +149,22 @@ first_subscription AS (
 
 ), not_dotcom AS (
 
-  SELECT
-    self_managed_prep.dim_installation_id::VARCHAR AS product_entity_id,
-    self_managed_prep.first_ping_edition AS namespace_type_or_ping_edition,
-    self_managed_prep.first_trial_week AS first_trial_start_date,
-    self_managed_prep.first_ping_week AS created_date,
+  SELECT 
+    first_week.dim_installation_id::VARCHAR AS product_entity_id,
+    first_week.first_ping_edition AS namespace_type_or_ping_edition,
+    first_week.first_trial_week AS first_trial_start_date,
+    first_week.first_ping_week AS created_date,
     NULL AS product_entity_contains_valuable_signup,
-    self_managed_prep.has_team_activation,
-    CASE 
-      WHEN self_managed_prep.first_trial_week IS NOT NULL THEN 'Trial' 
+    team_activation_mapper.has_team_activation,
+        CASE 
+      WHEN first_week.first_trial_week IS NOT NULL THEN 'Trial' 
       ELSE 'Free' 
     END AS source_type,
-    self_managed_prep.ping_deployment_type AS deployment_type
-  FROM self_managed_prep
+    first_week.ping_deployment_type AS deployment_type
+
+  FROM first_week 
+  LEFT JOIN team_activation_mapper 
+    ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
 
 ), prep_unify AS (
 

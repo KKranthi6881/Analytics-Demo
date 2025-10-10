@@ -1,25 +1,39 @@
 version: 2
 
 sources:
-  - name: gong
-    database: RAW
-    schema: gong
-    loader: fivetran    
-    loaded_at_field: _fivetran_synced
+ - name: gong
+   database: RAW
+   schema: gong
+   loader: fivetran 
+   loaded_at_field: _fivetran_synced
 
-    quoting:
-      database: true
-      schema: false
-      identifier: false
-    
-    tables:
-      - name: transcript
-      - name: tracker
-      - name: tracker_language
-      - name: call
-      - name: call_content_action_item
-      - name: call_context_integration
-      - name: call_interaction
-      - name: call_topic
-      - name: call_tracker
-      - name: users
+   quoting:
+     database: true
+     schema: false
+     identifier: false
+   
+   tables:
+     - name: transcript
+     - name: tracker
+     - name: tracker_language
+     - name: call
+     - name: call_content_action_item
+     - name: call_context_integration
+     - name: call_interaction
+     - name: call_topic
+     - name: call_tracker
+     - name: users
+
+ - name: gong_salesforce
+   database: RAW
+   schema: gong_salesforce
+   loader: fivetran 
+   loaded_at_field: _fivetran_synced
+
+   quoting:
+     database: true
+     schema: false
+     identifier: false
+   
+   tables:
+     - name: gong__gong_call_c

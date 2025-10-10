@@ -138,7 +138,7 @@ dotcom_add_on_daily_purchases_assignments AS (
     -- Main date range: from purchase date to expiration date (or current date if no expiration)
     dim_date.date_actual BETWEEN DATE(dotcom_add_on_purchases.corrected_valid_from_date::DATE) 
                              AND COALESCE(dotcom_add_on_purchases.corrected_valid_to_date::DATE, CURRENT_DATE())
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=6) }}
 
 ),
 
@@ -165,6 +165,7 @@ dotcom_assignment_base AS (
   WHERE dotcom_add_on_daily_purchases_assignments.subscription_add_on_id IS NOT NULL
   AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set IS NOT NULL
   GROUP BY ALL
+  {{ dbt_utils.group_by(n=6) }}
 
 )
 

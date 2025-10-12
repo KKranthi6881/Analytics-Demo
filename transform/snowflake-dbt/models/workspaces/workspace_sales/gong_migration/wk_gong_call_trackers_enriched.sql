@@ -49,7 +49,7 @@ participants AS (
 enriched_call_trackers AS (
   SELECT
     -- Core identifiers (mapping to original gong_call_tracker_source structure)
-    ct.tracker_id::NUMBER AS tracker_id,
+    ct.tracker_id AS tracker_id,
     calls.conversation_id::NUMBER AS call_id,
     
     -- Tracker details from trackers table

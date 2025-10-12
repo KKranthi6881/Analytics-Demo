@@ -52,7 +52,7 @@ call_action_items AS (
     'spotlight_action' AS action_item_source,
     calls.conversation_key,
     spotlight_action.value:assigned_to::STRING AS user_id,
-    spotlight_action.value:created_at::TIMESTAMP AS created_datetime,
+    spotlight_action.value:created_at::TIMESTAMP_TZ AS created_datetime,
     calls.call_spotlight
   FROM calls
   LEFT JOIN LATERAL FLATTEN(input => calls.call_spotlight:action_items) AS spotlight_action

@@ -34,7 +34,7 @@ workspaces AS (
 enriched_trackers AS (
   SELECT
     -- Core identifiers (mapping to original gong_tracker_source structure)
-    t.tracker_id::NUMBER AS tracker_id,
+    t.tracker_id AS tracker_id,
     
     -- Tracker details
     t.name AS tracker_name,

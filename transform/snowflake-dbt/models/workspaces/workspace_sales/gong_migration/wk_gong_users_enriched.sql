@@ -74,7 +74,7 @@ enriched_users AS (
     COALESCE(activity.total_recorded_calls, 0) AS web_conferences_recorded,
     COALESCE(activity.total_calls_listened_to, 0) AS emails_imported,  -- Placeholder mapping
     COALESCE(activity.total_reviewed_calls, 0) AS telephony_calls_imported,  -- Placeholder mapping
-    COALESCE(activity.total_conversations, 0) AS non_recorded_meetings_imported,  -- Placeholder mapping
+    COALESCE(conversations.total_conversations, 0) AS non_recorded_meetings_imported,  -- Placeholder mapping
     
     -- Fields that would need default values or business logic
     NULL AS phone_number,  -- Not available in gong_cloud users

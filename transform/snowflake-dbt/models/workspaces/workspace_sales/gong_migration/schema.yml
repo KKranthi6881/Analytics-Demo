@@ -1,0 +1,230 @@
+version: 2
+
+models:
+  - name: wk_gong_calls_enriched
+    description: |
+      Enriched call data recreated from Gong Cloud sources to replace gong_call_source.
+      This model joins multiple Gong Cloud tables to recreate the enriched call data
+      that was previously available from the Gong API.
+    columns:
+      - name: call_id
+        description: Unique call identifier (mapped from conversation_id)
+        data_tests:
+          - unique
+          - not_null
+      - name: url
+        description: URL to access the call
+      - name: media
+        description: Media information reconstructed from call recordings
+      - name: title
+        description: Call title
+      - name: direction
+        description: Call direction (inbound/outbound)
+      - name: duration_seconds
+        description: Call duration in seconds
+      - name: started_at
+        description: Call start timestamp
+      - name: conversation_key
+        description: Unique conversation key for joining with other tables
+      - name: workspace_id
+        description: Workspace identifier
+      - name: call_spotlight
+        description: Call spotlight data (JSON)
+      - name: call_spotlight_key_points
+        description: Key points from call spotlight
+      - name: talk_ratio
+        description: Talk ratio during the call
+      - name: total_participants
+        description: Total number of call participants
+
+  - name: wk_gong_call_trackers_enriched
+    description: |
+      Enriched call tracker data recreated from Gong Cloud sources to replace gong_call_tracker_source.
+      This model combines conversation trackers with tracker definitions and call information.
+    columns:
+      - name: tracker_id
+        description: Tracker identifier
+        data_tests:
+          - not_null
+      - name: call_id
+        description: Call identifier
+        data_tests:
+          - not_null
+      - name: tracker_name
+        description: Name of the tracker
+      - name: type
+        description: Type of tracker
+      - name: phrase
+        description: Tracker phrase/keywords
+      - name: speaker_id
+        description: Speaker identifier
+      - name: value
+        description: Tracker count/value
+      - name: conversation_key
+        description: Unique conversation key
+
+  - name: wk_gong_trackers_enriched
+    description: |
+      Enriched tracker data recreated from Gong Cloud sources to replace gong_tracker_source.
+      This model includes tracker definitions with usage statistics.
+    columns:
+      - name: tracker_id
+        description: Unique tracker identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: tracker_name
+        description: Name of the tracker
+      - name: tracker_type
+        description: Type of tracker
+      - name: keywords
+        description: Keywords associated with the tracker
+      - name: workspace_id
+        description: Workspace identifier
+      - name: workspace_name
+        description: Workspace name
+      - name: conversation_count
+        description: Number of conversations where tracker was used
+      - name: total_mentions
+        description: Total number of tracker mentions
+
+  - name: wk_gong_users_enriched
+    description: |
+      Enriched user data recreated from Gong Cloud sources to replace gong_users_source.
+      This model combines user information with activity statistics and CRM mappings.
+    columns:
+      - name: user_id
+        description: Unique user identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: User first name
+      - name: last_name
+        description: User last name
+      - name: email_address
+        description: User email address
+      - name: title
+        description: User job title
+      - name: active
+        description: Whether the user is active
+      - name: licensed
+        description: Whether the user is licensed
+      - name: manager_id
+        description: Manager user identifier
+      - name: crm_user_id
+        description: CRM system user identifier
+      - name: total_recorded_calls
+        description: Total number of calls recorded by user
+      - name: total_conversations
+        description: Total number of conversations user participated in
+
+  - name: wk_gong_transcripts_enriched
+    description: |
+      Enriched transcript data recreated from Gong Cloud sources to replace gong_transcript_source.
+      This model parses transcript JSON to extract individual sentences with speaker information.
+    columns:
+      - name: call_id
+        description: Call identifier
+        data_tests:
+          - not_null
+      - name: index
+        description: Sentence index within the call
+      - name: sentence
+        description: Transcript sentence text
+      - name: speaker_id
+        description: Speaker identifier
+      - name: topic
+        description: Topic associated with the sentence
+      - name: speaker_name
+        description: Speaker name
+      - name: speaker_affiliation
+        description: Speaker affiliation (Internal/External)
+      - name: conversation_key
+        description: Unique conversation key
+
+  - name: wk_gong_call_interactions_enriched
+    description: |
+      Enriched call interaction data recreated from Gong Cloud sources to replace gong_call_interaction_source.
+      This model creates interaction records from various sources including stats and comments.
+    columns:
+      - name: call_id
+        description: Call identifier
+        data_tests:
+          - not_null
+      - name: name
+        description: Interaction name/type
+      - name: value
+        description: Interaction value
+      - name: snippet
+        description: Interaction snippet/description
+      - name: speaker_id
+        description: Speaker identifier
+      - name: speaker_name
+        description: Speaker name
+      - name: conversation_key
+        description: Unique conversation key
+
+  - name: wk_gong_call_topics_enriched
+    description: |
+      Enriched call topic data recreated from Gong Cloud sources to replace gong_call_topic_source.
+      This model extracts topics from call spotlight and key points.
+    columns:
+      - name: call_id
+        description: Call identifier
+        data_tests:
+          - not_null
+      - name: name
+        description: Topic name
+      - name: duration
+        description: Topic duration (if available)
+      - name: topic_source
+        description: Source of the topic (key_point, spotlight)
+      - name: conversation_key
+        description: Unique conversation key
+
+  - name: wk_gong_call_context_integrations_enriched
+    description: |
+      Enriched call context integration data recreated from Gong Cloud sources to replace gong_call_context_integration_source.
+      This model provides CRM and other system integration context for calls.
+    columns:
+      - name: call_id
+        description: Call identifier
+        data_tests:
+          - not_null
+      - name: object_id
+        description: Integrated object identifier
+      - name: name
+        description: Integration object type/name
+      - name: integration_system
+        description: Name of the integrated system
+      - name: account_name
+        description: Associated account name
+      - name: opportunity_name
+        description: Associated opportunity name
+      - name: deal_stage
+        description: Deal stage information
+      - name: conversation_key
+        description: Unique conversation key
+
+  - name: wk_gong_call_content_action_items_enriched
+    description: |
+      Enriched call content action item data recreated from Gong Cloud sources to replace gong_call_content_action_item_source.
+      This model extracts action items from call spotlight next steps and comments.
+    columns:
+      - name: call_id
+        description: Call identifier
+        data_tests:
+          - not_null
+      - name: snippet
+        description: Action item text/description
+      - name: action_item_source
+        description: Source of the action item (next_steps, spotlight_action, comment_action)
+      - name: assigned_user_id
+        description: User assigned to the action item
+      - name: action_category
+        description: Categorized action type
+      - name: estimated_priority
+        description: Estimated priority level
+      - name: conversation_key
+        description: Unique conversation key

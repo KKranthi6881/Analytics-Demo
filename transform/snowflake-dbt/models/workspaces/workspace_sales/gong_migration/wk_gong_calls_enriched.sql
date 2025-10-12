@@ -1,31 +1,31 @@
 {{
   config(
     materialized='table',
-    description='Enriched call data recreated from Gong Data Cloud sources to replace gong_call_source'
+    description='Enriched call data recreated from Gong Cloud sources to replace gong_call_source'
   )
 }}
 
 WITH calls AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_calls_source') }}
+  FROM {{ ref('gong_cloud_calls_source') }}
   WHERE NOT is_deleted
 ),
 
 conversations AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_conversations_source') }}
+  FROM {{ ref('gong_cloud_conversations_source') }}
   WHERE NOT is_deleted
 ),
 
 call_recordings AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_call_recordings_source') }}
+  FROM {{ ref('gong_cloud_call_recordings_source') }}
   WHERE NOT is_deleted
 ),
 
 interaction_stats AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_interaction_stats_source') }}
+  FROM {{ ref('gong_cloud_interaction_stats_source') }}
   WHERE NOT is_deleted
 ),
 
@@ -38,7 +38,7 @@ call_participants AS (
     COUNT(CASE WHEN affiliation = 'External' THEN 1 END) AS external_participants,
     ARRAY_AGG(DISTINCT user_id) FILTER (WHERE user_id IS NOT NULL) AS participant_user_ids,
     ARRAY_AGG(DISTINCT email_address) FILTER (WHERE email_address IS NOT NULL) AS participant_emails
-  FROM {{ ref('gong_data_cloud_conversation_participants_source') }}
+  FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
   GROUP BY conversation_key
 ),
@@ -46,7 +46,7 @@ call_participants AS (
 -- Get meeting details
 meetings AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_meetings_source') }}
+  FROM {{ ref('gong_cloud_meetings_source') }}
   WHERE NOT is_deleted
 ),
 
@@ -106,7 +106,7 @@ enriched_calls AS (
     -- Effective start time
     COALESCE(calls.effective_start_datetime, recordings.start_datetime) AS started_at,
     
-    -- Additional enriched fields from Gong Data Cloud
+    -- Additional enriched fields from Gong Cloud
     calls.call_spotlight,
     calls.call_spotlight_key_points,
     calls.call_spotlight_brief,

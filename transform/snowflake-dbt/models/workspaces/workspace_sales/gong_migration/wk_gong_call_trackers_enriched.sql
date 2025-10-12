@@ -1,19 +1,19 @@
 {{
   config(
     materialized='table',
-    description='Enriched call tracker data recreated from Gong Data Cloud sources to replace gong_call_tracker_source'
+    description='Enriched call tracker data recreated from Gong Cloud sources to replace gong_call_tracker_source'
   )
 }}
 
 WITH conversation_trackers AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_conversation_trackers_source') }}
+  FROM {{ ref('gong_cloud_conversation_trackers_source') }}
   WHERE NOT is_deleted
 ),
 
 trackers AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_trackers_source') }}
+  FROM {{ ref('gong_cloud_trackers_source') }}
   WHERE NOT is_deleted
 ),
 
@@ -22,14 +22,14 @@ calls AS (
     conversation_id,
     conversation_key,
     call_url
-  FROM {{ ref('gong_data_cloud_calls_source') }}
+  FROM {{ ref('gong_cloud_calls_source') }}
   WHERE NOT is_deleted
 ),
 
 -- Get transcript data to extract tracker phrases and timing
 transcripts AS (
   SELECT *
-  FROM {{ ref('gong_data_cloud_call_transcripts_source') }}
+  FROM {{ ref('gong_cloud_call_transcripts_source') }}
   WHERE NOT is_deleted
 ),
 
@@ -42,7 +42,7 @@ participants AS (
     name,
     email_address,
     affiliation
-  FROM {{ ref('gong_data_cloud_conversation_participants_source') }}
+  FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
 ),
 
@@ -71,7 +71,7 @@ enriched_call_trackers AS (
     -- Count as value (from conversation_trackers)
     ct.count AS value,
     
-    -- Additional enriched fields from Gong Data Cloud
+    -- Additional enriched fields from Gong Cloud
     t.workspace_id,
     t.keywords,
     ct.conversation_key,

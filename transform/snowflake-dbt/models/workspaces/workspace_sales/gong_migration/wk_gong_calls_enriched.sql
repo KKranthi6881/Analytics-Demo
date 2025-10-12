@@ -36,8 +36,8 @@ call_participants AS (
     COUNT(*) AS total_participants,
     COUNT(CASE WHEN affiliation = 'Internal' THEN 1 END) AS internal_participants,
     COUNT(CASE WHEN affiliation = 'External' THEN 1 END) AS external_participants,
-    ARRAY_AGG(DISTINCT user_id) FILTER (WHERE user_id IS NOT NULL) AS participant_user_ids,
-    ARRAY_AGG(DISTINCT email_address) FILTER (WHERE email_address IS NOT NULL) AS participant_emails
+    ARRAY_AGG(DISTINCT CASE WHEN user_id IS NOT NULL THEN user_id END) AS participant_user_ids,
+    ARRAY_AGG(DISTINCT CASE WHEN email_address IS NOT NULL THEN email_address END) AS participant_emails
   FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
   GROUP BY conversation_key

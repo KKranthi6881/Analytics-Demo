@@ -519,6 +519,13 @@ models:
         +materialized: view
         +tags: ["gong"]
 
+      gong_cloud:
+        +schema: gong_cloud
+        sensitive:
+          +schema: gong_cloud_sensitive
+        +materialized: view
+        +tags: ["gong_cloud"]
+
     # ------------------
     # Common
     # ------------------

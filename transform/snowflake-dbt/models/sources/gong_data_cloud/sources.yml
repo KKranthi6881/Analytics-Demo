@@ -1,11 +1,9 @@
 version: 2
 
 sources:
-  - name: gong_data_cloud
+  - name: gong_cloud
     database: GONG
     schema: gong_data_cloud
-    loader: fivetran
-    loaded_at_field: etl_modified_datetime
 
     quoting:
       database: true

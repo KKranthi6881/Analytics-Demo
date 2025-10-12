@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: gong_data_cloud_calls_source
+  - name: gong_cloud_calls_source
     description: Call data from Gong Data Cloud
     columns:
       - name: title

@@ -18,6 +18,7 @@
     ping_edition_product_tier,
     ping_edition AS first_ping_edition
   FROM mart_ping_instance
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_at ASC) = 1
 ), first_subscription AS (
 
   SELECT

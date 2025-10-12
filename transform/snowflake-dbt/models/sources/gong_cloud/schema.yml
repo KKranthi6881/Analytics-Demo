@@ -74,7 +74,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_call_recordings_source
+  - name: gong_cloud_call_recordings_source
     description: Call recording data from Gong Data Cloud
     columns:
       - name: duration
@@ -99,7 +99,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_call_transcripts_source
+  - name: gong_cloud_call_transcripts_source
     description: Call transcript data from Gong Data Cloud
     columns:
       - name: transcript
@@ -118,7 +118,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_comments_source
+  - name: gong_cloud_comments_source
     description: Comment data from Gong Data Cloud
     columns:
       - name: user_id
@@ -149,7 +149,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_conversation_contexts_source
+  - name: gong_cloud_conversation_contexts_source
     description: Conversation context data from Gong Data Cloud
     columns:
       - name: fields_snapshot
@@ -174,7 +174,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_conversation_participants_source
+  - name: gong_cloud_conversation_participants_source
     description: Conversation participant data from Gong Data Cloud
     columns:
       - name: name
@@ -213,7 +213,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_conversation_trackers_source
+  - name: gong_cloud_conversation_trackers_source
     description: Conversation tracker data from Gong Data Cloud
     columns:
       - name: workspace_id
@@ -234,7 +234,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_conversations_source
+  - name: gong_cloud_conversations_source
     description: Conversation data from Gong Data Cloud
     columns:
       - name: workspace_ids
@@ -257,7 +257,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_deal_likelihood_scores_source
+  - name: gong_cloud_deal_likelihood_scores_source
     description: Deal likelihood score data from Gong Data Cloud
     columns:
       - name: crm_deal_id
@@ -278,7 +278,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_emails_source
+  - name: gong_cloud_emails_source
     description: Email data from Gong Data Cloud
     columns:
       - name: conversation_id
@@ -309,7 +309,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_forecast_submissions_source
+  - name: gong_cloud_forecast_submissions_source
     description: Forecast submission data from Gong Data Cloud
     columns:
       - name: line_of_business
@@ -352,7 +352,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_forecast_submissions_history_source
+  - name: gong_cloud_forecast_submissions_history_source
     description: Historical forecast submission data from Gong Data Cloud
     columns:
       - name: line_of_business
@@ -395,7 +395,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_forecast_targets_source
+  - name: gong_cloud_forecast_targets_source
     description: Forecast target data from Gong Data Cloud
     columns:
       - name: line_of_business
@@ -432,7 +432,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_gong_usage_source
+  - name: gong_cloud_gong_usage_source
     description: Gong platform usage data from Gong Data Cloud
     columns:
       - name: user_name
@@ -499,7 +499,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_interaction_stats_source
+  - name: gong_cloud_interaction_stats_source
     description: Call interaction statistics from Gong Data Cloud
     columns:
       - name: call_id
@@ -532,7 +532,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_meetings_source
+  - name: gong_cloud_meetings_source
     description: Meeting data from Gong Data Cloud
     columns:
       - name: type
@@ -577,7 +577,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_scorecard_answers_source
+  - name: gong_cloud_scorecard_answers_source
     description: Scorecard answer data from Gong Data Cloud
     columns:
       - name: workspace_id
@@ -632,7 +632,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_scorecard_questions_source
+  - name: gong_cloud_scorecard_questions_source
     description: Scorecard question data from Gong Data Cloud
     columns:
       - name: scorecard_name
@@ -681,7 +681,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_trackers_source
+  - name: gong_cloud_trackers_source
     description: Tracker data from Gong Data Cloud
     columns:
       - name: workspace_id
@@ -704,7 +704,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_users_source
+  - name: gong_cloud_users_source
     description: User data from Gong Data Cloud
     columns:
       - name: email_address
@@ -747,7 +747,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_user_conversation_gong_activities_source
+  - name: gong_cloud_user_conversation_gong_activities_source
     description: User conversation Gong activities from Gong Data Cloud
     columns:
       - name: conversation_key
@@ -768,7 +768,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_user_crm_ids_source
+  - name: gong_cloud_user_crm_ids_source
     description: User CRM ID mapping from Gong Data Cloud
     columns:
       - name: crm_user_id
@@ -785,7 +785,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_data_cloud_workspaces_source
+  - name: gong_cloud_workspaces_source
     description: Workspace data from Gong Data Cloud
     columns:
       - name: name

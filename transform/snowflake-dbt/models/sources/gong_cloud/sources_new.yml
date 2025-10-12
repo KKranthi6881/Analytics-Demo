@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: gong_cloud
+    database: GONG
+    schema: gong_data_cloud
+    loader: fivetran
+    loaded_at_field: etl_modified_datetime
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: calls
+      - name: call_recordings
+      - name: call_transcripts
+      - name: comments
+      - name: conversation_contexts
+      - name: conversation_participants
+      - name: conversation_trackers
+      - name: conversations
+      - name: deal_likelihood_scores
+      - name: emails
+      - name: forecast_submissions
+      - name: forecast_submissions_history
+      - name: forecast_targets
+      - name: gong_usage
+      - name: interaction_stats
+      - name: meetings
+      - name: scorecard_answers
+      - name: scorecard_questions
+      - name: trackers
+      - name: users
+      - name: user_conversation_gong_activities
+      - name: user_crm_ids
+      - name: workspaces

@@ -3,7 +3,7 @@ WITH source_data AS (
         -- Parse JSON data from jsontext column
         PARSE_JSON(jsontext)                                            AS json_data,
         uploaded_at
-    FROM {{ source('stackadapt_api', 'conversion_tracker_stats') }}
+    FROM {{ source('stack_adapt_api', 'conversion_tracker_stats') }}
 ),
 
 parsed_data AS (

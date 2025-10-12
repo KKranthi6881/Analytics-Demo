@@ -1,11 +1,9 @@
 version: 2
 
 sources:
-  - name: stackadapt_api
+  - name: stack_adapt_api
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
-    schema: stackadapt_api
-    loader: fivetran
-    loaded_at_field: _fivetran_synced
+    schema: stack_adapt_api
     description: StackAdapt advertising platform data
 
     quoting:

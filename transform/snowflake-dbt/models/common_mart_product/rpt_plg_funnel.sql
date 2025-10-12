@@ -11,29 +11,13 @@
     ('mart_arr', 'mart_arr'),
     ('rpt_namespace_onboarding', 'rpt_namespace_onboarding')
 ]) }}
-, first_subscription AS (
-
-  SELECT
-    dim_installation_id,
-    ping_created_date_month,
-    ping_product_tier,
-    latest_subscription_id
-  FROM {{ ref('mart_ping_instance_metric') }}
-  WHERE is_last_ping_of_week = TRUE
-    AND is_umau = TRUE
-    AND is_internal = FALSE
-    AND is_paid_subscription = TRUE
-    AND latest_subscription_id IS NOT NULL
-    AND is_trial = FALSE
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_date_month) = 1
-
-), first_ping_edition AS (
+, first_ping_edition AS (
 
   SELECT
     dim_installation_id,
     ping_edition_product_tier,
     ping_edition AS first_ping_edition
-  FROM {{ ref('mart_ping_instance') }}
+  FROM mart_ping_instance
 ), first_subscription AS (
 
   SELECT
@@ -49,15 +33,6 @@
     AND latest_subscription_id IS NOT NULL
     AND is_trial = FALSE
   QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_date_month) = 1
-
-), first_ping_edition AS (
-
-  SELECT
-    dim_installation_id,
-    ping_edition_product_tier,
-    ping_edition AS first_ping_edition
-  FROM mart_ping_instance
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_at ASC) = 1
 
 ), first_subscription_and_arr AS (
 

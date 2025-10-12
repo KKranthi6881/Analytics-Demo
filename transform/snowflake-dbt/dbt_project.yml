@@ -450,6 +450,9 @@ models:
       stack_adapt:
         +schema: stack_adapt
 
+      stack_adapt_api:
+        +schema: stack_adapt_api
+
       tableau_cloud:
         +schema: tableau_cloud
 

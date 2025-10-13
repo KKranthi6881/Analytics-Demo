@@ -332,17 +332,13 @@ user_role_hierarchy_stamped_opportunity AS (
     ON role_stamped.user_role_name = prep_crm_opportunity.crm_opp_owner_role_stamped
   LEFT JOIN prep_crm_user_roles AS role_owner
     ON role_owner.user_role_name = prep_crm_opportunity.opportunity_owner_role
-    AND role_stamped.user_role_name IS NULL  -- only use if stamped didn't match
+    AND role_stamped.user_role_name IS NULL  -- only use if stamped roles didn't match
   LEFT JOIN prep_crm_user_roles AS role_account_owner
     ON role_account_owner.user_role_name = prep_crm_opportunity.opportunity_account_owner_role
+    -- only use if stamped roles and live roles didn't match 
     AND role_stamped.user_role_name IS NULL
     AND role_owner.user_role_name IS NULL
-    WHERE is_live = 1
-    -- AND (
-    --   prep_crm_user_roles.user_role_level_1 IS NOT NULL
-    --   OR LOWER(prep_crm_opportunity.crm_opp_owner_role_stamped) IN ('executive', 'channel manager-programs')
-    -- ) 
-    -- temp workaround for roles that should have a level 1 mapping
+  WHERE is_live = 1
     AND prep_crm_opportunity.close_fiscal_year >= 2025
 
 ),

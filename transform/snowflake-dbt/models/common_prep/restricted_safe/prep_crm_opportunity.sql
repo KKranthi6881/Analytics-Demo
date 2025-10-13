@@ -72,17 +72,6 @@ base AS (
     sfdc_user_snapshot.user_role_level_4         AS crm_opp_owner_role_level_4,
     sfdc_user_snapshot.user_role_level_5         AS crm_opp_owner_role_level_5,
     sfdc_user_snapshot.title                     AS opportunity_owner_title,
-
-    --------test
-    -- sfdc_user_snapshot_stamped_owner.user_role_name            AS opportunity_owner_role_stamped_user, -- doesn't seem to be correct
-    -- sfdc_user_snapshot_stamped_owner.user_role_level_1         AS crm_opp_owner_role_level_1_stamped_user,
-    -- sfdc_user_snapshot_stamped_owner.user_role_level_2         AS crm_opp_owner_role_level_2_stamped_user,
-    -- sfdc_user_snapshot_stamped_owner.user_role_level_3         AS crm_opp_owner_role_level_3_stamped_user,
-    -- sfdc_user_snapshot_stamped_owner.user_role_level_4         AS crm_opp_owner_role_level_4_stamped_user,
-    -- sfdc_user_snapshot_stamped_owner.user_role_level_5         AS crm_opp_owner_role_level_5_stamped_user,
-    -- sfdc_user_snapshot_stamped_owner.title                     AS opportunity_owner_title_stamped_user,
-    -------------
-
     sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role
   FROM sfdc_opportunity
   LEFT JOIN sfdc_account_snapshot
@@ -97,9 +86,6 @@ base AS (
   LEFT JOIN sfdc_user_snapshot
     ON sfdc_opportunity.dim_crm_user_id = sfdc_user_snapshot.dim_crm_user_id
       AND sfdc_opportunity.snapshot_id = sfdc_user_snapshot.snapshot_id
-  -- LEFT JOIN sfdc_user_snapshot AS sfdc_user_snapshot_stamped_owner
-  --   ON sfdc_opportunity.crm_opp_owner_id_stamped = sfdc_user_snapshot_stamped_owner.dim_crm_user_id
-  --     AND sfdc_opportunity.snapshot_id = sfdc_user_snapshot_stamped_owner.snapshot_id
   LEFT JOIN sfdc_user_snapshot AS account_owner
     ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
       AND sfdc_opportunity.snapshot_id = account_owner.snapshot_id

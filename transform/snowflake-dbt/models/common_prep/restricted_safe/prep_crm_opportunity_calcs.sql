@@ -116,7 +116,6 @@ calculations AS (
     -- Opportunity fields
     updated_source_with_net_arr_logic.opportunity_id                                                                AS dim_crm_opportunity_id,
     {{ get_keyed_nulls('updated_source_with_net_arr_logic.owner_id') }}                                             AS dim_crm_user_id,
-    {{ get_keyed_nulls('updated_source_with_net_arr_logic.opportunity_owner_id_stamped') }}                         AS crm_opp_owner_id_stamped,
     updated_source_with_net_arr_logic.account_id                                                                    AS dim_crm_account_id,
     updated_source_with_net_arr_logic.parent_opportunity_id                                                         AS dim_parent_crm_opportunity_id,
     updated_source_with_net_arr_logic.iacv_created_date                                                             AS arr_created_date,

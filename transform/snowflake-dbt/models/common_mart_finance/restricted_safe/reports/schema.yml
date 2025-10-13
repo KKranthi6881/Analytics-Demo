@@ -432,10 +432,10 @@ models:
         description: The product tier associated with the usage
         data_type: varchar
       - name: agent_name
-        description: The specific AI agent component within the Duo Agent Platform flow (e.g., 'context_builder')
+        description: ' {{ doc("agent_name") }} '
         data_type: varchar
       - name: workflow_type
-        description: The type of Duo Agent Platform flow that generated the token usage (e.g., 'software_development')
+        description: ' {{ doc("workflow_type") }} '
         data_type: varchar
       - name: duo_pro_enterprise_q_seats
         description: Number of paid Duo Pro/Enterprise seats (quarterly) associated with the account

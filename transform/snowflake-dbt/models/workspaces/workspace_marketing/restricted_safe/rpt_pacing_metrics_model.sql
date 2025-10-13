@@ -4,7 +4,9 @@
     ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot'),
     ('dim_date', 'dim_date'),
     ('mart_sales_funnel_target_daily', 'mart_sales_funnel_target_daily'),
-    ('rpt_mgp_fy_targets', 'rpt_mgp_fy_targets')
+    ('rpt_mgp_fy_targets', 'rpt_mgp_fy_targets'),
+    ('rpt_mql_fy_targets', 'rpt_mql_fy_targets'),
+    ('mart_crm_person', 'mart_crm_person')
   ]) 
 }}
 
@@ -22,7 +24,7 @@
 ),
 
 -- Calculate full quarter days for MGP allocation
-mgp_days_in_quarter AS (
+days_in_quarter AS (
   SELECT 
     fiscal_quarter_name_fy,
     COUNT(DISTINCT date_day) as total_days_in_quarter
@@ -81,8 +83,8 @@ mgp_targets AS (
     'UNKNOWN'                                                   AS order_type_grouped,
     
     mgp_target.marketing_generated_pipeline_target             AS quarterly_mgp_target,
-    mgp_target.marketing_generated_pipeline_target / mgp_days_in_quarter.total_days_in_quarter AS daily_mgp_target,
-    SUM(mgp_target.marketing_generated_pipeline_target / mgp_days_in_quarter.total_days_in_quarter) 
+    mgp_target.marketing_generated_pipeline_target / days_in_quarter.total_days_in_quarter AS daily_mgp_target,
+    SUM(mgp_target.marketing_generated_pipeline_target / days_in_quarter.total_days_in_quarter) 
     OVER (
       PARTITION BY mgp_target.fiscal_quarter_name_fy, mgp_target.geo, mgp_target.region, mgp_target.sales_qualified_source_name, mgp_target.order_type
       ORDER BY dim_date.date_day 
@@ -90,11 +92,48 @@ mgp_targets AS (
     ) AS qtd_mgp_target
     
   FROM rpt_mgp_fy_targets mgp_target
-  JOIN mgp_days_in_quarter
-    ON mgp_target.fiscal_quarter_name_fy = mgp_days_in_quarter.fiscal_quarter_name_fy
+  JOIN days_in_quarter
+    ON mgp_target.fiscal_quarter_name_fy = days_in_quarter.fiscal_quarter_name_fy
   JOIN dim_date
     ON dim_date.fiscal_quarter_name_fy = mgp_target.fiscal_quarter_name_fy
 ),
+
+
+-- MQL targets with daily allocation
+mql_targets AS (
+  SELECT 
+    mql_target.fiscal_quarter,
+    dim_date.date_day                                           AS snapshot_date,
+    dim_date.fiscal_year                                        AS snapshot_fiscal_year,
+    dim_date.fiscal_quarter                                     AS snapshot_fiscal_quarter,
+    dim_date.fiscal_quarter_name_fy                             AS snapshot_fiscal_quarter_name_fy,
+    dim_date.day_of_fiscal_quarter_normalised                   AS snapshot_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_year                                 AS snapshot_day_of_fiscal_year,
+    
+    COALESCE(mql_target.report_geo, 'UNKNOWN')                  AS report_geo,
+    COALESCE(mql_target.report_region, 'UNKNOWN')               AS report_region,
+    'UNKNOWN'                                                   AS report_area,
+    'UNKNOWN'                                                   AS report_segment,
+    'UNKNOWN'                                                   AS sales_qualified_source_name,
+    'First Order'                                               AS order_type,
+    'UNKNOWN'                                                   AS order_type_grouped,
+    
+    mql_target.mql_target                                         AS quarterly_mql_target,
+    mql_target.mql_target / days_in_quarter.total_days_in_quarter AS daily_mql_target,
+    SUM(mql_target.mql_target / days_in_quarter.total_days_in_quarter) 
+    OVER (
+      PARTITION BY mql_target.fiscal_quarter, mql_target.report_geo, mql_target.report_region
+      ORDER BY dim_date.date_day 
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS qtd_mql_target
+    
+  FROM RPT_MQL_FY_TARGETS mql_target
+  JOIN days_in_quarter
+    ON mql_target.fiscal_quarter = days_in_quarter.fiscal_quarter_name_fy
+  JOIN dim_date
+    ON dim_date.fiscal_quarter_name_fy = mql_target.fiscal_quarter
+),
+
 
 -- Base opportunity data with pre-calculated conditions and date flags
 base_opportunities AS (
@@ -158,6 +197,35 @@ base_opportunities AS (
         
   FROM rpt_crm_opportunity_pipeline_snapshot
   CROSS JOIN date_spine
+),
+
+-- Base MQL data with pre-calculated conditions and date flags
+base_mqls AS (
+  SELECT
+    mart_crm_person.dim_crm_person_id,
+    mart_crm_person.report_person_geo                           AS report_geo,
+    mart_crm_person.report_person_region                        AS report_region,
+    mart_crm_person.report_person_area                          AS report_area,
+    mart_crm_person.report_person_sales_segment                 AS report_segment,
+    mart_crm_person.report_person_order_type,
+    mart_crm_person.mql_date_first_pt,
+    date_spine.snapshot_date,
+    date_spine.snapshot_fiscal_year,
+    date_spine.snapshot_fiscal_quarter,
+    date_spine.snapshot_fiscal_quarter_name_fy,
+    date_spine.snapshot_day_of_fiscal_quarter,
+    date_spine.snapshot_day_of_fiscal_year,
+    
+    -- MQL date flags
+    IFF(mart_crm_person.mql_fiscal_quarter_name_fy = date_spine.snapshot_fiscal_quarter_name_fy
+        AND mart_crm_person.mql_day_of_fiscal_quarter_normalised <= date_spine.snapshot_day_of_fiscal_quarter,
+        TRUE, FALSE)                                            AS is_qtd_mql_eligible
+        
+  FROM mart_crm_person
+  CROSS JOIN date_spine
+  WHERE mart_crm_person.is_sales_dev_worked_mql = TRUE
+    AND mart_crm_person.report_person_sales_segment != 'SMB'
+    AND mart_crm_person.report_person_order_type = 'First Order'
 ),
 
 -- Consolidated metrics with aggregations
@@ -337,6 +405,29 @@ consolidated_metrics AS (
   {{ dbt_utils.group_by(13) }}
 ),
 
+consolidated_mqls AS (
+  SELECT
+    base_mqls.snapshot_date,
+    base_mqls.snapshot_fiscal_year,
+    base_mqls.snapshot_fiscal_quarter,
+    base_mqls.snapshot_fiscal_quarter_name_fy,
+    base_mqls.snapshot_day_of_fiscal_quarter,
+    base_mqls.snapshot_day_of_fiscal_year,
+    base_mqls.report_geo,
+    base_mqls.report_region,
+    base_mqls.report_area,
+    base_mqls.report_segment,
+    base_mqls.report_person_order_type,
+    
+    -- QTD MQL Metrics
+    COUNT(DISTINCT CASE 
+      WHEN base_mqls.is_qtd_mql_eligible = 1
+      THEN base_mqls.dim_crm_person_id END)                     AS qtd_mql_count
+
+  FROM base_mqls
+  {{ dbt_utils.group_by(11) }}
+),
+
 -- Combine opportunities with targets using FULL OUTER JOIN
 opportunities_with_targets AS (
   SELECT 
@@ -410,8 +501,56 @@ opportunities_with_targets AS (
     AND consolidated_metrics.sales_qualified_source_name = targets.sales_qualified_source_name
     AND consolidated_metrics.order_type_grouped = targets.order_type_grouped
     AND consolidated_metrics.order_type = targets.order_type
-)
+),
 
+combined_mqls_and_targets AS (
+  SELECT
+    snapshot_date,
+    snapshot_fiscal_year,
+    snapshot_fiscal_quarter,
+    snapshot_fiscal_quarter_name_fy,
+    snapshot_day_of_fiscal_quarter,
+    snapshot_day_of_fiscal_year,
+    report_geo,
+    report_region,
+    report_area,
+    report_segment,
+    report_person_order_type                                    AS order_type,
+    'UNKNOWN'                                                   AS order_type_grouped,
+    'UNKNOWN'                                                   AS sales_qualified_source_name,
+    
+    qtd_mql_count,
+    NULL                                                        AS quarterly_mql_target,
+    NULL                                                        AS daily_mql_target,
+    NULL                                                        AS qtd_mql_target
+    
+  FROM consolidated_mqls
+  
+  UNION ALL
+  
+  -- MQL Targets
+  SELECT
+    snapshot_date,
+    snapshot_fiscal_year,
+    snapshot_fiscal_quarter,
+    snapshot_fiscal_quarter_name_fy,
+    snapshot_day_of_fiscal_quarter,
+    snapshot_day_of_fiscal_year,
+    report_geo,
+    report_region,
+    report_area,
+    report_segment,
+    order_type,
+    order_type_grouped,
+    sales_qualified_source_name,
+    
+    NULL                                                        AS qtd_mql_count,
+    quarterly_mql_target,
+    daily_mql_target,
+    qtd_mql_target
+    
+  FROM mql_targets
+)
 SELECT 
   snapshot_date,
   snapshot_fiscal_year,
@@ -476,7 +615,13 @@ SELECT
   -- MGP Target metrics
   NULL                                                          AS daily_mgp_target,
   NULL                                                          AS quarterly_mgp_target,
-  NULL                                                          AS qtd_mgp_target
+  NULL                                                          AS qtd_mgp_target,
+  
+  -- MQL metrics
+  NULL                                                          AS qtd_mql_count,
+  NULL                                                          AS quarterly_mql_target,
+  NULL                                                          AS daily_mql_target,
+  NULL                                                          AS qtd_mql_target
 
 FROM opportunities_with_targets
 
@@ -537,6 +682,79 @@ SELECT
   -- MGP Target metrics (actual values)
   mgp_targets.daily_mgp_target,
   mgp_targets.quarterly_mgp_target,
-  mgp_targets.qtd_mgp_target
+  mgp_targets.qtd_mgp_target,
+  
+  -- MQL metrics as NULL for MGP rows
+  NULL                                                          AS qtd_mql_count,
+  NULL                                                          AS quarterly_mql_target,
+  NULL                                                          AS daily_mql_target,
+  NULL                                                          AS qtd_mql_target
   
 FROM mgp_targets
+
+UNION ALL
+
+-- MQL rows with daily granularity
+SELECT 
+  snapshot_date,
+  snapshot_fiscal_year,
+  snapshot_fiscal_quarter,
+  snapshot_fiscal_quarter_name_fy,
+  snapshot_day_of_fiscal_quarter,
+  snapshot_day_of_fiscal_year,
+  COALESCE(report_geo, 'UNKNOWN')                               AS report_geo,
+  COALESCE(report_region, 'UNKNOWN')                            AS report_region,
+  COALESCE(report_area, 'UNKNOWN')                              AS report_area,
+  COALESCE(report_segment, 'UNKNOWN')                           AS report_segment,
+  COALESCE(sales_qualified_source_name, 'UNKNOWN')              AS sales_qualified_source_name,
+  COALESCE(order_type, 'UNKNOWN')                               AS order_type,
+  COALESCE(order_type_grouped, 'UNKNOWN')                       AS order_type_grouped,
+  
+  -- All opportunity metrics as NULL for MQL rows
+  NULL                                                          AS qtd_pipeline_generated_count,
+  NULL                                                          AS qtd_pipeline_generated_net_arr,
+  NULL                                                          AS ytd_pipeline_generated_count,
+  NULL                                                          AS ytd_pipeline_generated_net_arr,
+  NULL                                                          AS qtd_first_order_sao_count,
+  NULL                                                          AS qtd_first_order_sao_net_arr,
+  NULL                                                          AS ytd_first_order_sao_count,
+  NULL                                                          AS ytd_first_order_sao_pipeline,
+  NULL                                                          AS qtd_mgp_count,
+  NULL                                                          AS qtd_mgp_net_arr,
+  NULL                                                          AS ytd_mgp_count,
+  NULL                                                          AS ytd_mgp_net_arr,
+  NULL                                                          AS qtd_mgp_sao_count,
+  NULL                                                          AS qtd_mgp_sao_net_arr,
+  NULL                                                          AS ytd_mgp_sao_count,
+  NULL                                                          AS ytd_mgp_sao_net_arr,
+  NULL                                                          AS qtd_sdr_first_order_sao_count,
+  NULL                                                          AS qtd_sdr_first_order_pipeline,
+  NULL                                                          AS ytd_sdr_first_order_sao_count,
+  NULL                                                          AS ytd_sdr_first_order_sao_net_arr,
+  NULL                                                          AS qtd_new_logos_count,
+  NULL                                                          AS qtd_new_logos_net_arr,
+  NULL                                                          AS ytd_new_logos_count,
+  NULL                                                          AS ytd_new_logos_net_arr,
+  
+  -- All other target metrics as NULL for MQL rows
+  NULL                                                          AS daily_pipeline_target,
+  NULL                                                          AS daily_sao_target,
+  NULL                                                          AS daily_new_logo_target,
+  NULL                                                          AS daily_bookings_target,
+  NULL                                                          AS qtd_pipeline_target,
+  NULL                                                          AS qtd_sao_target,
+  NULL                                                          AS qtd_new_logo_target,
+  NULL                                                          AS qtd_bookings_target,
+  
+  -- MGP Target metrics as NULL for MQL rows
+  NULL                                                          AS daily_mgp_target,
+  NULL                                                          AS quarterly_mgp_target,
+  NULL                                                          AS qtd_mgp_target,
+  
+  -- MQL metrics (actual values)
+  qtd_mql_count,
+  quarterly_mql_target,
+  daily_mql_target,
+  qtd_mql_target
+  
+FROM combined_mqls_and_targets

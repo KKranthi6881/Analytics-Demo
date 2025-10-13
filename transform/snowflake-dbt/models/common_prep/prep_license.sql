@@ -68,6 +68,7 @@ WITH customers_db_licenses AS (
       licenses.license_plan,
       licenses.is_trial,
       licenses.is_internal,
+      licenses.email_domain,
       licenses.email_domain_classification,
       licenses.company,
       licenses.license_start_date,

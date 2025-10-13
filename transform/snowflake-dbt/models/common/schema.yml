@@ -3213,6 +3213,8 @@ models:
         description: Boolean flag noting if the license was generated as part of a trial.
       - name: is_internal
         description: Derived boolean flag noting if the email recipient and company associated with the license is part of GitLab.
+      - name: email_domain
+        description: Email domain associated with the license
       - name: email_domain_classification
         description: Classification of the email address domain associated with the license
       - name: company

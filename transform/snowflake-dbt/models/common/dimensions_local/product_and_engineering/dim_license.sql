@@ -50,6 +50,7 @@ WITH tiers AS (
       license.license_plan,
       license.is_trial,
       license.is_internal,
+      license.email_domain,
       license.email_domain_classification,
       license.company,
       license.license_start_date,

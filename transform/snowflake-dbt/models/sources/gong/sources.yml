@@ -36,4 +36,5 @@ sources:
      identifier: false
    
    tables:
-     - name: GONG_GONG_CALL_C
+     - name: gong_salesforce_call
+      identifier: GONG_GONG_CALL_C

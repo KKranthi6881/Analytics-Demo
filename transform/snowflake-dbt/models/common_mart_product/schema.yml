@@ -733,3 +733,29 @@ models:
         description: ' {{ doc("scheduling_type") }} '
       - name: ci_pipeline_source
         description: ' {{ doc("ci_pipeline_source") }} '
+
+
+  - name: rpt_plg_funnel
+    description: 'PLG base model to combine SM and Gitlab.com Data'
+    columns:
+      - name: product_entity_id
+        description: ID of dim_installation_id for Self-Managed or ultimate_parent_namespace_id for Gitlab.com
+        data_tests:
+          - not_null
+          - unique
+      - name: namespace_type_or_ping_edition
+        description: Dimension of whether source is EE/CE for Self-Managed or User/Group for Namespace Type. Filtered before reporting as User and EE often removed.
+      - name: date_day
+        description: WiP date column to allow one date column for pivoting that defaults to expected grain of stakeholders. ie/ Trials should land where they started.
+      - name: first_trial_start_date
+        description: For Self-Managed the first service ping with is_trial flag and for Gitlab.com the date of trial_start_date from rpt_namespace_onboarding.
+      - name: created_date
+        description: For Self-Managed the first service ping and for Gitlab.com the date of creating the namespace.
+      - name: product_entity_contains_valuable_signup
+        description: For Self-Managed this is NULL until a solution to link logic is found and for Gitlab.com the flag from rpt_namespace_onboarding.
+      - name: has_team_activation
+        description: For Self-Managed this is a flag defined by the code and for Gitlab.com the flag from rpt_namespace_onboarding.
+      - name: source_type
+        description: Logic to bin entities to Trial or Free depending on whether they used a trial or not.
+      - name: deployment_type
+        description: Defines whether sourced from Gitlab.com data or service ping for Self-Managed.

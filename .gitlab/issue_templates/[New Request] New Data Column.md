@@ -33,7 +33,7 @@ If you need data from a completely new system or new objects from existing syste
 ## Data Classification
 
 **Does this field contain [Personal Data](https://handbook.gitlab.com/handbook/security/policies_and_standards/data-classification-standard/#orange)?** Yes / No
-
+* [ ] Legal Privacy (@emccrann) to review and approve to proceed. If if sensitive personal data is involved, loop in People Compliance team.  
 **Does this field contain [Customer Data](https://handbook.gitlab.com/handbook/security/policies_and_standards/data-classification-standard/#red)?** Yes / No  
 *Note: Snowflake is not a subprocessor so we won't be able to store customer data*
 

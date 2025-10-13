@@ -95,9 +95,6 @@ models:
     columns:
       - name: user_id
         description: Unique user identifier
-        data_tests:
-          - unique
-          - not_null
       - name: first_name
         description: User first name
       - name: last_name
@@ -114,6 +111,9 @@ models:
         description: Manager user identifier
       - name: crm_user_id
         description: CRM system user identifier
+        data_tests:
+          - unique
+          - not_null
       - name: total_recorded_calls
         description: Total number of calls recorded by user
       - name: total_conversations

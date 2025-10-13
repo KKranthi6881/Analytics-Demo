@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: stack_adapt_api
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: stack_adapt_api
+    description: StackAdapt advertising platform data
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: conversion_tracker_stats
+           

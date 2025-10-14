@@ -605,16 +605,6 @@ SELECT
       THEN combined_opportunities.xdr_net_arr_stage_3
   END                                                                                                                                     AS bdr_stage_3_net_arr,
 
-  CASE
-    WHEN combined_opportunities.data_source = 'Non - Pipeline' 
-        THEN FALSE
-    WHEN combined_opportunities.subscription_type = 'Renewal' 
-      AND combined_opportunities.pipeline_created_date = combined_opportunities.created_date 
-      AND combined_opportunities.close_date_snapshot > DATEADD('day', 180, combined_opportunities.created_date) 
-      AND combined_opportunities.pipeline_created_fiscal_quarter_date >= '2025-05-01' 
-        THEN FALSE 
-    ELSE TRUE
-  END                                                                                                                                    AS renewal_pipeline_correction_flag,
   CASE 
     WHEN combined_opportunities.data_source = 'Non - Pipeline'
       THEN 'Non - Pipeline'
@@ -645,14 +635,12 @@ SELECT
   END                                                                                                                                     AS piped_stage_bucket,
 
   CASE
-    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE
-      AND renewal_pipeline_correction_flag = TRUE    
+    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE    
       THEN combined_opportunities.net_arr
     ELSE 0
   END                                                                                                                                     AS pipeline_net_arr,
   CASE
-    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE
-      AND renewal_pipeline_correction_flag = TRUE    
+    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE    
       THEN combined_opportunities.calculated_deal_count_snapshot
     ELSE 0
   END                                                                                                                                     AS pipeline_calculated_deal_count,

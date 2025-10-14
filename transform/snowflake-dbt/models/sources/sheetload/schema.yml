@@ -762,3 +762,7 @@ models:
   description: SMB New Logo Targets for New Logo reporting outside of the main MM+ target.
 - name: sheetload_cpmo_weekly_marketing_metrics_source
   description: Provides metrics that don't exist as separately computed metrics in our data warehouse. These include Share of Voice, Buyer Engagements and Partner Integrations Added. Support CPMO weekly review reporting. 
+- name: sheetload_child_account_exceptions_fy27_planning
+  description: CRM Account IDs that require special handling in the rpt_fy27_planning_account_data table with exception carving segment, geo etc.
+- name: sheetload_parent_account_exceptions_fy27_planning
+  description: Parent Account IDs exceptions for the rpt_fy27_planning_parent_account_data table with exception carving segment, geo etc.

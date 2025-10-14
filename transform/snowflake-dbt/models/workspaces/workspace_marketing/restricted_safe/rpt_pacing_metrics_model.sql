@@ -111,7 +111,7 @@ mql_targets AS (
     dim_date.day_of_fiscal_year                                 AS snapshot_day_of_fiscal_year,
     
     COALESCE(mql_target.report_geo, 'UNKNOWN')                  AS report_geo,
-    COALESCE(mql_target.report_region, 'UNKNOWN')               AS report_region,
+    'UNKNOWN'                                                   AS report_region,
     'UNKNOWN'                                                   AS report_area,
     'UNKNOWN'                                                   AS report_segment,
     'UNKNOWN'                                                   AS sales_qualified_source_name,

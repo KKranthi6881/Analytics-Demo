@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: clickhouse_stg_usage_billing_enriched_source
+    description: '{{ doc("clickhouse_stg_usage_billing_enriched_source") }}'
+    columns:
+      - name: consumer_ids
+        description: '{{ doc("consumer_ids") }}'
+      - name: consumer_ids_key
+        description: '{{ doc("consumer_ids_key") }}'
+      - name: correlation_id
+        description: '{{ doc("gsc_correlation_id") }}'
+      - name: enriched_at
+        description: '{{ doc("enriched_at") }}'
+      - name: enrichment_version
+        description: '{{ doc("enrichment_version") }}'
+      - name: event_id
+        description: '{{ doc("event_id") }}'
+      - name: event_type
+        description: '{{ doc("event_type") }}'
+      - name: gitlab_units
+        description: '{{ doc("gitlab_units") }}'
+      - name: gitlab_global_user_id
+        description: '{{ doc("gitlab_global_user_id") }}'
+      - name: host_name
+        description: '{{ doc("host_name") }}'
+      - name: instance_id
+        description: '{{ doc("dim_instance_id") }}'
+      - name: metadata
+        description: '{{ doc("metadata") }}'
+      - name: namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: quantity
+        description: '{{ doc("quantity") }}'
+      - name: realm
+        description: '{{ doc("realm") }}'
+      - name: root_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: event_timestamp
+        description: '{{ doc("event_timestamp") }}'
+      - name: unique_instance_id
+        description: '{{ doc("unique_instance_id") }}'
+      - name: unit_of_measure
+        description: '{{ doc("unit_of_measure") }}'
+      - name: zuora_account_number
+        description: '{{ doc("zuora_account_number") }}'
+      - name: zuora_subscription_id
+        description: '{{ doc("zuora_subscription_id") }}'
+      - name: zuora_subscription_name
+        description: '{{ doc("zuora_subscription_name") }}'
+      - name: date_part
+        description: '{{ doc("date_part") }}'
+        data_type: date

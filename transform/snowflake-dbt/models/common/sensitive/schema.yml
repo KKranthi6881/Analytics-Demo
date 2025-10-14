@@ -78,6 +78,10 @@ models:
         description: Reason why the email address is invalid. Work in progress - full list of invalid emails is not loaded
       - name: contact_role
         description: The listed roles for persons contact record in SFDC.
+      - name: has_mobile_phone
+        description: Flag indicating whether the marketing contact has a mobile phone. It checks whether the length of the field is bigger than 9 characters as a quick data quality check
+      - name: has_phone_number
+        description: Flag indicating whether the marketing contact has a phone number. It checks whether the length of the field is bigger than 9 characters as a quick data quality check
 
   - name: bdg_marketing_contact_role
     description: '{{ doc("bdg_marketing_contact_role") }}'

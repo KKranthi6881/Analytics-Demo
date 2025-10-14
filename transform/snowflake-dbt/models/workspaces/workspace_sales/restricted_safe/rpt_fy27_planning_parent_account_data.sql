@@ -1,10 +1,23 @@
 {{ simple_cte([
     ('sfdc_account_source', 'sfdc_account_source'),
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot'),
-    ('rpt_fy27_planning_account_data', 'rpt_fy27_planning_account_data'),
-    ('icp_f500_accounts', 'icp_f500_accounts')
+    ('rpt_fy27_planning_account_data', 'rpt_fy27_planning_account_data')
 ])
 }},
+
+account AS (
+
+  SELECT *
+  FROM {{ source('salesforce', 'account') }}
+
+),
+
+icp_f500_accounts AS (
+
+  SELECT *
+  FROM prod.boneyard.icp_f500_accounts
+
+),
 
 dev_percentages_raw AS (
   SELECT 
@@ -19,7 +32,7 @@ dev_percentages_raw AS (
       s.parent_crm_account_sales_segment,
       l.parent_lam_max_decision_makers_linkedin__c,
       s.parent_crm_account_max_family_employee
-    FROM sfdc_account_source AS l
+    FROM account AS l
     INNER JOIN dim_crm_account_daily_snapshot AS s
       ON l.id = s.dim_crm_account_id  
     WHERE s.snapshot_date = '2024-05-24'
@@ -120,7 +133,7 @@ child_accounts AS (
     icp.f500,
     icp.successful_profile
   FROM fy27_base AS f
-  LEFT JOIN sfdc_account_source AS a
+  LEFT JOIN account AS a
     ON f.child_id = a.id
   LEFT JOIN icp_f500_accounts AS icp
     ON f.child_id = icp.crm_account_id

@@ -569,7 +569,7 @@ unioned AS (
     sales_qualified_source_name,
     new_logos_daily_allocated_target,
     new_logos_monthly_allocated_target,
-    total_booked_target_week,
+    new_logos_weekly_allocated_target as total_booked_target_week,
     new_logos_quarterly_allocated_target,
     new_logos_yearly_allocated_target,
     new_logos_month_to_date_allocated_target,
@@ -591,4 +591,4 @@ final AS (
 )
 
 SELECT *
-FROM final
+FROM final 

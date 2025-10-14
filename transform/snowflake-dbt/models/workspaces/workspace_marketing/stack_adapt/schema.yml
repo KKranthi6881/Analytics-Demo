@@ -1884,3 +1884,87 @@ models:
         description: "Boolean flag indicating if the record was deleted in Fivetran source system"
       - name: fivetran_synced_at
         description: "Timestamp when the record was last synced by Fivetran from Stack Adapt"
+
+  - name: wk_stack_adapt_api_daily_conversion_tracker_stats
+    description: "Daily conversion tracker statistics from Stack Adapt API for workspace_marketing"
+    columns:
+      - name: id
+        description: "Unique identifier for the daily conversion tracker stats record"
+      - name: date
+        description: "Date for which the conversion tracker statistics are reported"
+      - name: conversion_tracker_name
+        description: "Name of the conversion tracker"
+      - name: attributed_time_on_site
+        description: "Average time users spend on site attributed to this conversion tracker"
+      - name: attributed_time_on_site_units
+        description: "Units for the attributed time on site measurement"
+      - name: clicks
+        description: "Number of clicks generated for this conversion tracker"
+      - name: click_conversion_rate
+        description: "Conversion rate from clicks (conversions/clicks)"
+      - name: conversions
+        description: "Total number of conversions attributed to this conversion tracker"
+      - name: conversions_from_clicks
+        description: "Number of conversions attributed to clicks"
+      - name: average_click_to_conversion_time
+        description: "Average time from click to conversion"
+      - name: cookie_conversions
+        description: "Number of conversions tracked via cookies"
+      - name: impression_derived_conversions
+        description: "Number of conversions derived from impressions (view-through conversions)"
+      - name: average_impression_to_conversion_time
+        description: "Average time from impression to conversion"
+      - name: cost
+        description: "Total cost associated with this conversion tracker"
+      - name: click_through_rate
+        description: "Click-through rate (clicks/impressions)"
+      - name: conversion_rate
+        description: "Overall conversion rate"
+      - name: effective_cost_per_acquisition
+        description: "Effective cost per acquisition (eCPA)"
+      - name: effective_cost_per_click
+        description: "Effective cost per click (eCPC)"
+      - name: effective_cost_per_click_landing
+        description: "Effective cost per click to landing page"
+      - name: effective_cost_per_engagement
+        description: "Effective cost per engagement (eCPE)"
+      - name: effective_cost_per_mille
+        description: "Effective cost per thousand impressions (eCPM)"
+      - name: effective_cost_per_view
+        description: "Effective cost per view (eCPV)"
+      - name: impressions
+        description: "Number of impressions served for this conversion tracker"
+      - name: impression_conversion_rate
+        description: "Conversion rate from impressions"
+      - name: landing_page_rate
+        description: "Rate of users who reached the landing page"
+      - name: page_time
+        description: "Total time spent on pages"
+      - name: page_time_units
+        description: "Units for the page time measurement"
+      - name: profit
+        description: "Profit generated from this conversion tracker"
+      - name: revenue
+        description: "Revenue generated from this conversion tracker"
+      - name: return_cost_per_acquisition
+        description: "Return on cost per acquisition (RCPA)"
+      - name: return_cost_per_click
+        description: "Return on cost per click (RCPC)"
+      - name: return_cost_per_click_landing
+        description: "Return on cost per click to landing page"
+      - name: return_cost_per_engagement
+        description: "Return on cost per engagement (RCPE)"
+      - name: return_cost_per_mille
+        description: "Return on cost per thousand impressions (RCPM)"
+      - name: return_cost_per_view
+        description: "Return on cost per view (RCPV)"
+      - name: server_conversions
+        description: "Number of server-side conversions"
+      - name: third_party_cpc_cost
+        description: "Third-party cost per click costs"
+      - name: third_party_cpm_cost
+        description: "Third-party cost per mille costs"
+      - name: unique_conversions
+        description: "Number of unique conversions"
+      - name: uploaded_at
+        description: "Timestamp when the data was uploaded to the system"

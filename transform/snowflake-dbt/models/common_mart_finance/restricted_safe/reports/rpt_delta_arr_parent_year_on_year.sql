@@ -9,7 +9,7 @@ rpt_arr AS (
     SELECT *
     FROM {{ ref('rpt_arr_snapshot_combined')}}
     WHERE IFNULL(product_rate_plan_charge_name, 'not_applicable') NOT LIKE ('Hosted Runners%')
-   AND NOT (subscription_name = 'A-S00110043' AND arr_month >= '2025-07-01')
+   AND NOT (subscription_name = 'A-S00110043' AND arr_month >= '2025-08-01')
 
 ),
 

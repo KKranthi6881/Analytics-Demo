@@ -1,1143 +1,130 @@
 {{ simple_cte([
-    ('dim_date', 'dim_date'),
-    ('dim_crm_user', 'dim_crm_user'),
+    ('dim_date','dim_date'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
-    ('mart_sales_funnel_target', 'mart_sales_funnel_target'),
-    ('mart_crm_opportunity', 'mart_crm_opportunity')
+    ('dim_order_type', 'dim_order_type'),
+    ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
+    ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals'),
+    ('rpt_gtm_pivoted_targets', 'rpt_gtm_pivoted_targets'),
+    ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot')
 ]) }},
 
-scaffold_vp AS (
+mart_crm_opportunity_daily_snapshot_filtered AS (
 
-  SELECT DISTINCT
-    crm_user_role_level_1        AS report_role_value,
-    crm_user_geo_pubsec_segment  AS report_geo_pubsec_segment
-  FROM dim_crm_user_hierarchy
-  WHERE crm_user_role_level_1 NOT IN ('ALL', 'PUBSEC', 'BDR')
-
-),
-
-scaffold_avp AS (
-
-  SELECT DISTINCT
-    crm_user_role_level_2        AS report_role_value,
-    crm_user_geo_pubsec_segment  AS report_geo_pubsec_segment
-  FROM dim_crm_user_hierarchy
-  WHERE
-    crm_user_role_level_2 IS NOT NULL
-    AND crm_user_role_level_2 NOT LIKE 'SMB_%'
-    AND crm_user_role_level_2 NOT IN ('AMER', 'EMEA', 'APJ', 'PUBSEC', 'EMEA_RUS')
-    AND crm_user_geo_pubsec_segment != 'ALL'
+  SELECT *
+  FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
+  -- Last 6 quarters timeframe is sufficient for Metrics Pack workbook use cases
+  WHERE snapshot_first_day_of_fiscal_quarter >= DATEADD('quarter', -6, current_first_day_of_fiscal_quarter)
 
 ),
 
---------------------------------------- base CTEs for further aggregation
--- prior quarter actuals (replacing forecasts)
-prior_quarter_bookings_base_vp AS (
+scaffold AS (
 
   SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
+    rpt_gtm_crm_actuals.actual_date_id                              AS date_id,
+    rpt_gtm_crm_actuals.dim_crm_current_account_set_hierarchy_sk,
+    rpt_gtm_crm_actuals.dim_order_type_id,
+    rpt_gtm_crm_actuals.dim_sales_qualified_source_id
+  FROM rpt_gtm_crm_actuals
 
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Net ARR'                                                                        AS field_name,
-    SUM(net_arr)                                                                     AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'New Logo'                                                                       AS field_name,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Professional Services'                                                          AS field_name,
-    SUM(professional_services_value)                                                 AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-),
-
-prior_quarter_bookings_base_avp AS (
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Net ARR'                                                                        AS field_name,
-    SUM(net_arr)                                                                     AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'New Logo'                                                                       AS field_name,
-    SUM(new_logo_count)                                                              AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Professional Services'                                                          AS field_name,
-    SUM(professional_services_value)                                                 AS prior_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1, 2
-
-),
-
--- current quarter actuals
-current_quarter_bookings_base_vp AS (
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Net ARR'                                                                        AS field_name,
-    SUM(net_arr)                                                                     AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'New Logo'                                                                       AS field_name,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    'Professional Services'                                                          AS field_name,
-    SUM(professional_services_value)                                                 AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-),
-
-current_quarter_bookings_base_avp AS (
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Net ARR'                                                                        AS field_name,
-    SUM(net_arr)                                                                     AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'New Logo'                                                                       AS field_name,
-    SUM(new_logo_count)                                                              AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-  UNION ALL
-
-  SELECT
-    report_role_level_2                                                              AS report_role_value,
-    'Professional Services'                                                          AS field_name,
-    SUM(professional_services_value)                                                 AS current_quarter_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1, 2
-
-),
-
--- targets
-prior_quarter_targets_base_vp AS (
-
-  SELECT
-    crm_user_role_level_1  AS report_role_value,
-    kpi_name,
-    order_type_name,
-    SUM(allocated_target)  AS pq_target_value
-
-  FROM mart_sales_funnel_target
-  JOIN dim_date
-    ON mart_sales_funnel_target.target_month = dim_date.date_actual
-  WHERE
-      dim_date.fiscal_year = dim_date.current_fiscal_year
-      AND dim_date.first_day_of_fiscal_quarter = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-      AND kpi_name IN ('Net ARR', 'Churn', 'Contraction', 'New Logos', 'PS Value', 'Clari Net ARR AVP')
-  GROUP BY 1,2,3
-
-),
-
-prior_quarter_targets_base_avp AS (
-
-  SELECT
-    crm_user_role_level_2  AS report_role_value,
-    kpi_name,
-    order_type_name,
-    SUM(allocated_target)  AS pq_target_value
-
-  FROM mart_sales_funnel_target
-  JOIN dim_date
-    ON mart_sales_funnel_target.target_month = dim_date.date_actual
-  WHERE
-      dim_date.fiscal_year = dim_date.current_fiscal_year
-      AND dim_date.first_day_of_fiscal_quarter = DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-      AND kpi_name IN ('Net ARR', 'Churn', 'Contraction', 'New Logos', 'PS Value', 'Clari Net ARR AVP')
-  GROUP BY 1,2,3
-
-),
-
-prior_quarter_and_earlier_targets_base_vp AS (
-
-  SELECT
-    crm_user_role_level_1  AS report_role_value,
-    kpi_name,
-    order_type_name,
-    SUM(allocated_target)  AS prior_quarter_and_earlier_target_value
-  FROM mart_sales_funnel_target
-  JOIN dim_date
-    ON mart_sales_funnel_target.target_month = dim_date.date_actual
-  WHERE
-      dim_date.fiscal_year = dim_date.current_fiscal_year
-      AND dim_date.first_day_of_fiscal_quarter < dim_date.current_first_day_of_fiscal_quarter
-      AND kpi_name IN ('Net ARR', 'Churn', 'Contraction', 'New Logos', 'PS Value')
-  GROUP BY 1,2,3
-
-),
-
-prior_quarter_and_earlier_targets_base_avp AS (
-
-  SELECT
-    crm_user_role_level_2  AS report_role_value,
-    kpi_name,
-    order_type_name,
-    SUM(allocated_target)  AS prior_quarter_and_earlier_target_value
-  FROM mart_sales_funnel_target
-  JOIN dim_date
-    ON mart_sales_funnel_target.target_month = dim_date.date_actual
-  WHERE
-      dim_date.fiscal_year = dim_date.current_fiscal_year
-      AND dim_date.first_day_of_fiscal_quarter < dim_date.current_first_day_of_fiscal_quarter
-      AND kpi_name IN ('Net ARR', 'Churn', 'Contraction', 'New Logos', 'PS Value')
-  GROUP BY 1,2,3
-
-),
-
--- bookings
-prior_year_completed_quarters_bookings_base_vp AS (
-
-  SELECT
-      report_role_level_1                                                              AS report_role_value,
-      order_type,
-      SUM(net_arr)                                                                     AS prior_year_completed_quarters_bookings_value,
-      SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS prior_year_completed_quarters_bookings_new_logo_count,
-      SUM(professional_services_value)                                                 AS prior_year_completed_quarters_bookings_ps_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-      mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 1
-      AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-prior_year_completed_quarters_bookings_base_avp AS (
-
-  SELECT
-      report_role_level_2                AS report_role_value,
-      order_type,
-      SUM(net_arr)                       AS prior_year_completed_quarters_bookings_value,
-      SUM(new_logo_count)                AS prior_year_completed_quarters_bookings_new_logo_count,
-      SUM(professional_services_value)   AS prior_year_completed_quarters_bookings_ps_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-      mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 1
-      AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-ytd_bookings_base_vp AS (
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    order_type,
-    SUM(net_arr)                                                                     AS ytd_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS ytd_bookings_new_logo_count,
-    SUM(professional_services_value)                                                 AS ytd_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-      mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year
-      AND mart_crm_opportunity.close_fiscal_quarter_date < dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1,2
-
-),
-
-ytd_bookings_base_avp AS (
-
-  SELECT
-    report_role_level_2                AS report_role_value,
-    order_type,
-    SUM(net_arr)                       AS ytd_bookings_value,
-    SUM(new_logo_count)                AS ytd_bookings_new_logo_count,
-    SUM(professional_services_value)   AS ytd_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-      mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year
-      AND mart_crm_opportunity.close_fiscal_quarter_date < dim_date.current_first_day_of_fiscal_quarter
-  GROUP BY 1,2
-
-),
-
-current_fiscal_year_completed_quarters_bookings_base_vp AS (
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    order_type,
-    SUM(net_arr)                                                                     AS cfy_completed_quarters_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS cfy_completed_quarters_bookings_new_logo_count,
-    SUM(professional_services_value)                                                 AS cfy_completed_quarters_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-      mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year
-      AND mart_crm_opportunity.close_fiscal_quarter_date < DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-current_fiscal_year_completed_quarters_bookings_base_avp AS (
-
-  SELECT
-    report_role_level_2                AS report_role_value,
-    order_type,
-    SUM(net_arr)                       AS cfy_completed_quarters_bookings_value,
-    SUM(new_logo_count)                AS cfy_completed_quarters_bookings_new_logo_count,
-    SUM(professional_services_value)   AS cfy_completed_quarters_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-      mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year
-      AND mart_crm_opportunity.close_fiscal_quarter_date < DATEADD('quarter', -1, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-prior_year_prior_quarter_bookings_base_vp  AS (
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    order_type,
-    SUM(net_arr)                                                                     AS prior_year_prior_quarter_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS prior_year_prior_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)                                                 AS prior_year_prior_quarter_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-prior_year_prior_quarter_bookings_base_avp  AS (
-
-  SELECT
-    report_role_level_2                AS report_role_value,
-    order_type,
-    SUM(net_arr)                       AS prior_year_prior_quarter_bookings_value,
-    SUM(new_logo_count)                AS prior_year_prior_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)   AS prior_year_prior_quarter_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-    ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-two_years_ago_prior_quarter_bookings_base_vp AS (
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    order_type,
-    SUM(net_arr)                                                                     AS two_years_ago_prior_quarter_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS two_years_ago_prior_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)                                                 AS two_years_ago_prior_quarter_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-  ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -9, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-two_years_ago_prior_quarter_bookings_base_avp AS (
-
-  SELECT
-    report_role_level_2                AS report_role_value,
-    order_type,
-    SUM(net_arr)                       AS two_years_ago_prior_quarter_bookings_value,
-    SUM(new_logo_count)                AS two_years_ago_prior_quarter_bookings_new_logo_count,
-    SUM(professional_services_value)   AS two_years_ago_prior_quarter_bookings_ps_value
-  FROM mart_crm_opportunity
-  JOIN dim_date
-  ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_quarter_date = DATEADD('quarter', -9, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-two_years_ago_current_completed_quarters_bookings_base_vp AS (
-
-  SELECT
-    report_role_level_1                                                              AS report_role_value,
-    order_type,
-    SUM(net_arr)                                                                     AS two_years_ago_current_completed_quarters_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS two_years_ago_current_completed_quarters_bookings_new_logo_count,
-    SUM(professional_services_value)                                                 AS two_years_ago_current_completed_quarters_bookings_ps_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-  ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 2
-    AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('quarter', -9, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
-two_years_ago_current_completed_quarters_bookings_base_avp AS (
-
-  SELECT
-    report_role_level_2                AS report_role_value,
-    order_type,
-    SUM(net_arr)                       AS two_years_ago_current_completed_quarters_bookings_value,
-    SUM(new_logo_count)                AS two_years_ago_current_completed_quarters_bookings_new_logo_count,
-    SUM(professional_services_value)   AS two_years_ago_current_completed_quarters_bookings_ps_value
-  FROM mart_crm_opportunity
-  LEFT JOIN dim_date
-  ON mart_crm_opportunity.close_date = dim_date.date_actual
-  WHERE
-    mart_crm_opportunity.is_booked_net_arr = TRUE
-    AND mart_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year - 2
-    AND mart_crm_opportunity.close_fiscal_quarter_date <= DATEADD('quarter', -9, dim_date.current_first_day_of_fiscal_quarter)
-  GROUP BY 1,2
-
-),
-
---------------------------------------- aggregations
-prior_quarter_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(field_name = 'Churn', prior_quarter_value, NULL))                                                       AS pq_churn,
-    SUM(IFF(field_name = 'Gross ARR', prior_quarter_value, NULL))                                                   AS pq_gross_arr,
-    0                                                                                                                AS pq_growth,
-    SUM(IFF(field_name = 'Net ARR', prior_quarter_value, NULL))                                                     AS pq_net_arr,
-    SUM(IFF(field_name = 'New Logo', prior_quarter_value, NULL))                                                    AS pq_new_logo,
-    SUM(IFF(field_name = 'Professional Services', prior_quarter_value, NULL))                                       AS pq_professional_services
-  FROM prior_quarter_bookings_base_vp
-  GROUP BY 1
-
-),
-
-prior_quarter_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(field_name = 'Churn', prior_quarter_value, NULL))                                                       AS pq_churn,
-    SUM(IFF(field_name = 'Gross ARR', prior_quarter_value, NULL))                                                   AS pq_gross_arr,
-    0                                                                                                                AS pq_growth,
-    SUM(IFF(field_name = 'Net ARR', prior_quarter_value, NULL))                                                     AS pq_net_arr,
-    SUM(IFF(field_name = 'New Logo', prior_quarter_value, NULL))                                                    AS pq_new_logo,
-    SUM(IFF(field_name = 'Professional Services', prior_quarter_value, NULL))                                       AS pq_professional_services
-  FROM prior_quarter_bookings_base_avp
-  GROUP BY 1
-
-),
-
-current_quarter_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(field_name = 'Churn', current_quarter_value, NULL))                                                       AS cq_churn,
-    SUM(IFF(field_name = 'Gross ARR', current_quarter_value, NULL))                                                   AS cq_gross_arr,
-    0                                                                                                                  AS cq_growth,
-    SUM(IFF(field_name = 'Net ARR', current_quarter_value, NULL))                                                     AS cq_net_arr,
-    SUM(IFF(field_name = 'New Logo', current_quarter_value, NULL))                                                    AS cq_new_logo,
-    SUM(IFF(field_name = 'Professional Services', current_quarter_value, NULL))                                       AS cq_professional_services
-  FROM current_quarter_bookings_base_vp
-  GROUP BY 1
-
-),
-
-current_quarter_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(field_name = 'Churn', current_quarter_value, NULL))                                                       AS cq_churn,
-    SUM(IFF(field_name = 'Gross ARR', current_quarter_value, NULL))                                                   AS cq_gross_arr,
-    0                                                                                                                  AS cq_growth,
-    SUM(IFF(field_name = 'Net ARR', current_quarter_value, NULL))                                                     AS cq_net_arr,
-    SUM(IFF(field_name = 'New Logo', current_quarter_value, NULL))                                                    AS cq_new_logo,
-    SUM(IFF(field_name = 'Professional Services', current_quarter_value, NULL))                                       AS cq_professional_services
-  FROM current_quarter_bookings_base_avp
-  GROUP BY 1
-
-),
-
-prior_quarter_targets_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(kpi_name = 'Net ARR' AND order_type_name IN ('4. Contraction', '6. Churn - Final'), pq_target_value, NULL))        AS pq_target_churn,
-    SUM(IFF(kpi_name = 'Net ARR' AND order_type_name NOT IN ('4. Contraction', '6. Churn - Final'), pq_target_value, NULL))    AS pq_target_gross,
-    SUM(IFF(kpi_name = 'Net ARR' AND order_type_name IN ('2. New - Connected', '3. Growth'), pq_target_value, NULL))           AS pq_target_growth,
-    SUM(IFF(kpi_name IN ('Net ARR', 'Churn', 'Contraction'), pq_target_value, NULL))                                           AS pq_target_net_arr,
-    SUM(IFF(kpi_name = 'New Logos', pq_target_value, NULL))                                                                    AS pq_target_new_logo,
-    SUM(IFF(kpi_name = 'PS Value', pq_target_value, NULL))                                                                     AS pq_target_professional_services
-  FROM prior_quarter_targets_base_vp
-  GROUP BY 1
-
-),
-
-prior_quarter_targets_avp AS (
-
-  SELECT
-    report_role_value,
-    0                                                                AS pq_target_churn,
-    0                                                                AS pq_target_gross,
-    0                                                                AS pq_target_growth,
-    SUM(IFF(kpi_name = 'Clari Net ARR AVP', pq_target_value, NULL))  AS pq_target_net_arr,
-    SUM(IFF(kpi_name = 'New Logos', pq_target_value, NULL))          AS pq_target_new_logo,
-    0                                                                AS pq_target_professional_services
-  FROM prior_quarter_targets_base_avp
-  GROUP BY 1
-
-),
-
-prior_quarter_and_earlier_targets_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(kpi_name = 'Net ARR' AND order_type_name IN ('4. Contraction', '6. Churn - Final'), prior_quarter_and_earlier_target_value, NULL))        AS prior_quarter_and_earlier_target_churn,
-    SUM(IFF(kpi_name = 'Net ARR' AND order_type_name NOT IN ('4. Contraction', '6. Churn - Final'), prior_quarter_and_earlier_target_value, NULL))    AS prior_quarter_and_earlier_target_gross,
-    SUM(IFF(kpi_name = 'Net ARR' AND order_type_name IN ('2. New - Connected', '3. Growth'), prior_quarter_and_earlier_target_value, NULL))           AS prior_quarter_and_earlier_target_growth,
-    SUM(IFF(kpi_name IN ('Net ARR', 'Churn', 'Contraction'), prior_quarter_and_earlier_target_value, NULL))                                           AS prior_quarter_and_earlier_target_net_arr,
-    SUM(IFF(kpi_name = 'New Logos', prior_quarter_and_earlier_target_value, NULL))                                                                    AS prior_quarter_and_earlier_target_new_logo,
-    SUM(IFF(kpi_name = 'PS Value', prior_quarter_and_earlier_target_value, NULL))                                                                     AS prior_quarter_and_earlier_target_professional_services
-  FROM prior_quarter_and_earlier_targets_base_vp
-  GROUP BY 1
-
-),
-
-prior_quarter_and_earlier_targets_avp AS (
-
-  SELECT
-    report_role_value,
-    0                                                                                  AS prior_quarter_and_earlier_target_churn,
-    0                                                                                  AS prior_quarter_and_earlier_target_gross,
-    0                                                                                  AS prior_quarter_and_earlier_target_growth,
-    SUM(IFF(kpi_name IN ('Net ARR', 'Churn', 'Contraction'), prior_quarter_and_earlier_target_value, NULL))  AS prior_quarter_and_earlier_target_net_arr,
-    SUM(IFF(kpi_name = 'New Logos', prior_quarter_and_earlier_target_value, NULL))                           AS prior_quarter_and_earlier_target_new_logo,
-    0                                                                                  AS prior_quarter_and_earlier_target_professional_services
-  FROM prior_quarter_and_earlier_targets_base_avp
-  GROUP BY 1
-
-),
-
-prior_year_completed_quarters_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))                           AS prior_year_completed_quarters_bookings_growth,
-    SUM(prior_year_completed_quarters_bookings_value)                                                                                         AS prior_year_completed_quarters_bookings_net_arr,
-    SUM(prior_year_completed_quarters_bookings_new_logo_count)                                                                                AS prior_year_completed_quarters_bookings_new_logo,
-    SUM(prior_year_completed_quarters_bookings_ps_value)                                                                                      AS prior_year_completed_quarters_bookings_professional_services
-  FROM prior_year_completed_quarters_bookings_base_vp
-  GROUP BY 1
-
-),
-
-prior_year_completed_quarters_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))                           AS prior_year_completed_quarters_bookings_growth,
-    SUM(prior_year_completed_quarters_bookings_value)                                                                                         AS prior_year_completed_quarters_bookings_net_arr,
-    SUM(prior_year_completed_quarters_bookings_new_logo_count)                                                                                AS prior_year_completed_quarters_bookings_new_logo,
-    SUM(prior_year_completed_quarters_bookings_ps_value)                                                                                      AS prior_year_completed_quarters_bookings_professional_services
-  FROM prior_year_completed_quarters_bookings_base_avp
-  GROUP BY 1
-
-),
-
-ytd_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), ytd_bookings_value, NULL))              AS ytd_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))              AS ytd_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))                                      AS ytd_bookings_growth,
-    SUM(ytd_bookings_value)                                                                                                    AS ytd_bookings_net_arr,
-    SUM(ytd_bookings_new_logo_count)                                                                                           AS ytd_bookings_new_logo,
-    SUM(ytd_bookings_ps_value)                                                                                                 AS ytd_bookings_professional_services
-  FROM ytd_bookings_base_vp
-  GROUP BY 1
-
-),
-
-ytd_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), ytd_bookings_value, NULL))              AS ytd_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))              AS ytd_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))                                      AS ytd_bookings_growth,
-    SUM(ytd_bookings_value)                                                                                                    AS ytd_bookings_net_arr,
-    SUM(ytd_bookings_new_logo_count)                                                                                           AS ytd_bookings_new_logo,
-    SUM(ytd_bookings_ps_value)                                                                                                 AS ytd_bookings_professional_services
-  FROM ytd_bookings_base_avp
-  GROUP BY 1
-
-),
-
-current_fiscal_year_completed_quarters_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))                                     AS cfy_completed_quarters_bookings_growth,
-    SUM(cfy_completed_quarters_bookings_value)                                                                                                   AS cfy_completed_quarters_bookings_net_arr,
-    SUM(cfy_completed_quarters_bookings_new_logo_count)                                                                                          AS cfy_completed_quarters_bookings_new_logo,
-    SUM(cfy_completed_quarters_bookings_ps_value)                                                                                                AS cfy_completed_quarters_bookings_professional_services
-  FROM current_fiscal_year_completed_quarters_bookings_base_vp
-  GROUP BY 1
-
-),
-
-current_fiscal_year_completed_quarters_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))                                     AS cfy_completed_quarters_bookings_growth,
-    SUM(cfy_completed_quarters_bookings_value)                                                                                                   AS cfy_completed_quarters_bookings_net_arr,
-    SUM(cfy_completed_quarters_bookings_new_logo_count)                                                                                          AS cfy_completed_quarters_bookings_new_logo,
-    SUM(cfy_completed_quarters_bookings_ps_value)                                                                                                AS cfy_completed_quarters_bookings_professional_services
-  FROM current_fiscal_year_completed_quarters_bookings_base_avp
-  GROUP BY 1
-
-),
-
-prior_year_prior_quarter_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))                                     AS prior_year_pq_bookings_growth,
-    SUM(prior_year_prior_quarter_bookings_value)                                                                                                   AS prior_year_pq_bookings_net_arr,
-    SUM(prior_year_prior_quarter_bookings_new_logo_count)                                                                                          AS prior_year_pq_bookings_new_logo,
-    SUM(prior_year_prior_quarter_bookings_ps_value)                                                                                                AS prior_year_pq_bookings_professional_services
-  FROM prior_year_prior_quarter_bookings_base_vp
-  GROUP BY 1
-
-),
-
-prior_year_prior_quarter_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))                                     AS prior_year_pq_bookings_growth,
-    SUM(prior_year_prior_quarter_bookings_value)                                                                                                   AS prior_year_pq_bookings_net_arr,
-    SUM(prior_year_prior_quarter_bookings_new_logo_count)                                                                                          AS prior_year_pq_bookings_new_logo,
-    SUM(prior_year_prior_quarter_bookings_ps_value)                                                                                                AS prior_year_pq_bookings_professional_services
-  FROM prior_year_prior_quarter_bookings_base_avp
-  GROUP BY 1
-
-),
-
-two_years_ago_prior_quarter_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))                                     AS two_years_ago_pq_bookings_growth,
-    SUM(two_years_ago_prior_quarter_bookings_value)                                                                                                   AS two_years_ago_pq_bookings_net_arr,
-    SUM(two_years_ago_prior_quarter_bookings_new_logo_count)                                                                                          AS two_years_ago_pq_bookings_new_logo,
-    SUM(two_years_ago_prior_quarter_bookings_ps_value)                                                                                                AS two_years_ago_pq_bookings_professional_services
-  FROM two_years_ago_prior_quarter_bookings_base_vp
-  GROUP BY 1
-
-),
-
-two_years_ago_prior_quarter_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))                                     AS two_years_ago_pq_bookings_growth,
-    SUM(two_years_ago_prior_quarter_bookings_value)                                                                                                   AS two_years_ago_pq_bookings_net_arr,
-    SUM(two_years_ago_prior_quarter_bookings_new_logo_count)                                                                                          AS two_years_ago_pq_bookings_new_logo,
-    SUM(two_years_ago_prior_quarter_bookings_ps_value)                                                                                                AS two_years_ago_pq_bookings_professional_services
-  FROM two_years_ago_prior_quarter_bookings_base_avp
-  GROUP BY 1
-
-),
-
-two_years_ago_current_completed_quarters_bookings_vp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))                                     AS two_years_ago_current_completed_quarters_bookings_growth,
-    SUM(two_years_ago_current_completed_quarters_bookings_value)                                                                                                   AS two_years_ago_current_completed_quarters_bookings_net_arr,
-    SUM(two_years_ago_current_completed_quarters_bookings_new_logo_count)                                                                                          AS two_years_ago_current_completed_quarters_bookings_new_logo,
-    SUM(two_years_ago_current_completed_quarters_bookings_ps_value)                                                                                                AS two_years_ago_current_completed_quarters_bookings_professional_services
-  FROM two_years_ago_current_completed_quarters_bookings_base_vp
-  GROUP BY 1
-
-),
-
-two_years_ago_current_completed_quarters_bookings_avp AS (
-
-  SELECT
-    report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))                                     AS two_years_ago_current_completed_quarters_bookings_growth,
-    SUM(two_years_ago_current_completed_quarters_bookings_value)                                                                                                   AS two_years_ago_current_completed_quarters_bookings_net_arr,
-    SUM(two_years_ago_current_completed_quarters_bookings_new_logo_count)                                                                                          AS two_years_ago_current_completed_quarters_bookings_new_logo,
-    SUM(two_years_ago_current_completed_quarters_bookings_ps_value)                                                                                                AS two_years_ago_current_completed_quarters_bookings_professional_services
-  FROM two_years_ago_current_completed_quarters_bookings_base_avp
-  GROUP BY 1
-
-),
-
-joined_vp AS (
-
-  SELECT
-    'report_role_level_1'                                                              AS report_role_level, 
-    scaffold_vp.report_role_value,
-    scaffold_vp.report_geo_pubsec_segment,
-
-    prior_quarter_bookings_vp.pq_churn,
-    prior_quarter_bookings_vp.pq_gross_arr,
-    prior_quarter_bookings_vp.pq_growth,
-    prior_quarter_bookings_vp.pq_net_arr,
-    prior_quarter_bookings_vp.pq_new_logo,
-    prior_quarter_bookings_vp.pq_professional_services,
-
-    current_quarter_bookings_vp.cq_churn,
-    current_quarter_bookings_vp.cq_gross_arr,
-    current_quarter_bookings_vp.cq_growth,
-    current_quarter_bookings_vp.cq_net_arr,
-    current_quarter_bookings_vp.cq_new_logo,
-    current_quarter_bookings_vp.cq_professional_services,
-
-    prior_quarter_targets_vp.pq_target_churn,
-    prior_quarter_targets_vp.pq_target_gross,
-    prior_quarter_targets_vp.pq_target_growth,
-    prior_quarter_targets_vp.pq_target_net_arr,
-    prior_quarter_targets_vp.pq_target_new_logo,
-    prior_quarter_targets_vp.pq_target_professional_services,
-
-    prior_quarter_and_earlier_targets_vp.prior_quarter_and_earlier_target_churn,
-    prior_quarter_and_earlier_targets_vp.prior_quarter_and_earlier_target_gross,
-    prior_quarter_and_earlier_targets_vp.prior_quarter_and_earlier_target_growth,
-    prior_quarter_and_earlier_targets_vp.prior_quarter_and_earlier_target_net_arr,
-    prior_quarter_and_earlier_targets_vp.prior_quarter_and_earlier_target_new_logo,
-    prior_quarter_and_earlier_targets_vp.prior_quarter_and_earlier_target_professional_services,
-
-    ytd_bookings_vp.ytd_bookings_churn,
-    ytd_bookings_vp.ytd_bookings_gross,
-    ytd_bookings_vp.ytd_bookings_growth,
-    ytd_bookings_vp.ytd_bookings_net_arr,
-    ytd_bookings_vp.ytd_bookings_new_logo,
-    ytd_bookings_vp.ytd_bookings_professional_services,
-
-    current_fiscal_year_completed_quarters_bookings_vp.cfy_completed_quarters_bookings_churn,
-    current_fiscal_year_completed_quarters_bookings_vp.cfy_completed_quarters_bookings_gross,
-    current_fiscal_year_completed_quarters_bookings_vp.cfy_completed_quarters_bookings_growth,
-    current_fiscal_year_completed_quarters_bookings_vp.cfy_completed_quarters_bookings_net_arr,
-    current_fiscal_year_completed_quarters_bookings_vp.cfy_completed_quarters_bookings_new_logo,
-    current_fiscal_year_completed_quarters_bookings_vp.cfy_completed_quarters_bookings_professional_services,
-
-    prior_year_prior_quarter_bookings_vp.prior_year_pq_bookings_churn,
-    prior_year_prior_quarter_bookings_vp.prior_year_pq_bookings_gross,
-    prior_year_prior_quarter_bookings_vp.prior_year_pq_bookings_growth,
-    prior_year_prior_quarter_bookings_vp.prior_year_pq_bookings_net_arr,
-    prior_year_prior_quarter_bookings_vp.prior_year_pq_bookings_new_logo,
-    prior_year_prior_quarter_bookings_vp.prior_year_pq_bookings_professional_services,
-
-    prior_year_completed_quarters_bookings_vp.prior_year_completed_quarters_bookings_churn,
-    prior_year_completed_quarters_bookings_vp.prior_year_completed_quarters_bookings_gross,
-    prior_year_completed_quarters_bookings_vp.prior_year_completed_quarters_bookings_growth,
-    prior_year_completed_quarters_bookings_vp.prior_year_completed_quarters_bookings_net_arr,
-    prior_year_completed_quarters_bookings_vp.prior_year_completed_quarters_bookings_new_logo,
-    prior_year_completed_quarters_bookings_vp.prior_year_completed_quarters_bookings_professional_services,
-
-    two_years_ago_prior_quarter_bookings_vp.two_years_ago_pq_bookings_churn,
-    two_years_ago_prior_quarter_bookings_vp.two_years_ago_pq_bookings_gross,
-    two_years_ago_prior_quarter_bookings_vp.two_years_ago_pq_bookings_growth,
-    two_years_ago_prior_quarter_bookings_vp.two_years_ago_pq_bookings_net_arr,
-    two_years_ago_prior_quarter_bookings_vp.two_years_ago_pq_bookings_new_logo,
-    two_years_ago_prior_quarter_bookings_vp.two_years_ago_pq_bookings_professional_services,
-
-    two_years_ago_current_completed_quarters_bookings_vp.two_years_ago_current_completed_quarters_bookings_churn,
-    two_years_ago_current_completed_quarters_bookings_vp.two_years_ago_RetryNWContinuesqlcurrent_completed_quarters_bookings_gross,
-    two_years_ago_current_completed_quarters_bookings_vp.two_years_ago_current_completed_quarters_bookings_growth,
-    two_years_ago_current_completed_quarters_bookings_vp.two_years_ago_current_completed_quarters_bookings_net_arr,
-    two_years_ago_current_completed_quarters_bookings_vp.two_years_ago_current_completed_quarters_bookings_new_logo,
-    two_years_ago_current_completed_quarters_bookings_vp.two_years_ago_current_completed_quarters_bookings_professional_services
-
-  FROM scaffold_vp
-  LEFT JOIN prior_quarter_bookings_vp
-    ON scaffold_vp.report_role_value = prior_quarter_bookings_vp.report_role_value
-  LEFT JOIN current_quarter_bookings_vp
-    ON scaffold_vp.report_role_value = current_quarter_bookings_vp.report_role_value
-  LEFT JOIN prior_quarter_targets_vp
-    ON scaffold_vp.report_role_value = prior_quarter_targets_vp.report_role_value
-  LEFT JOIN prior_quarter_and_earlier_targets_vp
-    ON scaffold_vp.report_role_value = prior_quarter_and_earlier_targets_vp.report_role_value
-  LEFT JOIN ytd_bookings_vp
-    ON scaffold_vp.report_role_value = ytd_bookings_vp.report_role_value
-  LEFT JOIN current_fiscal_year_completed_quarters_bookings_vp
-    ON scaffold_vp.report_role_value = current_fiscal_year_completed_quarters_bookings_vp.report_role_value
-  LEFT JOIN prior_year_prior_quarter_bookings_vp
-    ON scaffold_vp.report_role_value = prior_year_prior_quarter_bookings_vp.report_role_value
-  LEFT JOIN prior_year_completed_quarters_bookings_vp
-    ON scaffold_vp.report_role_value = prior_year_completed_quarters_bookings_vp.report_role_value
-  LEFT JOIN two_years_ago_prior_quarter_bookings_vp
-    ON scaffold_vp.report_role_value = two_years_ago_prior_quarter_bookings_vp.report_role_value
-  LEFT JOIN two_years_ago_current_completed_quarters_bookings_vp
-    ON scaffold_vp.report_role_value = two_years_ago_current_completed_quarters_bookings_vp.report_role_value
-  WHERE 
-    scaffold_vp.report_role_value IN ('AMER', 'EMEA', 'APJ', 'SMB')
-    AND scaffold_vp.report_geo_pubsec_segment != 'AMER-PUBSEC'
-
-),
-
-joined_avp AS (
-
-  SELECT 
-    'report_role_level_2'                                                              AS report_role_level,
-    scaffold_avp.report_role_value,
-    scaffold_avp.report_geo_pubsec_segment,
-
-    prior_quarter_bookings_avp.pq_churn,
-    prior_quarter_bookings_avp.pq_gross_arr,
-    prior_quarter_bookings_avp.pq_growth,
-    prior_quarter_bookings_avp.pq_net_arr,
-    prior_quarter_bookings_avp.pq_new_logo,
-    prior_quarter_bookings_avp.pq_professional_services,
-
-    current_quarter_bookings_avp.cq_churn,
-    current_quarter_bookings_avp.cq_gross_arr,
-    current_quarter_bookings_avp.cq_growth,
-    current_quarter_bookings_avp.cq_net_arr,
-    current_quarter_bookings_avp.cq_new_logo,
-    current_quarter_bookings_avp.cq_professional_services,
-
-    prior_quarter_targets_avp.pq_target_churn,
-    prior_quarter_targets_avp.pq_target_gross,
-    prior_quarter_targets_avp.pq_target_growth,
-    prior_quarter_targets_avp.pq_target_net_arr,
-    prior_quarter_targets_avp.pq_target_new_logo,
-    prior_quarter_targets_avp.pq_target_professional_services,
-
-    prior_quarter_and_earlier_targets_avp.prior_quarter_and_earlier_target_churn,
-    prior_quarter_and_earlier_targets_avp.prior_quarter_and_earlier_target_gross,
-    prior_quarter_and_earlier_targets_avp.prior_quarter_and_earlier_target_growth,
-    prior_quarter_and_earlier_targets_avp.prior_quarter_and_earlier_target_net_arr,
-    prior_quarter_and_earlier_targets_avp.prior_quarter_and_earlier_target_new_logo,
-    prior_quarter_and_earlier_targets_avp.prior_quarter_and_earlier_target_professional_services,
-
-    ytd_bookings_avp.ytd_bookings_churn,
-    ytd_bookings_avp.ytd_bookings_gross,
-    ytd_bookings_avp.ytd_bookings_growth,
-    ytd_bookings_avp.ytd_bookings_net_arr,
-    ytd_bookings_avp.ytd_bookings_new_logo,
-    ytd_bookings_avp.ytd_bookings_professional_services,
-
-    current_fiscal_year_completed_quarters_bookings_avp.cfy_completed_quarters_bookings_churn,
-    current_fiscal_year_completed_quarters_bookings_avp.cfy_completed_quarters_bookings_gross,
-    current_fiscal_year_completed_quarters_bookings_avp.cfy_completed_quarters_bookings_growth,
-    current_fiscal_year_completed_quarters_bookings_avp.cfy_completed_quarters_bookings_net_arr,
-    current_fiscal_year_completed_quarters_bookings_avp.cfy_completed_quarters_bookings_new_logo,
-    current_fiscal_year_completed_quarters_bookings_avp.cfy_completed_quarters_bookings_professional_services,
-
-    prior_year_prior_quarter_bookings_avp.prior_year_pq_bookings_churn,
-    prior_year_prior_quarter_bookings_avp.prior_year_pq_bookings_gross,
-    prior_year_prior_quarter_bookings_avp.prior_year_pq_bookings_growth,
-    prior_year_prior_quarter_bookings_avp.prior_year_pq_bookings_net_arr,
-    prior_year_prior_quarter_bookings_avp.prior_year_pq_bookings_new_logo,
-    prior_year_prior_quarter_bookings_avp.prior_year_pq_bookings_professional_services,
-
-    prior_year_completed_quarters_bookings_avp.prior_year_completed_quarters_bookings_churn,
-    prior_year_completed_quarters_bookings_avp.prior_year_completed_quarters_bookings_gross,
-    prior_year_completed_quarters_bookings_avp.prior_year_completed_quarters_bookings_growth,
-    prior_year_completed_quarters_bookings_avp.prior_year_completed_quarters_bookings_net_arr,
-    prior_year_completed_quarters_bookings_avp.prior_year_completed_quarters_bookings_new_logo,
-    prior_year_completed_quarters_bookings_avp.prior_year_completed_quarters_bookings_professional_services,
-
-    two_years_ago_prior_quarter_bookings_avp.two_years_ago_pq_bookings_churn,
-    two_years_ago_prior_quarter_bookings_avp.two_years_ago_pq_bookings_gross,
-    two_years_ago_prior_quarter_bookings_avp.two_years_ago_pq_bookings_growth,
-    two_years_ago_prior_quarter_bookings_avp.two_years_ago_pq_bookings_net_arr,
-    two_years_ago_prior_quarter_bookings_avp.two_years_ago_pq_bookings_new_logo,
-    two_years_ago_prior_quarter_bookings_avp.two_years_ago_pq_bookings_professional_services,
-
-    two_years_ago_current_completed_quarters_bookings_avp.two_years_ago_current_completed_quarters_bookings_churn,
-    two_years_ago_current_completed_quarters_bookings_avp.two_years_ago_current_completed_quarters_bookings_gross,
-    two_years_ago_current_completed_quarters_bookings_avp.two_years_ago_current_completed_quarters_bookings_growth,
-    two_years_ago_current_completed_quarters_bookings_avp.two_years_ago_current_completed_quarters_bookings_net_arr,
-    two_years_ago_current_completed_quarters_bookings_avp.two_years_ago_current_completed_quarters_bookings_new_logo,
-    two_years_ago_current_completed_quarters_bookings_avp.two_years_ago_current_completed_quarters_bookings_professional_services
-
-  FROM scaffold_avp
-  LEFT JOIN prior_quarter_bookings_avp
-    ON scaffold_avp.report_role_value = prior_quarter_bookings_avp.report_role_value
-  LEFT JOIN current_quarter_bookings_avp
-    ON scaffold_avp.report_role_value = current_quarter_bookings_avp.report_role_value
-  LEFT JOIN prior_quarter_targets_avp
-    ON scaffold_avp.report_role_value = prior_quarter_targets_avp.report_role_value
-  LEFT JOIN prior_quarter_and_earlier_targets_avp
-    ON scaffold_avp.report_role_value = prior_quarter_and_earlier_targets_avp.report_role_value
-  LEFT JOIN ytd_bookings_avp
-    ON scaffold_avp.report_role_value = ytd_bookings_avp.report_role_value
-  LEFT JOIN current_fiscal_year_completed_quarters_bookings_avp
-    ON scaffold_avp.report_role_value = current_fiscal_year_completed_quarters_bookings_avp.report_role_value
-  LEFT JOIN prior_year_prior_quarter_bookings_avp
-    ON scaffold_avp.report_role_value = prior_year_prior_quarter_bookings_avp.report_role_value
-  LEFT JOIN prior_year_completed_quarters_bookings_avp
-    ON scaffold_avp.report_role_value = prior_year_completed_quarters_bookings_avp.report_role_value
-  LEFT JOIN two_years_ago_prior_quarter_bookings_avp
-    ON scaffold_avp.report_role_value = two_years_ago_prior_quarter_bookings_avp.report_role_value
-  LEFT JOIN two_years_ago_current_completed_quarters_bookings_avp
-    ON scaffold_avp.report_role_value = two_years_ago_current_completed_quarters_bookings_avp.report_role_value
-  WHERE 
-    scaffold_avp.report_role_value NOT LIKE 'SMB%'
-    AND scaffold_avp.report_role_value NOT IN ('AMER', 'EMEA', 'APJ', 'PUBSEC', 'EMEA_RUS')
-    AND scaffold_avp.report_geo_pubsec_segment NOT IN ('BDR', 'COMM', 'ENTG', 'GLOBAL', 'PUBSEC-PUBSEC', 'SDR', 'VP', 'Missing crm_user_geo_pubsec_segment')
-
-),
-
-unioned AS (
-
-  SELECT * FROM joined_vp
   UNION
-  SELECT * FROM joined_avp
+
+  -- pipeline snapshot actuals
+  SELECT
+    dim_date.date_id,
+    rpt_crm_opportunity_pipeline_snapshot.dim_crm_user_hierarchy_sk AS dim_crm_current_account_set_hierarchy_sk,
+    dim_order_type.dim_order_type_id,
+    dim_sales_qualified_source.dim_sales_qualified_source_id
+  FROM rpt_crm_opportunity_pipeline_snapshot
+  LEFT JOIN dim_date
+    ON rpt_crm_opportunity_pipeline_snapshot.pipeline_created_date = dim_date.date_actual
+  LEFT JOIN dim_order_type
+    ON rpt_crm_opportunity_pipeline_snapshot.order_type = dim_order_type.order_type_name
+  LEFT JOIN dim_sales_qualified_source
+    ON rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
+  
+  UNION
+
+  -- filtered mart_crm_opportunity_daily_snapshot
+  SELECT
+    dim_date.date_id,
+    mart_crm_opportunity_daily_snapshot_filtered.dim_crm_current_account_set_hierarchy_sk,
+    dim_order_type.dim_order_type_id,
+    dim_sales_qualified_source.dim_sales_qualified_source_id
+  FROM mart_crm_opportunity_daily_snapshot_filtered
+  LEFT JOIN dim_date
+    ON mart_crm_opportunity_daily_snapshot_filtered.snapshot_date = dim_date.date_actual
+  LEFT JOIN dim_order_type
+    ON mart_crm_opportunity_daily_snapshot_filtered.order_type = dim_order_type.order_type_name
+  LEFT JOIN dim_sales_qualified_source
+    ON mart_crm_opportunity_daily_snapshot_filtered.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
+
+  UNION
+
+  SELECT
+    target_date_id                                                AS date_id,
+    dim_crm_user_hierarchy_sk                                     AS dim_crm_current_account_set_hierarchy_sk,
+    dim_order_type_id,
+    dim_sales_qualified_source_id
+  FROM rpt_gtm_pivoted_targets
+
+),
+
+base AS (
+  SELECT
+    scaffold.date_id,
+    scaffold.dim_crm_current_account_set_hierarchy_sk,
+    scaffold.dim_order_type_id,
+    scaffold.dim_sales_qualified_source_id,
+    dim_crm_user_hierarchy.crm_user_geo,
+    dim_crm_user_hierarchy.crm_user_region,
+    dim_crm_user_hierarchy.crm_user_area,
+    dim_crm_user_hierarchy.crm_user_business_unit,
+    dim_crm_user_hierarchy.crm_user_sales_segment,
+    dim_crm_user_hierarchy.crm_user_role_level_1 AS role_level_1,
+    dim_crm_user_hierarchy.crm_user_role_level_2 AS role_level_2,
+    dim_crm_user_hierarchy.crm_user_role_level_3 AS role_level_3,
+    dim_crm_user_hierarchy.crm_user_role_name,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment as report_geo_pubsec_segment,
+    dim_order_type.order_type_grouped,
+    dim_order_type.order_type_name,
+    dim_sales_qualified_source.sales_qualified_source_name,
+    dim_sales_qualified_source.sales_qualified_source_grouped,
+    dim_date.fiscal_quarter_name_fy as fiscal_quarter_name,
+    dim_date.date_actual as date,
+    dim_date.day_of_month,
+    dim_date.day_of_fiscal_year,
+    dim_date.day_of_year,
+    dim_date.first_day_of_month,
+    dim_date.first_day_of_fiscal_quarter,
+    dim_date.last_day_of_fiscal_quarter,
+    dim_date.last_day_of_fiscal_year,
+    dim_date.last_day_of_month,
+    dim_date.first_day_of_fiscal_year,
+    dim_date.fiscal_month_name,
+    dim_date.fiscal_year,
+    dim_date.first_day_of_year,
+    dim_date.current_week_of_fiscal_quarter_normalised, 
+    dim_date.current_first_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_quarter_normalised as day_of_fiscal_quarter,
+    dim_date.week_of_fiscal_quarter_normalised as week_of_fiscal_quarter,
+    dim_date.fiscal_quarters_ago,
+    DATEDIFF(quarter, dim_date.first_day_of_fiscal_quarter , dim_date.current_first_day_of_fiscal_quarter) AS relative_quarter
+  FROM scaffold
+  INNER JOIN dim_crm_user_hierarchy
+    ON scaffold.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
+  INNER JOIN dim_order_type
+    ON scaffold.dim_order_type_id = dim_order_type.dim_order_type_id
+  INNER JOIN dim_sales_qualified_source
+    ON scaffold.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
+  FULL OUTER JOIN dim_date
+    ON scaffold.date_id = dim_date.date_id
+  WHERE
+    scaffold.date_id IS NOT NULL
+    AND scaffold.dim_crm_current_account_set_hierarchy_sk IS NOT NULL
+    AND scaffold.dim_order_type_id IS NOT NULL
+    AND scaffold.dim_sales_qualified_source_id IS NOT NULL
 
 )
 
 SELECT *
-FROM unioned
+FROM base

@@ -224,7 +224,7 @@ current_quarter_bookings_base_vp AS (
   SELECT
     report_role_level_1                                                              AS report_role_value,
     'New Logo'                                                                       AS field_name,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS current_quarter_value
+    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                        AS current_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -403,7 +403,7 @@ prior_year_completed_quarters_bookings_base_vp AS (
       report_role_level_1                                                              AS report_role_value,
       order_type,
       SUM(net_arr)                                                                     AS prior_year_completed_quarters_bookings_value,
-      SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS prior_year_completed_quarters_bookings_new_logo_count,
+      SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                        AS prior_year_completed_quarters_bookings_new_logo_count,
       SUM(professional_services_value)                                                 AS prior_year_completed_quarters_bookings_ps_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
@@ -441,7 +441,7 @@ ytd_bookings_base_vp AS (
     report_role_level_1                                                              AS report_role_value,
     order_type,
     SUM(net_arr)                                                                     AS ytd_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS ytd_bookings_new_logo_count,
+    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                        AS ytd_bookings_new_logo_count,
     SUM(professional_services_value)                                                 AS ytd_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
@@ -479,7 +479,7 @@ current_fiscal_year_completed_quarters_bookings_base_vp AS (
     report_role_level_1                                                              AS report_role_value,
     order_type,
     SUM(net_arr)                                                                     AS cfy_completed_quarters_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS cfy_completed_quarters_bookings_new_logo_count,
+    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                        AS cfy_completed_quarters_bookings_new_logo_count,
     SUM(professional_services_value)                                                 AS cfy_completed_quarters_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
@@ -517,7 +517,7 @@ prior_year_prior_quarter_bookings_base_vp  AS (
     report_role_level_1                                                              AS report_role_value,
     order_type,
     SUM(net_arr)                                                                     AS prior_year_prior_quarter_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS prior_year_prior_quarter_bookings_new_logo_count,
+    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                        AS prior_year_prior_quarter_bookings_new_logo_count,
     SUM(professional_services_value)                                                 AS prior_year_prior_quarter_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
@@ -553,7 +553,7 @@ two_years_ago_prior_quarter_bookings_base_vp AS (
     report_role_level_1                                                              AS report_role_value,
     order_type,
     SUM(net_arr)                                                                     AS two_years_ago_prior_quarter_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS two_years_ago_prior_quarter_bookings_new_logo_count,
+    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                        AS two_years_ago_prior_quarter_bookings_new_logo_count,
     SUM(professional_services_value)                                                 AS two_years_ago_prior_quarter_bookings_ps_value
   FROM mart_crm_opportunity
   JOIN dim_date
@@ -589,7 +589,7 @@ two_years_ago_current_completed_quarters_bookings_base_vp AS (
     report_role_level_1                                                              AS report_role_value,
     order_type,
     SUM(net_arr)                                                                     AS two_years_ago_current_completed_quarters_bookings_value,
-    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                       AS two_years_ago_current_completed_quarters_bookings_new_logo_count,
+    SUM(IFF(report_role_level_1 != 'SMB', new_logo_count, 0))                        AS two_years_ago_current_completed_quarters_bookings_new_logo_count,
     SUM(professional_services_value)                                                 AS two_years_ago_current_completed_quarters_bookings_ps_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
@@ -628,7 +628,7 @@ prior_quarter_bookings_vp AS (
     report_role_value,
     SUM(IFF(field_name = 'Churn', prior_quarter_value, NULL))                                                       AS pq_churn,
     SUM(IFF(field_name = 'Gross ARR', prior_quarter_value, NULL))                                                   AS pq_gross_arr,
-    0                                                                                                                AS pq_growth,
+    0                                                                                                               AS pq_growth,
     SUM(IFF(field_name = 'Net ARR', prior_quarter_value, NULL))                                                     AS pq_net_arr,
     SUM(IFF(field_name = 'New Logo', prior_quarter_value, NULL))                                                    AS pq_new_logo,
     SUM(IFF(field_name = 'Professional Services', prior_quarter_value, NULL))                                       AS pq_professional_services
@@ -643,7 +643,7 @@ prior_quarter_bookings_avp AS (
     report_role_value,
     SUM(IFF(field_name = 'Churn', prior_quarter_value, NULL))                                                       AS pq_churn,
     SUM(IFF(field_name = 'Gross ARR', prior_quarter_value, NULL))                                                   AS pq_gross_arr,
-    0                                                                                                                AS pq_growth,
+    0                                                                                                               AS pq_growth,
     SUM(IFF(field_name = 'Net ARR', prior_quarter_value, NULL))                                                     AS pq_net_arr,
     SUM(IFF(field_name = 'New Logo', prior_quarter_value, NULL))                                                    AS pq_new_logo,
     SUM(IFF(field_name = 'Professional Services', prior_quarter_value, NULL))                                       AS pq_professional_services
@@ -658,7 +658,7 @@ current_quarter_bookings_vp AS (
     report_role_value,
     SUM(IFF(field_name = 'Churn', current_quarter_value, NULL))                                                       AS cq_churn,
     SUM(IFF(field_name = 'Gross ARR', current_quarter_value, NULL))                                                   AS cq_gross_arr,
-    0                                                                                                                  AS cq_growth,
+    0                                                                                                                 AS cq_growth,
     SUM(IFF(field_name = 'Net ARR', current_quarter_value, NULL))                                                     AS cq_net_arr,
     SUM(IFF(field_name = 'New Logo', current_quarter_value, NULL))                                                    AS cq_new_logo,
     SUM(IFF(field_name = 'Professional Services', current_quarter_value, NULL))                                       AS cq_professional_services
@@ -673,7 +673,7 @@ current_quarter_bookings_avp AS (
     report_role_value,
     SUM(IFF(field_name = 'Churn', current_quarter_value, NULL))                                                       AS cq_churn,
     SUM(IFF(field_name = 'Gross ARR', current_quarter_value, NULL))                                                   AS cq_gross_arr,
-    0                                                                                                                  AS cq_growth,
+    0                                                                                                                 AS cq_growth,
     SUM(IFF(field_name = 'Net ARR', current_quarter_value, NULL))                                                     AS cq_net_arr,
     SUM(IFF(field_name = 'New Logo', current_quarter_value, NULL))                                                    AS cq_new_logo,
     SUM(IFF(field_name = 'Professional Services', current_quarter_value, NULL))                                       AS cq_professional_services

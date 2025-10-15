@@ -328,6 +328,12 @@ Creates a base view with generated keys for the subscription shared dimension an
 
 {% enddocs %}
 
+{% docs prep_product_detail %}
+
+ to be updated
+
+{% enddocs %}
+
 {% docs prep_product_tier %}
 
  This table creates keys for the common product tier dimension that is used across gitlab.com and Zuora data sources.

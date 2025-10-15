@@ -22,6 +22,7 @@ pipeline_metrics_pack_scaffold AS (
       dim_date.current_day_of_fiscal_quarter_normalised                                                                  AS current_day_of_fiscal_quarter_normalised
     FROM mart_crm_opportunity_daily_snapshot
     LEFT JOIN dim_date ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_actual
+    WHERE snapshot_first_day_of_fiscal_quarter >= DATEADD('quarter', -6, current_first_day_of_fiscal_quarter)
 
     UNION
 

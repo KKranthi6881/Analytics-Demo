@@ -24,7 +24,6 @@ SELECT
     spend,
     
     -- Date and metadata
-    date_day,
-    _fivetran_synced
+    date_day
 
 FROM sixsense_media_mid_source

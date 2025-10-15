@@ -129,7 +129,7 @@
     first_week.dim_installation_id::VARCHAR AS product_entity_id,
     first_week.first_ping_edition AS namespace_type_or_ping_edition,
     CASE
-      WHEN first_week.first_trial_week < first_week.first_paid_week THEN first_week.first_trial_week
+      WHEN first_week.first_trial_week < first_week.first_paid_week THEN first_week.first_trial_week --trial occurred prior to paid subscription
       WHEN first_week.first_paid_week IS NULL THEN first_week.first_trial_week
     END AS first_trial_start_date, --only count trials from Free installations
     first_week.first_ping_week AS created_date,
@@ -141,7 +141,7 @@
     END AS source_type,
     first_week.ping_deployment_type AS deployment_type,
     first_week.first_paid_week,
-    first_week.first_trial_start_week
+    first_week.first_trial_week
   FROM first_week 
   LEFT JOIN team_activation_mapper 
     ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
@@ -159,7 +159,7 @@
     not_dotcom.source_type,
     not_dotcom.deployment_type,
     first_paid_week,
-    first_trial_start_week
+    first_trial_week
   FROM not_dotcom 
   WHERE not_dotcom.deployment_type = 'Self-Managed'
   
@@ -176,7 +176,7 @@
     dotcom_prep.source_type,
     dotcom_prep.deployment_type,
     NULL AS first_paid_week,
-    NULL AS first_trial_start_week
+    NULL AS first_trial_week
   FROM dotcom_prep
 
 )

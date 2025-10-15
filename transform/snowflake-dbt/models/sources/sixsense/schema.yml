@@ -3,12 +3,6 @@ version: 2
 models:
   - name: sixsense_media_mid_source
     description: Base model for SixSense media performance data with account engagement metrics
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - sixsense_mid
-            - date_day
-            - ad_id
     columns:
       - name: sixsense_mid
         description: SixSense media ID

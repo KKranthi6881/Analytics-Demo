@@ -265,5 +265,4 @@ models:
         description: Number of accounts with increased engagement
       - name: spend
         description: Ad spend amount
-      - name: _fivetran_synced
-        description: Timestamp when the record was synced by Fivetran 
+      

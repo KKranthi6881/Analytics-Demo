@@ -35,10 +35,11 @@ days_in_quarter AS (
 -- Targets with standardized fields
 targets AS (
   SELECT
-    target_date                                                 AS snapshot_date,
-    fiscal_year                                                 AS snapshot_fiscal_year,
-    fiscal_quarter_name_fy                                      AS snapshot_fiscal_quarter_name_fy,
-    
+    mart_sales_funnel_target_daily.target_date                  AS snapshot_date,
+    mart_sales_funnel_target_daily.fiscal_year                  AS snapshot_fiscal_year,
+    mart_sales_funnel_target_daily.fiscal_quarter_name_fy       AS snapshot_fiscal_quarter_name_fy,
+    dim_date.day_of_fiscal_quarter_normalised                   AS snapshot_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_year                                 AS snapshot_day_of_fiscal_year,
     COALESCE(crm_user_geo, 'UNKNOWN')                           AS report_geo,
     COALESCE(crm_user_region, 'UNKNOWN')                        AS report_region,
     COALESCE(crm_user_area, 'UNKNOWN')                          AS report_area,
@@ -57,10 +58,12 @@ targets AS (
     SUM(CASE WHEN kpi_name = 'New Logos' THEN qtd_allocated_target ELSE 0 END) AS qtd_new_logo_target,
     SUM(CASE WHEN kpi_name = 'Net ARR' THEN qtd_allocated_target ELSE 0 END) AS qtd_bookings_target
     
-  FROM mart_sales_funnel_target_daily
+  FROM mart_sales_funnel_target_daily 
+  INNER JOIN dim_date
+    ON mart_sales_funnel_target_daily.target_date = dim_date.date_day
   WHERE 1=1
     AND kpi_name IN ('Net ARR Pipeline Created','Stage 1 Opportunities','New Logos','Net ARR')
-  {{ dbt_utils.group_by(10) }}
+  {{ dbt_utils.group_by(12) }}
 ),
 
 -- MGP targets with daily allocation
@@ -102,7 +105,7 @@ mgp_targets AS (
 -- MQL targets with daily allocation
 mql_targets AS (
   SELECT 
-    mql_target.fiscal_quarter,
+    mql_target.fiscal_quarter,  
     dim_date.date_day                                           AS snapshot_date,
     dim_date.fiscal_year                                        AS snapshot_fiscal_year,
     dim_date.fiscal_quarter                                     AS snapshot_fiscal_quarter,
@@ -118,11 +121,12 @@ mql_targets AS (
     'First Order'                                               AS order_type,
     'UNKNOWN'                                                   AS order_type_grouped,
     
-    mql_target.mql_target                                         AS quarterly_mql_target,
-    mql_target.mql_target / days_in_quarter.total_days_in_quarter AS daily_mql_target,
-    SUM(mql_target.mql_target / days_in_quarter.total_days_in_quarter) 
+    SUM(mql_target.mql_target)                                         AS quarterly_mql_target,
+    SUM(mql_target.mql_target / days_in_quarter.total_days_in_quarter) AS daily_mql_target,
+    SUM(SUM(mql_target.mql_target / days_in_quarter.total_days_in_quarter)) 
     OVER (
-      PARTITION BY mql_target.fiscal_quarter, mql_target.report_geo, mql_target.report_region
+      PARTITION BY mql_target.fiscal_quarter, 
+                   COALESCE(mql_target.report_geo, 'UNKNOWN')
       ORDER BY dim_date.date_day 
       ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
     ) AS qtd_mql_target
@@ -132,6 +136,7 @@ mql_targets AS (
     ON mql_target.fiscal_quarter = days_in_quarter.fiscal_quarter_name_fy
   JOIN dim_date
     ON dim_date.fiscal_quarter_name_fy = mql_target.fiscal_quarter
+  GROUP BY 1,2,3,4,5,6,7,8
 ),
 
 
@@ -219,12 +224,18 @@ base_mqls AS (
     -- MQL date flags
     IFF(mart_crm_person.mql_fiscal_quarter_name_fy = date_spine.snapshot_fiscal_quarter_name_fy
         AND mart_crm_person.mql_day_of_fiscal_quarter_normalised <= date_spine.snapshot_day_of_fiscal_quarter,
-        TRUE, FALSE)                                            AS is_qtd_mql_eligible
-        
+        TRUE, FALSE)                                            AS is_qtd_mql_eligible,
+
+    IFF(dim_date.fiscal_year = date_spine.snapshot_fiscal_year
+        AND mart_crm_person.mql_day_of_fiscal_year <= date_spine.snapshot_day_of_fiscal_year, 
+        TRUE, FALSE)                                            AS is_ytd_mql_eligible
+
   FROM mart_crm_person
+  INNER JOIN dim_date
+    ON mart_crm_person.mql_fiscal_quarter_name_fy = dim_date.fiscal_quarter_name_fy
   CROSS JOIN date_spine
   WHERE mart_crm_person.is_sales_dev_worked_mql = TRUE
-    AND mart_crm_person.report_person_sales_segment != 'SMB'
+    AND mart_crm_person.is_mid_market_plus = TRUE
     AND mart_crm_person.report_person_order_type = 'First Order'
 ),
 
@@ -422,7 +433,12 @@ consolidated_mqls AS (
     -- QTD MQL Metrics
     COUNT(DISTINCT CASE 
       WHEN base_mqls.is_qtd_mql_eligible = 1
-      THEN base_mqls.dim_crm_person_id END)                     AS qtd_mql_count
+      THEN base_mqls.dim_crm_person_id END)                     AS qtd_mql_count,
+
+    -- YTD MQL Metrics
+    COUNT(DISTINCT CASE 
+      WHEN base_mqls.is_ytd_mql_eligible = 1
+      THEN base_mqls.dim_crm_person_id END)                     AS ytd_mql_count,
 
   FROM base_mqls
   {{ dbt_utils.group_by(11) }}
@@ -435,8 +451,8 @@ opportunities_with_targets AS (
     COALESCE(consolidated_metrics.snapshot_fiscal_year, targets.snapshot_fiscal_year)                 AS snapshot_fiscal_year,
     consolidated_metrics.snapshot_fiscal_quarter                                                      AS snapshot_fiscal_quarter,
     COALESCE(consolidated_metrics.snapshot_fiscal_quarter_name_fy, targets.snapshot_fiscal_quarter_name_fy) AS snapshot_fiscal_quarter_name_fy,
-    consolidated_metrics.snapshot_day_of_fiscal_quarter                                               AS snapshot_day_of_fiscal_quarter,
-    consolidated_metrics.snapshot_day_of_fiscal_year                                                  AS snapshot_day_of_fiscal_year,
+    COALESCE(consolidated_metrics.snapshot_day_of_fiscal_quarter,targets.snapshot_day_of_fiscal_quarter)    AS snapshot_day_of_fiscal_quarter,
+    COALESCE(consolidated_metrics.snapshot_day_of_fiscal_year,targets.snapshot_day_of_fiscal_year)          AS snapshot_day_of_fiscal_year,
     COALESCE(consolidated_metrics.report_geo, targets.report_geo, 'UNKNOWN')                          AS report_geo,
     COALESCE(consolidated_metrics.report_region, targets.report_region, 'UNKNOWN')                    AS report_region,
     COALESCE(consolidated_metrics.report_area, targets.report_area, 'UNKNOWN')                        AS report_area,
@@ -520,6 +536,7 @@ combined_mqls_and_targets AS (
     'UNKNOWN'                                                   AS sales_qualified_source_name,
     
     qtd_mql_count,
+    ytd_mql_count,
     NULL                                                        AS quarterly_mql_target,
     NULL                                                        AS daily_mql_target,
     NULL                                                        AS qtd_mql_target
@@ -545,6 +562,7 @@ combined_mqls_and_targets AS (
     sales_qualified_source_name,
     
     NULL                                                        AS qtd_mql_count,
+    NULL                                                        AS ytd_mql_count,
     quarterly_mql_target,
     daily_mql_target,
     qtd_mql_target
@@ -619,6 +637,7 @@ SELECT
   
   -- MQL metrics
   NULL                                                          AS qtd_mql_count,
+  NULL                                                          AS ytd_mql_count,
   NULL                                                          AS quarterly_mql_target,
   NULL                                                          AS daily_mql_target,
   NULL                                                          AS qtd_mql_target
@@ -686,6 +705,7 @@ SELECT
   
   -- MQL metrics as NULL for MGP rows
   NULL                                                          AS qtd_mql_count,
+  NULL                                                          AS ytd_mql_count,
   NULL                                                          AS quarterly_mql_target,
   NULL                                                          AS daily_mql_target,
   NULL                                                          AS qtd_mql_target
@@ -753,6 +773,7 @@ SELECT
   
   -- MQL metrics (actual values)
   qtd_mql_count,
+  ytd_mql_count,
   quarterly_mql_target,
   daily_mql_target,
   qtd_mql_target

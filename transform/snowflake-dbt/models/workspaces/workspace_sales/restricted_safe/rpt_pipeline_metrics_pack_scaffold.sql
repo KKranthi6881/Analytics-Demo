@@ -14,7 +14,7 @@ pipeline_metrics_pack_scaffold AS (
       order_type_grouped,
       sales_qualified_source_name_simplified,                                                                                                  AS sales_qualified_source_name,
       pipeline_created_fiscal_quarter_name                                                                               AS fiscal_quarter_name,
-      pipeline_created_date                                                                                              AS date,
+      snapshot_date                                                                                                      AS date,
       DATEDIFF(quarter, pipeline_created_fiscal_quarter_date, dim_date.current_first_day_of_fiscal_quarter)              AS relative_quarter,
       pipeline_week_of_fiscal_quarter                                                                                    AS week_of_fiscal_quarter,
       dim_date.current_week_of_fiscal_quarter_normalised                                                                 AS current_week_of_fiscal_quarter_normalised,

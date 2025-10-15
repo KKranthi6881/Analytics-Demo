@@ -97,10 +97,11 @@ namespace_subscriptions_with_opportunities AS (
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY ultimate_parent_namespace_id
     ORDER BY 
-      subscription_date ASC,
-      opportunity_priority ASC,
-      status_priority ASC,
-      dim_subscription.dim_subscription_id ASC
+      opportunity_priority ASC,               -- Priority 1 (FO) > Priority 2 (New Business) > Priority 3
+      fct_crm_opportunity.close_date ASC,     -- Earlier opportunity close date wins
+      subscription_date ASC,                   -- If same close date, earlier subscription
+      status_priority ASC,                    -- If same date, prefer Active
+      dim_subscription.dim_subscription_id ASC -- Final tie breaker
   ) = 1
 ),
 

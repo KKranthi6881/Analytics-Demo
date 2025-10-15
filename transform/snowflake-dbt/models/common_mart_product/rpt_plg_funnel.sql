@@ -117,7 +117,7 @@
       WHEN onboarding.first_trial_type IN (1, 5) THEN 'Trial' 
       ELSE 'Free' 
     END AS source_type,
-    'Gitlab.com' AS deployment_type
+    'GitLab.com' AS deployment_type
   FROM rpt_namespace_onboarding AS onboarding
   WHERE IFNULL(onboarding.is_deleted, FALSE) = FALSE
     AND (onboarding.first_paid_subscription_start_date >= onboarding.namespace_created_date

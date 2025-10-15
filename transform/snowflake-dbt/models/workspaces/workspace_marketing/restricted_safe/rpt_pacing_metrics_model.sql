@@ -232,7 +232,7 @@ base_mqls AS (
 
   FROM mart_crm_person
   INNER JOIN dim_date
-    ON mart_crm_person.mql_fiscal_quarter_name_fy = dim_date.fiscal_quarter_name_fy
+    ON mart_crm_person.mql_date_first_pt = dim_date.date_day
   CROSS JOIN date_spine
   WHERE mart_crm_person.is_sales_dev_worked_mql = TRUE
     AND mart_crm_person.is_mid_market_plus = TRUE

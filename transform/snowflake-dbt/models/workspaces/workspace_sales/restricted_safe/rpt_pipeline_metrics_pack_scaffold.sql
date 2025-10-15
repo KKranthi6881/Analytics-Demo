@@ -1,130 +1,51 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
-    ('dim_order_type', 'dim_order_type'),
-    ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
-    ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals'),
-    ('rpt_gtm_pivoted_targets', 'rpt_gtm_pivoted_targets'),
+    ('mart_sales_funnel_target_daily', 'mart_sales_funnel_target_daily'),
     ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot')
 ]) }},
 
-mart_crm_opportunity_daily_snapshot_filtered AS (
+pipeline_metrics_pack_scaffold AS (
 
-  SELECT *
-  FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
-  -- Last 6 quarters timeframe is sufficient for Metrics Pack workbook use cases
-  WHERE snapshot_first_day_of_fiscal_quarter >= DATEADD('quarter', -6, current_first_day_of_fiscal_quarter)
+    SELECT DISTINCT
+      report_role_level_1                                                                                                AS role_level_1,
+      report_role_level_2                                                                                                AS role_level_2,
+      report_role_level_3                                                                                                AS role_level_3,
+      report_geo_pubsec_segment,
+      order_type_grouped,
+      sdr_sqs_or_not                                                                                                     AS sales_qualified_source_name,
+      pipeline_created_fiscal_quarter_name                                                                               AS fiscal_quarter_name,
+      pipeline_created_date                                                                                              AS date,
+      DATEDIFF(quarter, pipeline_created_fiscal_quarter_date, dim_date.current_first_day_of_fiscal_quarter)              AS relative_quarter,
+      pipeline_week_of_fiscal_quarter                                                                                    AS week_of_fiscal_quarter,
+      dim_date.current_week_of_fiscal_quarter_normalised                                                                 AS current_week_of_fiscal_quarter_normalised,
+      dim_date.day_of_fiscal_quarter_normalised                                                                          AS day_of_fiscal_quarter,
+      dim_date.current_day_of_fiscal_quarter_normalised                                                                  AS current_day_of_fiscal_quarter_normalised
+    FROM rpt_crm_opportunity_pipeline_snapshot
+    LEFT JOIN dim_date ON rpt_crm_opportunity_pipeline_snapshot.pipeline_created_date = dim_date.date_actual
 
-),
+    UNION
 
-scaffold AS (
-
-  SELECT
-    rpt_gtm_crm_actuals.actual_date_id                              AS date_id,
-    rpt_gtm_crm_actuals.dim_crm_current_account_set_hierarchy_sk,
-    rpt_gtm_crm_actuals.dim_order_type_id,
-    rpt_gtm_crm_actuals.dim_sales_qualified_source_id
-  FROM rpt_gtm_crm_actuals
-
-  UNION
-
-  -- pipeline snapshot actuals
-  SELECT
-    dim_date.date_id,
-    rpt_crm_opportunity_pipeline_snapshot.dim_crm_user_hierarchy_sk AS dim_crm_current_account_set_hierarchy_sk,
-    dim_order_type.dim_order_type_id,
-    dim_sales_qualified_source.dim_sales_qualified_source_id
-  FROM rpt_crm_opportunity_pipeline_snapshot
-  LEFT JOIN dim_date
-    ON rpt_crm_opportunity_pipeline_snapshot.pipeline_created_date = dim_date.date_actual
-  LEFT JOIN dim_order_type
-    ON rpt_crm_opportunity_pipeline_snapshot.order_type = dim_order_type.order_type_name
-  LEFT JOIN dim_sales_qualified_source
-    ON rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
-  
-  UNION
-
-  -- filtered mart_crm_opportunity_daily_snapshot
-  SELECT
-    dim_date.date_id,
-    mart_crm_opportunity_daily_snapshot_filtered.dim_crm_current_account_set_hierarchy_sk,
-    dim_order_type.dim_order_type_id,
-    dim_sales_qualified_source.dim_sales_qualified_source_id
-  FROM mart_crm_opportunity_daily_snapshot_filtered
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity_daily_snapshot_filtered.snapshot_date = dim_date.date_actual
-  LEFT JOIN dim_order_type
-    ON mart_crm_opportunity_daily_snapshot_filtered.order_type = dim_order_type.order_type_name
-  LEFT JOIN dim_sales_qualified_source
-    ON mart_crm_opportunity_daily_snapshot_filtered.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
-
-  UNION
-
-  SELECT
-    target_date_id                                                AS date_id,
-    dim_crm_user_hierarchy_sk                                     AS dim_crm_current_account_set_hierarchy_sk,
-    dim_order_type_id,
-    dim_sales_qualified_source_id
-  FROM rpt_gtm_pivoted_targets
-
-),
-
-base AS (
-  SELECT
-    scaffold.date_id,
-    scaffold.dim_crm_current_account_set_hierarchy_sk,
-    scaffold.dim_order_type_id,
-    scaffold.dim_sales_qualified_source_id,
-    dim_crm_user_hierarchy.crm_user_geo,
-    dim_crm_user_hierarchy.crm_user_region,
-    dim_crm_user_hierarchy.crm_user_area,
-    dim_crm_user_hierarchy.crm_user_business_unit,
-    dim_crm_user_hierarchy.crm_user_sales_segment,
-    dim_crm_user_hierarchy.crm_user_role_level_1 AS role_level_1,
-    dim_crm_user_hierarchy.crm_user_role_level_2 AS role_level_2,
-    dim_crm_user_hierarchy.crm_user_role_level_3 AS role_level_3,
-    dim_crm_user_hierarchy.crm_user_role_name,
-    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment as report_geo_pubsec_segment,
-    dim_order_type.order_type_grouped,
-    dim_order_type.order_type_name,
-    dim_sales_qualified_source.sales_qualified_source_name,
-    dim_sales_qualified_source.sales_qualified_source_grouped,
-    dim_date.fiscal_quarter_name_fy as fiscal_quarter_name,
-    dim_date.date_actual as date,
-    dim_date.day_of_month,
-    dim_date.day_of_fiscal_year,
-    dim_date.day_of_year,
-    dim_date.first_day_of_month,
-    dim_date.first_day_of_fiscal_quarter,
-    dim_date.last_day_of_fiscal_quarter,
-    dim_date.last_day_of_fiscal_year,
-    dim_date.last_day_of_month,
-    dim_date.first_day_of_fiscal_year,
-    dim_date.fiscal_month_name,
-    dim_date.fiscal_year,
-    dim_date.first_day_of_year,
-    dim_date.current_week_of_fiscal_quarter_normalised, 
-    dim_date.current_first_day_of_fiscal_quarter,
-    dim_date.day_of_fiscal_quarter_normalised as day_of_fiscal_quarter,
-    dim_date.week_of_fiscal_quarter_normalised as week_of_fiscal_quarter,
-    dim_date.fiscal_quarters_ago,
-    DATEDIFF(quarter, dim_date.first_day_of_fiscal_quarter , dim_date.current_first_day_of_fiscal_quarter) AS relative_quarter
-  FROM scaffold
-  INNER JOIN dim_crm_user_hierarchy
-    ON scaffold.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
-  INNER JOIN dim_order_type
-    ON scaffold.dim_order_type_id = dim_order_type.dim_order_type_id
-  INNER JOIN dim_sales_qualified_source
-    ON scaffold.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
-  FULL OUTER JOIN dim_date
-    ON scaffold.date_id = dim_date.date_id
-  WHERE
-    scaffold.date_id IS NOT NULL
-    AND scaffold.dim_crm_current_account_set_hierarchy_sk IS NOT NULL
-    AND scaffold.dim_order_type_id IS NOT NULL
-    AND scaffold.dim_sales_qualified_source_id IS NOT NULL
+    SELECT DISTINCT
+      crm_user_role_level_1                                                                                              AS role_level_1,
+      crm_user_role_level_2                                                                                              AS role_level_2,
+      crm_user_role_level_3                                                                                              AS role_level_3,
+      CASE 
+        WHEN crm_user_role_level_2 = 'AMER_PUBSEC' THEN 'AMER-PUBSEC' 
+        ELSE crm_user_role_level_1 
+      END                                                                                                                AS report_geo_pubsec_segment,
+      order_type_grouped,
+      sales_qualified_source_name,
+      dim_date.fiscal_quarter_name_fy                                                                                    AS fiscal_quarter_name,
+      dim_date.date_actual                                                                                               AS date,
+      DATEDIFF(quarter, dim_date.first_day_of_fiscal_quarter, dim_date.current_first_day_of_fiscal_quarter)              AS relative_quarter,
+      dim_date.week_of_fiscal_quarter_normalised                                                                         AS week_of_fiscal_quarter,
+      dim_date.current_week_of_fiscal_quarter_normalised                                                                 AS current_week_of_fiscal_quarter_normalised,
+      dim_date.day_of_fiscal_quarter_normalised                                                                          AS day_of_fiscal_quarter,
+      dim_date.current_day_of_fiscal_quarter_normalised                                                                  AS current_day_of_fiscal_quarter_normalised
+    FROM mart_sales_funnel_target_daily
+    LEFT JOIN dim_date ON mart_sales_funnel_target_daily.target_date = dim_date.date_actual
+    WHERE dim_date.fiscal_year = dim_date.current_fiscal_year
 
 )
 
-SELECT *
-FROM base
+SELECT * FROM pipeline_metrics_pack_scaffold

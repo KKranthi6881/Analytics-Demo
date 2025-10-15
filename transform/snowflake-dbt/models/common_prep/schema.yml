@@ -892,7 +892,6 @@ models:
 
   - name: prep_product_detail
     description: '{{ doc("prep_product_detail") }}'
-    latest version: 1
     versions:
       - v: 1
         columns:
@@ -946,6 +945,7 @@ models:
         columns:
           - name: dim_product_detail_id
             description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
+    latest version: 1
 
   - name: prep_ptp_scores_by_user
     description: '{{ doc("prep_ptp_scores_by_user") }}'

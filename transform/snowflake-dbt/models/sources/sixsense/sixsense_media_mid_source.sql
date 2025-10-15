@@ -22,9 +22,8 @@ renamed AS (
         newly_engaged::NUMBER                   AS newly_engaged,
         increased_engagement::NUMBER            AS increased_engagement,
         spend::NUMBER(18,4)                     AS spend,
-        date_day::DATE                          AS date_day,
-        _fivetran_synced::TIMESTAMP             AS _fivetran_synced
-
+        date_day::DATE                          AS date_day
+        
     FROM source
 
 )

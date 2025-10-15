@@ -1,3 +1,8 @@
+<!-- This template should be used for brand new data sources. Examples: we procure a new system and need to extract the data into Snowflake, or a new object is created in an existing source (like a new object in Zuora that needs to be extracted). 
+
+If you only need to add a new column from an existing source that is already extracted into the warehouse, please use the New Data Column template instead. -->
+
+
 Please take notice of the new data source request [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#new-data-source) before submitting this new data source request. If you have any questions, please ask in the #data slack channel.
  
 ## Business Use Case (Please explain what this data will be used for):
@@ -104,6 +109,6 @@ use contact the Data Engineer assigned below for confirmation.
 
 <!-- Do not edit below this line -->
  
-/label ~"new data source" ~"workflow::1 - triage & validation" ~"Team::Data Platform" ~"Priority::3-Other"
+/label ~"new data source" ~"workflow::1 - triage & validation" ~"Team::Data Platform" ~"Work Category::Business Operations" 
  
  

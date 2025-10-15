@@ -27,7 +27,7 @@ WITH source AS (
 		credit_unit_type_id::NUMBER                                         AS credit_unit_type_id,
 		customer_id::VARCHAR                                                AS customer_id,
 		customer_name::VARCHAR                                              AS customer_name,
-		NULLIF(earning_group_id, 'null')::NUMBER                           	AS earning_group_id,
+		NULLIF(earning_group_id, 'null')::NUMBER                            AS earning_group_id,
 		earning_group_name::VARCHAR                                         AS earning_group_name,
 		eff_participant_id::NUMBER                                          AS eff_participant_id,
 		eff_position_id::NUMBER                                             AS eff_position_id,

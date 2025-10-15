@@ -6,9 +6,11 @@
 
 rpt_arr AS (
     -- exclude charges billed by the minute https://gitlab.com/gitlab-data/analytics/-/issues/incident/22849
+    -- exclude EDU subscription booked using non-EDU products
     SELECT *
     FROM {{ ref('rpt_arr_snapshot_combined')}}
     WHERE IFNULL(product_rate_plan_charge_name, 'not_applicable') NOT LIKE ('Hosted Runners%')
+    AND NOT (subscription_name = 'A-S00110043' AND arr_month >= '2025-08-01')
 
 ),
 

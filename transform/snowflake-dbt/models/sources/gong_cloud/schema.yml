@@ -99,55 +99,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_cloud_call_transcripts_source
-    description: Call transcript data from Gong Data Cloud
-    columns:
-      - name: transcript
-        description: Transcript data (JSON)
-      - name: conversation_key
-        description: Unique key for the conversation
-      - name: workspace_id
-        description: Workspace identifier
-      - name: row_id
-        description: Unique row identifier
-        data_tests:
-          - unique
-          - not_null
-      - name: is_deleted
-        description: Whether the record is deleted
-      - name: etl_modified_datetime
-        description: ETL modification timestamp
 
-  - name: gong_cloud_comments_source
-    description: Comment data from Gong Data Cloud
-    columns:
-      - name: user_id
-        description: User identifier who made the comment
-      - name: time_in_call_sec
-        description: Time in call when comment was made (seconds)
-      - name: created_datetime
-        description: Comment creation timestamp
-      - name: comment
-        description: Comment text
-      - name: mentions
-        description: User mentions in the comment (array)
-      - name: tags
-        description: Tags associated with the comment (array)
-      - name: reply_to_comment_id
-        description: ID of the comment this is replying to
-      - name: conversation_key
-        description: Unique key for the conversation
-      - name: row_id
-        description: Unique row identifier
-        data_tests:
-          - unique
-          - not_null
-      - name: comment_id
-        description: Comment identifier
-      - name: is_deleted
-        description: Whether the record is deleted
-      - name: etl_modified_datetime
-        description: ETL modification timestamp
 
   - name: gong_cloud_conversation_contexts_source
     description: Conversation context data from Gong Data Cloud
@@ -704,48 +656,7 @@ models:
       - name: etl_modified_datetime
         description: ETL modification timestamp
 
-  - name: gong_cloud_users_source
-    description: User data from Gong Data Cloud
-    columns:
-      - name: email_address
-        description: User email address
-      - name: first_name
-        description: User first name
-      - name: last_name
-        description: User last name
-      - name: time_zone
-        description: User time zone
-      - name: locale
-        description: User locale
-      - name: manager_id
-        description: Manager identifier
-      - name: title
-        description: User title/job position
-      - name: active
-        description: Whether the user is active
-      - name: licensed
-        description: Whether the user is licensed
-      - name: should_record_web_conference_calls
-        description: Whether to record web conference calls for this user
-      - name: should_sync_emails
-        description: Whether to sync emails for this user
-      - name: should_import_telephony_calls
-        description: Whether to import telephony calls for this user
-      - name: user_id
-        description: User identifier
-      - name: valid_to_datetime
-        description: Valid to timestamp
-      - name: valid_from_datetime
-        description: Valid from timestamp
-      - name: row_id
-        description: Unique row identifier
-        data_tests:
-          - unique
-          - not_null
-      - name: is_deleted
-        description: Whether the record is deleted
-      - name: etl_modified_datetime
-        description: ETL modification timestamp
+
 
   - name: gong_cloud_user_conversation_gong_activities_source
     description: User conversation Gong activities from Gong Data Cloud

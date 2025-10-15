@@ -1,6 +1,3 @@
--- models/common_prep/prep_product_detail_v2.sql
--- Version 2: Embedded tier classification logic (no dependency on map_product_tier)
-
 {{ config(
     tags=["mnpi_exception"]
 ) }}

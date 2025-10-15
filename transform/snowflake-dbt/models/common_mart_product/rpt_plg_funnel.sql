@@ -109,12 +109,14 @@
   SELECT
     onboarding.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
     onboarding.namespace_type AS namespace_type_or_ping_edition,
-    IFF(onboarding.first_trial_type IN (1, 5), onboarding.first_trial_start_date, NULL) AS first_trial_start_date, --only count trials from Free namespaces
+    CASE
+      WHEN onboarding.first_trial_type IN (1, 5) THEN onboarding.first_trial_start_date --only count trials from Free namespaces
+    END AS first_trial_start_date, 
     onboarding.namespace_created_date AS created_date,
     onboarding.namespace_contains_valuable_signup AS product_entity_contains_valuable_signup,
     onboarding.has_team_activation,
     CASE 
-      WHEN onboarding.first_trial_type IN (1, 5) THEN 'Trial' 
+      WHEN onboarding.first_trial_type IN (1, 5) THEN 'Trial' --only count trials from Free namespaces
       ELSE 'Free' 
     END AS source_type,
     'GitLab.com' AS deployment_type
@@ -129,19 +131,18 @@
     first_week.dim_installation_id::VARCHAR AS product_entity_id,
     first_week.first_ping_edition AS namespace_type_or_ping_edition,
     CASE
-      WHEN first_week.first_trial_week < first_week.first_paid_week THEN first_week.first_trial_week --trial occurred prior to paid subscription
-      WHEN first_week.first_paid_week IS NULL THEN first_week.first_trial_week
+      WHEN first_week.first_trial_week < first_week.first_paid_week THEN first_week.first_trial_week --trial occurred prior to paid subscription (Free installation)
+      WHEN first_week.first_paid_week IS NULL THEN first_week.first_trial_week --no paid subscription (Free installation)
     END AS first_trial_start_date, --only count trials from Free installations
     first_week.first_ping_week AS created_date,
     NULL AS product_entity_contains_valuable_signup,
     team_activation_mapper.has_team_activation,
     CASE 
-      WHEN first_week.first_trial_week < first_week.first_paid_week THEN 'Trial' 
+      WHEN first_week.first_trial_week < first_week.first_paid_week THEN 'Trial' --trial occurred prior to a paid subscription (Free installation)
+      WHEN first_week.first_trial_week IS NOT NULL AND first_week.first_paid_week IS NULL THEN 'Trial' --no paid subscription (Free installation)
       ELSE 'Free' 
     END AS source_type,
-    first_week.ping_deployment_type AS deployment_type,
-    first_week.first_paid_week,
-    first_week.first_trial_week
+    first_week.ping_deployment_type AS deployment_type
   FROM first_week 
   LEFT JOIN team_activation_mapper 
     ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
@@ -157,9 +158,7 @@
     not_dotcom.product_entity_contains_valuable_signup,
     not_dotcom.has_team_activation,
     not_dotcom.source_type,
-    not_dotcom.deployment_type,
-    first_paid_week,
-    first_trial_week
+    not_dotcom.deployment_type
   FROM not_dotcom 
   WHERE not_dotcom.deployment_type = 'Self-Managed'
   
@@ -174,9 +173,7 @@
     dotcom_prep.product_entity_contains_valuable_signup,
     dotcom_prep.has_team_activation,
     dotcom_prep.source_type,
-    dotcom_prep.deployment_type,
-    NULL AS first_paid_week,
-    NULL AS first_trial_week
+    dotcom_prep.deployment_type
   FROM dotcom_prep
 
 )

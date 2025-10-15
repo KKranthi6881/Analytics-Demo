@@ -11,6 +11,7 @@
     ('mart_arr', 'mart_arr'),
     ('rpt_namespace_onboarding', 'rpt_namespace_onboarding')
 ]) }}
+
 , first_ping_edition AS (
 
   SELECT
@@ -19,6 +20,7 @@
     ping_edition AS first_ping_edition
   FROM mart_ping_instance
   QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_at ASC) = 1
+
 ), first_subscription AS (
 
   SELECT
@@ -107,7 +109,7 @@
   SELECT
     onboarding.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
     onboarding.namespace_type AS namespace_type_or_ping_edition,
-    onboarding.first_trial_start_date,
+    IFF(onboarding.first_trial_type IN (1, 5), onboarding.first_trial_start_date, NULL) AS first_trial_start_date, --only count trials from Free namespaces
     onboarding.namespace_created_date AS created_date,
     onboarding.namespace_contains_valuable_signup AS product_entity_contains_valuable_signup,
     onboarding.has_team_activation,
@@ -120,24 +122,21 @@
   WHERE IFNULL(onboarding.is_deleted, FALSE) = FALSE
     AND (onboarding.first_paid_subscription_start_date >= onboarding.namespace_created_date
       OR onboarding.first_paid_subscription_start_date IS NULL)
-    AND (onboarding.first_trial_type IN (1, 5)
-      OR onboarding.first_trial_type IS NULL)
 
 ), not_dotcom AS (
 
   SELECT 
     first_week.dim_installation_id::VARCHAR AS product_entity_id,
     first_week.first_ping_edition AS namespace_type_or_ping_edition,
-    first_week.first_trial_week AS first_trial_start_date,
+    IFF(first_week.first_trial_week < first_week.first_paid_week, first_week.first_trial_week, NULL) AS first_trial_start_date, --only count trials from Free installations
     first_week.first_ping_week AS created_date,
     NULL AS product_entity_contains_valuable_signup,
     team_activation_mapper.has_team_activation,
-        CASE 
-      WHEN first_week.first_trial_week IS NOT NULL THEN 'Trial' 
+    CASE 
+      WHEN first_week.first_trial_week < first_week.first_paid_week THEN 'Trial' 
       ELSE 'Free' 
     END AS source_type,
     first_week.ping_deployment_type AS deployment_type
-
   FROM first_week 
   LEFT JOIN team_activation_mapper 
     ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id

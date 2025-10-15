@@ -743,6 +743,10 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: ultimate_parent_namespace_id
+        description: Unique identifier for the GitLab.com ultimate parent namespace. This will be NULL for Self-Managed installations.
+      - name: dim_installation_id
+        description: Unique identifier for the Self-Managed installation. This will be NULL for GitLab.com namespaces.
       - name: namespace_type_or_ping_edition
         description: Dimension of whether source is EE/CE for Self-Managed or User/Group for Namespace Type. Filtered before reporting as User and EE often removed.
       - name: date_day

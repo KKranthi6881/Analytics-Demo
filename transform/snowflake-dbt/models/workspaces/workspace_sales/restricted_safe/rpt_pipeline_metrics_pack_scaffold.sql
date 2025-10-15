@@ -1,7 +1,7 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('mart_sales_funnel_target_daily', 'mart_sales_funnel_target_daily'),
-    ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot')
+    ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot')
 ]) }},
 
 pipeline_metrics_pack_scaffold AS (
@@ -12,7 +12,7 @@ pipeline_metrics_pack_scaffold AS (
       report_role_level_3                                                                                                AS role_level_3,
       report_geo_pubsec_segment,
       order_type_grouped,
-      sdr_sqs_or_not                                                                                                     AS sales_qualified_source_name,
+      sales_qualified_source_name_simplified,                                                                                                  AS sales_qualified_source_name,
       pipeline_created_fiscal_quarter_name                                                                               AS fiscal_quarter_name,
       pipeline_created_date                                                                                              AS date,
       DATEDIFF(quarter, pipeline_created_fiscal_quarter_date, dim_date.current_first_day_of_fiscal_quarter)              AS relative_quarter,
@@ -20,8 +20,8 @@ pipeline_metrics_pack_scaffold AS (
       dim_date.current_week_of_fiscal_quarter_normalised                                                                 AS current_week_of_fiscal_quarter_normalised,
       dim_date.day_of_fiscal_quarter_normalised                                                                          AS day_of_fiscal_quarter,
       dim_date.current_day_of_fiscal_quarter_normalised                                                                  AS current_day_of_fiscal_quarter_normalised
-    FROM rpt_crm_opportunity_pipeline_snapshot
-    LEFT JOIN dim_date ON rpt_crm_opportunity_pipeline_snapshot.pipeline_created_date = dim_date.date_actual
+    FROM mart_crm_opportunity_daily_snapshot
+    LEFT JOIN dim_date ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_actual
 
     UNION
 

@@ -139,7 +139,9 @@
       WHEN first_week.first_trial_week < first_week.first_paid_week THEN 'Trial' 
       ELSE 'Free' 
     END AS source_type,
-    first_week.ping_deployment_type AS deployment_type
+    first_week.ping_deployment_type AS deployment_type,
+    first_week.first_paid_week,
+    first_week.first_trial_start_week
   FROM first_week 
   LEFT JOIN team_activation_mapper 
     ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
@@ -155,7 +157,9 @@
     not_dotcom.product_entity_contains_valuable_signup,
     not_dotcom.has_team_activation,
     not_dotcom.source_type,
-    not_dotcom.deployment_type
+    not_dotcom.deployment_type,
+    first_paid_week,
+    first_trial_start_week
   FROM not_dotcom 
   WHERE not_dotcom.deployment_type = 'Self-Managed'
   
@@ -171,6 +175,8 @@
     dotcom_prep.has_team_activation,
     dotcom_prep.source_type,
     dotcom_prep.deployment_type
+    NULL AS first_paid_week,
+    NULL AS first_trial_start_week
   FROM dotcom_prep
 
 )

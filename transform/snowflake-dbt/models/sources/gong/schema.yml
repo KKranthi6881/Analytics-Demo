@@ -97,7 +97,7 @@ models:
       - name: started
       - name: media_audio_url
       
-  - name: gong_gong_call_c_source
+  - name: gong_salesforce_call_source
     description: Gong call data from Salesforce integration (gong_salesforce schema)
     columns:
       - name: gong_call_id

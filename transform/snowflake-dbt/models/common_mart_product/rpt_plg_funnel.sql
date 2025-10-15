@@ -128,7 +128,10 @@
   SELECT 
     first_week.dim_installation_id::VARCHAR AS product_entity_id,
     first_week.first_ping_edition AS namespace_type_or_ping_edition,
-    IFF(first_week.first_trial_week < first_week.first_paid_week, first_week.first_trial_week, NULL) AS first_trial_start_date, --only count trials from Free installations
+    CASE
+      WHEN first_week.first_trial_week < first_week.first_paid_week THEN first_week.first_trial_week
+      WHEN first_week.first_paid_week IS NULL THEN first_week.first_trial_week
+    END AS first_trial_start_date, --only count trials from Free installations
     first_week.first_ping_week AS created_date,
     NULL AS product_entity_contains_valuable_signup,
     team_activation_mapper.has_team_activation,

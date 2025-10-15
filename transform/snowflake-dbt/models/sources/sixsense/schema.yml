@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: sixsense_media_mid_source
+    description: Base model for SixSense media performance data with account engagement metrics
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - sixsense_mid
+            - date_day
+            - ad_id
+    columns:
+      - name: sixsense_mid
+        description: SixSense media ID
+        data_tests:
+          - not_null
+      - name: date_day
+        description: Date of the data
+        data_tests:
+          - not_null
+      - name: ad_id
+        description: Ad ID
+        data_tests:
+          - not_null
+      - name: sixsense_account_name
+        description: Name of the SixSense account
+      - name: sixsense_account_country
+        description: Country of the SixSense account
+      - name: sixsense_account_domain
+        description: Domain of the SixSense account
+      - name: sixsense_campaign_name
+        description: Name of the SixSense campaign
+      - name: sixsense_campaign_id
+        description: ID of the SixSense campaign
+      - name: ad_group
+        description: Ad group name
+      - name: ad_name
+        description: Ad name
+      - name: impressions
+        description: Number of impressions
+      - name: clicks
+        description: Number of clicks
+      - name: newly_engaged
+        description: Number of newly engaged accounts
+      - name: increased_engagement
+        description: Number of accounts with increased engagement
+      - name: spend
+        description: Ad spend amount
+      - name: _fivetran_synced
+        description: Timestamp when the record was synced by Fivetran

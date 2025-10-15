@@ -224,4 +224,46 @@ models:
     description: Pacing model that displays daily totals of key sales and marketing metrics, in order to drive fast insight and understanding of quarter-over-quarter trends. 
 
   - name: rpt_event_follow_up
-    description: Model that enables measurement of lead follow up after marketing events. The report analyzes campaign members (people who attended or responded to marketing events) and tracks their journey at different time snapshots - at the event date, 14 days after, 30 days after, and 90 days after the event. It identifies when follow-up is needed (when attendees become qualified leads) and whether that follow-up actually happened (by checking if their status changed). 
+    description: Model that enables measurement of lead follow up after marketing events. The report analyzes campaign members (people who attended or responded to marketing events) and tracks their journey at different time snapshots - at the event date, 14 days after, 30 days after, and 90 days after the event. It identifies when follow-up is needed (when attendees become qualified leads) and whether that follow-up actually happened (by checking if their status changed).
+  
+  - name: wk_sixsense_media_mid
+    description: Workspace model for SixSense media performance data with account engagement metrics
+    columns:
+      - name: sixsense_mid
+        description: SixSense media ID
+        data_tests:
+          - not_null
+      - name: date_day
+        description: Date of the data
+        data_tests:
+          - not_null
+      - name: ad_id
+        description: Ad ID
+        data_tests:
+          - not_null
+      - name: sixsense_account_name
+        description: Name of the SixSense account
+      - name: sixsense_account_country
+        description: Country of the SixSense account
+      - name: sixsense_account_domain
+        description: Domain of the SixSense account
+      - name: sixsense_campaign_name
+        description: Name of the SixSense campaign
+      - name: sixsense_campaign_id
+        description: ID of the SixSense campaign
+      - name: ad_group
+        description: Ad group name
+      - name: ad_name
+        description: Ad name
+      - name: impressions
+        description: Number of impressions
+      - name: clicks
+        description: Number of clicks
+      - name: newly_engaged
+        description: Number of newly engaged accounts
+      - name: increased_engagement
+        description: Number of accounts with increased engagement
+      - name: spend
+        description: Ad spend amount
+      - name: _fivetran_synced
+        description: Timestamp when the record was synced by Fivetran 

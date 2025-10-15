@@ -1,0 +1,65 @@
+version: 2
+
+sources:
+  - name: sixsense
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: sixsense
+    loaded_at_field: _fivetran_synced
+    loader: fivetran
+    description: SixSense data for account-based marketing and engagement tracking
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
+    tables:
+      - name: sixsense_media_mid
+        description: SixSense media performance data with account engagement metrics
+        columns:
+          - name: sixsense_mid
+            description: SixSense media ID
+            data_type: text
+          - name: sixsense_account_name
+            description: Name of the SixSense account
+            data_type: text
+          - name: sixsense_account_country
+            description: Country of the SixSense account
+            data_type: text
+          - name: sixsense_account_domain
+            description: Domain of the SixSense account
+            data_type: text
+          - name: sixsense_campaign_name
+            description: Name of the SixSense campaign
+            data_type: text
+          - name: sixsense_campaign_id
+            description: ID of the SixSense campaign
+            data_type: text
+          - name: ad_group
+            description: Ad group name
+            data_type: text
+          - name: ad_name
+            description: Ad name
+            data_type: text
+          - name: ad_id
+            description: Ad ID
+            data_type: text
+          - name: impressions
+            description: Number of impressions
+            data_type: number
+          - name: clicks
+            description: Number of clicks
+            data_type: number
+          - name: newly_engaged
+            description: Number of newly engaged accounts
+            data_type: number
+          - name: increased_engagement
+            description: Number of accounts with increased engagement
+            data_type: number
+          - name: spend
+            description: Ad spend amount
+            data_type: number
+          - name: date_day
+            description: Date of the data
+            data_type: date

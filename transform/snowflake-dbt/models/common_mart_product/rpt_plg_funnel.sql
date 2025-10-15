@@ -108,6 +108,8 @@
 
   SELECT
     onboarding.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
+    onboarding.ultimate_parent_namespace_id,
+    NULL AS dim_installation_id,
     onboarding.namespace_type AS namespace_type_or_ping_edition,
     CASE
       WHEN onboarding.first_trial_type IN (1, 5) THEN onboarding.first_trial_start_date --only count trials from Free namespaces
@@ -129,6 +131,8 @@
 
   SELECT 
     first_week.dim_installation_id::VARCHAR AS product_entity_id,
+    NULL AS ultimate_parent_namespace_id,
+    first_week.dim_installation_id,
     first_week.first_ping_edition AS namespace_type_or_ping_edition,
     CASE
       WHEN first_week.first_trial_week < first_week.first_paid_week THEN first_week.first_trial_week --trial occurred prior to paid subscription (Free installation)
@@ -151,6 +155,8 @@
 
   SELECT
     not_dotcom.product_entity_id,
+    not_dotcom.ultimate_parent_namespace_id,
+    not_dotcom.dim_installation_id,
     not_dotcom.namespace_type_or_ping_edition,
     COALESCE(not_dotcom.first_trial_start_date, not_dotcom.created_date) AS date_day,
     not_dotcom.first_trial_start_date,
@@ -166,6 +172,8 @@
   
   SELECT
     dotcom_prep.product_entity_id,
+    dotcom_prep.ultimate_parent_namespace_id,
+    dotcom_prep.dim_installation_id,
     dotcom_prep.namespace_type_or_ping_edition,
     COALESCE(dotcom_prep.first_trial_start_date, dotcom_prep.created_date) AS date_day,
     dotcom_prep.first_trial_start_date,

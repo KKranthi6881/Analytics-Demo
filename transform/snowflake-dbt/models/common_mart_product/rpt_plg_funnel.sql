@@ -174,7 +174,7 @@
     dotcom_prep.product_entity_contains_valuable_signup,
     dotcom_prep.has_team_activation,
     dotcom_prep.source_type,
-    dotcom_prep.deployment_type
+    dotcom_prep.deployment_type,
     NULL AS first_paid_week,
     NULL AS first_trial_start_week
   FROM dotcom_prep

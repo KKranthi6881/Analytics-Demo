@@ -258,7 +258,7 @@ final_tier_determination AS (
 -- Reference v1 of prep_product_tier during initial deployment
 common_product_tier AS (
     SELECT *
-    FROM {{ ref('prep_product_tier', v=1) }}
+    FROM {{ ref('prep_product_tier') }}
 ),
 
 -- Main join to build product detail

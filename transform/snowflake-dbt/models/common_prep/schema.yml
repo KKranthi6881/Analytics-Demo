@@ -892,53 +892,60 @@ models:
 
   - name: prep_product_detail
     description: '{{ doc("prep_product_detail") }}'
-    columns:
-      - name: dim_product_detail_id
-        description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
-      - name: dim_product_tier_id
-        description: The unique ID of a product tier determined in dim_product_tier.
-      - name: product_id
-        description: The ID of the product that contains the product rate plan.
-      - name: product_name
-        description: The name of the product
-      - name: is_reporter_license
-        description: "Reporter licenses are in the Products with 'Additional Permission Types' in the name."
-      - name: billing_list_price
-        description: The price of the tier if the charge is a flat fee, or the price of each unit in the tier if the charge model is tiered pricing.
-      - name: product_rate_plan_charge_id
-        description: The unique ID of a product rate plan charge
-      - name: product_rate_plan_name
-        description: The name of the product rate plan. The name doesn't have to be unique in a Product Catalog, but the name has to be unique within a product.
-      - name: product_rate_plan_charge_name
-        description: The name of the product rate plan charge
-      - name: product_sku
-        description: The unique SKU for the product
-      - name: product_tier_historical
-        description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
-      - name: product_tier_historical_short
-        description: Pulls the product tier from `product_tier_historical` with the delivery type removed
-      - name: product_tier_name
-        description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
-      - name: product_tier_name_short
-        description: Pulls the product tier from `product_tier_name` with the delivery type removed
-      - name: product_deployment_type
-        description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
-      - name: effective_start_date
-        description: The date when the product becomes available and can be subscribed to
-      - name: effective_end_date
-        description: The date when the product expires and can't be subscribed to anymore
-      - name: is_oss_or_edu_rate_plan
-        description: Flag for rate plans containing OSS or EDU
-      - name: product_category
-        description: Categorizes Zuora products as either Add On Services or Base Products
-      - name: product_rate_plan_category
-        description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce..
-      - name: is_licensed_user
-        description: '{{ doc("is_licensed_user") }}'
-      - name: is_licensed_user_base_product
-        description: '{{ doc("is_licensed_user_base_product") }}'
-      - name: is_licensed_user_add_on
-        description: '{{ doc("is_licensed_user_add_on") }}'
+    latest version: 1
+    versions:
+      - v: 1
+        columns:
+          - name: dim_product_detail_id
+            description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
+          - name: dim_product_tier_id
+            description: The unique ID of a product tier determined in dim_product_tier.
+          - name: product_id
+            description: The ID of the product that contains the product rate plan.
+          - name: product_name
+            description: The name of the product
+          - name: is_reporter_license
+            description: "Reporter licenses are in the Products with 'Additional Permission Types' in the name."
+          - name: billing_list_price
+            description: The price of the tier if the charge is a flat fee, or the price of each unit in the tier if the charge model is tiered pricing.
+          - name: product_rate_plan_charge_id
+            description: The unique ID of a product rate plan charge
+          - name: product_rate_plan_name
+            description: The name of the product rate plan. The name doesn't have to be unique in a Product Catalog, but the name has to be unique within a product.
+          - name: product_rate_plan_charge_name
+            description: The name of the product rate plan charge
+          - name: product_sku
+            description: The unique SKU for the product
+          - name: product_tier_historical
+            description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
+          - name: product_tier_historical_short
+            description: Pulls the product tier from `product_tier_historical` with the delivery type removed
+          - name: product_tier_name
+            description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
+          - name: product_tier_name_short
+            description: Pulls the product tier from `product_tier_name` with the delivery type removed
+          - name: product_deployment_type
+            description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
+          - name: effective_start_date
+            description: The date when the product becomes available and can be subscribed to
+          - name: effective_end_date
+            description: The date when the product expires and can't be subscribed to anymore
+          - name: is_oss_or_edu_rate_plan
+            description: Flag for rate plans containing OSS or EDU
+          - name: product_category
+            description: Categorizes Zuora products as either Add On Services or Base Products
+          - name: product_rate_plan_category
+            description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce..
+          - name: is_licensed_user
+            description: '{{ doc("is_licensed_user") }}'
+          - name: is_licensed_user_base_product
+            description: '{{ doc("is_licensed_user_base_product") }}'
+          - name: is_licensed_user_add_on
+            description: '{{ doc("is_licensed_user_add_on") }}'
+      - v: 2
+        columns:
+          - name: dim_product_detail_id
+            description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
 
   - name: prep_ptp_scores_by_user
     description: '{{ doc("prep_ptp_scores_by_user") }}'

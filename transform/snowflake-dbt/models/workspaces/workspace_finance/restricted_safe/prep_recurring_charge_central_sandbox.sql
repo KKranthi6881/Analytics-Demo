@@ -79,7 +79,7 @@ WITH dim_date AS (
     SELECT 
       revenue_contract_line_id,
       revenue_contract_id,
-      zuora_central_sandbox_account.account_id                              AS dim_billing_account_id,
+      zuora_central_sandbox_account.account_id              AS dim_billing_account_id,
       map_merged_crm_account.dim_crm_account_id             AS dim_crm_account_id,
       MD5(rate_plan_charge_id)                              AS dim_charge_id,
       active_zuora_subscription.subscription_id             AS dim_subscription_id,
@@ -141,12 +141,12 @@ WITH dim_date AS (
       subscription_name,
       subscription_status,
       dim_product_detail_id,
-      adjustment/ROUND(MONTHS_BETWEEN(revenue_end_date::date, revenue_start_date::date),0)  AS mrr,
-      NULL                                                                                  AS delta_tcv,
-      'Seats'                                                                               AS unit_of_measure,
-      0                                                                                     AS quantity,
-      DATE_TRUNC('month',revenue_start_date::date)                                          AS effective_start_month,
-      DATE_TRUNC('month',DATEADD('day',1,revenue_end_date::date))                           AS effective_end_month
+      DIV0NULL(adjustment, ROUND(MONTHS_BETWEEN(revenue_end_date::date, revenue_start_date::date),0))  AS mrr,
+      NULL                                                                                             AS delta_tcv,
+      'Seats'                                                                                          AS unit_of_measure,
+      0                                                                                                AS quantity,
+      DATE_TRUNC('month',revenue_start_date::date)                                                     AS effective_start_month,
+      DATE_TRUNC('month',DATEADD('day',1,revenue_end_date::date))                                      AS effective_end_month
     FROM true_up_lines_subcription_grain
 
 ), rate_plan_charge_filtered AS (

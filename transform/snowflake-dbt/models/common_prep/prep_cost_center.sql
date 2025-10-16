@@ -17,7 +17,7 @@ workday_cost_centers AS (
 legacy_cost_centers AS (
 
     -- Pull latest details for legacy departments
-    SELECT DISTINCT
+    SELECT
         department_id,
         department_id_type,
         department,

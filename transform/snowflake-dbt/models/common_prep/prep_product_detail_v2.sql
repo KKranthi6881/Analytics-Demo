@@ -352,7 +352,10 @@ joined AS (
         END AS is_arpu,
         
         zuora_product_rate_plan_charge.is_seat,
-        MIN(zuora_product_rate_plan_charge_tier.price) AS billing_list_price
+        MIN(zuora_product_rate_plan_charge_tier.price) AS billing_list_price,
+        zuora_product_rate_plan_charge.charge_delivery_type,
+        zuora_product_rate_plan_charge.charge_deployment_type,
+        zuora_product_rate_plan_charge.charge_tier
         
     FROM zuora_product
     INNER JOIN sfdc_zuora_product 

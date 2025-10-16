@@ -19,7 +19,7 @@ WITH database_metrics AS (
     'saas_usage' AS source_type
   FROM {{ ref('prep_saas_usage_ping_namespace') }}
   {% if is_incremental() %}
-  WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}} where source_type = 'saas_usage')
+  WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}} WHERE source_type = 'saas_usage')
   {% endif %}
 
 

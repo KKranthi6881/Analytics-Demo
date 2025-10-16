@@ -521,6 +521,10 @@ models:
           +schema: gong_sensitive
         +materialized: view
         +tags: ["gong"]
+        gong_salesforce:
+          +schema: gong_salesforce
+          +materialized: view
+          +tags: ["gong", "gong_salesforce"]
 
     # ------------------
     # Common

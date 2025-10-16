@@ -421,3 +421,32 @@ models:
           combination_of_columns:
             - dim_contact_email_id
             - email
+
+  - name: dim_cost_center
+    description: Dimensional table that maps historical department identifiers to current Workday 
+      organizational structure, enabling consistent analysis of organizational data over time. 
+      Combines legacy and current cost center information, applies department renaming/consolidation 
+      logic, and generates standardized division and department names while preserving historical 
+      department_id relationships for tracking purposes.   
+    columns:
+      - name: department_id
+        description: Unique identifier for departments
+        data_tests:
+          - not_null
+          - unique
+      - name: department_id_type
+        description: Categorization of department id. "legacy" indicates a department_id prior to what is available in Workday
+      - name: department
+        description: Lowest level of the cost center hierarchy
+      - name: division
+        description: Grouping of departments
+      - name: cost_center
+        description: Highest level of the cost center hierarchy. Grouping of divisions
+      - name: is_department_active
+        description: Flag if department is currently listed as active in Workday
+      - name: modified_department
+        description: Maps renamed/consolidated departments to current structure
+      - name: modified_division
+        description: Maps renamed/consolidated divisions to current structure
+      - name: is_quota_carrying
+        description: Flag if department contains quota-carrying account executives              

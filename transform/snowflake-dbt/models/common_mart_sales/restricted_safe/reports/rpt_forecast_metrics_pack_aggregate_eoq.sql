@@ -1,3 +1,7 @@
+{% set churn_order_type = "('4. Contraction','5. Churn - Partial', '6. Churn - Final')" %}
+{% set gross_order_type = "('1. New - First Order', '2. New - Connected', '3. Growth')" %}
+{% set growth_order_type = "('2. New - Connected', '3. Growth')" %}
+
 {{ simple_cte([
     ('dim_date', 'dim_date'),
     ('dim_crm_user', 'dim_crm_user'),
@@ -37,7 +41,7 @@ prior_quarter_bookings_base_vp AS (
   SELECT
     report_role_level_1                                                              AS report_role_value,
     'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS prior_quarter_value
+    SUM(IFF(order_type IN {{ churn_order_type }}, net_arr, NULL)) AS prior_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -51,7 +55,7 @@ prior_quarter_bookings_base_vp AS (
   SELECT
     report_role_level_1                                                              AS report_role_value,
     'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS prior_quarter_value
+    SUM(IFF(order_type IN {{ gross_order_type }}, net_arr, NULL)) AS prior_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -109,7 +113,7 @@ prior_quarter_bookings_base_avp AS (
   SELECT
     report_role_level_2                                                              AS report_role_value,
     'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS prior_quarter_value
+    SUM(IFF(order_type IN {{ churn_order_type }}, net_arr, NULL)) AS prior_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -123,7 +127,7 @@ prior_quarter_bookings_base_avp AS (
   SELECT
     report_role_level_2                                                              AS report_role_value,
     'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS prior_quarter_value
+    SUM(IFF(order_type IN {{ gross_order_type }}, net_arr, NULL)) AS prior_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -182,7 +186,7 @@ current_quarter_bookings_base_vp AS (
   SELECT
     report_role_level_1                                                              AS report_role_value,
     'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS current_quarter_value
+    SUM(IFF(order_type IN {{ churn_order_type }}, net_arr, NULL)) AS current_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -196,7 +200,7 @@ current_quarter_bookings_base_vp AS (
   SELECT
     report_role_level_1                                                              AS report_role_value,
     'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS current_quarter_value
+    SUM(IFF(order_type IN {{ gross_order_type }}, net_arr, NULL)) AS current_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -254,7 +258,7 @@ current_quarter_bookings_base_avp AS (
   SELECT
     report_role_level_2                                                              AS report_role_value,
     'Churn'                                                                          AS field_name,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), net_arr, NULL)) AS current_quarter_value
+    SUM(IFF(order_type IN {{ churn_order_type }}, net_arr, NULL)) AS current_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -268,7 +272,7 @@ current_quarter_bookings_base_avp AS (
   SELECT
     report_role_level_2                                                              AS report_role_value,
     'Gross ARR'                                                                      AS field_name,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), net_arr, NULL)) AS current_quarter_value
+    SUM(IFF(order_type IN {{ gross_order_type }}, net_arr, NULL)) AS current_quarter_value
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
     ON mart_crm_opportunity.close_date = dim_date.date_actual
@@ -746,9 +750,9 @@ prior_year_completed_quarters_bookings_vp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))                           AS prior_year_completed_quarters_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, prior_year_completed_quarters_bookings_value, NULL))                           AS prior_year_completed_quarters_bookings_growth,
     SUM(prior_year_completed_quarters_bookings_value)                                                                                         AS prior_year_completed_quarters_bookings_net_arr,
     SUM(prior_year_completed_quarters_bookings_new_logo_count)                                                                                AS prior_year_completed_quarters_bookings_new_logo,
     SUM(prior_year_completed_quarters_bookings_ps_value)                                                                                      AS prior_year_completed_quarters_bookings_professional_services
@@ -761,9 +765,9 @@ prior_year_completed_quarters_bookings_avp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_completed_quarters_bookings_value, NULL))                           AS prior_year_completed_quarters_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, prior_year_completed_quarters_bookings_value, NULL))   AS prior_year_completed_quarters_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, prior_year_completed_quarters_bookings_value, NULL))                           AS prior_year_completed_quarters_bookings_growth,
     SUM(prior_year_completed_quarters_bookings_value)                                                                                         AS prior_year_completed_quarters_bookings_net_arr,
     SUM(prior_year_completed_quarters_bookings_new_logo_count)                                                                                AS prior_year_completed_quarters_bookings_new_logo,
     SUM(prior_year_completed_quarters_bookings_ps_value)                                                                                      AS prior_year_completed_quarters_bookings_professional_services
@@ -776,9 +780,9 @@ ytd_bookings_vp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), ytd_bookings_value, NULL))              AS ytd_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))              AS ytd_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))                                      AS ytd_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, ytd_bookings_value, NULL))              AS ytd_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, ytd_bookings_value, NULL))              AS ytd_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, ytd_bookings_value, NULL))                                      AS ytd_bookings_growth,
     SUM(ytd_bookings_value)                                                                                                    AS ytd_bookings_net_arr,
     SUM(ytd_bookings_new_logo_count)                                                                                           AS ytd_bookings_new_logo,
     SUM(ytd_bookings_ps_value)                                                                                                 AS ytd_bookings_professional_services
@@ -791,9 +795,9 @@ ytd_bookings_avp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), ytd_bookings_value, NULL))              AS ytd_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))              AS ytd_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), ytd_bookings_value, NULL))                                      AS ytd_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, ytd_bookings_value, NULL))              AS ytd_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, ytd_bookings_value, NULL))              AS ytd_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, ytd_bookings_value, NULL))                                      AS ytd_bookings_growth,
     SUM(ytd_bookings_value)                                                                                                    AS ytd_bookings_net_arr,
     SUM(ytd_bookings_new_logo_count)                                                                                           AS ytd_bookings_new_logo,
     SUM(ytd_bookings_ps_value)                                                                                                 AS ytd_bookings_professional_services
@@ -806,9 +810,9 @@ current_fiscal_year_completed_quarters_bookings_vp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))                                     AS cfy_completed_quarters_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, cfy_completed_quarters_bookings_value, NULL))                                     AS cfy_completed_quarters_bookings_growth,
     SUM(cfy_completed_quarters_bookings_value)                                                                                                   AS cfy_completed_quarters_bookings_net_arr,
     SUM(cfy_completed_quarters_bookings_new_logo_count)                                                                                          AS cfy_completed_quarters_bookings_new_logo,
     SUM(cfy_completed_quarters_bookings_ps_value)                                                                                                AS cfy_completed_quarters_bookings_professional_services
@@ -821,9 +825,9 @@ current_fiscal_year_completed_quarters_bookings_avp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), cfy_completed_quarters_bookings_value, NULL))                                     AS cfy_completed_quarters_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, cfy_completed_quarters_bookings_value, NULL))             AS cfy_completed_quarters_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, cfy_completed_quarters_bookings_value, NULL))                                     AS cfy_completed_quarters_bookings_growth,
     SUM(cfy_completed_quarters_bookings_value)                                                                                                   AS cfy_completed_quarters_bookings_net_arr,
     SUM(cfy_completed_quarters_bookings_new_logo_count)                                                                                          AS cfy_completed_quarters_bookings_new_logo,
     SUM(cfy_completed_quarters_bookings_ps_value)                                                                                                AS cfy_completed_quarters_bookings_professional_services
@@ -836,9 +840,9 @@ prior_year_prior_quarter_bookings_vp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))                                     AS prior_year_pq_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, prior_year_prior_quarter_bookings_value, NULL))                                     AS prior_year_pq_bookings_growth,
     SUM(prior_year_prior_quarter_bookings_value)                                                                                                   AS prior_year_pq_bookings_net_arr,
     SUM(prior_year_prior_quarter_bookings_new_logo_count)                                                                                          AS prior_year_pq_bookings_new_logo,
     SUM(prior_year_prior_quarter_bookings_ps_value)                                                                                                AS prior_year_pq_bookings_professional_services
@@ -851,9 +855,9 @@ prior_year_prior_quarter_bookings_avp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), prior_year_prior_quarter_bookings_value, NULL))                                     AS prior_year_pq_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, prior_year_prior_quarter_bookings_value, NULL))             AS prior_year_pq_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, prior_year_prior_quarter_bookings_value, NULL))                                     AS prior_year_pq_bookings_growth,
     SUM(prior_year_prior_quarter_bookings_value)                                                                                                   AS prior_year_pq_bookings_net_arr,
     SUM(prior_year_prior_quarter_bookings_new_logo_count)                                                                                          AS prior_year_pq_bookings_new_logo,
     SUM(prior_year_prior_quarter_bookings_ps_value)                                                                                                AS prior_year_pq_bookings_professional_services
@@ -866,9 +870,9 @@ two_years_ago_prior_quarter_bookings_vp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))                                     AS two_years_ago_pq_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, two_years_ago_prior_quarter_bookings_value, NULL))                                     AS two_years_ago_pq_bookings_growth,
     SUM(two_years_ago_prior_quarter_bookings_value)                                                                                                   AS two_years_ago_pq_bookings_net_arr,
     SUM(two_years_ago_prior_quarter_bookings_new_logo_count)                                                                                          AS two_years_ago_pq_bookings_new_logo,
     SUM(two_years_ago_prior_quarter_bookings_ps_value)                                                                                                AS two_years_ago_pq_bookings_professional_services
@@ -881,9 +885,9 @@ two_years_ago_prior_quarter_bookings_avp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_prior_quarter_bookings_value, NULL))                                     AS two_years_ago_pq_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, two_years_ago_prior_quarter_bookings_value, NULL))             AS two_years_ago_pq_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, two_years_ago_prior_quarter_bookings_value, NULL))                                     AS two_years_ago_pq_bookings_growth,
     SUM(two_years_ago_prior_quarter_bookings_value)                                                                                                   AS two_years_ago_pq_bookings_net_arr,
     SUM(two_years_ago_prior_quarter_bookings_new_logo_count)                                                                                          AS two_years_ago_pq_bookings_new_logo,
     SUM(two_years_ago_prior_quarter_bookings_ps_value)                                                                                                AS two_years_ago_pq_bookings_professional_services
@@ -896,9 +900,9 @@ two_years_ago_current_completed_quarters_bookings_vp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))                                     AS two_years_ago_current_completed_quarters_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, two_years_ago_current_completed_quarters_bookings_value, NULL))                                     AS two_years_ago_current_completed_quarters_bookings_growth,
     SUM(two_years_ago_current_completed_quarters_bookings_value)                                                                                                   AS two_years_ago_current_completed_quarters_bookings_net_arr,
     SUM(two_years_ago_current_completed_quarters_bookings_new_logo_count)                                                                                          AS two_years_ago_current_completed_quarters_bookings_new_logo,
     SUM(two_years_ago_current_completed_quarters_bookings_ps_value)                                                                                                AS two_years_ago_current_completed_quarters_bookings_professional_services
@@ -911,9 +915,9 @@ two_years_ago_current_completed_quarters_bookings_avp AS (
 
   SELECT
     report_role_value,
-    SUM(IFF(order_type IN ('4. Contraction','5. Churn - Partial', '6. Churn - Final'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_churn,
-    SUM(IFF(order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_gross,
-    SUM(IFF(order_type IN ('2. New - Connected', '3. Growth'), two_years_ago_current_completed_quarters_bookings_value, NULL))                                     AS two_years_ago_current_completed_quarters_bookings_growth,
+    SUM(IFF(order_type IN {{ churn_order_type }}, two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_churn,
+    SUM(IFF(order_type IN {{ gross_order_type }}, two_years_ago_current_completed_quarters_bookings_value, NULL))             AS two_years_ago_current_completed_quarters_bookings_gross,
+    SUM(IFF(order_type IN {{ growth_order_type }}, two_years_ago_current_completed_quarters_bookings_value, NULL))                                     AS two_years_ago_current_completed_quarters_bookings_growth,
     SUM(two_years_ago_current_completed_quarters_bookings_value)                                                                                                   AS two_years_ago_current_completed_quarters_bookings_net_arr,
     SUM(two_years_ago_current_completed_quarters_bookings_new_logo_count)                                                                                          AS two_years_ago_current_completed_quarters_bookings_new_logo,
     SUM(two_years_ago_current_completed_quarters_bookings_ps_value)                                                                                                AS two_years_ago_current_completed_quarters_bookings_professional_services

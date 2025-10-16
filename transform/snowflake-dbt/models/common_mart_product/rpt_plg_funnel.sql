@@ -11,6 +11,7 @@
     ('mart_arr', 'mart_arr'),
     ('rpt_namespace_onboarding', 'rpt_namespace_onboarding')
 ]) }}
+
 , first_ping_edition AS (
 
   SELECT
@@ -19,6 +20,7 @@
     ping_edition AS first_ping_edition
   FROM mart_ping_instance
   QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_at ASC) = 1
+
 ), first_subscription AS (
 
   SELECT
@@ -106,38 +108,45 @@
 
   SELECT
     onboarding.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
+    onboarding.ultimate_parent_namespace_id,
+    NULL AS dim_installation_id,
     onboarding.namespace_type AS namespace_type_or_ping_edition,
-    onboarding.first_trial_start_date,
+    CASE
+      WHEN onboarding.first_trial_type IN (1, 5) THEN onboarding.first_trial_start_date --only count trials from Free namespaces
+    END AS first_trial_start_date, 
     onboarding.namespace_created_date AS created_date,
     onboarding.namespace_contains_valuable_signup AS product_entity_contains_valuable_signup,
     onboarding.has_team_activation,
     CASE 
-      WHEN onboarding.first_trial_type IN (1, 5) THEN 'Trial' 
+      WHEN onboarding.first_trial_type IN (1, 5) THEN 'Trial' --only count trials from Free namespaces
       ELSE 'Free' 
     END AS source_type,
-    'Gitlab.com' AS deployment_type
+    'GitLab.com' AS deployment_type
   FROM rpt_namespace_onboarding AS onboarding
   WHERE IFNULL(onboarding.is_deleted, FALSE) = FALSE
     AND (onboarding.first_paid_subscription_start_date >= onboarding.namespace_created_date
       OR onboarding.first_paid_subscription_start_date IS NULL)
-    AND (onboarding.first_trial_type IN (1, 5)
-      OR onboarding.first_trial_type IS NULL)
 
 ), not_dotcom AS (
 
   SELECT 
     first_week.dim_installation_id::VARCHAR AS product_entity_id,
+    NULL AS ultimate_parent_namespace_id,
+    first_week.dim_installation_id,
     first_week.first_ping_edition AS namespace_type_or_ping_edition,
-    first_week.first_trial_week AS first_trial_start_date,
+    CASE
+      WHEN first_week.first_trial_week < first_week.first_paid_week THEN first_week.first_trial_week --trial occurred prior to paid subscription (Free installation)
+      WHEN first_week.first_paid_week IS NULL THEN first_week.first_trial_week --no paid subscription (Free installation)
+    END AS first_trial_start_date, --only count trials from Free installations
     first_week.first_ping_week AS created_date,
     NULL AS product_entity_contains_valuable_signup,
     team_activation_mapper.has_team_activation,
-        CASE 
-      WHEN first_week.first_trial_week IS NOT NULL THEN 'Trial' 
+    CASE 
+      WHEN first_week.first_trial_week < first_week.first_paid_week THEN 'Trial' --trial occurred prior to a paid subscription (Free installation)
+      WHEN first_week.first_trial_week IS NOT NULL AND first_week.first_paid_week IS NULL THEN 'Trial' --no paid subscription (Free installation)
       ELSE 'Free' 
     END AS source_type,
     first_week.ping_deployment_type AS deployment_type
-
   FROM first_week 
   LEFT JOIN team_activation_mapper 
     ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
@@ -146,6 +155,8 @@
 
   SELECT
     not_dotcom.product_entity_id,
+    not_dotcom.ultimate_parent_namespace_id,
+    not_dotcom.dim_installation_id,
     not_dotcom.namespace_type_or_ping_edition,
     COALESCE(not_dotcom.first_trial_start_date, not_dotcom.created_date) AS date_day,
     not_dotcom.first_trial_start_date,
@@ -161,6 +172,8 @@
   
   SELECT
     dotcom_prep.product_entity_id,
+    dotcom_prep.ultimate_parent_namespace_id,
+    dotcom_prep.dim_installation_id,
     dotcom_prep.namespace_type_or_ping_edition,
     COALESCE(dotcom_prep.first_trial_start_date, dotcom_prep.created_date) AS date_day,
     dotcom_prep.first_trial_start_date,

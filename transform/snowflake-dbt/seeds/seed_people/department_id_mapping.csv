@@ -1,0 +1,27 @@
+old_department_name, old_department_id, new_department_name, new_department_id
+MM, 53b100f5bdf301016cc2d68f21d20000, Commercial Sales, 53b100f5bdf301016cc2c2b3e9620002
+SMB, 53b100f5bdf301016cc2eb9fb2350003, Commercial Sales, 53b100f5bdf301016cc2c2b3e9620002
+SMB, 53b100f5bdf301016cc2ec39908e0002, Commercial Sales, 53b100f5bdf301016cc2c2b3e9620002
+eCommerce, 53b100f5bdf301016cc2f23cde830003, Commercial Sales, 53b100f5bdf301016cc2c2b3e9620002
+CSM, d6add45c2d0c10017fc125e5d5210000, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+Consulting Delivery, 53b100f5bdf301016cc2c51c0abd0000, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+Consulting Delivery, 53b100f5bdf301016cc2c481f2250000, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+Education Delivery, 53b100f5bdf301016cc2cd8882890002, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+Education Services, 53b100f5bdf301016cc2ce22874d0000, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+Practice Management, 53b100f5bdf301016cc2e6cf06690002, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+SA, 53b100f5bdf301016cc2eb05520a0004, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+TAM, 53b100f5bdf301016cc2eea219910003, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+TAM, 53b100f5bdf301016cc2ef3c24670002, Customer Success, 53b100f5bdf301016cc2c81e2e4e0000
+ENTR, 53b100f5bdf301016cc2ccee7ca70002, Enterprise Sales, 53b100f5bdf301016cc2d08a292d0000
+PubSec, 53b100f5bdf301016cc2e9d1261e0001, Enterprise Sales, 53b100f5bdf301016cc2d08a292d0000
+Development, 53b100f5bdf301016cc2ca8623790000, DevOps Enginering, 53b100f5bdf301016cc2ca8623790004
+Partner Marketing, 53b100f5bdf301016cc2e465d6970001, Regional Marketing, 53b100f5bdf301016cc2d1246a8d0000
+Account Based Marketing, 53b100f5bdf301016cc2ba46be660000, Digital Marketing, 53b100f5bdf301016cc2cc5496b80002
+Campaigns, 53b100f5bdf301016cc2c0e594dd0003, Digital Marketing, 53b100f5bdf301016cc2cc5496b80002
+Search Marketing, 53b100f5bdf301016cc2ed6db6820003, Digital Marketing, 53b100f5bdf301016cc2cc5496b80002
+Enterprise Data, b54e8cee5753100156ea6d7a8b3b0000, Data, 53b100f5bdf301016cc2c9ec1b000000
+Legal, 53b100f5bdf301016cc2d5f511660000, Legal, 53b100f5bdf301016cc2d55af0cd0000
+Enablement, 53b100f5bdf301016cc2cebc7daa0002, Field Operations, 53b100f5bdf301016cc2d1be6b9e0000
+Field Ops - Child, 53b100f5bdf301016cc2d25872180001, Field Operations, 53b100f5bdf301016cc2d1be6b9e0000
+Business Development, db01e6ae90744aebba2ed0faefb8ceed, Business Development and Strategic Partnerships, 055e7e44458210011a235831615d0000
+Strategic Partnerships, e660f2ae8e82d43d756304a524761749, Business Development and Strategic Partnerships, 055e7e44458210011a235831615d0000

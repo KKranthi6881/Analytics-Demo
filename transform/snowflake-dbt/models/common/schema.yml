@@ -6856,6 +6856,16 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: professional_services_value
+        description: Amount on an opportunity that is from Professional Services only
+      - name: edu_services_value
+        description: Amount on an opportunity that is from Educational Services only
+      - name: investment_services_value
+        description: Amount on an opportunity that is from Investment Services only
+      - name: aggregate_partner
+        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+      - name: booked_ps_value
+        description: '{{ doc("booked_ps_value") }}'
   
   - name: fct_targets_actuals_daily_snapshot 
     description: '{{ doc("fct_targets_actuals_daily_snapshot") }}'

@@ -3,16 +3,17 @@
 {%- set production_targets = production_targets() -%}
 {%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
 {%- set db_prod = env_var("SNOWFLAKE_PROD_DATABASE") -%}
-{%- set production_databases = [db_prep, db_prod] -%}
+{%- set production_databases = [db_prep] -%}
+{%- set target_schema_name = "ZENDESK_FIVETRAN_AI_PROCESSED" -%}
 
 {% for db in production_databases %}
     {%- if target.name in production_targets -%}
 
-    CREATE OR REPLACE FUNCTION "{{ db | trim }}".{{target.schema}}.clean_content(content_text STRING)
+    CREATE OR REPLACE FUNCTION "{{ db | trim }}".{{target_schema_name}}.clean_content(content_text STRING)
 
     {%- else -%}
 
-    CREATE OR REPLACE FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target.schema}}.clean_content(content_text STRING)
+    CREATE OR REPLACE FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.clean_content(content_text STRING)
 
     {% endif %}
     RETURNS STRING

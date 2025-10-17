@@ -18,12 +18,12 @@ renamed as (
         sp_objective::VARCHAR                                                       AS sp_objective,
         status::VARCHAR                                                             AS status,
         verifiable_outcome::VARCHAR                                                 AS verifiable_outcome,
-        _uploaded_at::TIMESTAMP_NTZ                                                 AS uploaded_at, 
+        _uploaded_at::FLOAT                                                         AS uploaded_at, 
         _uploaded_at < max(_uploaded_at) over ()                                    AS is_deleted
     FROM source
     QUALIFY ROW_NUMBER() over (
         PARTITION BY id 
-        ORDER BY uploaded_at DESC
+        ORDER BY _uploaded_at DESC
     ) = 1
 )
 

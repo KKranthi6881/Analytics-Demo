@@ -1601,7 +1601,7 @@ models:
       - name: add_on_name
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
+              values: ['code_suggestions', 'duo_enterprise', 'duo_core']
 
   - name: gitlab_dotcom_system_note_metadata_source
     description: Base model for Gitlab.com system_note_metadata

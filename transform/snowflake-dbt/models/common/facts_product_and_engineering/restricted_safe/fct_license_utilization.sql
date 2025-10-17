@@ -293,8 +293,8 @@ namespaces_with_duo_core_enabled AS (
     'Duo Core' AS assignable_feature_set
   FROM namespace_settings
   INNER JOIN prep_date
-    ON prep_date.date_day >= namespace_settings.valid_from
-    AND prep_date.date_day < COALESCE(namespace_settings.valid_to, '9999-12-31'::TIMESTAMP)
+    ON prep_date.date_day >= namespace_settings.valid_from::DATE
+    AND prep_date.date_day < COALESCE(namespace_settings.valid_to::DATE, '9999-12-31'::DATE)
     AND prep_date.date_day <= CURRENT_DATE
   WHERE prep_date.date_day >= '2025-05-15' -- Duo Core Launch date
     -- Limit to paid subscriptions

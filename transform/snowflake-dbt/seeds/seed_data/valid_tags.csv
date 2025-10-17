@@ -51,6 +51,8 @@ thanos,Prometheus Data pipeline
 user_snapshots, For CRM user snapshots
 workspace, Related to team workspaces
 version_db,Relates to the Version Database
+zendesk, Zendesk data
+ai_processed, AI processed data
 zuora,Relates to Zuora data
 zuora_api_sandbox, Relates to Zuora API Sandbox data
 zuora_central_sandbox, Relates to Central Sandbox data

@@ -5,22 +5,23 @@
 {%- set db_prod = env_var("SNOWFLAKE_PROD_DATABASE") -%}
 {%- set production_databases = [db_prep] -%}
 {%- set target_schema_name = "ZENDESK_FIVETRAN_AI_PROCESSED" -%}
+{%- set function_name = "ANALYZE_TICKET" -%}
 
 {% for db in production_databases %}
     {%- if target.name in production_targets -%}
 
-    CREATE OR REPLACE FUNCTION "{{ db | trim }}".{{target_schema_name}}.ANALYZE_TICKET(
-    comments   STRING,
+    CREATE OR REPLACE FUNCTION "{{ db | trim }}".{{ target_schema_name }}.{{ function_name }}(
+    comments   VARCHAR,
     is_prod    BOOLEAN DEFAULT FALSE,
-    model_name STRING  DEFAULT 'claude-4-sonnet'
+    model_name VARCHAR  DEFAULT 'claude-4-sonnet'
     )
 
     {%- else -%}
 
-    CREATE OR REPLACE FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.ANALYZE_TICKET(
-    comments   STRING,
+    CREATE OR REPLACE FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(
+    comments   VARCHAR,
     is_prod    BOOLEAN DEFAULT FALSE,
-    model_name STRING  DEFAULT 'claude-4-sonnet'
+    model_name VARCHAR  DEFAULT 'claude-4-sonnet'
     )
 
     {% endif %}
@@ -84,6 +85,16 @@
            }')
         )
     $$;
+
+    {%- if target.name in production_targets -%}
+
+    GRANT USAGE ON FUNCTION "{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
+
+    {%- else -%}
+
+    GRANT USAGE ON FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
+
+    {%- endif -%}
 
     {% endfor %}
 {% endmacro %}

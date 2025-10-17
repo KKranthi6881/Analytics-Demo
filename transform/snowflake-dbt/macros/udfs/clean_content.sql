@@ -5,15 +5,16 @@
 {%- set db_prod = env_var("SNOWFLAKE_PROD_DATABASE") -%}
 {%- set production_databases = [db_prep] -%}
 {%- set target_schema_name = "ZENDESK_FIVETRAN_AI_PROCESSED" -%}
+{%- set function_name = "CLEAN_CONTENT" -%}
 
 {% for db in production_databases %}
     {%- if target.name in production_targets -%}
 
-    CREATE OR REPLACE FUNCTION "{{ db | trim }}".{{target_schema_name}}.clean_content(content_text STRING)
+    CREATE OR REPLACE FUNCTION "{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(content_text STRING)
 
     {%- else -%}
 
-    CREATE OR REPLACE FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.clean_content(content_text STRING)
+    CREATE OR REPLACE FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(content_text STRING)
 
     {% endif %}
     RETURNS STRING
@@ -41,6 +42,16 @@
             )
         )
     $$;
+
+    {%- if target.name in production_targets -%}
+
+    GRANT USAGE ON FUNCTION "{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(STRING) TO ROLE TRANSFORMER;
+
+    {%- else -%}
+
+    GRANT USAGE ON FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(STRING) TO ROLE TRANSFORMER;
+
+    {%- endif -%}
 
     {% endfor %}
 {% endmacro %}

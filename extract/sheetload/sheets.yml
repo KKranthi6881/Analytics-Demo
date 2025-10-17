@@ -432,3 +432,8 @@ sheets:
     owner: '@dmicovic'
     tabs:
       - cpmo_weekly_marketing_metrics
+  - name: fy27_planning_accounts_exceptions
+    owner: '@barrettbroome'
+    tabs:
+      - child_account_exceptions_fy27_planning
+      - parent_account_exceptions_fy27_planning

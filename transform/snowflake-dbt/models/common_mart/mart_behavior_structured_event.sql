@@ -195,7 +195,9 @@ report AS (
     structured_behavior.cache_read,
     structured_behavior.prompt_input_tokens,
     structured_behavior.prompt_output_tokens,
-    structured_behavior.prompt_total_tokens
+    structured_behavior.prompt_total_tokens,
+    installation.product_delivery_type,
+    installation.product_deployment_type
   FROM structured_behavior
   LEFT JOIN event
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk

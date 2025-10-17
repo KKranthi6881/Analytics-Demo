@@ -483,6 +483,9 @@ models:
       zendesk_fivetran:
         +schema: zendesk_fivetran
 
+      zendesk_fivetran_ai_processed:
+        +schema: zendesk_fivetran_ai_processed
+
       zengrc:
         +schema: zengrc
         +materialized: view

@@ -165,6 +165,14 @@ installation_subscriptions_with_opportunities AS (
       THEN 2
       ELSE 3
     END AS opportunity_priority
+  
+    -- Status ranking: prefer Active > Cancelled > Expired
+    CASE dim_subscription.subscription_status
+      WHEN 'Active' THEN 1
+      WHEN 'Cancelled' THEN 2
+      WHEN 'Expired' THEN 3
+      ELSE 4
+    END AS status_priority
     
   FROM map_installation_subscription_product
   INNER JOIN dim_subscription
@@ -185,9 +193,11 @@ installation_subscriptions_with_opportunities AS (
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY dim_installation_id
     ORDER BY 
-      subscription_date ASC,
-      opportunity_priority ASC,
-      map_installation_subscription_product.dim_subscription_id ASC
+      opportunity_priority ASC,                                     -- Priority 1 (FO) > Priority 2 (New Business) > Priority 3
+      fct_crm_opportunity.close_date ASC,                           -- Earlier opportunity close date wins
+      subscription_date ASC,                                        -- If same close date, earlier subscription
+      opportunity_priority ASC,                                     -- If same date, prefer Active
+      map_installation_subscription_product.dim_subscription_id ASC -- Final tie breaker
   ) = 1
 ),
 

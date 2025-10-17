@@ -21,6 +21,7 @@ WITH prep_epic AS (
       -- FOREIGN KEY
       dim_namespace_sk,
       ultimate_parent_namespace_id,
+      dim_group_id, 
       dim_created_date_id,
       dim_plan_sk_at_creation,
       dim_user_assignee_sk,

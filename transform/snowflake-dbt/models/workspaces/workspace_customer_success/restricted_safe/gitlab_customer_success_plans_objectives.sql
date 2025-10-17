@@ -1,10 +1,3 @@
-{{
-  config(
-    materialized='table',
-    tags=[]
-  )
-}}
-
 {{ 
     simple_cte([
         ('gs_company', 'company'),
@@ -17,14 +10,14 @@
 
 final AS (
     SELECT 
-        dim_epic.id, 
-        dim_epic.group_id, 
+        dim_epic.epic_id, 
+        dim_epic.group_id,
         dim_epic.parent_id, 
-        dim_epic.title, 
+        dim_epic.epic_title, 
         COALESCE(gitlab_labels.due_date, DATE_FROM_PARTS(YEAR(CURRENT_DATE())+1, 1, 31))            AS due_date, -- filling in last day of quarter for cleaner gs injestion
         dim_epic.created_at, 
         dim_epic.updated_at, 
-        dim_epic.state, 
+        dim_epic.state_id, 
         COALESCE(gitlab_labels.use_case, 'Other')                                                   AS use_case, -- filling in use_case for cleaner gs injestion
         gitlab_labels.sp_objective, 
         COALESCE(gitlab_labels.status, 'Not Started')                                               AS status, -- filling in status for cleaner gs injestion

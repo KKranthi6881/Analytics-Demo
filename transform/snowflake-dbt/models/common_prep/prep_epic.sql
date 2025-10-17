@@ -75,6 +75,7 @@
       -- degenerate dimension keys
       namespace_prep.dim_namespace_sk                                                 AS dim_namespace_sk,
       namespace_prep.ultimate_parent_namespace_id::NUMBER                             AS ultimate_parent_namespace_id,
+      gitlab_dotcom_epics_source.group_id                                             AS dim_group_id, 
       prep_date.date_id::NUMBER                                                       AS dim_created_date_id,
       prep_gitlab_dotcom_plan.dim_plan_sk                                             AS dim_plan_sk_at_creation,
       prep_gitlab_dotcom_plan.dim_plan_id                                             AS dim_plan_id_at_creation,

@@ -141,6 +141,63 @@ UDF stands for User-defined functions. They let you extend the system to perform
 This macro is inspired by [this discourse post](https://discourse.getdbt.com/t/using-dbt-to-manage-user-defined-functions-redshift/18) on using dbt to manager UDFs.
 {% enddocs %}
 
+{% docs get_database_name %}
+
+# `get_database_name`
+
+Builds environment-specific database names for Snowflake objects.
+
+## Signature
+
+```jinja2
+get_database_name(db, is_production)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `db` | `string` | Base database name |
+| `is_production` | `boolean` | Production environment flag |
+
+## Returns
+
+**String** - Formatted database name based on environment
+
+## Behavior
+
+- **Production**: Returns the database name as-is (trimmed)
+- **Non-Production**: Prefixes with `target.database` (e.g., `DEV_PREP_DB`)
+
+## Examples
+
+```jinja2
+{# Production environment #}
+{{ get_database_name('ANALYTICS_DB', true) }}
+-- Returns: ANALYTICS_DB
+
+{# Development environment (target.database = "DEV") #}
+{{ get_database_name('ANALYTICS_DB', false) }}
+-- Returns: DEV_ANALYTICS_DB
+```
+
+## Usage Pattern
+
+```jinja2
+{%- set is_prod = target.name in ['prod', 'production'] -%}
+{%- set db_name = get_database_name(env_var('DB_NAME'), is_prod) -%}
+
+CREATE TABLE {{ db_name }}.schema.table AS ...
+```
+
+## Notes
+
+- Automatically trims whitespace from database names
+- Prevents database name collisions across environments
+- Commonly used with `env_var()` for database configuration
+
+{% enddocs %}
+
 {% docs regexp_substr_to_array %}
 UDF stands for User-defined functions. They let you extend the system to perform operations that are not available through the built-in, system-defined functions provided by Snowflake. Snowflake currently supports two types of UDFs: SQL and JavaScript.
 

@@ -6,25 +6,15 @@
 {%- set production_databases = [db_prep] -%}
 {%- set target_schema_name = "ZENDESK_FIVETRAN_AI_PROCESSED" -%}
 {%- set function_name = "ANALYZE_TICKET" -%}
+{%- set is_production = target.name in production_targets -%}
 
 {% for db in production_databases %}
-    {%- if target.name in production_targets -%}
+    {%- set db_name = get_database_name(db, is_production) -%}
 
-    CREATE OR REPLACE FUNCTION "{{ db | trim }}".{{ target_schema_name }}.{{ function_name }}(
+    CREATE OR REPLACE FUNCTION {{ db_name }}.{{target_schema_name}}.{{ function_name }}(
     comments   VARCHAR,
     is_prod    BOOLEAN DEFAULT FALSE,
-    model_name VARCHAR  DEFAULT 'claude-4-sonnet'
-    )
-
-    {%- else -%}
-
-    CREATE OR REPLACE FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(
-    comments   VARCHAR,
-    is_prod    BOOLEAN DEFAULT FALSE,
-    model_name VARCHAR  DEFAULT 'claude-4-sonnet'
-    )
-
-    {% endif %}
+    model_name VARCHAR DEFAULT 'claude-4-sonnet')
     RETURNS VARIANT
     LANGUAGE SQL
     COMMENT = 'Analyzes support tickets using Cortex Complete with prompt rules and returns a JSON object'
@@ -86,15 +76,7 @@
         )
     $$;
 
-    {%- if target.name in production_targets -%}
-
-    GRANT USAGE ON FUNCTION "{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
-
-    {%- else -%}
-
-    GRANT USAGE ON FUNCTION "{{ target.database | trim }}_{{ db | trim }}".{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
-
-    {%- endif -%}
+    GRANT USAGE ON FUNCTION {{ db_name }}.{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
 
     {% endfor %}
 {% endmacro %}

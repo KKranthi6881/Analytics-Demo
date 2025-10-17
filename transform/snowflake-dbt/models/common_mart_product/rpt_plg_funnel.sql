@@ -9,6 +9,7 @@
     ('mart_ping_instance_metric', 'mart_ping_instance_metric'),
     ('mart_ping_instance', 'mart_ping_instance'),
     ('mart_arr', 'mart_arr'),
+    ('dim_license', 'dim_license'),
     ('rpt_namespace_onboarding', 'rpt_namespace_onboarding')
 ]) }}
 
@@ -104,6 +105,25 @@
   FROM team_activation_prep_sm AS team_activation_prep
   GROUP BY 1
 
+), license_prep_sm AS (
+
+  SELECT DISTINCT
+    mart_ping_instance.dim_installation_id,
+    mart_ping_instance.dim_license_id,
+    dim_license.email_domain_classification,
+    IFF(dim_license.email_domain_classification IS NULL, TRUE, FALSE) AS licensee_is_valuable_signup --NULL means business email domain/valuable signup
+  FROM mart_ping_instance
+  JOIN dim_license
+    ON mart_ping_instance.dim_license_id = dim_license.dim_license_id
+
+), valuable_signup_sm AS (
+
+  SELECT
+    license_prep_sm.dim_installation_id,
+    MAX(licensee_is_valuable_signup) AS installation_contains_valuable_signup
+  FROM license_prep_sm
+  GROUP BY 1
+
 ), dotcom_prep AS (
 
   SELECT
@@ -139,7 +159,7 @@
       WHEN first_week.first_paid_week IS NULL THEN first_week.first_trial_week --no paid subscription (Free installation)
     END AS first_trial_start_date, --only count trials from Free installations
     first_week.first_ping_week AS created_date,
-    NULL AS product_entity_contains_valuable_signup,
+    valuable_signup_sm.installation_contains_valuable_signup AS product_entity_contains_valuable_signup,
     team_activation_mapper.has_team_activation,
     CASE 
       WHEN first_week.first_trial_week < first_week.first_paid_week THEN 'Trial' --trial occurred prior to a paid subscription (Free installation)
@@ -150,6 +170,8 @@
   FROM first_week 
   LEFT JOIN team_activation_mapper 
     ON team_activation_mapper.dim_installation_id = first_week.dim_installation_id
+  LEFT JOIN valuable_signup_sm
+    ON first_week.dim_installation_id = valuable_signup_sm.dim_installation_id
 
 ), prep_unify AS (
 

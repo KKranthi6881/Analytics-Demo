@@ -10,7 +10,7 @@
         ('gs_company', 'company'),
         ('call_to_action', 'call_to_action'),
         ('success_plan', 'success_plan'),
-        ('gitlab_labels', 'gitlab_dotcom_customer_success_labels_source').
+        ('gitlab_labels', 'gitlab_dotcom_customer_success_labels_source'),
         ('dim_epic', 'dim_epic')
     ]) 
 }},

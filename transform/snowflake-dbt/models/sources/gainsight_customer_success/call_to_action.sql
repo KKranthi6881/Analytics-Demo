@@ -27,6 +27,7 @@ renamed AS (
     stage_name_gc::VARCHAR                AS stage_name_gc,
     rule_action_id::VARCHAR               AS rule_action_id,
     cta_group_id::VARCHAR                 AS cta_group_id,
+    git_lab_objective_id_gc::VARCHAR      AS git_lab_objective_id_gc, 
     template_display_order::VARCHAR       AS template_display_order,
     objective_category_id::VARCHAR        AS objective_category_id,
     days_allocated::NUMBER                AS days_allocated,

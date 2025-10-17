@@ -10,7 +10,7 @@ WITH product_tier_mapping AS (
     product_delivery_type,
     product_deployment_type,
     product_ranking
-  FROM {{ ref('prep_product_detail_v2') }}
+  FROM {{ ref('prep_product_detail', v=2) }}
   WHERE product_tier_historical NOT LIKE '%Not Applicable%'
 
   UNION ALL
@@ -22,7 +22,7 @@ WITH product_tier_mapping AS (
     LISTAGG(DISTINCT product_delivery_type, ', ')   AS product_delivery_type_na,
     LISTAGG(DISTINCT product_deployment_type, ', ') AS product_deployment_type_na,
     product_ranking
-  FROM {{ ref('prep_product_detail_v2') }}
+  FROM {{ ref('prep_product_detail', v=2) }}
   WHERE product_tier_historical LIKE '%Not Applicable%'
   GROUP BY product_tier_historical, product_tier_name, product_ranking
 ),

@@ -584,3 +584,21 @@ sources:
         identifier: gitlab_db_ai_catalog_items
       - name: ai_catalog_item_consumers
         identifier: gitlab_db_ai_catalog_item_consumers
+
+  - name: gitlab_customer_success
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: gitlab_customer_success_api
+    loader: Airflow
+    loaded_at_field: uploaded_at
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
+
+    tables:
+      - name: gitlab_success_epics

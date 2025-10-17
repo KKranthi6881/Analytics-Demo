@@ -377,3 +377,28 @@ models:
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
   - name: gitlab_dotcom_zoekt_indices_dedupe_source
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
+  - name: gitlab_dotcom_epics_customer_success_only_dedupe_source
+    description: A table of all epics created under the account-management(1986712) and PubSec Customer Success Plan(106095063) parent groups.
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+      - name: group_id
+        data_tests:
+          - not_null
+      - name: parent_id
+      - name: title
+      - name: description
+      - name: due_date
+      - name: created_at
+      - name: updated_at
+      - name: state
+      - name: use_case
+      - name: sp_objective
+      - name: status
+      - name: verifiable_outcome
+      - name: uploaded_at
+        data_tests:
+          - not_null
+      - name: is_deleted

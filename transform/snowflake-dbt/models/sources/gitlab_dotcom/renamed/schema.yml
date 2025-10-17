@@ -1956,3 +1956,14 @@ models:
       - name: labels_env
       - name: labels_shard
       - name: labels_worker
+
+  - name: gitlab_dotcom_customer_success_labels_source
+    description: Extracted Labels for Customer Success Planning from Epics 
+    columns: 
+      - name: customer_success_epic_id
+      - name: due_date
+      - name: use_case
+      - name: sp_objective
+      - name: status
+      - name: verifiable_outcome
+      - name: is_deleted

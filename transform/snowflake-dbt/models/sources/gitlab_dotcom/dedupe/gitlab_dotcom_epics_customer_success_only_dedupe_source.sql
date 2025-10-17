@@ -4,7 +4,7 @@ WITH source as (
 ),
 
 latest_run as (
-    select max(uploaded_at) as max_uploaded_at
+    select max(_uploaded_at) as max_uploaded_at
     from source
 ),
 
@@ -23,7 +23,7 @@ renamed as (
         sp_objective::VARCHAR                                                       AS sp_objective,
         status::VARCHAR                                                             AS status,
         verifiable_outcome::VARCHAR                                                 AS verifiable_outcome,
-        uploaded_at::TIMESTAMP_NTZ                                                  AS uploaded_at, 
+        _uploaded_at::TIMESTAMP_NTZ                                                 AS uploaded_at, 
         IFF(uploaded_at < (select max_uploaded_at from latest_run), TRUE, FALSE)    AS is_deleted
     FROM source
     QUALIFY ROW_NUMBER() over (

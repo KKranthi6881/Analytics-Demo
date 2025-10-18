@@ -3,13 +3,6 @@
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
-{{ config({
-    "materialized": "incremental",
-    "unique_key": "dim_ci_runner_sk",
-    "on_schema_change": "sync_all_columns"
-    })
-}}
-
 {{ simple_cte([
     ('prep_date', 'prep_date'),
     ('sheetload_ci_runner_machine_type_mapping_source', 'sheetload_ci_runner_machine_type_mapping_source'),
@@ -21,12 +14,6 @@ gitlab_dotcom_ci_runners_source AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_ci_runners_source') }}
-  {% if is_incremental() %}
-
-    WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
-
-  {% endif %}
-
 ),
 
 latest_ci_runner_machine AS (

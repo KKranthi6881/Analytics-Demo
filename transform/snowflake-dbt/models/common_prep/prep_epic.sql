@@ -106,7 +106,7 @@
       gitlab_dotcom_epics_source.relative_position::NUMBER                            AS relative_position,
       gitlab_dotcom_epics_source.start_date_sourcing_epic_id::NUMBER                  AS start_date_sourcing_epic_id,
       gitlab_dotcom_epics_source.epic_data_source                                     AS epic_data_source, 
-      gitlab_dotcom_epics_source.confidential::BOOLEAN                                AS is_confidential,
+      gitlab_dotcom_epics_source.is_confidential::BOOLEAN                             AS is_confidential,
       namespace_prep.namespace_is_internal                                            AS is_internal_epic,
       {{ map_state_id('gitlab_dotcom_epics_source.state_id') }}                       AS epic_state,
       LENGTH(gitlab_dotcom_epics_source.epic_title)::NUMBER                           AS epic_title_length,

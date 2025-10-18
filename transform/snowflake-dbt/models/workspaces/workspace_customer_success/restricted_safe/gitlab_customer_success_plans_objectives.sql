@@ -11,7 +11,7 @@
 final AS (
     SELECT 
         dim_epic.epic_id, 
-        dim_epic.group_id,
+        dim_epic.dim_group_id,
         dim_epic.parent_id, 
         dim_epic.epic_title, 
         COALESCE(gitlab_labels.due_date, DATE_FROM_PARTS(YEAR(CURRENT_DATE())+1, 1, 31))            AS due_date, -- filling in last day of quarter for cleaner gs injestion
@@ -41,13 +41,13 @@ final AS (
 
     FROM dim_epic
         LEFT JOIN gitlab_labels ON gitlab_labels.customer_success_epic_id = dim_epic.epic_id
-        LEFT JOIN success_plan ON dim_epic.group_id = success_plan.git_labcom_group_id_gc
+        LEFT JOIN success_plan ON dim_epic.dim_group_id = success_plan.git_labcom_group_id_gc
         LEFT JOIN call_to_action ON dim_epic.id = call_to_action.git_lab_objective_id_gc
         LEFT JOIN gs_company ON success_plan.company_id = gs_company.gsid
     WHERE 
         dim_epic.epic_data_source = 'customer_success'
     QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY dim_epic.id
+        PARTITION BY dim_epic.epic_id
         ORDER BY gs_company.arr DESC NULLS LAST, success_plan.gsid DESC NULLS LAST
     ) = 1 --potentially remove any duplicates of success_plans or call_to_action records.
 

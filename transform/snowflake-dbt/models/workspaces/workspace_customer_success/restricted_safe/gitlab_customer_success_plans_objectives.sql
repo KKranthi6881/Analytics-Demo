@@ -42,7 +42,7 @@ final AS (
     FROM dim_epic
         LEFT JOIN gitlab_labels ON gitlab_labels.customer_success_epic_id = dim_epic.epic_id
         LEFT JOIN success_plan ON dim_epic.dim_group_id = success_plan.git_labcom_group_id_gc
-        LEFT JOIN call_to_action ON dim_epic.id = call_to_action.git_lab_objective_id_gc
+        LEFT JOIN call_to_action ON dim_epic.epic_id = call_to_action.git_lab_objective_id_gc
         LEFT JOIN gs_company ON success_plan.company_id = gs_company.gsid
     WHERE 
         dim_epic.epic_data_source = 'customer_success'

@@ -64,13 +64,13 @@
 
     SELECT
       -- surrogate key
-      {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_epics_source.id']) }}       AS dim_epic_sk,
+      {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_epics_source.epic_id']) }}       AS dim_epic_sk,
 
       -- natural key
-      gitlab_dotcom_epics_source.id::NUMBER                                           AS epic_id,
+      gitlab_dotcom_epics_source.epic_id::NUMBER                                           AS epic_id,
 
       -- legacy natural_key to be deprecated during change management plan
-      gitlab_dotcom_epics_source.id::NUMBER                                           AS dim_epic_id,
+      gitlab_dotcom_epics_source.epic_id::NUMBER                                           AS dim_epic_id,
 
       -- degenerate dimension keys
       namespace_prep.dim_namespace_sk                                                 AS dim_namespace_sk,
@@ -87,19 +87,19 @@
 
 
       -- attributes
-      gitlab_dotcom_epics_source.iid::NUMBER                                          AS epic_internal_id,
+      gitlab_dotcom_epics_source.epic_internal_id::NUMBER                             AS epic_internal_id,
       gitlab_dotcom_epics_source.lock_version::NUMBER                                 AS lock_version,
-      gitlab_dotcom_epics_source.start_date::DATE                                     AS epic_start_date,
-      gitlab_dotcom_epics_source.end_date::DATE                                       AS epic_end_date,
-      gitlab_dotcom_epics_source.last_edited_at::TIMESTAMP                            AS epic_last_edited_at,
+      gitlab_dotcom_epics_source.epic_start_date::DATE                                AS epic_start_date,
+      gitlab_dotcom_epics_source.epic_end_date::DATE                                  AS epic_end_date,
+      gitlab_dotcom_epics_source.epic_last_edited_at::TIMESTAMP                       AS epic_last_edited_at,
       gitlab_dotcom_epics_source.created_at::TIMESTAMP                                AS created_at,
       gitlab_dotcom_epics_source.updated_at::TIMESTAMP                                AS updated_at,
       IFF(namespace_prep.visibility_level = 'private',
         'private - masked',
-        gitlab_dotcom_epics_source.title::VARCHAR)                                    AS epic_title,
+        gitlab_dotcom_epics_source.epic_title::VARCHAR)                               AS epic_title,
       IFF(namespace_prep.visibility_level = 'private',
         'private - masked',
-        gitlab_dotcom_epics_source.description::VARCHAR)                              AS epic_description,
+        gitlab_dotcom_epics_source.epic_description::VARCHAR)                         AS epic_description,
       gitlab_dotcom_epics_source.closed_at::TIMESTAMP                                 AS closed_at,
       gitlab_dotcom_epics_source.state_id::NUMBER                                     AS state_id,
       gitlab_dotcom_epics_source.parent_id::NUMBER                                    AS parent_id,
@@ -109,11 +109,11 @@
       gitlab_dotcom_epics_source.confidential::BOOLEAN                                AS is_confidential,
       namespace_prep.namespace_is_internal                                            AS is_internal_epic,
       {{ map_state_id('gitlab_dotcom_epics_source.state_id') }}                       AS epic_state,
-      LENGTH(gitlab_dotcom_epics_source.title)::NUMBER                                AS epic_title_length,
-      LENGTH(gitlab_dotcom_epics_source.description)::NUMBER                          AS epic_description_length,
+      LENGTH(gitlab_dotcom_epics_source.epic_title)::NUMBER                           AS epic_title_length,
+      LENGTH(gitlab_dotcom_epics_source.epic_description)::NUMBER                     AS epic_description_length,
       IFF(namespace_prep.visibility_level = 'private',
         'private - masked',
-        'https://gitlab.com/groups/' || gitlab_dotcom_routes_source.path || '/-/epics/' || gitlab_dotcom_epics_source.iid)
+        'https://gitlab.com/groups/' || gitlab_dotcom_routes_source.path || '/-/epics/' || gitlab_dotcom_epics_source.epic_internal_id)
                                                                                       AS epic_url,
       IFF(namespace_prep.visibility_level = 'private',
         ARRAY_CONSTRUCT('private - masked'),
@@ -132,9 +132,9 @@
       ON gitlab_dotcom_routes_source.source_id = gitlab_dotcom_epics_source.group_id
         AND gitlab_dotcom_routes_source.source_type = 'Namespace'
     LEFT JOIN agg_labels
-        ON agg_labels.epic_id = gitlab_dotcom_epics_source.id
+        ON agg_labels.epic_id = gitlab_dotcom_epics_source.epic_id
     LEFT JOIN upvote_count
-      ON upvote_count.epic_id = gitlab_dotcom_epics_source.id
+      ON upvote_count.epic_id = gitlab_dotcom_epics_source.epic_id
     LEFT JOIN prep_user AS author
       ON gitlab_dotcom_epics_source.author_id = author.user_id
     LEFT JOIN prep_user AS assignee

@@ -46,7 +46,7 @@ customer_success_epics AS (
     title::VARCHAR          AS customer_success_epic_title,
     description::VARCHAR    AS customer_success_epic_description
   FROM {{ ref('gitlab_dotcom_epics_customer_success_only_dedupe_source') }}
-)
+),
 
 joined AS (
 
@@ -77,8 +77,8 @@ joined AS (
     all_epics.epic_title_length                                                                                      AS epic_title_length,
     all_epics.epic_description_length                                                                                AS epic_description_length, 
     CASE 
-      WHEN customer_success_epics.id NOT NULL THEN 'customer_success'
-      WHEN interal_epics.id NOT NULL THEN 'internal'
+      WHEN customer_success_epics.customer_success_epic_id IS NOT NULL THEN 'customer_success'
+      WHEN interal_epics.internal_epic_id IS NOT NULL THEN 'internal'
       ELSE 'all_epics'
     END                                                                                                              AS epic_data_source
 
@@ -86,7 +86,7 @@ joined AS (
   LEFT JOIN interal_epics
     ON all_epics.epic_id = interal_epics.internal_epic_id
   LEFT JOIN customer_success_epics
-    ON all_epics.id = customer_success_epics.customer_success_epic_id
+    ON all_epics.epic_id = customer_success_epics.customer_success_epic_id
 
 )
 

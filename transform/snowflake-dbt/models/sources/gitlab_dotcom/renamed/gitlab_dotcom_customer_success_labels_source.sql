@@ -4,7 +4,7 @@
   )
 }}
 
-source AS (
+WITH source AS (
   SELECT
     id::NUMBER                   AS customer_success_epic_id, 
     due_date::DATE               AS due_date, 

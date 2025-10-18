@@ -29,13 +29,19 @@ WITH clean_events as (
 filtered_source as (
 
     SELECT
+      -- behavior_at defined here for valid incremental filtering
       snowplow_gitlab_good_events_sample_source.* EXCLUDE(contexts),
+      IFF(
+        DATE_PART('year', derived_tstamp::TIMESTAMP) > 1970,
+        derived_tstamp,
+        collector_tstamp
+        )::TIMESTAMP  AS behavior_at,
       TRY_PARSE_JSON(contexts)                                          AS contexts
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }}
     INNER JOIN clean_events
       ON event_id = clean_events.clean_event_id
       AND uploaded_at = clean_events.last_uploaded_at
-      AND {{ incremental_backfill_filter('derived_tstamp','behavior_at') }}
+      AND {{ incremental_backfill_filter('behavior_at','behavior_at') }}
 ),
 
 renaming AS (
@@ -66,6 +72,7 @@ renaming AS (
       contexts::VARIANT                                                                                      AS contexts,
       doc_charset::VARCHAR                                                                                   AS doc_charset,
       TRY_TO_TIMESTAMP(derived_tstamp)                                                                       AS derived_at,
+      behavior_at::TIMESTAMP                                                                                 AS behavior_at,
       TRY_TO_NUMERIC(doc_height)                                                                             AS doc_height,
       TRY_TO_NUMERIC(doc_width)                                                                              AS doc_width,
       domain_sessionid::VARCHAR                                                                              AS session_id,
@@ -224,11 +231,6 @@ context_flattening AS (
           END,
         '%2F', '/'
         )                                                                                                                                                   AS os_timezone,
-      IFF(
-        DATE_PART('year', derived_at) > 1970,
-        derived_at,
-        collected_at
-        )::TIMESTAMP                                                                                                                                        AS behavior_at,
       IFF(device_type = 'Tablet' AND is_device_mobile::BOOLEAN = TRUE, FALSE, is_device_mobile::BOOLEAN)::BOOLEAN                                           AS is_device_mobile,
       /* Deployment type:
 

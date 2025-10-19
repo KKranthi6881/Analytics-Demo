@@ -11,13 +11,6 @@ WITH users AS (
   WHERE NOT is_deleted
 ),
 
--- Get CRM ID mappings
-user_crm_ids AS (
-  SELECT *
-  FROM {{ ref('gong_cloud_user_crm_ids_source') }}
-  WHERE NOT is_deleted
-),
-
 -- Get user activity statistics from gong_usage
 user_activity AS (
   SELECT 
@@ -81,9 +74,7 @@ enriched_users AS (
     NULL AS extension,  -- Not available in gong_cloud users
     NULL AS meeting_consent_page_url,  -- Not available in gong_cloud users
     
-    -- CRM integration
-    crm.crm_user_id,
-    
+
     -- Additional enriched fields from Gong Cloud
     u.valid_from_datetime,
     u.valid_to_datetime,
@@ -112,8 +103,6 @@ enriched_users AS (
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM users u
-  LEFT JOIN user_crm_ids crm 
-    ON u.user_id = crm.user_id
   LEFT JOIN user_activity activity 
     ON u.user_id = activity.user_id
   LEFT JOIN user_conversations conversations 

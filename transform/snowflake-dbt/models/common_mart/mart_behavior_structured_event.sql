@@ -3,14 +3,12 @@
     incremental_strategy='delete+insert',
     unique_key='behavior_structured_event_pk',
     tags=['product', 'mnpi_exception'],
-    full_refresh= only_force_full_refresh(),
+    full_refresh=only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     cluster_by=['behavior_at::DATE','event_action'],
-    automatic_clustering='true',
+    automatic_clustering='true',  
     snowflake_warehouse=generate_warehouse_name('XL')
-  )
-
-}}
+) }}
 
 {{ simple_cte([
     ('event', 'dim_behavior_event'),
@@ -94,15 +92,14 @@ structured_behavior AS (
     cache_read
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
-  AND {{ incremental_backfill_filter('behavior_at','behavior_at') }}
-
+    AND {{ incremental_backfill_filter('behavior_at','behavior_at') }}
 ),
 
 report AS (
   SELECT
     structured_behavior.behavior_structured_event_pk,
     structured_behavior.behavior_at,
-    dates.date_actual        AS behavior_date,
+    dates.date_actual AS behavior_date,
     structured_behavior.app_id,
     installation.dim_installation_id,
     structured_behavior.deployment_type,
@@ -132,6 +129,21 @@ report AS (
     structured_behavior.unique_instance_id,
     structured_behavior.host_name,
     structured_behavior.gsc_instance_version,
+    CASE 
+      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
+        AND ARRAY_SIZE(SPLIT(structured_behavior.gsc_instance_version, '.')) >= 2
+      THEN SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) || '.' || SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2)
+      ELSE NULL 
+    END AS major_minor_version,
+    CASE 
+      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
+        AND ARRAY_SIZE(SPLIT(structured_behavior.gsc_instance_version, '.')) >= 2
+        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) REGEXP '^[0-9]+$'
+        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) REGEXP '^[0-9]+$'
+      THEN CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) * 100 + 
+           CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER)
+      ELSE NULL 
+    END AS major_minor_version_num,
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,
     structured_behavior.gitlab_global_user_id,
@@ -197,7 +209,7 @@ report AS (
   LEFT JOIN plan
     ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
   LEFT JOIN dates
-    ON{{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
+    ON {{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
   LEFT JOIN installation
     ON structured_behavior.dim_instance_id = installation.dim_instance_id
       AND structured_behavior.host_name = installation.host_name
@@ -207,7 +219,7 @@ report AS (
 {{ dbt_audit(
     cte_ref="report",
     created_by="@pempey",
-    updated_by="@lisvinueza",
+    updated_by="@ganesh",
     created_date="2023-02-22",
-    updated_date="2025-09-03"
+    updated_date="2025-10-17"
 ) }}

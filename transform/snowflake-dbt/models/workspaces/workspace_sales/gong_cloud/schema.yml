@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: wk_gong_calls_enriched
+  - name: wk_gong_cloud_calls_enriched
     description: |
       Enriched call data recreated from Gong Cloud sources to replace gong_call_source.
       This model joins multiple Gong Cloud tables to recreate the enriched call data
@@ -37,7 +37,7 @@ models:
       - name: total_participants
         description: Total number of call participants
 
-  - name: wk_gong_call_trackers_enriched
+  - name: wk_gong_cloud_call_trackers_enriched
     description: |
       Enriched call tracker data recreated from Gong Cloud sources to replace gong_call_tracker_source.
       This model combines conversation trackers with tracker definitions and call information.
@@ -63,7 +63,7 @@ models:
       - name: conversation_key
         description: Unique conversation key
 
-  - name: wk_gong_trackers_enriched
+  - name: wk_gong_cloud_trackers_enriched
     description: |
       Enriched tracker data recreated from Gong Cloud sources to replace gong_tracker_source.
       This model includes tracker definitions with usage statistics.
@@ -88,7 +88,7 @@ models:
       - name: total_mentions
         description: Total number of tracker mentions
 
-  - name: wk_gong_users_enriched
+  - name: wk_gong_cloud_users_enriched
     description: |
       Enriched user data recreated from Gong Cloud sources to replace gong_users_source.
       This model combines user information with activity statistics and CRM mappings.
@@ -119,7 +119,7 @@ models:
       - name: total_conversations
         description: Total number of conversations user participated in
 
-  - name: wk_gong_transcripts_enriched
+  - name: wk_gong_cloud_transcripts_enriched
     description: |
       Enriched transcript data recreated from Gong Cloud sources to replace gong_transcript_source.
       This model parses transcript JSON to extract individual sentences with speaker information.
@@ -143,7 +143,7 @@ models:
       - name: conversation_key
         description: Unique conversation key
 
-  - name: wk_gong_call_interactions_enriched
+  - name: wk_gong_cloud_call_interactions_enriched
     description: |
       Enriched call interaction data recreated from Gong Cloud sources to replace gong_call_interaction_source.
       This model creates interaction records from various sources including stats and comments.
@@ -165,7 +165,7 @@ models:
       - name: conversation_key
         description: Unique conversation key
 
-  - name: wk_gong_call_topics_enriched
+  - name: wk_gong_cloud_call_topics_enriched
     description: |
       Enriched call topic data recreated from Gong Cloud sources to replace gong_call_topic_source.
       This model extracts topics from call spotlight and key points.
@@ -183,7 +183,7 @@ models:
       - name: conversation_key
         description: Unique conversation key
 
-  - name: wk_gong_call_context_integrations_enriched
+  - name: wk_gong_cloud_call_context_integrations_enriched
     description: |
       Enriched call context integration data recreated from Gong Cloud sources to replace gong_call_context_integration_source.
       This model provides CRM and other system integration context for calls.
@@ -207,7 +207,7 @@ models:
       - name: conversation_key
         description: Unique conversation key
 
-  - name: wk_gong_call_content_action_items_enriched
+  - name: wk_gong_cloud_call_content_action_items_enriched
     description: |
       Enriched call content action item data recreated from Gong Cloud sources to replace gong_call_content_action_item_source.
       This model extracts action items from call spotlight next steps and comments.

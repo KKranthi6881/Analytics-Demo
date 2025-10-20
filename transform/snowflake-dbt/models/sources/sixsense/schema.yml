@@ -4,7 +4,7 @@ models:
   - name: sixsense_media_mid_source
     description: Base model for SixSense media performance data with account engagement metrics
     columns:
-      - name: sixsense_mid
+      - name: sixsense_media_mid_id
         description: SixSense media ID
         data_tests:
           - not_null

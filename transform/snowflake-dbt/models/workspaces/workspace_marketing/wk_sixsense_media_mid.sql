@@ -4,7 +4,7 @@
 
 SELECT 
     -- SixSense identifiers
-    sixsense_mid,
+    sixsense_media_mid_id,
     sixsense_account_name,
     sixsense_account_country,
     sixsense_account_domain,

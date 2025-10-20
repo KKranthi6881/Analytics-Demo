@@ -1473,6 +1473,10 @@ models:
       description: '{{ doc("host_name") }}'
     - name: instance_version
       description: '{{ doc("gsc_instance_version") }}'
+    - name: major_minor_version
+      description: 'Major and minor version extracted from gsc_instance_version (e.g., "16.5" from "16.5.2")'
+    - name: major_minor_version_num
+      description: 'Numeric representation of major_minor_version for easier comparison (e.g., 1605 from "16.5")'
     - name: gitlab_global_user_id
       description: '{{ doc("gitlab_global_user_id") }}'
     - name: delivery_type

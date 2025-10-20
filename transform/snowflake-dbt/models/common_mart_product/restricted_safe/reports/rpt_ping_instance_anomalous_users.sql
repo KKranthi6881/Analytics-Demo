@@ -28,10 +28,10 @@ ping_instance_users_with_history AS (
              THEN mart_ping_instance.umau_value
              ELSE mart_ping_instance.instance_user_count
         END) 
-      OVER (PARTITION BY mart_ping_instance.dim_instance_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_user_count,
+      OVER (PARTITION BY mart_ping_instance.dim_installation_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_user_count,
 
     -- Previous month UMAU for growth analysis
-    LAG(umau) OVER (PARTITION BY mart_ping_instance.dim_instance_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_umau,
+    LAG(umau) OVER (PARTITION BY mart_ping_instance.dim_installation_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_umau,
 
     -- UMAU ratio calculation
     umau::FLOAT / corrected_user_count AS umau_ratio,
@@ -51,7 +51,7 @@ ping_instance_users_with_history AS (
          OR corrected_user_count > {{ corrected_user_count_threshold }})
 ),
 
--- *** NEW: USER COUNT growth analysis (parallel to UMAU growth) ***
+-- USER COUNT growth analysis (parallel to UMAU growth) 
 user_count_mom_growth_analysis AS (
   SELECT
     ping_instance_users_with_history.ping_created_date_month,
@@ -92,7 +92,7 @@ user_count_mom_growth_analysis AS (
       END
     ) AS log_user_count_growth,
 
-    -- UMAU growth calculation (existing)
+    -- UMAU growth calculation 
     CASE
       WHEN ping_instance_users_with_history.prev_umau > 0 AND ping_instance_users_with_history.prev_umau IS NOT NULL
         THEN ((ping_instance_users_with_history.umau - ping_instance_users_with_history.prev_umau) / ping_instance_users_with_history.prev_umau::FLOAT) * 100
@@ -101,7 +101,7 @@ user_count_mom_growth_analysis AS (
       ELSE 0
     END AS umau_growth_pct,
 
-    -- Log transformation for UMAU growth analysis (existing)
+    -- Log transformation for UMAU growth analysis 
     LN(
       CASE
         WHEN ping_instance_users_with_history.prev_umau > 0 AND ping_instance_users_with_history.prev_umau IS NOT NULL
@@ -337,14 +337,11 @@ final AS (
       TRUE, FALSE
     ) AS is_impossible_scale_mismatch,
 
-    -- *** UPDATED: Combined flags now include user count growth ***
-    CASE 
-      WHEN (instances_ever_flagged.ever_flagged_ratio = TRUE 
-            AND (instances_ever_flagged.ever_flagged_umau_growth = TRUE 
-                 OR instances_ever_flagged.ever_flagged_user_count_growth = TRUE)) 
-        THEN TRUE 
-        ELSE FALSE 
-    END AS is_high_confidence_anomaly,
+    IFF(
+      instances_ever_flagged.ever_flagged_ratio = TRUE 
+      AND instances_ever_flagged.ever_flagged_user_count_growth = TRUE,
+      TRUE, FALSE
+    ) AS is_high_confidence_anomaly,
 
     -- Duplicate flags
     IFF(same_user_count_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_same_large_user_count,
@@ -365,7 +362,6 @@ final AS (
     ping_instance_users.stddev_log_ratio AS monthly_population_stddev_log_ratio
 
   FROM ping_instance_users
-  -- *** UPDATED: Join with permanent exclusion table ***
   INNER JOIN instances_ever_flagged
     ON ping_instance_users.dim_instance_id = instances_ever_flagged.dim_instance_id
   LEFT JOIN same_user_count_duplicates

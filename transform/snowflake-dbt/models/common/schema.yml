@@ -2366,10 +2366,6 @@ models:
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
         data_tests:
@@ -4693,10 +4689,6 @@ models:
           - dbt_utils.at_least_one
       - name: auto_devops_pipelines_all_time_event
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
       - name: prometheus_enabled
@@ -9679,10 +9671,6 @@ models:
           - dbt_utils.at_least_one
       - name: auto_devops_pipelines_all_time_event
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
       - name: prometheus_enabled

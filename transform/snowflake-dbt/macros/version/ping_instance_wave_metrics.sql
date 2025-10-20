@@ -104,7 +104,6 @@ MAX(CASE WHEN metrics_path = 'usage_activity_by_stage.manage.project_imports.tot
 MAX(CASE WHEN metrics_path = 'usage_activity_by_stage_monthly.secure.user_preferences_group_overview_security_dashboard' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS preferences_security_dashboard_28_days_user,
 MAX(CASE WHEN metrics_path = 'usage_activity_by_stage_monthly.create.action_monthly_active_users_ide_edit' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS web_ide_edit_28_days_user,
 MAX(CASE WHEN metrics_path = 'counts.ci_pipeline_config_auto_devops' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS auto_devops_pipelines_all_time_event,
-MAX(CASE WHEN metrics_path = 'counts.projects_prometheus_active' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS projects_prometheus_active_all_time_event,
 MAX(CASE WHEN metrics_path = 'prometheus_enabled' THEN  {{ convert_variant_to_boolean_field("metric_value") }} ELSE 0 END ) AS prometheus_enabled,
 MAX(CASE WHEN metrics_path = 'prometheus_metrics_enabled' THEN  {{ convert_variant_to_boolean_field("metric_value") }} ELSE 0 END ) AS prometheus_metrics_enabled,
 MAX(CASE WHEN metrics_path = 'usage_activity_by_stage.manage.group_saml_enabled' THEN  {{ convert_variant_to_boolean_field("metric_value") }} ELSE 0 END ) AS group_saml_enabled,

@@ -180,7 +180,6 @@
       ping_instance_wave_sm.preferences_security_dashboard_28_days_user,
       ping_instance_wave_sm.web_ide_edit_28_days_user,
       ping_instance_wave_sm.auto_devops_pipelines_all_time_event,
-      ping_instance_wave_sm.projects_prometheus_active_all_time_event,
       ping_instance_wave_sm.prometheus_enabled,
       ping_instance_wave_sm.prometheus_metrics_enabled,
       ping_instance_wave_sm.group_saml_enabled,

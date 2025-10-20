@@ -56,8 +56,7 @@
       FILTER(contexts['data'], val -> val['schema']::VARCHAR LIKE '{{ schema_url }}')[0]['data']            AS {{ schema_name }}_context,
       FILTER(contexts['data'], val -> val['schema']::VARCHAR LIKE '{{ schema_url }}')[0]['schema']::VARCHAR AS {{ schema_name }}_context_schema,
       IFF({{ schema_name }}_context IS NOT NULL, TRUE, FALSE)::BOOLEAN                                      AS has_{{ schema_name }}_context,
-
-      {%- for field_obj in field_list %}
+      {% for field_obj in field_list %}
         {%- set field = field_obj.get('field') -%}
         {%- set alias = field_obj.get('alias', field) -%}
         {%- set is_extra = field_obj.get('is_extra', false) -%}
@@ -69,8 +68,10 @@
         {%- elif is_extra -%}
           {%- set formula = schema_name + "_context['extra']['" + field + "']" -%}
         {%- elif schema_name == 'performance_timing' and data_type == 'TIMESTAMP' -%}
-        {# Special handling for performance_timing context timestamp fields - convert milliseconds to seconds #}
-          {%- set formula = "TO_TIMESTAMP(" + schema_name + "_context['" + field + "']::NUMBER / 1000)" -%}
+        {# Special handling for performance_timing context timestamp fields - convert milliseconds to seconds 
+        NULLs if 0 or 1
+        #}
+          {%- set formula = "IFF(" + schema_name + "_context['" + field + "']::NUMBER < 2, NULL, (" + schema_name + "_context['" + field + "']::NUMBER / 1000))" -%}
         {%- else -%}
           {%- set formula = schema_name + "_context['" + field + "']" -%}
         {%- endif -%}

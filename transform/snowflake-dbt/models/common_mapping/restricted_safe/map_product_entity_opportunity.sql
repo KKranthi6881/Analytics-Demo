@@ -164,7 +164,7 @@ installation_subscriptions_with_opportunities AS (
       WHEN dim_crm_opportunity_source_and_path.subscription_type = 'New Business'
       THEN 2
       ELSE 3
-    END AS opportunity_priority
+    END AS opportunity_priority,
   
     -- Status ranking: prefer Active > Cancelled > Expired
     CASE dim_subscription.subscription_status
@@ -231,7 +231,7 @@ installation_to_opportunity AS (
 -- COMBINE BOTH DEPLOYMENT TYPES
 -- ============================================================================
 
-unioned AS (
+final AS (
   SELECT
     product_deployment_type,
     product_entity_id,
@@ -241,16 +241,9 @@ unioned AS (
     dim_crm_opportunity_id,
     first_subscription_date,
     subscription_type,
-    order_type,
-    opportunity_priority,
     subscription_name,
     subscription_status,
-    is_questionable_opportunity_mapping,
-    new_logo_count,
-    close_date,
-    net_arr,
-    is_booked_net_arr,
-    sales_qualified_source_name
+    is_questionable_opportunity_mapping
   FROM namespace_to_opportunity
   
   UNION ALL
@@ -264,48 +257,10 @@ unioned AS (
     dim_crm_opportunity_id,
     first_subscription_date,
     subscription_type,
-    order_type,
-    opportunity_priority,
     subscription_name,
     subscription_status,
-    is_questionable_opportunity_mapping,
-    new_logo_count,
-    close_date,
-    net_arr,
-    is_booked_net_arr,
-    sales_qualified_source_name
+    is_questionable_opportunity_mapping
   FROM installation_to_opportunity
-),
-
-final AS (
-  SELECT 
-    product_entity_id,
-    product_deployment_type,
-    dim_namespace_id,
-    dim_installation_id,
-    dim_subscription_id,
-    dim_crm_opportunity_id,
-    first_subscription_date,
-    
-    -- Calculate is_first_order_opportunity
-    CASE 
-      WHEN new_logo_count != 0 AND is_booked_net_arr = TRUE
-      THEN TRUE
-      ELSE FALSE
-    END AS is_first_order_opportunity,
-    
-    subscription_type,
-    order_type,
-    opportunity_priority,
-    subscription_name,
-    subscription_status,
-    is_questionable_opportunity_mapping,
-    close_date,
-    net_arr,
-    is_booked_net_arr,
-    sales_qualified_source_name
-  FROM unioned
 )
-
 SELECT *
 FROM final

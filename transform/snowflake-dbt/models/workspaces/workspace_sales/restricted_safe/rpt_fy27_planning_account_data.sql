@@ -875,11 +875,16 @@ base_with_area AS (
       WHEN base_with_segment.carving_segment = 'PUBSEC' THEN 'AMER'
       ELSE base_with_segment.final_geo
     END AS carving_geo,
-    CASE WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'AMER' THEN 'AMER'
+    CASE 
+      WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'AMER' THEN 'AMER'
       WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'APJ' THEN 'APJ'
       WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'EMEA' THEN 'EMEA'
-      WHEN base_with_segment.final_country IN ('CA', 'NZ', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'COMM'
-      WHEN base_with_segment.carving_segment = 'Mid-Market' AND base_with_segment.final_region IN ('AMER', 'ASIA', 'ANZ', 'IN', 'NEUR', 'DACH') THEN 'COMM'
+      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH', 'GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'NEUR'
+      WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE', 'IT', 'VA', 'SM', 'ES', 'PT', 'AD') THEN 'SEUR'
+      WHEN base_with_segment.final_country IN ('AT', 'LI', 'CH', 'DE') THEN 'DACH'
+      WHEN base_with_segment.final_country IN ('CA', 'NZ') AND base_with_segment.carving_segment = 'Mid-Market' THEN 'COMM'
+
+      WHEN base_with_segment.carving_segment = 'Mid-Market' AND base_with_segment.final_region IN ('AMER', 'ASIA', 'ANZ', 'IN') THEN 'COMM'
       WHEN base_with_segment.final_region IS NULL THEN 'UNKNOWN'
       WHEN base_with_segment.final_region = 'LATAM' THEN 'EAST'
       WHEN base_with_segment.final_region = 'CAN' THEN 'COMM'
@@ -940,22 +945,28 @@ base_with_area AS (
                 END
             ELSE 'COMM'
           END
-      WHEN base_with_segment.final_country IN ('AT', 'LI', 'CH') THEN 'ALPS'
-      WHEN base_with_segment.final_country = 'DE' THEN 'DE'
+      WHEN base_with_segment.final_country IN ('AT', 'LI', 'CH') AND base_with_segment.carving_segment = 'Large' THEN 'ALPS'
+      WHEN base_with_segment.final_country IN ('AT', 'LI', 'CH') THEN 'ALPS_COMM'
+      WHEN base_with_segment.final_country = 'DE' AND base_with_segment.carving_segment = 'Large' THEN 'DE'
+      WHEN base_with_segment.final_country = 'DE' THEN 'DE_COMM'
       WHEN base_with_segment.final_country IN ('AL', 'AM', 'AZ', 'BA', 'BG', 'HR', 'CY', 'CZ', 'EE', 'GE', 'GR', 'HU', 'IL', 'KZ', 'KG', 'LV', 'LT', 'MK', 'MT', 'MD', 'ME', 'PL', 'RO', 'RS', 'SK', 'SI', 'TJ', 'UA', 'UZ') THEN 'EGC'
-      WHEN base_with_segment.final_country IN ('AD', 'VA', 'IT', 'PT', 'SM', 'ES') THEN 'ITIB'
+      WHEN base_with_segment.final_country IN ('IT', 'VA', 'SM') AND base_with_segment.carving_segment = 'Large' THEN 'Italy'
+      WHEN base_with_segment.final_country IN ('ES', 'PT', 'AD') AND base_with_segment.carving_segment = 'Large' THEN 'Iberia'
+      WHEN base_with_segment.final_country IN ('IT', 'VA', 'SM', 'ES', 'PT', 'AD', 'FR', 'MC', 'RE') AND base_with_segment.carving_segment = 'Mid-Market' THEN 'SEUR_COMM'
+      WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE') AND base_with_segment.carving_segment = 'Large' THEN 'FR'
       WHEN base_with_segment.final_country IN ('AF', 'AO', 'BH', 'BJ', 'BW', 'BF', 'BI', 'CM', 'CV', 'CF', 'TD', 'KM', 'CG', 'CD', 'CI', 'DJ', 'EG', 'GQ', 'ER', 'ET', 'GA', 'GM', 'GH', 'GN', 'GW', 'IR', 'IQ', 'JO', 'KE', 'KW', 'LB', 'LS', 'LR', 'LY', 'MG', 'MW', 'ML', 'MR', 'MU', 'YT', 'MZ', 'NA', 'NE', 'NG', 'OM', 'PK', 'PS', 'QA', 'RW', 'SH', 'ST', 'SA', 'SN', 'SC', 'SL', 'SO', 'ZA', 'SS', 'SD', 'SZ', 'SY', 'TZ', 'TG', 'TR', 'TM', 'UG', 'AE', 'YE', 'ZM', 'ZW') THEN 'META'
       WHEN base_with_segment.final_country IN ('BY', 'RU') THEN 'RUS'
-      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE') THEN 'NORNET'
-      WHEN base_with_segment.final_country IN ('GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'UKI'
-      WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE') AND base_with_segment.carving_segment = 'Large' THEN 'FR'
-      WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE') THEN 'SEUR'
-      WHEN base_with_segment.final_country IN ('DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'SEUR'
+      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') AND base_with_segment.carving_segment = 'Large' THEN 'NORNET'
+      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'NORNET_COMM'
+      WHEN base_with_segment.final_country IN ('GB', 'GG', 'GI', 'IE', 'IM', 'JE') AND base_with_segment.carving_segment = 'Large' THEN 'UKI'
+      WHEN base_with_segment.final_country IN ('GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'UKI_COMM'
+
       WHEN base_with_segment.final_country IN ('CN', 'HK', 'MO') THEN 'JIHU'
       ELSE 'UNKNOWN'
     END AS carving_area,
 
-    CASE WHEN carving_area IN ('SW', 'WESTCOAST', 'NORTH', 'WESTCOAST/SW SPLIT') THEN 'WEST'
+    CASE 
+      WHEN carving_area IN ('SW', 'WESTCOAST', 'NORTH', 'WESTCOAST/SW SPLIT') THEN 'WEST'
       WHEN carving_area IN ('SE', 'NE') THEN 'EAST'
       ELSE prep_region
     END AS carving_region
@@ -1087,6 +1098,7 @@ SELECT
   vdp.domestic_parent_max_emp_count,
   dpt.sum_of_domestic_parent_max_emp_counts,
   ROUND(base_with_area.child_account_employee_count * dp.median_dev_pct / 100)                                            AS lam_dev_count_child,
+  plc.parent_estimated_dev_count                                                                                          AS lam_dev_count_parent, 
   plc.parent_lam_2_0                                                                                                      AS parent_lam_total,
   ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS parent_lam_distributed,
 

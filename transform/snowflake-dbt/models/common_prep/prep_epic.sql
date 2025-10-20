@@ -111,11 +111,13 @@
       {{ map_state_id('gitlab_dotcom_epics_source.state_id') }}                       AS epic_state,
       LENGTH(gitlab_dotcom_epics_source.epic_title)::NUMBER                           AS epic_title_length,
       LENGTH(gitlab_dotcom_epics_source.epic_description)::NUMBER                     AS epic_description_length,
-      IFF(namespace_prep.visibility_level = 'private',
+      IFF((namespace_prep.visibility_level = 'private' OR 
+      gitlab_dotcom_epics_source.epic_data_source != 'customer_success'),
         'private - masked',
         'https://gitlab.com/groups/' || gitlab_dotcom_routes_source.path || '/-/epics/' || gitlab_dotcom_epics_source.epic_internal_id)
                                                                                       AS epic_url,
-      IFF(namespace_prep.visibility_level = 'private',
+      IFF((namespace_prep.visibility_level = 'private' OR 
+      gitlab_dotcom_epics_source.epic_data_source != 'customer_success'),
         ARRAY_CONSTRUCT('private - masked'),
         agg_labels.labels)                                                            AS labels,
       IFNULL(upvote_count.upvote_count, 0)                                            AS upvote_count

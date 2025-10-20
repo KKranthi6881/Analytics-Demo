@@ -23,6 +23,7 @@ final AS (
         COALESCE(gitlab_labels.status, 'Not Started')                                               AS status, -- filling in status for cleaner gs injestion
         gitlab_labels.verifiable_outcome, 
         gitlab_labels.is_deleted, 
+        dim_epic.epic_url                                                                           AS epic_url, 
 
         gs_company.name                                                                             AS gs_company_name, 
 

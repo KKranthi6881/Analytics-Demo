@@ -83,16 +83,6 @@ models:
       - name: subscription_status
         description: '{{ doc("subscription_status") }}'
       - name: is_questionable_opportunity_mapping
-        description: Flag from dim_subscription indicating potential data quality issues with the mapping.
-      - name: order_type
-        description: '{{ doc("order_type") }}'
-      - name: is_won
-        description: '{{ doc("is_won") }}'
-      - name: close_date
-        description: '{{ doc("close_date") }}'
-      - name: sales_qualified_source_name
-        description: '{{ doc("sales_qualified_source_name") }}'
-      - name: is_first_order_opportunity
-        description: Boolean flag identifying First Order opportunities (order_type = '1. New - First Order' AND is_won = TRUE).
-        data_tests:
-          - not_null
+        description: Flag from dim_subscription indicating potential data quality issues with the mapping. Determined by multiple quote and invoice fields in prep_subscription_opportunity_mapping being NULL. 
+
+

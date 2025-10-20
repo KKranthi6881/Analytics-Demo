@@ -301,3 +301,17 @@ models:
     description: >
       Report table for the metrics pack dashboard, used for end-of-quarter reporting. The metrics are based on the third business day of the following quarter, ensuring they reflect post-EoQ processing.
       The table is formatted by unioning each metric to support a tabular format in Tableau.
+  
+  - name: rpt_pipeline_metrics_pack_scaffold
+    description: Scaffold model for the Pipeline Metrics Pack data source
+    data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        combination_of_columns:
+          - date
+          - relative_quarter
+          - role_level_1
+          - role_level_2
+          - role_level_3
+          - report_geo_pubsec_segment
+          - order_type_grouped
+          - sales_qualified_source_name

@@ -105,25 +105,14 @@
   FROM team_activation_prep_sm AS team_activation_prep
   GROUP BY 1
 
-), license_prep_sm AS (
-
-  SELECT DISTINCT
-    mart_ping_instance.dim_installation_id,
-    mart_ping_instance.dim_license_id,
-    dim_license.email_domain_classification,
-    IFF(dim_license.email_domain_classification IS NULL, TRUE, FALSE) AS licensee_is_valuable_signup --NULL means business email domain/valuable signup
-  FROM mart_ping_instance
-  JOIN dim_license
-    ON mart_ping_instance.dim_license_id = dim_license.dim_license_id
-
 ), valuable_signup_sm AS (
-
-  SELECT
-    license_prep_sm.dim_installation_id,
-    MAX(licensee_is_valuable_signup) AS installation_contains_valuable_signup
-  FROM license_prep_sm
+  SELECT 
+    mart_ping_instance.dim_installation_id,
+    MAX(IFF(dim_license.email_domain_classification IS NULL, TRUE, FALSE)) AS installation_contains_valuable_signup
+  FROM mart_ping_instance
+  LEFT JOIN dim_license 
+    ON mart_ping_instance.dim_license_id = dim_license.dim_license_id
   GROUP BY 1
-
 ), dotcom_prep AS (
 
   SELECT

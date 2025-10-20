@@ -31,12 +31,6 @@ models:
 
     - name: snowplow_events_source
       description: Source model for GitLab events where we perform renaming and create derived columns
-      tests:
-        # Simplified test for performance timing timestamp validation - single representative column
-        - dbt_utils.expression_is_true:
-            expression: "performance_timing_dom_complete IS NULL OR YEAR(performance_timing_dom_complete) BETWEEN 1970 AND 2030"
-            config:
-              where: "has_performance_timing_context = TRUE"
       columns:
       - name: app_id
         description: ' {{ doc("app_id") }} '

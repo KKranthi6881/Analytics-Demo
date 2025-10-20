@@ -34,7 +34,7 @@ subscriptions_with_licensed_product AS (
 
 namespace_subscriptions_with_opportunities AS (
   SELECT
-    dim_subscription.namespace_id::NUMBER    AS dim_namespace_id,
+    dim_subscription.namespace_id            AS dim_namespace_id,
     dim_namespace.ultimate_parent_namespace_id,
     dim_subscription.dim_subscription_id,
     dim_subscription.subscription_start_date AS subscription_date,

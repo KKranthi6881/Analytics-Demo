@@ -344,39 +344,6 @@ user_role_hierarchy_stamped_opportunity AS (
 
 ),
 
--- user_role_hierarchy_live_account_owner_roles AS (
--- /*
---   For Opportunities with close fiscal year < current fiscal year, we use the live account owner role for the hierarchy key. This CTE creates hierarchy key combinations for dim_crm_user_hierarchy_account_user_sk_live which is used for those Opportunities.
--- */
-
---   SELECT DISTINCT
---     prep_crm_opportunity.close_fiscal_year                           AS fiscal_year,
---     prep_crm_user_roles.crm_user_sales_segment                       AS user_segment,
---     prep_crm_user_roles.crm_user_geo                                 AS user_geo,
---     prep_crm_user_roles.crm_user_region                              AS user_region,
---     prep_crm_user_roles.crm_user_area                                AS user_area,
---     prep_crm_user_roles.crm_user_business_unit                       AS user_business_unit,
---     prep_crm_opportunity.dim_crm_user_hierarchy_account_user_sk_live AS dim_crm_user_hierarchy_sk,
---     prep_crm_opportunity.opportunity_account_owner_role              AS user_role_name,
---     prep_crm_user_roles.user_role_level_1,
---     prep_crm_user_roles.user_role_level_2,
---     prep_crm_user_roles.user_role_level_3,
---     prep_crm_user_roles.user_role_level_4,
---     prep_crm_user_roles.user_role_level_5
-  
---   FROM prep_crm_opportunity
---   INNER JOIN prep_crm_user_roles
---     ON prep_crm_opportunity.opportunity_account_owner_role = prep_crm_user_roles.user_role_name
---   CROSS JOIN dim_date
---   WHERE 
---     is_live = 1
---     AND user_role_level_1 IS NOT NULL
---     -- dim_crm_user_hierarchy_account_user_sk_live is always going to have current fiscal year suffix
---     AND prep_crm_opportunity.close_fiscal_year = dim_date.current_fiscal_year
-
--- ),
-
-
 unioned AS (
 /*
   Union all four hierarchy sources to combine all possible hierarchies generated used in the past, as well as those not currently used in the system, but used in target setting.
@@ -417,11 +384,6 @@ unioned AS (
   FROM user_role_hierarchy_stamped_opportunity
 
   UNION
-
-  -- SELECT *
-  -- FROM user_role_hierarchy_live_account_owner_roles
-
-  -- UNION
 
   SELECT *
   FROM account_hierarchy_snapshot_source

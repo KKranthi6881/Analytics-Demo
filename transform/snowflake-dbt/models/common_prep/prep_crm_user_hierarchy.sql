@@ -341,6 +341,21 @@ user_role_hierarchy_stamped_opportunity AS (
     AND role_owner.user_role_name IS NULL
   WHERE is_live = 1
     AND prep_crm_opportunity.close_fiscal_year >= 2025
+    AND (
+      -- only include records where role level 1 values are available except executive & channel manager-programs roles for GTM operating dashboard
+      COALESCE(
+        role_stamped.user_role_level_1,
+        prep_crm_opportunity.crm_opp_owner_role_level_1_stamped,
+        role_owner.user_role_level_1,
+        role_account_owner.user_role_level_1
+      ) IS NOT NULL
+      OR 
+      LOWER(COALESCE(
+        prep_crm_opportunity.crm_opp_owner_role_stamped,
+        prep_crm_opportunity.opportunity_owner_role,
+        prep_crm_opportunity.opportunity_account_owner_role
+      )) IN ('executive', 'channel manager-programs')
+    )
 
 ),
 

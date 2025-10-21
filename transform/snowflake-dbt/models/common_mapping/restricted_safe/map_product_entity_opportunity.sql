@@ -1,7 +1,7 @@
 {{ config(
-    tags=["product", "mnpi_exception"],
-    materialized = "table"
+    tags=["product"]
 ) }}
+
 
 {{ simple_cte([
     ('dim_namespace', 'dim_namespace'),

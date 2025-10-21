@@ -48,14 +48,22 @@ help:
 	++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ \n \
 	++ dbt Related ++ \n \
 	++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ \n \
+    - prepare-dbt: installs poetry and dbt dependencies. \n \
+    - prepare-dbt-fix: installs poetry with --break-system-packages flag and dbt dependencies. \n \
+    - run-dbt-no-deps: opens the poetry shell in the dbt directory without installing dependencies. \n \
+    - clone-dbt-select-local-branch: clones dbt models for local branch environment. Requires DBT_MODELS variable. \n \
+    - clone-dbt-select-local-user: clones dbt models for local user environment. Requires DBT_MODELS variable. \n \
+    - clone-dbt-select-local-user-noscript: clones dbt models using direct dbt clone command. Requires DBT_MODELS variable. \n \
+    - dbt-deps: cleans and installs dbt dependencies only. \n \
     - run-dbt: attaches a shell to the dbt virtual environment and changes to the dbt directory. \n \
     - run-dbt-docs: spins up a webserver with the dbt docs. Access the docs server at localhost:8081 \n \
-    - clean-dbt: deletes all virtual environment artifacts \n \
-    - pip-dbt-shell: opens the poetry environment in the dbt folder. Primarily for use with sql fluff. \n \
+    - clean-dbt: deletes all virtual environment artifacts. \n \
+    - update-dbt-poetry: updates the dbt poetry environment. \n \
 	\n \
 	++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ \n \
 	++ Python Related ++ \n \
 	++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ \n \
+    - prepare-python: installs poetry (if not present) and project dependencies. \n \
     - black: Runs a linter (Black) over the whole repo. \n \
     - yq-lint: Runs a linter against a YAML file. Pass in the file with the variable YAML. Example: make yq-lint YAML=extract/postgres_pipeline/manifests/gitlab_com_db_manifest.yaml \n \
     - mypy: Runs a type-checker in the extract dir. \n \
@@ -64,9 +72,15 @@ help:
     - flake8: Run flake8 library to check Python code \n \
     - vulture: Run vulture library to check unused code \n \
     - pytest: run all pytest cases \n \
-    - python_code_quality: integrate one command to run ALL python check (from the previous commands) \n \
+    - python_code_quality: integrate one command to run ALL python checks (black, mypy, pylint, complexity, flake8, vulture, pytest) \n \
     - clean-python: clean up python code and delete cache directories/files \n \
+	\n \
+	++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ \n \
+	++ Snowflake Related ++ \n \
+	++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ \n \
+    - update_roles: runs the update_roles_yaml.py script for Snowflake role provisioning automation. \n \
 	------------------------------------------------------------"
+	
 ########################################################################################################################
 # Airflow
 ########################################################################################################################

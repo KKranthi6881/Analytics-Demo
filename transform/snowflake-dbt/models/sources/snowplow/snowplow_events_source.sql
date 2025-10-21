@@ -37,11 +37,11 @@ filtered_source as (
         collector_tstamp
         )::TIMESTAMP  AS behavior_at,
       TRY_PARSE_JSON(contexts)                                          AS contexts
-    FROM {{ ref('snowplow_gitlab_good_events_sample_source') }}
+    FROM {{ ref('snowplow_gitlab_good_events_source') }}
     INNER JOIN clean_events
       ON event_id = clean_events.clean_event_id
       AND uploaded_at = clean_events.last_uploaded_at
-      AND {{ incremental_backfill_filter('behavior_at','behavior_at') }}
+    WHERE {{ incremental_backfill_filter('behavior_at','behavior_at') }}
 ),
 
 renaming AS (

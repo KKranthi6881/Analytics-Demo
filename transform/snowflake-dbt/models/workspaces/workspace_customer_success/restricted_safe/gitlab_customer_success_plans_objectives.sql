@@ -1,12 +1,18 @@
 {{ 
     simple_cte([
         ('gs_company', 'company'),
-        ('call_to_action', 'call_to_action'),
         ('success_plan', 'success_plan'),
         ('gitlab_labels', 'gitlab_dotcom_customer_success_labels_source'),
         ('dim_epic', 'dim_epic')
     ]) 
 }},
+
+call_to_action as (
+    select 
+        *, 
+        REPLACE(git_lab_objective_id_gc, 'gid://gitlab/Epic/', '')::INT AS objective_id
+    from {{ ref('call_to_action') }}
+),
 
 final AS (
     SELECT 
@@ -43,7 +49,7 @@ final AS (
     FROM dim_epic
         LEFT JOIN gitlab_labels ON gitlab_labels.customer_success_epic_id = dim_epic.epic_id
         LEFT JOIN success_plan ON dim_epic.dim_group_id = success_plan.git_labcom_group_id_gc
-        LEFT JOIN call_to_action ON dim_epic.epic_id = call_to_action.git_lab_objective_id_gc
+        LEFT JOIN call_to_action ON dim_epic.epic_id = call_to_action.objective_id
         LEFT JOIN gs_company ON success_plan.company_id = gs_company.gsid
     WHERE 
         dim_epic.epic_data_source = 'customer_success'

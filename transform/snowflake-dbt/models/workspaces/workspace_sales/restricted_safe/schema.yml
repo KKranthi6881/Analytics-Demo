@@ -304,14 +304,8 @@ models:
   
   - name: rpt_pipeline_metrics_pack_scaffold
     description: Scaffold model for the Pipeline Metrics Pack data source
-    data_tests:
-    - dbt_utils.unique_combination_of_columns:
-        combination_of_columns:
-          - date
-          - relative_quarter
-          - role_level_1
-          - role_level_2
-          - role_level_3
-          - report_geo_pubsec_segment
-          - order_type_grouped
-          - sales_qualified_source_name
+    columns:
+      - name: rpt_pipelne_metrics_pack_scaffold_sk
+        data_tests:
+          - not_null
+          - unique

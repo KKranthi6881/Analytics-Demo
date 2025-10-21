@@ -177,4 +177,11 @@ union_scaffold AS (
 
 )
 
-SELECT * FROM union_scaffold
+SELECT
+  {{ dbt_utils.generate_surrogate_key([
+    'date', 'relative_quarter',
+    'role_level_1', 'role_level_2', 'role_level_3', 'report_geo_pubsec_segment', 
+    'order_type_grouped', 'sales_qualified_source_name']) 
+  }} AS rpt_pipelne_metrics_pack_scaffold_sk,
+  *
+FROM union_scaffold

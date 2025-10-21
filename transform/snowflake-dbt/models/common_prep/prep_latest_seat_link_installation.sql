@@ -10,7 +10,7 @@ WITH product_details AS (
       prep_product_detail.dim_product_tier_id,
       prep_product_detail.product_delivery_type,
       prep_product_detail.product_deployment_type
-    FROM {{ ref('prep_product_detail') }}
+    FROM {{ ref('prep_product_detail') }} AS prep_product_detail
     WHERE prep_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
 
 ), seat_link AS (

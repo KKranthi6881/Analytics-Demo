@@ -889,8 +889,10 @@ models:
         description: '{{ doc("plan_id_modified") }}'
       - name: plan_name_modified
         description: '{{ doc("plan_name_modified") }}'
-
+  
   - name: prep_product_detail
+    description: '{{ doc("prep_product_detail") }}'
+    latest_version: 1
     columns:
       - name: dim_product_detail_id
         description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
@@ -939,6 +941,12 @@ models:
       - name: is_licensed_user_add_on
         description: '{{ doc("is_licensed_user_add_on") }}'
 
+    versions:
+      - v: 1
+      - v: 2
+        columns:
+          - include: all
+  
   - name: prep_ptp_scores_by_user
     description: '{{ doc("prep_ptp_scores_by_user") }}'
     columns:

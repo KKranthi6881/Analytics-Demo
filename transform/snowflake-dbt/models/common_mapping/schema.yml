@@ -296,45 +296,6 @@ models:
         description: '{{ doc("is_current_date") }}'
       - name: is_positive_mrr
         description: '{{ doc("is_positive_mrr") }}'
-  - name: map_product_tier_charge
-    description: '{{ doc("map_product_tier_charge")}}'
-    columns:
-      - name: product_rate_plan_charge_id
-        description: Unique identifier for each product rate plan charge.
-        data_type: varchar
-        data_tests:
-          - not_null
-          - unique
-      - name: product_rate_plan_id
-        description: Unique identifier for each product rate plan. It is not unique in this model as one product_rate_plan_id could be associated with several product_rate_plan_charge_id.
-        data_type: varchar
-      - name: product_rate_plan_charge_name
-        description: The name of the product rate plan charge.
-        data_type: varchar
-      - name: product_rate_plan_name
-        description: The name of the product rate plan.
-        data_type: varchar
-      - name: is_seat
-        description: A boolean field indicating whether the product counts as a seat or not.
-        data_type: boolean
-      - name: charge_tier
-        description: The tier of the product charge.
-        data_type: varchar
-      - name: charge_delivery_type
-        description: The type of delivery for the product. Can be `Not Applicable`, `Self-Managed` or `SaaS`.
-        data_type: varchar
-      - name: charge_deployment_type
-        description: The type of deployment for the product.
-        data_type: varchar
-      - name: category
-        description: The category of the product associated with the product rate plan charge. For example, `Base Products` or `Add On Services`.
-        data_type: varchar
-      - name: effective_start_date
-        description: The timestamp when the product rate plan becomes effective.
-        data_type: timestamp_tz
-      - name: effective_end_date
-        description: The end date of the product rate plan.
-        data_type: timestamp_tz
 
   - name: map_person_order_type
     description: Model that incorporates the logic that maps leads and contacts (marketing persons) to the right order type - First Order or Growth, based on the first pipeline eligible opportunity created after the creation / MQL date. 

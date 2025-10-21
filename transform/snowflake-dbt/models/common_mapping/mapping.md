@@ -135,18 +135,3 @@ This model maps installations to their most recent paid Self-Managed or Dedicate
 It provides a daily snapshot of active subscription product(s) for each installation by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model which expands the subscription-product across the effective dates of the associated charge.
 
 {% enddocs %}
-
-{% docs map_product_entity_opportunity %}
-
-Maps GitLab.com namespaces and self-managed installations (i.e. product entities) to CRM opportunities through their first paid subscription.
-This model prioritises opportunities that are considered First Orders. In order to obtain a 1:1 mapping between product entities and 
-opportunities, we rank opportunities with the highest being one with new_logo_count != 0 AND is_booked_net_arr = TRUE; 
-if one couldn't be found with that then we fall back on the opportunity linked to a subscription_type being New Business 
-and if we can't find an opportunity_id that gives that then we pick the most recent opportunity_id for that namespace/installation.
-
-Only includes ultimate parent namespaces 
-(top-level namespaces) that are not deleted. Namespaces without paid subscriptions 
-will have NULL values for subscription and opportunity fields.
-
-{% enddocs %}
-

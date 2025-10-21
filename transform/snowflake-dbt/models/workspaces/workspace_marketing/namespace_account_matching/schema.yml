@@ -7,8 +7,7 @@ models:
       - name: user_namespace_account_company_pk
         data_tests:
           - unique
-  - name: wk_mart_namespace_company_account
-  - name: rpt_namespace_company_account
+
   - name: map_project_namespace
     data_tests:
       - dbt_utils.unique_combination_of_columns:

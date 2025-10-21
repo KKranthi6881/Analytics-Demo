@@ -106,13 +106,15 @@
   GROUP BY 1
 
 ), valuable_signup_sm AS (
+
   SELECT 
     mart_ping_instance.dim_installation_id,
     MAX(IFF(dim_license.email_domain_classification IS NULL, TRUE, FALSE)) AS installation_contains_valuable_signup
   FROM mart_ping_instance
-  LEFT JOIN dim_license 
+  INNER JOIN dim_license --INNER JOIN so that NULLs will flow through if we cannot find a license associated with the installation
     ON mart_ping_instance.dim_license_id = dim_license.dim_license_id
   GROUP BY 1
+
 ), dotcom_prep AS (
 
   SELECT
@@ -148,7 +150,7 @@
       WHEN first_week.first_paid_week IS NULL THEN first_week.first_trial_week --no paid subscription (Free installation)
     END AS first_trial_start_date, --only count trials from Free installations
     first_week.first_ping_week AS created_date,
-    valuable_signup_sm.installation_contains_valuable_signup AS product_entity_contains_valuable_signup,
+    valuable_signup_sm.installation_contains_valuable_signup AS product_entity_contains_valuable_signup, --will be NULL if we cannot map installation to a license
     team_activation_mapper.has_team_activation,
     CASE 
       WHEN first_week.first_trial_week < first_week.first_paid_week THEN 'Trial' --trial occurred prior to a paid subscription (Free installation)

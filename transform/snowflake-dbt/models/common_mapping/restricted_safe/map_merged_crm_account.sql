@@ -2,7 +2,7 @@ WITH last_account_snapshot AS (
 
     SELECT *
     FROM {{ ref('sfdc_account_snapshots_source') }}
-    WHERE dbt_valid_to IS NULL
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY dbt_updated_at DESC ) = 1 -- get the last snapshot per account including hard deleted
 
 ), unioned AS (
 

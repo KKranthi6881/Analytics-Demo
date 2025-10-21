@@ -76,3 +76,31 @@ This model provides a comprehensive view of license and billable users for GitLa
 - Currently, Enterprise Agile Planning does not have any assigned seats metrics instrumented. As the data for those starts flowing, they will be added to this table.
 
 {% enddocs %}
+
+{% docs rpt_ping_instance_anomalous_users %}
+
+Report table for detecting anomalous user counts in GitLab ping instance data using Z-score statistical analysis. This model identifies instances with improbable UMAU (Unique Monthly Active Users) ratios and anomalous user count growth patterns to help filter out potentially inaccurate data from Self-Managed Free tier instances.
+
+**Methodology**:
+- Uses Z-score analysis to detect statistical outliers in UMAU-to-user-count ratios
+- Analyzes month-over-month user count growth patterns using log transformations
+- Applies permanent exclusion flags for instances that were ever flagged as anomalous
+- Detects duplicate installations and impossible scale mismatches
+
+**Key Features**:
+- **Corrected User Count**: Uses the higher of `instance_user_count` or `umau_value` to address data quality issues
+- **Z-Score Analysis**: Calculates both raw and log-transformed Z-scores for UMAU ratios and growth metrics
+- **Permanent Exclusion**: Once an instance is flagged as anomalous, it remains flagged in all subsequent months
+- **Duplicate Detection**: Identifies instances with multiple installations or identical user counts
+- **Growth Analysis**: Tracks month-over-month changes in both user counts and UMAU values
+
+**Filters Applied**:
+- Self-Managed deployments with Free tier
+- Non-internal instances only
+- Last ping of each month
+- Instances with non-null UMAU values and positive corrected user counts
+- Reference population includes instances with UMAU > 0 OR corrected user count > 100
+
+**Statistical Context**: Includes monthly population statistics (means, standard deviations) for UMAU ratios, user count growth, and UMAU growth to provide context for the anomaly detection.
+
+{% enddocs %}

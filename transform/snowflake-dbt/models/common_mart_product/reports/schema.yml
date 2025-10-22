@@ -1600,3 +1600,23 @@ models:
       description: ' {{ doc("code_suggestions_region") }}'
     - name: feature_enablement_type
       description: ' {{ doc("feature_enablement_type") }}'
+
+- name: rpt_plg_unioned_metrics
+  description: '{{ doc("rpt_plg_unioned_metrics") }}'
+  columns:
+    - name: reporting_date
+      description: Unioned reporting date of the given metric
+    - name: deployment_type
+      description: Deployment type of product entities (either `GitLab.com` or `Self-Managed`)
+    - name: conversion_maturity_trial_starts
+      description: Count of trial starts reaching conversion maturity (trial start date + 45 days) on the reporting date
+    - name: conversion_maturity_valuable_trial_starts
+      description: Count of trial starts containing a valuable signup reaching conversion maturity (trial start date + 45 days) on the reporting date
+    - name: conversion_maturity_free_signups
+      description: Count of free signups reaching conversion maturity (creation + 45 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
+    - name: conversion_maturity_valuable_free_signups
+      description: Count of free signups containing a valuable signup reaching converison maturity (creation + 45 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
+    - name: activation_maturity_trial_starts
+      description: Count of trial starts reaching activation maturity (creation + 14 days) on the reporting date
+    - name: activation_maturity_trial_activations
+      description: Count of trial starts with team activation reaching activation maturity (creation + 14 days) on the reporting date

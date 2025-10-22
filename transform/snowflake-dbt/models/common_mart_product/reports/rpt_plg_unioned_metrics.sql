@@ -1,0 +1,74 @@
+{{
+    config(
+        tags=["product"],
+        materialized = "table"
+    )
+}}
+
+{{ simple_cte([
+    ('rpt_plg_funnel', 'rpt_plg_funnel'),
+    ('dim_date', 'dim_date')
+  ]) 
+}},
+
+conversion_maturity_metrics AS ( --metrics anchored on conversion maturity date (trial start/creation + 45 days)
+
+  SELECT
+    DATEADD('day', 45, date_day) AS conversion_maturity_date, --date_day = COALESCE(first_trial_start_date, created_date)
+    deployment_type,
+    COUNT(DISTINCT IFF(source_type = 'Trial', product_entity_id, NULL)) AS conversion_maturity_trial_starts,
+    COUNT(DISTINCT IFF(source_type = 'Trial' AND product_entity_contains_valuable_signup = TRUE, product_entity_id, NULL)) AS conversion_maturity_valuable_trial_starts,
+    COUNT(DISTINCT IFF(source_type = 'Free' AND namespace_type_or_ping_edition IN ('Group', 'EE'), product_entity_id, NULL)) AS conversion_maturity_free_signups, --only EE for S-M free signups
+    COUNT(DISTINCT IFF(source_type = 'Free' AND namespace_type_or_ping_edition IN ('Group', 'EE') AND product_entity_contains_valuable_signup = TRUE, product_entity_id, NULL)) AS conversion_maturity_valuable_free_signups --only EE for S-M free signups
+  FROM rpt_plg_funnel
+  WHERE namespace_type_or_ping_edition IN ('Group', 'EE', 'CE') --only Group namespaces for .com, both CE and EE for S-M trials
+    AND conversion_maturity_date < CURRENT_DATE --only complete cohorts
+  GROUP BY 1,2
+
+), activation_maturity_metrics AS ( --metrics anchored on team activation maturity date (created + 14 days)
+
+  SELECT
+    DATEADD('day', 14, created_date) AS activation_maturity_date,
+    deployment_type,
+    COUNT(DISTINCT IFF(source_type = 'Trial', product_entity_id, NULL)) AS activation_maturity_trial_starts,
+    COUNT(DISTINCT IFF(source_type = 'Trial' AND has_team_activation = TRUE, product_entity_id, NULL)) AS activation_maturity_trial_activations,
+    COUNT(DISTINCT IFF(source_type = 'Trial' AND has_team_activation = TRUE AND product_entity_contains_valuable_signup = TRUE, product_entity_id, NULL)) AS activation_maturity_valuable_trial_activations,
+    COUNT(DISTINCT IFF(source_type = 'Free' AND namespace_type_or_ping_edition IN ('Group', 'EE'), product_entity_id, NULL)) AS activation_maturity_free_signups, --only EE for S-M free signups
+    COUNT(DISTINCT IFF(source_type = 'Free' AND namespace_type_or_ping_edition IN ('Group', 'EE') AND has_team_activation = TRUE, product_entity_id, NULL)) AS activation_maturity_free_activations, --only EE for S-M free signups
+    COUNT(DISTINCT IFF(source_type = 'Free' AND namespace_type_or_ping_edition IN ('Group', 'EE') AND has_team_activation = TRUE AND product_entity_contains_valuable_signup = TRUE, product_entity_id, NULL)) AS activation_maturity_free_valuable_activations --only EE for S-M free signups
+  FROM rpt_plg_funnel
+  WHERE namespace_type_or_ping_edition IN ('Group', 'EE', 'CE') --only Group namespaces for .com, both CE and EE for S-M trials
+    AND activation_maturity_date < CURRENT_DATE --only complete cohorts
+  GROUP BY 1,2
+
+)
+
+SELECT
+  dim_date.date_actual AS reporting_date,
+  COALESCE(conversion_maturity_metrics.deployment_type, activation_maturity_metrics.deployment_type) AS deployment_type,
+  conversion_maturity_metrics.* EXCLUDE(conversion_maturity_date, deployment_type),
+  activation_maturity_metrics.* EXCLUDE(activation_maturity_date, deployment_type)
+FROM dim_date
+LEFT JOIN conversion_maturity_metrics
+  ON dim_date.date_actual = conversion_maturity_metrics.conversion_maturity_date
+LEFT JOIN activation_maturity_metrics
+  ON dim_date.date_actual = activation_maturity_metrics.activation_maturity_date
+  AND conversion_maturity_metrics.deployment_type = activation_maturity_metrics.deployment_type
+WHERE dim_date.date_actual < CURRENT_DATE --no future dates
+  AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months
+
+UNION
+
+SELECT
+  dim_date.date_actual AS reporting_date,
+  COALESCE(activation_maturity_metrics.deployment_type, conversion_maturity_metrics.deployment_type) AS deployment_type,
+  conversion_maturity_metrics.* EXCLUDE(conversion_maturity_date, deployment_type),
+  activation_maturity_metrics.* EXCLUDE(activation_maturity_date, deployment_type)
+FROM dim_date
+LEFT JOIN activation_maturity_metrics
+  ON dim_date.date_actual = activation_maturity_metrics.activation_maturity_date
+LEFT JOIN conversion_maturity_metrics
+  ON dim_date.date_actual = conversion_maturity_metrics.conversion_maturity_date
+  AND activation_maturity_metrics.deployment_type = conversion_maturity_metrics.deployment_type
+WHERE dim_date.date_actual < CURRENT_DATE --no future dates
+  AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months

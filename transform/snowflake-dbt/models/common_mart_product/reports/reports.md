@@ -566,3 +566,26 @@ Daily aggregation of CI/CD runner activity for internal GitLab namespaces using 
 Provides metrics on pipeline execution, build activity, and compute resource consumption.
 
 {% enddocs %}
+
+{% docs rpt_plg_unioned_metrics %}
+
+**Description:** Table used for reporting PLG metrics anchored on different dates.
+
+**Data Grain:** One record per reporting date per deployment type
+
+* reporting_date
+* deployment_type
+
+**Filters Applied to Model:**
+
+* `Inherited` - See `rpt_plg_funnel`
+* For GitLab.com, Group namespaces only (User namespaces are excluded)
+
+**Other Comments:**
+
+* GitLab.com metrics are available daily
+* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. (They will appear twice per week)
+* `conversion_maturity` metrics are anchored on trial start or creation + 45 days
+* `activation_maturity` metrics are anchored on creation + 14 days
+
+{% enddocs %}

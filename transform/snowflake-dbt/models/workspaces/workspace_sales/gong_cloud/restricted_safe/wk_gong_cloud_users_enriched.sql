@@ -44,7 +44,7 @@ enriched_users AS (
     u.last_name,
     u.email_address,
     u.title,
-    u.active,
+    u.is_active,
     u.licensed,
     u.time_zone,
     u.locale,

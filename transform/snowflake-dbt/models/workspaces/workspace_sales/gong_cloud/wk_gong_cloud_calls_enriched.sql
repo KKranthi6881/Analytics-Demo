@@ -54,7 +54,7 @@ enriched_calls AS (
     OBJECT_CONSTRUCT(
       'audio_url', recordings.conversation_key,
       'video_url', recordings.conversation_key,
-      'duration', recordings.duration,
+      'duration_seconds', recordings.duration_seconds,
       'media_type', recordings.media_type,
       'language', recordings.language
     ) AS media,
@@ -73,7 +73,7 @@ enriched_calls AS (
     calls.scope,
     
     -- Duration from recordings (convert to seconds if needed)
-    COALESCE(recordings.duration, 0) AS duration_seconds,
+    COALESCE(recordings.duration_seconds, 0) AS duration_seconds,
     calls.title,
     
     -- Meeting URL from meetings table

@@ -1628,9 +1628,9 @@ models:
       description: Count of free signups reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: activation_maturity_free_activations
       description: Count of free signups with team activation reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
-    - name: activation_maturity_free_valuable_signups
+    - name: activation_maturity_valuable_free_signups
       description: Count of free signups containing a valuable signup reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
-    - name: activation_maturity_free_valuable_activations
+    - name: activation_maturity_valuable_free_activations
       description: Count of free signups containing a valuable signup with team activation reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: primary_key
       description: Key consisting of reporting_date and deployment_type

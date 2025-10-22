@@ -1,6 +1,8 @@
 {{ config(
     materialized = 'incremental',
     unique_key = "event_id",
+    tags=['product'],
+    full_refresh= only_force_full_refresh(),
     post_hook =["{{ rolling_window_delete('behavior_at','month', 25) }}"],
     on_schema_change = "sync_all_columns",
     cluster_by = ['behavior_at::DATE'],

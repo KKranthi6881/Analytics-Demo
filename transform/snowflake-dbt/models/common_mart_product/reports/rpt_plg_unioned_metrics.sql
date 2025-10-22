@@ -1,6 +1,6 @@
 {{
     config(
-        tags=["product"],
+        tags=["product", "mnpi_exception"],
         materialized = "table"
     )
 }}
@@ -41,34 +41,41 @@ conversion_maturity_metrics AS ( --metrics anchored on conversion maturity date 
     AND activation_maturity_date < CURRENT_DATE --only complete cohorts
   GROUP BY 1,2
 
+), unioned AS (
+
+  SELECT
+    dim_date.date_actual AS reporting_date,
+    COALESCE(conversion_maturity_metrics.deployment_type, activation_maturity_metrics.deployment_type) AS deployment_type,
+    conversion_maturity_metrics.* EXCLUDE(conversion_maturity_date, deployment_type),
+    activation_maturity_metrics.* EXCLUDE(activation_maturity_date, deployment_type)
+  FROM dim_date
+  LEFT JOIN conversion_maturity_metrics
+    ON dim_date.date_actual = conversion_maturity_metrics.conversion_maturity_date
+  LEFT JOIN activation_maturity_metrics
+    ON dim_date.date_actual = activation_maturity_metrics.activation_maturity_date
+    AND conversion_maturity_metrics.deployment_type = activation_maturity_metrics.deployment_type
+  WHERE dim_date.date_actual < CURRENT_DATE --no future dates
+    AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months
+
+  UNION
+
+  SELECT
+    dim_date.date_actual AS reporting_date,
+    COALESCE(activation_maturity_metrics.deployment_type, conversion_maturity_metrics.deployment_type) AS deployment_type,
+    conversion_maturity_metrics.* EXCLUDE(conversion_maturity_date, deployment_type),
+    activation_maturity_metrics.* EXCLUDE(activation_maturity_date, deployment_type)
+  FROM dim_date
+  LEFT JOIN activation_maturity_metrics
+    ON dim_date.date_actual = activation_maturity_metrics.activation_maturity_date
+  LEFT JOIN conversion_maturity_metrics
+    ON dim_date.date_actual = conversion_maturity_metrics.conversion_maturity_date
+    AND activation_maturity_metrics.deployment_type = conversion_maturity_metrics.deployment_type
+  WHERE dim_date.date_actual < CURRENT_DATE --no future dates
+    AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months
+
 )
 
 SELECT
-  dim_date.date_actual AS reporting_date,
-  COALESCE(conversion_maturity_metrics.deployment_type, activation_maturity_metrics.deployment_type) AS deployment_type,
-  conversion_maturity_metrics.* EXCLUDE(conversion_maturity_date, deployment_type),
-  activation_maturity_metrics.* EXCLUDE(activation_maturity_date, deployment_type)
-FROM dim_date
-LEFT JOIN conversion_maturity_metrics
-  ON dim_date.date_actual = conversion_maturity_metrics.conversion_maturity_date
-LEFT JOIN activation_maturity_metrics
-  ON dim_date.date_actual = activation_maturity_metrics.activation_maturity_date
-  AND conversion_maturity_metrics.deployment_type = activation_maturity_metrics.deployment_type
-WHERE dim_date.date_actual < CURRENT_DATE --no future dates
-  AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months
-
-UNION
-
-SELECT
-  dim_date.date_actual AS reporting_date,
-  COALESCE(activation_maturity_metrics.deployment_type, conversion_maturity_metrics.deployment_type) AS deployment_type,
-  conversion_maturity_metrics.* EXCLUDE(conversion_maturity_date, deployment_type),
-  activation_maturity_metrics.* EXCLUDE(activation_maturity_date, deployment_type)
-FROM dim_date
-LEFT JOIN activation_maturity_metrics
-  ON dim_date.date_actual = activation_maturity_metrics.activation_maturity_date
-LEFT JOIN conversion_maturity_metrics
-  ON dim_date.date_actual = conversion_maturity_metrics.conversion_maturity_date
-  AND activation_maturity_metrics.deployment_type = conversion_maturity_metrics.deployment_type
-WHERE dim_date.date_actual < CURRENT_DATE --no future dates
-  AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months
+  *,
+  {{ dbt_utils.generate_surrogate_key(['reporting_date', 'deployment_type']) }} AS primary_key
+FROM unioned

@@ -569,7 +569,7 @@ Provides metrics on pipeline execution, build activity, and compute resource con
 
 {% docs rpt_plg_unioned_metrics %}
 
-**Description:** Table used for reporting PLG metrics anchored on different dates.
+**Description:** Table used for reporting PLG metrics anchored on different dates
 
 **Data Grain:** One record per reporting date per deployment type
 
@@ -583,9 +583,9 @@ Provides metrics on pipeline execution, build activity, and compute resource con
 
 **Other Comments:**
 
-* GitLab.com metrics are available daily
-* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. (They will appear twice per week)
 * `conversion_maturity` metrics are anchored on trial start or creation + 45 days
 * `activation_maturity` metrics are anchored on creation + 14 days
+* GitLab.com metrics are available daily
+* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. (They will appear twice per week)
 
 {% enddocs %}

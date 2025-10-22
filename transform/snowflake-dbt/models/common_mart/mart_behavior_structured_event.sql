@@ -129,21 +129,8 @@ report AS (
     structured_behavior.unique_instance_id,
     structured_behavior.host_name,
     structured_behavior.gsc_instance_version,
-    CASE 
-      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
-        AND ARRAY_SIZE(SPLIT(structured_behavior.gsc_instance_version, '.')) >= 2
-      THEN SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) || '.' || SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2)
-      ELSE NULL 
-    END AS major_minor_version,
-    CASE 
-      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
-        AND ARRAY_SIZE(SPLIT(structured_behavior.gsc_instance_version, '.')) >= 2
-        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) REGEXP '^[0-9]+$'
-        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) REGEXP '^[0-9]+$'
-      THEN CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) * 100 + 
-           CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER)
-      ELSE NULL 
-    END AS major_minor_version_num,
+    SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) || '.' || SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS major_minor_version,
+    CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) * 100 + CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER) AS major_minor_version_num,
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,
     structured_behavior.gitlab_global_user_id,

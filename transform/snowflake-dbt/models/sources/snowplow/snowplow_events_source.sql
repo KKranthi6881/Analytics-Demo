@@ -5,6 +5,7 @@
     on_schema_change = "sync_all_columns",
     cluster_by = ['behavior_at::DATE'],
     automatic_clustering = true,
+    full_refresh= only_force_full_refresh(),
     snowflake_warehouse = generate_warehouse_name('XL')
 ) }}
 

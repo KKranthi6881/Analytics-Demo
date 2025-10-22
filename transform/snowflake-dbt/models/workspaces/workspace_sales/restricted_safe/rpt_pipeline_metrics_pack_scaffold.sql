@@ -21,6 +21,15 @@ date_boundaries_pipeline_snapshot AS (
 
 ),
 
+date_boundaries_mart_crm_opp_snapshot AS (
+
+  SELECT 
+    DATEADD('day', -1, MIN(snapshot_date))         AS min_snapshot_date,
+    MAX(snapshot_date)                             AS max_snapshot_date
+  FROM mart_crm_opportunity_daily_snapshot_filtered
+
+),
+
 rpt_crm_opportunity_pipeline_snapshot_dimensions AS (
 
   SELECT DISTINCT
@@ -133,6 +142,10 @@ mart_crm_opportunity_daily_snapshot_scaffold as (
     dim_date_enriched.current_day_of_fiscal_quarter_normalised
   FROM mart_crm_opportunity_daily_snapshot_dimensions
   CROSS JOIN dim_date_enriched
+  CROSS JOIN date_boundaries_mart_crm_opp_snapshot
+  WHERE 
+    dim_date_enriched.date > date_boundaries_mart_crm_opp_snapshot.min_snapshot_date
+    AND dim_date_enriched.date <= date_boundaries_mart_crm_opp_snapshot.max_snapshot_date
 
 ),
 

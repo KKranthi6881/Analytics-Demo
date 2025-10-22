@@ -58,7 +58,7 @@ namespace_subscriptions_with_opportunities AS (
 
     -- Priority ranking for selecting the best subscription per namespace
     CASE
-      WHEN prep_crm_opportunity.new_logo_count != 0
+      WHEN prep_crm_opportunity.new_logo_count = 1
         AND prep_crm_opportunity.is_booked_net_arr = TRUE
         THEN 1  -- Priority 1: Strict First Order definition
       WHEN prep_crm_opportunity.subscription_type = 'New Business'
@@ -209,7 +209,7 @@ installation_subscriptions_with_opportunities AS (
     prep_crm_opportunity.sales_qualified_source,
 
     CASE
-      WHEN prep_crm_opportunity.new_logo_count != 0
+      WHEN prep_crm_opportunity.new_logo_count = 1
         AND prep_crm_opportunity.is_booked_net_arr = TRUE
         THEN 1
       WHEN prep_crm_opportunity.subscription_type = 'New Business'

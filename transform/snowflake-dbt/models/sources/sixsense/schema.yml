@@ -1,0 +1,89 @@
+version: 2
+models:
+  - name: sixsense_media_source
+    description: Base model for SixSense media performance data with CRM account engagement metrics
+    columns:
+      - name: crm_account_id
+        description: CRM account ID
+        data_tests:
+          - not_null
+      - name: crm_account_name
+        description: Name of the CRM account
+      - name: crm_account_country
+        description: Country of the CRM account
+      - name: crm_account_domain
+        description: Domain of the CRM account
+      - name: sixsense_campaign_name
+        description: Name of the SixSense campaign
+      - name: sixsense_campaign_id
+        description: ID of the SixSense campaign
+      - name: ad_group
+        description: Ad group name
+      - name: ad_name
+        description: Ad name
+      - name: ad_id
+        description: Ad ID
+        data_tests:
+          - not_null
+      - name: impressions
+        description: Number of impressions
+      - name: clicks
+        description: Number of clicks
+      - name: newly_engaged
+        description: Number of newly engaged accounts
+      - name: increased_engagement
+        description: Number of accounts with increased engagement
+      - name: spend
+        description: Ad spend amount
+      - name: date_day
+        description: Date of the data
+        data_tests:
+          - not_null
+      - name: sixsense_media_mid_id
+        description: SixSense media ID. See [6sense Data Packs documentation](https://support.6sense.com/v1/docs/6sense-data-packs#about-6sense-mid) for more details.
+      - name: sixsense_account_name
+        description: Name of the SixSense account
+      - name: sixsense_account_country
+        description: Country of the SixSense account
+      - name: sixsense_account_domain
+        description: Domain of the SixSense account
+
+  - name: sixsense_media_mid_source
+    description: Base model for SixSense media performance data with account engagement metrics
+    columns:
+      - name: sixsense_media_mid_id
+        description: SixSense media ID. See [6sense Data Packs documentation](https://support.6sense.com/v1/docs/6sense-data-packs#about-6sense-mid) for more details.
+        data_tests:
+          - not_null
+      - name: date_day
+        description: Date of the data
+        data_tests:
+          - not_null
+      - name: ad_id
+        description: Ad ID
+        data_tests:
+          - not_null
+      - name: sixsense_account_name
+        description: Name of the SixSense account
+      - name: sixsense_account_country
+        description: Country of the SixSense account
+      - name: sixsense_account_domain
+        description: Domain of the SixSense account
+      - name: sixsense_campaign_name
+        description: Name of the SixSense campaign
+      - name: sixsense_campaign_id
+        description: ID of the SixSense campaign
+      - name: ad_group
+        description: Ad group name
+      - name: ad_name
+        description: Ad name
+      - name: impressions
+        description: Number of impressions
+      - name: clicks
+        description: Number of clicks
+      - name: newly_engaged
+        description: Number of newly engaged accounts
+      - name: increased_engagement
+        description: Number of accounts with increased engagement
+      - name: spend
+        description: Ad spend amount

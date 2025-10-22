@@ -421,6 +421,9 @@ models:
         +schema: saas_usage_ping
         +tags: ["product", "service_ping"]
 
+      sixsense:
+        +schema: sixsense
+
       sfdc:
         +schema: sfdc
         sensitive:

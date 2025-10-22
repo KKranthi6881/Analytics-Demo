@@ -102,7 +102,7 @@ report AS (
     dates.date_actual AS behavior_date,
     structured_behavior.app_id,
     installation.dim_installation_id,
-    structured_behavior.deployment_type,
+    COALESCE(installation.product_deployment_type, structured_behavior.deployment_type) AS deployment_type,   
     structured_behavior.user_snowplow_domain_id,
     structured_behavior.contexts,
     structured_behavior.page_url_path,
@@ -147,7 +147,7 @@ report AS (
       ELSE NULL 
     END AS major_minor_version_num,
     structured_behavior.gsc_correlation_id,
-    structured_behavior.delivery_type,
+    COALESCE(installation.product_delivery_type, structured_behavior.delivery_type) AS delivery_type,
     structured_behavior.gitlab_global_user_id,
     structured_behavior.interface,
     structured_behavior.client_name,
@@ -195,15 +195,18 @@ report AS (
     structured_behavior.cache_read,
     structured_behavior.prompt_input_tokens,
     structured_behavior.prompt_output_tokens,
-    structured_behavior.prompt_total_tokens,
-    installation.product_delivery_type,
-    installation.product_deployment_type
+    structured_behavior.prompt_total_tokens
   FROM structured_behavior
   LEFT JOIN event
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk
+  LEFT JOIN installation
+    ON structured_behavior.dim_instance_id = installation.dim_instance_id
+      AND structured_behavior.host_name = installation.host_name
   LEFT JOIN namespace
     ON structured_behavior.dim_namespace_id = namespace.dim_namespace_id
-      AND structured_behavior.deployment_type = 'GitLab.com'
+  -- Realm coming from snowplow has DQ issues so we need to rely instead on the product deployment type from service ping 
+  -- until this is solved: https://gitlab.com/groups/gitlab-org/analytics-section/analytics-instrumentation/-/epics/11
+      AND COALESCE(installation.product_deployment_type, structured_behavior.deployment_type) = 'GitLab.com' 
   LEFT JOIN project
     ON structured_behavior.dim_project_id = project.dim_project_id
   LEFT JOIN operating_system
@@ -213,10 +216,7 @@ report AS (
   LEFT JOIN plan
     ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
   LEFT JOIN dates
-    ON {{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
-  LEFT JOIN installation
-    ON structured_behavior.dim_instance_id = installation.dim_instance_id
-      AND structured_behavior.host_name = installation.host_name
+    ON{{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
 
 )
 

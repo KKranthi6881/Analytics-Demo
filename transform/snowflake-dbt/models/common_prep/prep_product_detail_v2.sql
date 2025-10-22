@@ -253,7 +253,6 @@ final_tier_determination AS (
   FROM tier_mapping
 ),
 
--- Reference v1 of prep_product_tier during initial deployment
 common_product_tier AS (
   SELECT *
   FROM {{ ref('prep_product_tier') }}

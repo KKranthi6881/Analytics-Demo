@@ -33,24 +33,28 @@
                             'role', 'user',
                             'content', CONCAT(
                                 'Analyze these support tickets. PRIVACY CRITICAL: Remove ALL personal info. Remove any names, emails, IP addresses or personal identifiable data you might encounter in the text and replace it with a tag [MASKED].
+Return ONLY a JSON array with one object for each ticket. Do not include any text before or after the JSON array. Each JSON object must follow this structure:
 
-    Return ONLY a JSON array with one object for each ticket. Do not include any text before or after the JSON array. Each JSON object must follow this structure:
-    * ticket_id: [from TICKET_ID field]
-    * summary: [Robust summary of the ticket subject, description and comments that provides key context about the customers situation and request]
-    * features: [specific GitLab features impacted]
-    * version: [Versions of Gitlab mentioned separated by comma]
-    * issues: [technical problems, root causes, error details]
-    * sentiment: [frustrated/concerned/satisfied/neutral + brief justification]
-    * severity: [Critical/High/Medium/Low + business impact reasoning]
-    * status: [Resolved/Partially Resolved/Open/Unclear + explanation]
-    * category: [primary GitLab product stage affected: Plan/Create/Verify/Package/Deploy/Monitor/Secure/Govern/Analytics/AI-powered/ModelOps/Infrastructure/Data Access/Production Engineering/Other]
-    * trends: [recurring patterns, systemic issues identified]
-    * issue_type: [primary issue classification: Product Bug/Performance Issue/Infrastructure Problem/Integration Issue/Security Issue/User Error/Documentation Gap/UI-UX Confusion/Feature Request/Training Need/Configuration Error/Setup Problem/Environment Issue/Migration Issue/Account-Billing/General Inquiry/Data Issue/Repository Problem/Other]
-    * product_group: [Identify the specific GitLab product group responsible for the feature or component mentioned in the ticket based on GitLabs product. (e.g., pipeline execution, code review, runner, duo chat). If no specific product group can be determined, use: not applicable]
-    * product_area: [Categorize ONLY if the customer issue clearly relates to one of these areas: Monetization/Security/AI/Platforms & Infrastructure/Core DevOps. Otherwise use: not applicable
+ticket_id: [from TICKET_ID field]
+summary: [robust summary of the ticket subject, description and comments that provides key context about the customers situation and request]
+features: [specific GitLab features impacted]
+current_version: [Current version of GitLab mentioned],
+source_version: [Source version of GitLab, if mentioned],
+upgraded_versions: [List of versions the customer upgraded through, if mentioned],
+issues: [technical problems, root causes, error details]
+sentiment: [Frustrated/Concerned/Satisfied/Neutral]
+sentiment_reason: [brief justification for the reason a sentiment category was selected]
+severity: [Critical/High/Medium/Low]
+secerity_reason: [breif business reason the severy category was selected]
+status: [Resolved/Partially Resolved/Open/Unclear]
+status_reason: [breif explanation for why the status category was selected]
+trends: [recurring patterns, systemic issues identified]
+issue_type: [primary issue classification: Product Bug/Performance Issue/Infrastructure Problem/Integration Issue/Security Issue/User Error/Documentation Gap/UI-UX Confusion/Feature Request/Training Need/Configuration Error/Setup Problem/Environment Issue/Migration Issue/Account-Billing/General Inquiry/Data Issue/Repository Problem/Other]
+category: [primary GitLab product stage affected: Plan/Create/Verify/Package/Deploy/Monitor/Secure/Govern/Analytics/AI-powered/ModelOps/Infrastructure/Data Access/Production Engineering/Other]
+product_group: [identify the specific GitLab product group responsible for the feature or component mentioned in the ticket based on GitLabs product. (e.g., pipeline execution, code review, runner, duo chat). If no specific product group can be determined, use: not applicable]
+product_area: [Categorize ONLY if the customer issue clearly relates to one of these areas: Monetization/Security/AI/Platforms & Infrastructure/Core DevOps. Otherwise use: not applicable
 
-    Process all tickets in this batch',
-                                ': ',
+Process all tickets in this batch:',
                                 comments
                             )
                         )

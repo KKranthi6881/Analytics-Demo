@@ -129,8 +129,23 @@ report AS (
     structured_behavior.unique_instance_id,
     structured_behavior.host_name,
     structured_behavior.gsc_instance_version,
-    SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) || '.' || SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS major_minor_version,
-    CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) * 100 + CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER) AS major_minor_version_num,
+    CASE 
+      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
+        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) != ''
+        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) != ''
+          THEN SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) || '.' || SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2)
+      ELSE NULL 
+    END AS major_minor_version,
+    CASE 
+      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
+        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) != ''
+        AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) != ''
+        AND TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) IS NOT NULL
+        AND TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER) IS NOT NULL
+          THEN TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) * 100 + 
+        TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER)
+      ELSE NULL 
+    END AS major_minor_version_num,
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,
     structured_behavior.gitlab_global_user_id,
@@ -206,7 +221,7 @@ report AS (
 {{ dbt_audit(
     cte_ref="report",
     created_by="@pempey",
-    updated_by="@ganesh",
+    updated_by="@gsaravanan19",
     created_date="2023-02-22",
-    updated_date="2025-10-17"
+    updated_date="2025-10-22"
 ) }}

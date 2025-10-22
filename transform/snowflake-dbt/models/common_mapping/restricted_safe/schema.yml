@@ -82,6 +82,7 @@ models:
         description: '{{ doc("subscription_name") }}'
       - name: subscription_status
         description: '{{ doc("subscription_status") }}'
-
+      - name: is_questionable_opportunity_mapping
+        description: Flag from dim_subscription indicating potential data quality issues with the mapping. Determined by multiple quote and invoice fields in prep_subscription_opportunity_mapping being NULL. 
 
 

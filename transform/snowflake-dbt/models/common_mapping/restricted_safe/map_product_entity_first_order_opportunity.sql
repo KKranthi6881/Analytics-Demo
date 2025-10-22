@@ -9,6 +9,7 @@
     ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
     ('prep_subscription', 'prep_subscription'),
+    ('prep_subscription_opportunity_mapping', 'prep_subscription_opportunity_mapping'), 
     ('prep_crm_opportunity', 'prep_crm_opportunity'),
     ('prep_charge', 'prep_charge'),
     ('prep_product_detail', 'dim_product_detail')
@@ -35,11 +36,20 @@ namespace_subscriptions_with_opportunities AS (
     prep_namespace.ultimate_parent_namespace_id,
     prep_subscription.dim_subscription_id,
     prep_subscription.subscription_start_date AS subscription_date,
-    prep_subscription.dim_crm_opportunity_id,
+    -- Use COALESCE to get opportunity ID from mapping table if not in prep_subscription
+    COALESCE(
+      prep_subscription.dim_crm_opportunity_id,
+      prep_subscription_opportunity_mapping.dim_crm_opportunity_id
+    ) AS dim_crm_opportunity_id,
     prep_subscription.subscription_status,
 
     -- Subscription fields for final output
     prep_subscription.subscription_name,
+    COALESCE(
+      prep_subscription_opportunity_mapping.is_questionable_opportunity_mapping,
+      0
+    ) AS is_questionable_opportunity_mapping,
+
     -- Opportunity fields for final output
     prep_crm_opportunity.new_logo_count,
     prep_crm_opportunity.close_date,
@@ -71,13 +81,20 @@ namespace_subscriptions_with_opportunities AS (
   INNER JOIN prep_namespace
     ON prep_subscription.namespace_id::NUMBER = prep_namespace.namespace_id
     AND prep_namespace.is_currently_valid = TRUE
+  LEFT JOIN prep_subscription_opportunity_mapping
+    ON prep_subscription.dim_subscription_id = prep_subscription_opportunity_mapping.dim_subscription_id
   INNER JOIN prep_crm_opportunity
-    ON prep_subscription.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
-  -- Join to licensed product filter
+    ON COALESCE(
+      prep_subscription.dim_crm_opportunity_id,
+      prep_subscription_opportunity_mapping.dim_crm_opportunity_id
+    ) = prep_crm_opportunity.dim_crm_opportunity_id
   INNER JOIN subscriptions_with_licensed_product
     ON prep_subscription.subscription_name = subscriptions_with_licensed_product.subscription_name
   WHERE prep_subscription.namespace_id IS NOT NULL
-    AND prep_subscription.dim_crm_opportunity_id IS NOT NULL
+    AND COALESCE(
+      prep_subscription.dim_crm_opportunity_id,
+      prep_subscription_opportunity_mapping.dim_crm_opportunity_id
+    ) IS NOT NULL
     AND prep_subscription.subscription_status IN ('Active', 'Cancelled', 'Expired')
     AND prep_namespace.namespace_is_ultimate_parent = TRUE
     AND COALESCE(prep_namespace.is_deleted, FALSE) = FALSE
@@ -87,11 +104,11 @@ namespace_subscriptions_with_opportunities AS (
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY ultimate_parent_namespace_id
     ORDER BY
-      opportunity_priority ASC,                       -- Priority 1 (FO) > Priority 2 (New Business) > Priority 3
-      prep_crm_opportunity.close_date ASC,            -- Earlier opportunity close date wins
-      subscription_date ASC,                          -- If same close date, earlier subscription
-      status_priority ASC,                            -- If same date, prefer Active
-      prep_subscription.dim_subscription_id ASC       -- Final tie breaker
+      opportunity_priority ASC,                       
+      prep_crm_opportunity.close_date ASC,            
+      subscription_date ASC,                          
+      status_priority ASC,                            
+      prep_subscription.dim_subscription_id ASC       
   ) = 1
 ),
 
@@ -109,6 +126,7 @@ namespace_to_opportunity AS (
     namespace_subscriptions_with_opportunities.opportunity_priority,
     namespace_subscriptions_with_opportunities.subscription_name,
     namespace_subscriptions_with_opportunities.subscription_status,
+    namespace_subscriptions_with_opportunities.is_questionable_opportunity_mapping,  
     namespace_subscriptions_with_opportunities.new_logo_count,
     namespace_subscriptions_with_opportunities.close_date,
     namespace_subscriptions_with_opportunities.net_arr,
@@ -173,11 +191,19 @@ installation_subscriptions_with_opportunities AS (
     map_installation_subscription_product.dim_installation_id,
     map_installation_subscription_product.dim_subscription_id,
     map_installation_subscription_product.date_actual AS subscription_date,
-    prep_subscription.dim_crm_opportunity_id,
+    -- Use COALESCE to get opportunity ID from mapping table if not in prep_subscription
+    COALESCE(
+      prep_subscription.dim_crm_opportunity_id,
+      prep_subscription_opportunity_mapping.dim_crm_opportunity_id
+    ) AS dim_crm_opportunity_id,
 
     -- Subscription fields for final output
     prep_subscription.subscription_name,
     prep_subscription.subscription_status,
+    COALESCE(
+      prep_subscription_opportunity_mapping.is_questionable_opportunity_mapping,
+      0
+    ) AS is_questionable_opportunity_mapping,
 
     -- Opportunity fields for final output
     prep_crm_opportunity.new_logo_count,
@@ -208,21 +234,29 @@ installation_subscriptions_with_opportunities AS (
   FROM map_installation_subscription_product
   INNER JOIN prep_subscription
     ON map_installation_subscription_product.dim_subscription_id = prep_subscription.dim_subscription_id
+  LEFT JOIN prep_subscription_opportunity_mapping
+    ON prep_subscription.dim_subscription_id = prep_subscription_opportunity_mapping.dim_subscription_id
   INNER JOIN prep_crm_opportunity
-    ON prep_subscription.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
+    ON COALESCE(
+      prep_subscription.dim_crm_opportunity_id,
+      prep_subscription_opportunity_mapping.dim_crm_opportunity_id
+    ) = prep_crm_opportunity.dim_crm_opportunity_id
   WHERE map_installation_subscription_product.is_positive_mrr = TRUE
-    AND prep_subscription.dim_crm_opportunity_id IS NOT NULL
+    AND COALESCE(
+      prep_subscription.dim_crm_opportunity_id,
+      prep_subscription_opportunity_mapping.dim_crm_opportunity_id
+    ) IS NOT NULL
     AND prep_crm_opportunity.is_live = TRUE
     AND prep_crm_opportunity.is_deleted = FALSE
 
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY dim_installation_id
     ORDER BY
-      opportunity_priority ASC,                                     -- Priority 1 (FO) > Priority 2 (New Business) > Priority 3
-      prep_crm_opportunity.close_date ASC,                          -- Earlier opportunity close date wins
-      subscription_date ASC,                                        -- If same close date, earlier subscription
-      status_priority ASC,                                          -- If same date, prefer Active
-      map_installation_subscription_product.dim_subscription_id ASC -- Final tie breaker
+      opportunity_priority ASC,                                     
+      prep_crm_opportunity.close_date ASC,                          
+      subscription_date ASC,                                        
+      status_priority ASC,                                          
+      map_installation_subscription_product.dim_subscription_id ASC 
   ) = 1
 ),
 
@@ -240,6 +274,7 @@ installation_to_opportunity AS (
     installation_subscriptions_with_opportunities.opportunity_priority,
     installation_subscriptions_with_opportunities.subscription_name,
     installation_subscriptions_with_opportunities.subscription_status,
+    installation_subscriptions_with_opportunities.is_questionable_opportunity_mapping,  
     installation_subscriptions_with_opportunities.new_logo_count,
     installation_subscriptions_with_opportunities.close_date,
     installation_subscriptions_with_opportunities.net_arr,
@@ -255,6 +290,7 @@ installation_to_opportunity AS (
 -- COMBINE BOTH DEPLOYMENT TYPES
 -- ============================================================================
 
+
 final AS (
   SELECT
     product_deployment_type,
@@ -266,7 +302,8 @@ final AS (
     first_subscription_date,
     subscription_type,
     subscription_name,
-    subscription_status
+    subscription_status,
+    is_questionable_opportunity_mapping  
   FROM namespace_to_opportunity
 
   UNION ALL
@@ -281,7 +318,8 @@ final AS (
     first_subscription_date,
     subscription_type,
     subscription_name,
-    subscription_status
+    subscription_status,
+    is_questionable_opportunity_mapping  
   FROM installation_to_opportunity
 )
 

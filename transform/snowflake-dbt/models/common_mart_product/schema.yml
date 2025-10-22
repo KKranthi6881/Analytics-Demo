@@ -744,18 +744,18 @@ models:
       - name: dim_installation_id
         description: Unique identifier for the Self-Managed installation. This will be NULL for GitLab.com namespaces.
       - name: namespace_type_or_ping_edition
-        description: Dimension of whether source is EE/CE for Self-Managed or User/Group for Namespace Type. Filtered before reporting as User and EE often removed.
+        description: Dimension of whether source is EE/CE for Self-Managed or User/Group for Namespace Type. Filtered before reporting as User and CE often removed.
       - name: date_day
         description: WiP date column to allow one date column for pivoting that defaults to expected grain of stakeholders. ie/ Trials should land where they started.
       - name: first_trial_start_date
-        description: For Self-Managed the first service ping with is_trial flag and for Gitlab.com the date of trial_start_date from rpt_namespace_onboarding.
+        description: For Self-Managed the first service ping with is_trial flag and for GitLab.com the date of first_trial_start_date from rpt_namespace_onboarding.
       - name: created_date
-        description: For Self-Managed the first service ping and for Gitlab.com the date of creating the namespace.
+        description: For Self-Managed the first service ping and for GitLab.com the date of creating the namespace.
       - name: product_entity_contains_valuable_signup
-        description: For Self-Managed this is NULL until a solution to link logic is found and for Gitlab.com the flag from rpt_namespace_onboarding.
+        description: For Self-Managed this is TRUE if a licensee associated with the installation was a valuable signup. It will be NULL if no license is associated with the installation. For GitLab.com, this is the flag from rpt_namespace_onboarding.
       - name: has_team_activation
-        description: For Self-Managed this is a flag defined by the code and for Gitlab.com the flag from rpt_namespace_onboarding.
+        description: For Self-Managed this is a flag defined by the code and for GitLab.com the flag from rpt_namespace_onboarding.
       - name: source_type
         description: Logic to bin entities to Trial or Free depending on whether they used a trial or not.
       - name: deployment_type
-        description: Defines whether sourced from Gitlab.com data or service ping for Self-Managed.
+        description: Defines whether sourced from GitLab.com data or service ping for Self-Managed.

@@ -1,0 +1,744 @@
+product_rate_plan_id,product_tier,product_delivery_type,product_deployment_type
+2c92a00d76f0d5060176f2fb0a5029ff,SaaS - Premium,SaaS,GitLab.com
+8a128ab9986aaec6019875de82d37276,Not Applicable,SaaS,Dedicated
+8a129c99986acbb6019875de82f16921,Not Applicable,SaaS,Dedicated
+8a1282048c67ad3b018c69af8e7a68b0,Not Applicable,Self-Managed,Self-Managed
+2c92a00e751b549c01752c437b642207,SaaS - Premium,SaaS,GitLab.com
+2c92a0fe5ea2f1db015ea55770702880,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fc762b9e4c017648d307890659,SaaS - Ultimate,SaaS,GitLab.com
+8a129c5f986acbb3019875de87b77fbb,Not Applicable,SaaS,Dedicated
+8a128a91986aaec90198763da9f954f9,Not Applicable,SaaS,GitLab.com
+8a12850f986aaec20198765e239f1170,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a00d6d714abb016d751eba2e456e,SaaS - Ultimate,SaaS,GitLab.com
+2c92a00f751b651001752c3a819a246f,SaaS - Bronze,SaaS,GitLab.com
+8a12999f88b44b880188da9b4e1e59ed,Dedicated - Ultimate,SaaS,Dedicated
+8a128eb499299aec019929b8d9793603,Not Applicable,Not Applicable,Not Applicable
+8a129943986acbc50198763da8d900a4,Not Applicable,SaaS,GitLab.com
+8a12867b88b4348e0188da8776c4392b,Dedicated - Ultimate,SaaS,Dedicated
+8a12924f9638986501963eceb26d727a,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fd55822b480155889cf2710d76,GitHost,SaaS,GitLab.com
+2c92a0ff751b652501752c21488d1ca5,Self-Managed - Starter,Self-Managed,Self-Managed
+8a1291dd986acbb80198765503fa089f,Not Applicable,Self-Managed,Self-Managed
+8a12924f986acbbf0198765506c46ceb,Not Applicable,Self-Managed,Self-Managed
+2c92a0ff774f640c0177503a76436634,SaaS - Premium,SaaS,GitLab.com
+8a1290f186caa67c0186cd63420f045a,Not Applicable,Not Applicable,Not Applicable
+8a128e208bcdc61e018bd53a50b43c2b,Not Applicable,SaaS,GitLab.com
+8a12813e7f2f85ef017f46f3ff16744a,Dedicated - Ultimate,SaaS,Dedicated
+8a12865f9880b1f9019880ddfcc7365e,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff55a0e4920155e44e89e42cc1,Plus,SaaS,GitLab.com
+2c92a0fd55a0dc780155e457eb495449,Plus,SaaS,GitLab.com
+8a12880190c00cb90190c10798dc3deb,Not Applicable,SaaS,GitLab.com
+8a129848986acbb10198762f578260d8,Not Applicable,Not Applicable,Not Applicable
+8a128a91986aaec9019875def3453f22,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0077a2e42e1017a3563cfaa0e60,Self-Managed - Starter,Self-Managed,Self-Managed
+8a129c99986acbb60198763dc1fc028e,SaaS - Ultimate,SaaS,GitLab.com
+2c92a01179e592a90179e773fba57e16,SaaS - Premium,SaaS,GitLab.com
+8a128a91986aaec90198765e29033c1e,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129c378bcde2fa018bd548bd7b017c,Not Applicable,SaaS,GitLab.com
+8a12947b8c101a00018c36d4d1ab6454,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129848986acbb101987655013e3f45,Not Applicable,Self-Managed,Self-Managed
+8a1288a7986aaecb01987663b16b6b48,Self-Managed - Starter,Self-Managed,Self-Managed
+8a129b02986acbb50198762f4eb17d45,Not Applicable,Not Applicable,Not Applicable
+8a128c8d986aaec90198762f5cc930d4,Not Applicable,Not Applicable,Not Applicable
+2c92a0fe6145beb901614f1379761673,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12904288b44b7e0188daa4261452d5,Dedicated - Ultimate,SaaS,Dedicated
+2c92a011751b650b01752c45ded1624c,SaaS - Ultimate,SaaS,GitLab.com
+8a129af98bdd5e13018beef7bfec6b1a,Not Applicable,Not Applicable,Not Applicable
+8a1299c28bcde2e1018bd53d08522d12,Not Applicable,SaaS,GitLab.com
+2c92a00c6d713ce1016d751c913536ce,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff55823ebd01558ab00c510d9c,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129c3f9638987301963ecebe822e7d,Dedicated - Ultimate,SaaS,Dedicated
+8a1286f995db978d0195f77e691b2f47,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fd616f106e01617c93c54a5ebd,Self-Managed - Premium,Self-Managed,Self-Managed
+8a128801904970d401904c3a848d5439,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129e0688b44b850188da994479308b,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fc616ef61901617c95a1d845e0,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129df0986acbb9019875dea9542f94,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129c99986acbb6019875deb2a3726f,Dedicated - Ultimate,SaaS,Dedicated
+8a129df0986acbb90198762f7c655f10,Not Applicable,Not Applicable,Not Applicable
+8a1282048cd9a263018cf91aaca04e05,Not Applicable,SaaS,GitLab.com
+2c92a00c6ccd0196016cfd9e10a42049,Support,Others,Others
+8a129a378bcde2e1018bd553f3b019ca,Not Applicable,Self-Managed,Self-Managed
+8a129c3f986acbb4019875deec6a0235,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0ff644975ad01645e6f0a3f4fcd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff55a0e4920155e4523e923e15,Basic,SaaS,GitLab.com
+8a129af990c048f70190c10791c91ba1,Not Applicable,SaaS,GitLab.com
+8a129c3f986acbb4019875dec7f101dc,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128adf90c00cb90190c10796824c0d,Not Applicable,SaaS,GitLab.com
+8a128f6d986aaed10198765538dc1c5b,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129c3f986acbb4019875de85dd0031,Not Applicable,SaaS,Dedicated
+2c92a00c76f0c6c20176f307b0d32ecb,SaaS - Ultimate,SaaS,GitLab.com
+8a1291dd986acbb8019875de9671585c,Dedicated - Ultimate,SaaS,Dedicated
+8a12838d8cd9a252018cf91d9ec95d73,Not Applicable,Self-Managed,Self-Managed
+2c92a0fc751b549c01752c04de646992,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a0ff55823ebf01558aa6d0506e0d,SaaS - Other,SaaS,GitLab.com
+8a1292628bcde2e5018bd53f5f5f7fd1,Not Applicable,SaaS,Dedicated
+8a1291dd986acbb80198765532cf08f7,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12926d986acbb3019875de7f2c0318,Not Applicable,SaaS,Dedicated
+2c92a0ff55a0e4920155e44e87e92c99,Basic,SaaS,GitLab.com
+8a128be5986aaec90198762f367e3d8d,Not Applicable,Not Applicable,Not Applicable
+8a1286f999f1412f0199f374ef5c4e50,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff76f0d5250176f2c859c10969,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12924f986acbbf0198763dc87612ba,SaaS - Ultimate,SaaS,GitLab.com
+8a128daa986aaed10198762f54b8299b,Not Applicable,Not Applicable,Not Applicable
+8a128c8d986aaec90198762f2c532f3f,Not Applicable,Not Applicable,Not Applicable
+2c92a00f751b651701752c44e4801281,SaaS - Premium,SaaS,GitLab.com
+8a129df0986acbb9019875de86bd2eb3,Not Applicable,SaaS,Dedicated
+2c92a0fe55823ee501558a9ba4b1216a,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a0ff751b652501752c16307660ef,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a01176f0d50a0176f2c6071e4be8,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1299788bcde2ee018bd54283545892,Not Applicable,SaaS,Dedicated
+8a128649986aaec901987655002b706d,Not Applicable,Self-Managed,Self-Managed
+2c92a0fd63afe3fd0163d87aecee230a,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129b6a986acbb40198763dc6332963,SaaS - Ultimate,SaaS,GitLab.com
+8a128ab9986aaec601987655228c1ae8,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00e76f0c6930176f2feab69471d,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00e774f54ab01775032eeb74fa5,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128dfe986aaebf019876610c557f9f,Not Applicable,Not Applicable,Not Applicable
+2c92a0fc79e585eb0179e783b2f64166,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a010751b54d601752c03bdd92dd0,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a0ff751b652501752c2f0e1f12b8,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a00776f0c6b70176f2fd177d60f7,SaaS - Premium,SaaS,GitLab.com
+8a1295998c67c749018c6a4b306f2ebc,Not Applicable,SaaS,Dedicated
+8a12850f986aaec2019875de7eef1828,Not Applicable,SaaS,Dedicated
+2c92a00f76f0d5180176f308ad583883,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0ff55a0e4920155e4523f633e33,SaaS - Bronze,SaaS,GitLab.com
+8a129b4e951cdc2501951fd57f527227,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff596d3b480159a2b614f542f3,GitHost,SaaS,GitLab.com
+8a129943986acbc5019875de8c037238,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0ff55823ebd01558a9d6b8660ff,SaaS - Bronze,SaaS,GitLab.com
+2c92a0ff55823ebf0155889b2d9f3a7e,GitHost,SaaS,GitLab.com
+2c92a0076ccd01a3016cf956463835a0,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1280c7986aaecf019875dee3f53383,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fe76f0c6ab0176f2f671111254,SaaS - Ultimate,SaaS,GitLab.com
+8a1280c79638749001963ecec2e51620,Dedicated - Ultimate,SaaS,Dedicated
+8a129b4e986acbb6019875ded397128c,Dedicated - Ultimate,SaaS,Dedicated
+8a128ab99880b1f6019880ddf7d43c84,Not Applicable,Not Applicable,Not Applicable
+8a12862988b434930188da79e3da3dcc,Dedicated - Ultimate,SaaS,Dedicated
+8a128dfe99f141290199f35dcf7a357b,Not Applicable,Not Applicable,Not Applicable
+2c92a0fd58da726e0158f66b437408ae,GitHost,SaaS,GitLab.com
+8a129b6a986acbb4019875dead3c1fc0,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fd58cf57000158dac220395674,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1288018bdd424e018bf7fe611c67fb,Support,Others,Others
+2c92a0fc76f0c68e0176f30181c1453b,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fe70195abe01701cb3a44c4a48,Support,Others,Others
+8a1280c7986aaecf0198762f48eb13ad,Not Applicable,Not Applicable,Not Applicable
+2c92a00776f0c6ab0176f2fd310b1304,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128ab18c0ff901018c36cac6d127f1,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00c751b54da01752c30e5492124,Self-Managed - Premium,Self-Managed,Self-Managed
+8a128f2a904970d401904c3a75b54ffd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00d6ccd101c016cfd9ce6dd6361,Support,Others,Others
+8a129c378bcde2fa018bd548bb1b0162,Not Applicable,SaaS,GitLab.com
+8a1285a47f978470017f98e9804b0a4e,Not Applicable,Not Applicable,Not Applicable
+2c92a00d79d2f5540179d308d8f46869,Support,Others,Others
+8a12894e904970db01904c3aa00f5365,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12873f8842bd8d01884528e9294601,Support,Others,Others
+8a1297307f979abf017f98e855554ca2,Not Applicable,Not Applicable,Not Applicable
+8a1285dc926fd78e0192922c46e70a50,Not Applicable,SaaS,Dedicated
+2c92a0076736cd6101673c7731ec1bc1,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a01076f0c6c50176f2f0e43b0780,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00d751b651d01752c0fe4643c61,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0076d8c63b1016dac12614c3d7d,Support,Others,Others
+8a12958d8edf978e018ee10c49cf465c,Not Applicable,SaaS,Dedicated
+8a129907986acbba0198765504cc2f83,Not Applicable,Self-Managed,Self-Managed
+2c92a0fd58cf57000158d9e65e997409,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fc6d8c63e2016dac10fc9e30dc,Support,Others,Others
+8a1288a38c0ff8f3018c36d7ec2900e5,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1299e77f2f8e61017f46edddb03ed7,Dedicated - Ultimate,SaaS,Dedicated
+8a129e8a986acbbd0198765506f44c9b,Not Applicable,Self-Managed,Self-Managed
+8a12862a88b434920188daa75281424b,Dedicated - Ultimate,SaaS,Dedicated
+8a12947b8edf9794018ee11b357b607a,Not Applicable,Self-Managed,Self-Managed
+2c92a008762baab3017648d3cf5e6849,SaaS - Ultimate,SaaS,GitLab.com
+8a12926d986acbb3019875de85820336,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a008751b650201752c306d807f96,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0ff55a0e4910155e44a10335fc6,Standard,SaaS,GitLab.com
+8a128a91986aaec90198763dbb7c557c,SaaS - Ultimate,SaaS,GitLab.com
+8a128ed882e8cb040182ff33d3b70acc,Not Applicable,Not Applicable,Not Applicable
+8a1299079638986a01963ececa1c13c6,Dedicated - Ultimate,SaaS,Dedicated
+8a129c3f986acbb40198763db544051c,SaaS - Ultimate,SaaS,GitLab.com
+8a1288018c67ad41018c69b2b9805b29,Not Applicable,Self-Managed,Self-Managed
+8a12947b8edf9794018ee11b3774608c,Not Applicable,Self-Managed,Self-Managed
+8a129c3f986acbb4019875de8c6e003f,Not Applicable,SaaS,Dedicated
+2c92a0fe6145beb901614f137a0f1685,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12865f986aaecd019875dec3ac7860,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129c999638986501963ecee34d6690,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0ff55823ebf01558a89aedb325b,GitHost,SaaS,GitLab.com
+2c92a00765130b05016518ebaac15a54,SaaS - Ultimate,SaaS,GitLab.com
+8a129b02986acbb50198763da1413216,SaaS - Premium,SaaS,GitLab.com
+8a12800986e9fbd10186f10012441db4,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1281b4986aaec10198763da41f6bd9,SaaS - Premium,SaaS,GitLab.com
+2c92a0ff6fa8003a016faa428d8202a6,SaaS - Ultimate,SaaS,GitLab.com
+2c92a008751b650701752c42f8937d81,SaaS - Premium,SaaS,GitLab.com
+8a128f2a904970d401904c3a66924ec1,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129943986acbc5019875decbe97488,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129943986acbc50198763dabd800ca,SaaS - Premium,SaaS,GitLab.com
+2c92a0ff590145630159099a6a8665fc,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129b4e986acbb60198762f693f693d,Not Applicable,Not Applicable,Not Applicable
+8a129c3f986acbb401987661091f45e4,Not Applicable,Not Applicable,Not Applicable
+8a129c99986acbb6019875de842c69b2,Not Applicable,SaaS,Dedicated
+8a1281b4986aaec10198765502b72114,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00c74356b8001744ed8056a4064,Support,Others,Others
+8a129e727f2f8e59017f46ef65760148,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0ff5901456901591e747afc4f4b,Self-Managed - Starter,Self-Managed,Self-Managed
+8a129b02986acbb50198762f6f597d8f,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff58bdf4ee0158dac1330f41a9,Self-Managed - Starter,Self-Managed,Self-Managed
+8a128c8d986aaec9019875de8d251f4a,Dedicated - Ultimate,SaaS,Dedicated
+8a128e20926fd7940192922c49e97ec8,Not Applicable,SaaS,Dedicated
+8a129df0986acbb90198765505c74788,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a008751b650201752c37dbf740a7,SaaS - Bronze,SaaS,GitLab.com
+2c92a0fd55822bcc01558ac4989e56a3,Support,Others,Others
+8a1286f9986aaecb01987654fda23ff2,Not Applicable,Self-Managed,Self-Managed
+8a1288a390c00cbd0190c10791671db2,Not Applicable,SaaS,Dedicated
+8a128f2a90c00cb90190c1078f426b02,Not Applicable,SaaS,GitLab.com
+2c92a00779e586110179e784e0476f73,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1286f9986aaecb0198763dab0872bc,Not Applicable,SaaS,GitLab.com
+8a1281f38edf800d018ee10a00c56b42,Not Applicable,SaaS,Dedicated
+2c92a008701964a801701cad9a7a5395,Support,Others,Others
+8a1281f390c00cbb0190c1079327654e,Not Applicable,SaaS,Dedicated
+8a1288a7986aaecb019875dec81e5e50,Dedicated - Ultimate,SaaS,Dedicated
+8a1288027f2f85f8017f46f128bb6e12,Dedicated - Ultimate,SaaS,Dedicated
+2c92a00f76f0d5140176f2c3818954f7,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00771ab9f610171ac808e113584,Support,Others,Others
+2c92a0ff58bdf4ee0158d9ed58c375bc,Self-Managed - Starter,Self-Managed,Self-Managed
+8a1280c7986aaecf0198763dd05d543b,SaaS - Ultimate,SaaS,GitLab.com
+8a128649986aaec90198765e296d299d,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128dfe9638749a01963ece9e997e23,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fe65cb1a700165ce42bb924fda,SaaS - Bronze,SaaS,GitLab.com
+2c92a0fc751b549c01752c42871f781c,SaaS - Bronze,SaaS,GitLab.com
+8a12865f986aaecd0198762f2ef27594,Not Applicable,Not Applicable,Not Applicable
+2c92a00c6feb968b016fecddbe3f7435,SaaS - Ultimate,SaaS,GitLab.com
+8a12850f986aaec2019876550902473f,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fd55822bcc01558ac151bd468a,Other,Others,Others
+2c92a00d7019648f01701cb17a0e7818,Support,Others,Others
+8a129c99986acbb6019875de942c6fd8,Dedicated - Ultimate,SaaS,Dedicated
+2c92a00d76f0d5060176f2faab3725bb,SaaS - Ultimate,SaaS,GitLab.com
+8a1286fb986aaec10198762f2544175d,Support,Others,Others
+8a128c8d986aaec9019875dec9342065,Dedicated - Ultimate,SaaS,Dedicated
+8a1286f9986aaecb0198765e2ef267b2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1281f38c8200e6018c88417b3b561b,Not Applicable,Not Applicable,Not Applicable
+2c92a00c751b54da01752c331aea2f7a,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129a3790498d8b01904c3a87440cc2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1286fb9638749901963ecee70b334f,Dedicated - Ultimate,SaaS,Dedicated
+8a12904288b44b7e0188da765c037324,Dedicated - Ultimate,SaaS,Dedicated
+8a128be5986aaec9019875deb872358e,Dedicated - Ultimate,SaaS,Dedicated
+8a129af98ff2ec11018ff47a62f74641,Not Applicable,SaaS,GitLab.com
+8a129b6a9638986701963ecededf4157,Dedicated - Ultimate,SaaS,Dedicated
+8a129027884d1c9c0188541303b43deb,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff6145d07001614f0ca17b64e3,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0ff6513178601651a1e9b9011c8,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0fe58068f08015807ef5f2f66df,SaaS - Bronze,SaaS,GitLab.com
+8a12894e904970db01904c3a6fbe509d,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00e76f0c6930176f2e3fa681145,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00763afd6070163da260e584bfd,SaaS - Ultimate,SaaS,GitLab.com
+8a129af990c048f70190c1078f0a1b9e,Not Applicable,SaaS,Dedicated
+8a129907986acbba01987625252b29b3,Not Applicable,SaaS,GitLab.com
+2c92a0ff6145d07001614f0ca2796525,Self-Managed - Premium,Self-Managed,Self-Managed
+8a12873f88b4348b0188da8eea3e1ed2,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fc6145bec001614f0482b05571,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a00f76f0d5180176f2b6715e67ea,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1281b4986aaec10198762f61981c47,Not Applicable,Not Applicable,Not Applicable
+2c92a008751b650201752c7d2bf92007,SaaS - Bronze,SaaS,GitLab.com
+8a129c3f986acbb4019876550a080b2e,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129b298cd9b925018cf9199386547d,Not Applicable,SaaS,GitLab.com
+2c92a0ff79e592be0179e7779681527f,SaaS - Premium,SaaS,GitLab.com
+8a129c3f986acbb40198763d9f8004f1,Not Applicable,SaaS,GitLab.com
+8a129b4e986acbb60198765e332364b5,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00c751b54da01752c0c21d74fcd,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0ff76f0d5230176f2fcf4f93d95,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0ff751b652801752c2b8cc22c20,Self-Managed - Starter,Self-Managed,Self-Managed
+8a128be5986aaec9019875de8e412da4,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12800988b434900188da7d9294181b,Dedicated - Ultimate,SaaS,Dedicated
+8a128e2090c00cba0190c107967002b1,Not Applicable,SaaS,Dedicated
+2c92a0fd596d31c90159907d592664c7,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fe65cb1a710165ce400e09110e,SaaS - Bronze,SaaS,GitLab.com
+2c92a0ff762baad2017648eee0930ee4,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a011751b650a01752c09626a2c9e,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0ff55a0e4920155e4523ff13e47,Standard,SaaS,GitLab.com
+2c92a0ff576f2f7501579fc57a4b3a64,SaaS - Other,SaaS,GitLab.com
+8a128be5986aaec90198765504b32f21,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00776f0c6b70176f2ff08e57083,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fe62e35aa80162e3b6485b555d,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a008751b650201752c7ea2a82b0b,SaaS - Premium,SaaS,GitLab.com
+8a128c8d986aaec90198765500bd1328,Not Applicable,Self-Managed,Self-Managed
+8a12838d8edf8013018ee121a5a36d30,Not Applicable,SaaS,GitLab.com
+2c92a0ff751b652501752c6a3c2f7b55,SaaS - Bronze,SaaS,GitLab.com
+8a1288a38fb93817018fddda199c0cc4,Not Applicable,Not Applicable,Not Applicable
+2c92a0fc56c018c10156c836bc956be4,GitHost,SaaS,GitLab.com
+8a128a91986aaec901987654fd380a1a,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129df099f170cf0199f374f29f33a9,Not Applicable,Not Applicable,Not Applicable
+8a12865f986aaecd0198763db75e4403,SaaS - Ultimate,SaaS,GitLab.com
+8a128f2a904970d401904c3a9c0b52ce,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129c378bcde2fa018bd548bba90168,Not Applicable,SaaS,GitLab.com
+8a1286f9986aaecb019875dea8616579,Dedicated - Ultimate,SaaS,Dedicated
+8a128e20904970d601904c3a6b2b3a68,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fd55a0dc780155e457e9a75420,Basic,SaaS,GitLab.com
+8a12931b9638987101963eceda7f7639,Dedicated - Ultimate,SaaS,Dedicated
+8a129943986acbc5019875ded95c74a4,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0ff596d3b4c015990c490804819,Self-Managed - Premium,Self-Managed,Self-Managed
+8a128a91986aaec90198762f333a06e5,Not Applicable,Not Applicable,Not Applicable
+8a129c5f9638987201963ecea6187679,Dedicated - Ultimate,SaaS,Dedicated
+2c92a011751b650a01752c7f3c404d7b,SaaS - Premium,SaaS,GitLab.com
+8a128a91986aaec90198763da71754f2,SaaS - Ultimate,SaaS,GitLab.com
+8a12873f88b4348b0188c5e7df2955a4,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fd6b25c765016b31f452b84773,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129b6a986acbb40198762f28f7786c,Not Applicable,Not Applicable,Not Applicable
+2c92a0fc5a83f01d015aa6db83c45aac,SaaS - Ultimate,SaaS,GitLab.com
+8a129a378bcde2e1018bd553f43319d0,Not Applicable,Self-Managed,Self-Managed
+2c92a00c751b54dc01752c3447fe6423,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00d751b651401752c2dbab82e92,Self-Managed - Starter,Self-Managed,Self-Managed
+8a12838d90c00cb90190c10795395b34,Not Applicable,SaaS,Dedicated
+8a128c1b88b434920188daaba3892baf,Dedicated - Ultimate,SaaS,Dedicated
+8a12947b90498d8201904c3a602020c9,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129042870cf8dd0187104585ac1706,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a010762b9e7f017648d425375fa1,SaaS - Ultimate,SaaS,GitLab.com
+8a128e209222dedd01924d7c586e6c2e,Not Applicable,Not Applicable,Not Applicable
+2c92a01176f0d50a0176f30410dd4934,SaaS - Ultimate,SaaS,GitLab.com
+8a1291dd986acbb80198762f3d382539,Not Applicable,Not Applicable,Not Applicable
+8a1280c7986aaecf0198763da40453c9,Not Applicable,SaaS,GitLab.com
+8a129a378bcde2e1018bd553f55919dd,Not Applicable,Self-Managed,Self-Managed
+8a129943986acbc50198763d9cb30070,Not Applicable,SaaS,GitLab.com
+8a1286fb986aaec10198763db2f16a0e,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0ff5a5adca8015a624513a27d7b,GitHost,SaaS,GitLab.com
+8a129907986acbba0198765535002fca,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12801c81b534ab0181bbcccc475789,Not Applicable,Not Applicable,Not Applicable
+2c92a00e751b549d01752c15b1eb70ae,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a008774f63dd01775030b1d27a74,SaaS - Ultimate,SaaS,GitLab.com
+8a1285dc93d3db780193da78465423c8,Not Applicable,Not Applicable,Not Applicable
+8a128e208cd9a25b018cf91c91c31477,Not Applicable,Self-Managed,Self-Managed
+8a128f2a904970d401904c3aa8355485,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe64175df401641ed8811c6b15,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12894e904970db01904c3a56664f11,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128c8d986aaec90198762f46773008,Not Applicable,Not Applicable,Not Applicable
+2c92a0fd55822b4801558ab3dca5261b,SaaS - Other,SaaS,GitLab.com
+2c92a00c78d4a56c0178d7d149890dd5,Other,Others,Others
+8a128c8888b434970188da9e7672414d,Dedicated - Ultimate,SaaS,Dedicated
+8a129848986acbb1019875de7f2b6fe5,Not Applicable,SaaS,Dedicated
+2c92a0ff55a0e4920155e4523fa83e3d,Plus,SaaS,GitLab.com
+2c92a00f7279a6f5017279d299d01cf9,Storage,SaaS,GitLab.com
+2c92a011774f63f601775030a04b7d82,SaaS - Ultimate,SaaS,GitLab.com
+2c92a00f76f0d5140176f2e349ee0a5a,SaaS - Ultimate,SaaS,GitLab.com
+8a129b4e986acbb6019875de8be00f27,Not Applicable,SaaS,Dedicated
+2c92a00c79e5861d0179e7826f4a0e6c,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe596d3b670159ad45ca5827f3,SaaS - Other,SaaS,GitLab.com
+8a12947b8bcde2e2018bd55bc3386ba2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fd55a0dc780155dbead6ab60b6,Trueup,Others,Others
+8a12958d90498d8201904c3a7cb461c2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12865f986aaecd0198765e3a5a0df1,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a011751b650b01752c2fe29d311a,Self-Managed - Premium,Self-Managed,Self-Managed
+8a12959990498d8401904c3a5c2b3179,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12931b986acbb40198763da6ab5c58,SaaS - Premium,SaaS,GitLab.com
+8a129a378c67c747018c6a45191c16d5,Not Applicable,SaaS,Dedicated
+8a128daa9638749001963eced5d256b2,Dedicated - Ultimate,SaaS,Dedicated
+8a12931b986acbb40198763da02d5c3f,Not Applicable,SaaS,GitLab.com
+8a12838d8edf8013018ee121a3e66d1e,Not Applicable,SaaS,GitLab.com
+2c92a0fe6ccd01e1016cfd9945e35806,Support,Others,Others
+2c92a0fc6feb968c016fed9abdbd015e,Support,Others,Others
+8a12924f986acbbf0198763da4c0128a,Not Applicable,SaaS,GitLab.com
+8a128be5986aaec90198765504652f1f,Not Applicable,Self-Managed,Self-Managed
+2c92a00e76f0c6930176f300c685539b,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129b6a986acbb4019875de8e2f1f64,Not Applicable,SaaS,Dedicated
+8a129c5f986acbb3019875debf8d000e,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1286fb986aaec1019875de9dd6092d,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1288a7986aaecb0198763dad2812ee,SaaS - Ultimate,SaaS,GitLab.com
+8a12850f986aaec20198763dce1e6358,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0fd55a0dc780155e457ea9f543c,SaaS - Bronze,SaaS,GitLab.com
+8a1282048edf800e018ee109dc2b0ae1,Not Applicable,SaaS,Dedicated
+8a128be5986aaec9019875deb96c3590,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fe62e35aa80162e3b647d95550,Self-Managed - Starter,Self-Managed,Self-Managed
+8a12997890498d8901904c3a8b9101a2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129e8a986acbbd0198765503c84c77,Not Applicable,Self-Managed,Self-Managed
+2c92a00f774f640601775032dece4852,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1282048cd9a263018cf91b3ee65517,Not Applicable,SaaS,GitLab.com
+8a129c3f9638987301963ece96e32d71,Dedicated - Ultimate,SaaS,Dedicated
+8a128f6d986aaed10198762f7e5f261a,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128f6d986aaed1019875debdb97a1b,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fc596d31ea0159908f1e601582,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129907986acbba0198762f39c0534b,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff6145d06e01614f093cae60e8,Self-Managed - Starter,Self-Managed,Self-Managed
+8a129978917afa7b01917c1df62e7072,Not Applicable,Not Applicable,Not Applicable
+8a1280c7986aaecf019875de9b6830e9,Dedicated - Ultimate,SaaS,Dedicated
+8a1288a7986aaecb0198763da14f12d7,SaaS - Ultimate,SaaS,GitLab.com
+8a12931b986acbb40198763da29e5c45,Not Applicable,SaaS,GitLab.com
+2c92a0fe62e35aa80162e3b647575544,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a0fe5f912d8d015fa747ea082b5a,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fc55822b4f01558aa454883b38,Basic,SaaS,GitLab.com
+2c92a00d6c298421016c302501b63518,Support,Others,Others
+2c92a0ff7a2e4f68017a35654d5d6c95,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a00d6d714abb016d7520890c48ab,SaaS - Ultimate,SaaS,GitLab.com
+8a1280347f978465017f98e7163601d4,Not Applicable,Not Applicable,Not Applicable
+8a12958d90498d8201904c3a8e4b62cf,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12924f986acbbf0198765500c56cdb,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1286fb986aaec1019875deb2f90961,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128daa986aaed1019875dea57c1e38,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe64175df401641ed62bd5507b,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12850f986aaec20198763d9c9361d8,Not Applicable,SaaS,GitLab.com
+2c92a0ff5f91364e015fa74ca1097645,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe6270389f0162779d4dc06886,SaaS - Premium,SaaS,GitLab.com
+2c92a0ff55a0e4910155e44a0d685f70,Basic,SaaS,GitLab.com
+8a128daa986aaed1019875de89fa1e20,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe62e35aa80162e3b648195557,Self-Managed - Starter,Self-Managed,Self-Managed
+8a128f6d986aaed1019875debb357a07,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128336904970da01904c3a949d4356,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00e76f0c6930176f2adada50acd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe5a5ad344015a623b372c7c03,GitHost,SaaS,GitLab.com
+2c92a0ff6ec9d04a016ed1e1f32461cb,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129b298c101a0a018c36ced3027567,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129e8a986acbbd0198763da7d753dc,Not Applicable,SaaS,GitLab.com
+2c92a00c6d713ce9016d751a7a101724,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129b02986acbb501987654fd8671b2,Not Applicable,Self-Managed,Self-Managed
+2c92a0fd69e714070169ed690dbd2397,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129c5f995c60110199a1cf420201da,Not Applicable,Not Applicable,Not Applicable
+8a1281b4986aaec10198763da2b26bd5,Not Applicable,SaaS,GitLab.com
+8a1287c588b434880188da9636e40ca7,Dedicated - Ultimate,SaaS,Dedicated
+8a1280c7986aaecf019876551550400f,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129a378bcde2e1018bd553f5f719e5,Not Applicable,Self-Managed,Self-Managed
+8a12828a7f2f85f7017f46f230852d83,Dedicated - Ultimate,SaaS,Dedicated
+8a129af990c048f70190c10799401bbc,Not Applicable,Self-Managed,Self-Managed
+8a129b4e986acbb60198765e3ef864f0,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00c70195a5e01701cb280bb34eb,Support,Others,Others
+2c92a0fe6d8c63f6016dac11f50e55d5,Support,Others,Others
+2c92a00c79e5861d0179e779b5641cb2,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0fd590128e0015918fecd8c35df,SaaS - Other,SaaS,GitLab.com
+8a129a378fb956e4018fef8aebd92b6e,Not Applicable,Not Applicable,Not Applicable
+8a129c378bcde2fa018bd548bcd70176,Not Applicable,SaaS,GitLab.com
+2c92a0fc57fb750d0157fe17d7b161ef,Support,Others,Others
+8a129a378bcde2e1018bd553f2cd19c3,Not Applicable,Self-Managed,Self-Managed
+2c92a0ff55a0e4910155e44a0ee25f91,Basic,SaaS,GitLab.com
+8a129c5f95dbb3810195f77e5d9b159a,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00c751b54da01752c14255d738d,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00d6b25c734016b31f340f8449c,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1280c7986aaecf019876550c8a4000,Not Applicable,Self-Managed,Self-Managed
+2c92a0fe6145beb901614f1379ad1679,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff5a6b5d74015a8171bfff3839,Support,Others,Others
+8a1282048cd9a263018cf91eb8770b47,Not Applicable,Self-Managed,Self-Managed
+2c92a00877fc14d70178044744d90b8e,Support,Others,Others
+8a12931b986acbb401987655092c6e54,Not Applicable,Self-Managed,Self-Managed
+8a128e20926fd7940192922c4bac7ecb,Not Applicable,SaaS,Dedicated
+2c92a00c762b9e6d017648ee7d2908bb,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fd5f91363c015fa74fdfb25f98,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12820490c00cba0190c1078ef520ad,Not Applicable,Self-Managed,Self-Managed
+8a129df0986acbb9019875ded0192feb,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1282048bcdc625018bd531f935658c,Not Applicable,SaaS,GitLab.com
+8a129e727f979ac0017f98e2de384112,Not Applicable,Not Applicable,Not Applicable
+8a129e8a986acbbd019875decf1b6bf8,Dedicated - Ultimate,SaaS,Dedicated
+8a129e8a986acbbd0198763da93353e3,SaaS - Premium,SaaS,GitLab.com
+8a1299788c67c753018c69b0437e6f51,Not Applicable,Self-Managed,Self-Managed
+2c92a00c751b54dc01752c4b399b21f3,Support,Others,Others
+8a129b4e986acbb60198763da4f31c66,Not Applicable,SaaS,GitLab.com
+8a128c8d986aaec90198765e2f525284,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a00f762baacc017648ee657316d1,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00e6d8c636d016dac13f7c83135,Support,Others,Others
+2c92a0fe645b42e201645e6fa476329e,Self-Managed - Premium,Self-Managed,Self-Managed
+8a12838d904970d301904c3aab095469,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12926290498d8001904c3a81222b54,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12926d986acbb30198763da01621b6,Not Applicable,SaaS,GitLab.com
+2c92a0ff76f0d5230176f2f809d71676,SaaS - Ultimate,SaaS,GitLab.com
+8a1280c7986aaecf019875ded68632d9,Dedicated - Ultimate,SaaS,Dedicated
+2c92a00c6b25b90f016b31efe1a97c6e,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff6145d07001614f0ca1f6650a,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a00871083a3d01710938db6c3935,Support,Others,Others
+2c92a00879e5929c0179e77dcda9351f,SaaS - Ultimate,SaaS,GitLab.com
+8a129b6a986acbb401987661049828fd,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff67756a2901677744d4874b73,SaaS - Premium,SaaS,GitLab.com
+8a1280c7986aaecf01987654fd303f38,Not Applicable,Self-Managed,Self-Managed
+8a129848986acbb1019875dea11470a3,Dedicated - Ultimate,SaaS,Dedicated
+8a1286fb986aaec10198763dca9a6a33,SaaS - Ultimate,SaaS,GitLab.com
+8a1288a3904970db01904c3a786f55cc,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128c1b88b434920188da92513f6f77,Dedicated - Ultimate,SaaS,Dedicated
+8a1283368bcdc627018bd53b1932788e,Not Applicable,SaaS,GitLab.com
+2c92a010751b54d601752c50dffd285a,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff76f0d5230176f2f105c65bb1,SaaS - Ultimate,SaaS,GitLab.com
+8a129943986acbc50198765e23c82691,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129a378cd9b924018cf918f8826983,Not Applicable,SaaS,GitLab.com
+8a12924f986acbbf01987655098a6d0b,Not Applicable,Self-Managed,Self-Managed
+8a1288a7986aaecb01987655066b239c,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12862a890171d00189090b695d713a,Not Applicable,Not Applicable,Not Applicable
+2c92a00c76f0c6c20176f30704e2147d,SaaS - Ultimate,SaaS,GitLab.com
+8a129b6a986acbb4019875deb72b1ff9,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12958d8bcde2d6018bd55776a62f79,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128f2a90c00cb90190c10793846b07,Not Applicable,SaaS,GitLab.com
+8a12947b8edf9794018ee11b36616080,Not Applicable,Self-Managed,Self-Managed
+8a128adf8bcdc627018bd53ab741457d,Not Applicable,SaaS,Dedicated
+8a1281f38bdd424b018bf3b2713640ee,Not Applicable,Not Applicable,Not Applicable
+8a128be5986aaec9019875de99be340f,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129b029638986801963eced02076dc,Dedicated - Ultimate,SaaS,Dedicated
+8a1288018c67ad41018c6a4c1abc5c8e,Not Applicable,SaaS,Dedicated
+8a128f6d986aaed10198763d9cb56dcc,Not Applicable,SaaS,GitLab.com
+2c92a0ff596d3b480159907b62ea77c7,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129af98c67c74e018c6a4a724d2f6d,Not Applicable,SaaS,Dedicated
+8a1288a38ff2af98018ff47a6d214996,Not Applicable,SaaS,GitLab.com
+2c92a0ff58bdf4eb0158d69e780412fd,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fe58bdf4e00158d69d27470a77,Self-Managed - Starter,Self-Managed,Self-Managed
+8a128f6d9638749301963eceeacd5eb5,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0ff55a0e4910155e44a0fda5fbc,Plus,SaaS,GitLab.com
+2c92a0fe62e35aa80162e3b646fb553b,Self-Managed - Starter,Self-Managed,Self-Managed
+8a12894e8c0ff8f8018c36d61b615f94,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129a3790c048eb0190c10791a72f21,Not Applicable,Self-Managed,Self-Managed
+8a12865f963874a501963ecef3177145,Dedicated - Ultimate,SaaS,Dedicated
+2c92a01176f0d50e0176f30266762da5,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fd55a0dc780155e457ebd7545b,Standard,SaaS,GitLab.com
+8a1281f38c67ad3c018c6a48365117f4,Not Applicable,SaaS,Dedicated
+2c92a00c751b54da01752c339e56324d,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12926d986acbb3019875dec05d0601,Dedicated - Ultimate,SaaS,Dedicated
+8a1281b4986aaec10198762f6d3b1cc9,Not Applicable,Not Applicable,Not Applicable
+8a1291dd986acbb8019875dee5ec597d,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fe645b42e201645e6fa4423292,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1283368ff2af9b018ff47a66e00391,Not Applicable,SaaS,GitLab.com
+2c92a00d6b25c740016b2f2250104184,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00e76f0c6930176f2ce0c312cb3,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129b2990498d8501904c3aa72029e2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff55a0e4910155e44a0f265f9e,Self-Managed - Starter,Self-Managed,Self-Managed
+8a129c99986acbb601987654fdb400d4,Not Applicable,Self-Managed,Self-Managed
+8a129df0986acbb901987655190447b9,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe5f912d8e015fa751d45c70dd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12880193d3db7a0193da783ede0a02,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff5a840412015aa3cde86f2ba6,SaaS - Bronze,SaaS,GitLab.com
+2c92a01176f0d50a0176f3043c4d4a53,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129848986acbb1019875de82d96fe7,Not Applicable,SaaS,Dedicated
+2c92a00c751b54da01752bfeca8815c8,Self-Managed - Starter,Self-Managed,Self-Managed
+8a1291dd986acbb80198762f4b982578,Not Applicable,Not Applicable,Not Applicable
+2c92a008751b650701752c0f0285228e,Self-Managed - Premium,Self-Managed,Self-Managed
+8a128a91986aaec9019875de86b53ca7,Dedicated - Ultimate,SaaS,Dedicated
+8a12800988b434900188daaef14a539f,Dedicated - Ultimate,SaaS,Dedicated
+8a128dfe95db97890195f77e633f1cc1,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128ab1904970d601904c3aae352a62,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12958d8c67c755018c69b11da22cc8,Not Applicable,Self-Managed,Self-Managed
+2c92a0fe6446c7eb016447edd1ab7bd5,Self-Managed - Premium,Self-Managed,Self-Managed
+8a129c5f986acbb30198762f52614ff0,Not Applicable,Not Applicable,Not Applicable
+2c92a0fe776c23a601776dac3db60421,Support,Others,Others
+2c92a0ff55a0e4920155e4523f1f3e29,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a0fd55a0dc780155e457ea1b542d,Self-Managed - Starter,Self-Managed,Self-Managed
+8a12865f986aaecd0198765510e956fd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12865f986aaecd019876551edb578e,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12973c9223002801924d7c5aca25ee,Not Applicable,Not Applicable,Not Applicable
+8a129907986acbba019876552d3f2fc5,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a008774f63df0177503db6382b30,SaaS - Ultimate,SaaS,GitLab.com
+2c92a00d751b651401752c42208764e6,SaaS - Bronze,SaaS,GitLab.com
+8a12838d90c00cb90190c10795505b36,Not Applicable,SaaS,GitLab.com
+8a1299c28cd9b926018cf91e0aea7b54,Not Applicable,Self-Managed,Self-Managed
+8a129c5f986acbb30198762f722d5032,Not Applicable,Not Applicable,Not Applicable
+2c92a0fc7176e5f101717e0766b94d84,Support,Others,Others
+8a1288a39131cb4001915811e18d435b,Not Applicable,Not Applicable,Not Applicable
+8a128649986aaec9019875de8be02f69,Not Applicable,SaaS,Dedicated
+8a128ab9986aaec6019875de92aa738a,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a007751b54d701752c0561ae5a05,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a0ff55a0e4910155e44a0f7a5fac,SaaS - Bronze,SaaS,GitLab.com
+2c92a0ff55823ebd01558a9f3e5f622d,Plus,SaaS,GitLab.com
+8a129943986acbc50198762f5a2348de,Not Applicable,Not Applicable,Not Applicable
+8a129e8a986acbbd019875deddfd6c36,Dedicated - Ultimate,SaaS,Dedicated
+8a1280eb93d3db750193da7844190b7a,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff6145d07001614f0ca1c56502,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1288a7986aaecb019875de85ec5cb4,Not Applicable,SaaS,Dedicated
+8a129b4e986acbb6019875dedcd5129e,Dedicated - Ultimate,SaaS,Dedicated
+8a12867b86e9fbcd0186f0f92ba505d9,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fe5f98f8fa015fa750ce4e6935,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff63afe3e40163da7e174a20ee,SaaS - Ultimate,SaaS,GitLab.com
+8a128c8d986aaec90198763da2f50364,Not Applicable,SaaS,GitLab.com
+8a1288018c0ff8ef018c36c90a2b507e,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff751b652801752c119e7e25a7,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129943986acbc50198762f80424937,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff55a0e4920155e44e89782cb7,SaaS - Bronze,SaaS,GitLab.com
+8a129907986acbba019875dea1a11efd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0076b25b922016b31f2447e7cd5,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a007762b9e64017648d36cde411a,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0fd76f0d4f20176f2f14f824c2b,SaaS - Premium,SaaS,GitLab.com
+8a12997890498d8901904c3a910301e2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128dfb929fac0d0192b5084db05a8d,Not Applicable,Not Applicable,Not Applicable
+8a128d70805f2cb20180679bb1ae29cd,Not Applicable,Not Applicable,Not Applicable
+8a128f6d986aaed10198762f3f7c25b4,Not Applicable,Not Applicable,Not Applicable
+2c92a0fc76f0c68e0176f2f6da41004e,SaaS - Ultimate,SaaS,GitLab.com
+8a1295998c67c749018c69b1c93d078d,Not Applicable,Self-Managed,Self-Managed
+8a1280eb9222dedc01924d7c56137152,Not Applicable,Not Applicable,Not Applicable
+2c92a0fd55822b4d01558ab20812048b,Self-Managed - Starter,Self-Managed,Self-Managed
+8a129c378bcde2fa018bd548bc39016e,Not Applicable,SaaS,GitLab.com
+8a128ab9995c420b0199a1cf3eef6aa1,Not Applicable,Not Applicable,Not Applicable
+2c92a0fd55822b4d01558a8e384e28aa,Basic,SaaS,GitLab.com
+2c92a0fe65cb1a800165ce417c657b2a,SaaS - Bronze,SaaS,GitLab.com
+2c92a0fd63afe3fd0163d5b38f425b7a,SaaS - Premium,SaaS,GitLab.com
+8a12959990c048f60190c107974b27ef,Not Applicable,Self-Managed,Self-Managed
+2c92a00c76f0c6c20176f2f9328b33c9,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1282048cd9a263018cf9100c622e17,Not Applicable,SaaS,GitLab.com
+2c92a0ff55a0e4920155e44e8a6c2ccb,Standard,SaaS,GitLab.com
+8a129b029638986801963eceb8ff76d4,Dedicated - Ultimate,SaaS,Dedicated
+2c92a00e751b549c01752c32c89773b4,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12894e8bcdc625018bd540aebb14a6,Not Applicable,SaaS,Dedicated
+2c92a00d751b651401752c47cf070257,SaaS - Ultimate,SaaS,GitLab.com
+8a1281f38ff2af92018ff47a6acc4294,Not Applicable,SaaS,GitLab.com
+8a128daa986aaed1019875de9d371e34,Dedicated - Ultimate,SaaS,Dedicated
+8a12894e8bcdc625018bd53db2826c9f,Not Applicable,SaaS,Dedicated
+8a128fc6926fd78f0192922c4d7359c5,Not Applicable,SaaS,Dedicated
+8a129b4e986acbb6019875de7ef70e78,Not Applicable,SaaS,Dedicated
+8a12838d8edf8013018ee121a52f6d2a,Not Applicable,SaaS,GitLab.com
+2c92a00c751b54dc01752c4650947b59,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0076b791265016b7a6e715a1c10,Other,Others,Others
+8a1281f38bcdc628018bd55f5a9d1a13,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe751b54b501752c15002229fd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129c378bcde2fa018bd548ba32015b,Not Applicable,SaaS,GitLab.com
+8a128dfe986aaebf019875de8e7e6223,Not Applicable,SaaS,Dedicated
+2c92a0ff5c63e3b3015c88e68c891205,GitHost,SaaS,GitLab.com
+8a128dfe986aaebf019875de96286241,Dedicated - Ultimate,SaaS,Dedicated
+8a12862988b434930188daa956ee2292,Dedicated - Ultimate,SaaS,Dedicated
+2c92a011751b650a01752c4568285800,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0fe762b9e66017648eec48974ae,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1286f9986aaecb01987654ffed3ff9,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff55a0e4920155e4523edf3e1f,Basic,SaaS,GitLab.com
+8a1286f9986aaecb019875deab076585,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fd5b1bc784015b409418893cf0,SaaS - Other,SaaS,GitLab.com
+2c92a0fd58c4fff70158da42235d209b,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0ff55a0e4920155e44e889f2ca3,Basic,SaaS,GitLab.com
+8a129a378bcde2e1018bd553f4c719d7,Not Applicable,Self-Managed,Self-Managed
+8a128ab9986aaec6019875de7eee726e,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a00d751b651d01752c2d1a956149,Self-Managed - Starter,Self-Managed,Self-Managed
+8a1292628bcde2e5018bd55d891859fc,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12862988b434930188da8bb73a4627,Dedicated - Ultimate,SaaS,Dedicated
+8a1281f38c0ff903018c36c7556933a5,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe751b54b701752c41abc60493,SaaS - Bronze,SaaS,GitLab.com
+2c92a007644967bc01645e6c9d15079b,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1281b4986aaec10198763da9706be6,Not Applicable,SaaS,GitLab.com
+2c92a0ff6145d06e01614efd7c217396,Self-Managed - Starter,Self-Managed,Self-Managed
+8a12838d8edf8013018ee121a4bf6d24,Not Applicable,SaaS,GitLab.com
+2c92a0fe751b54b501752c3228406a68,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff6145d06e01614f1a82fa0e10,Support,Others,Others
+2c92a0fe7a2e42d6017a35668d08790e,SaaS - Bronze,SaaS,GitLab.com
+2c92a0fd55a0dc780155e457e8b9540d,Basic,SaaS,GitLab.com
+8a1295998edf978c018ee10a4f8440d3,Not Applicable,SaaS,Dedicated
+2c92a0fe616ef60301617c8a104a0122,Self-Managed - Starter,Self-Managed,Self-Managed
+8a1288a7986aaecb0198762525033016,SaaS - Bronze,SaaS,GitLab.com
+2c92a0ff76f0d5250176f2f8c86f305a,SaaS - Ultimate,SaaS,GitLab.com
+8a128ab9986aaec6019875dece437512,Dedicated - Ultimate,SaaS,Dedicated
+8a1280c7986aaecf019875dea47630f9,Dedicated - Ultimate,SaaS,Dedicated
+8a1286fb986aaec10198762f643c1be7,Not Applicable,Not Applicable,Not Applicable
+2c92a00e751b549d01752c446d44362e,SaaS - Premium,SaaS,GitLab.com
+8a129907986acbba0198765509402f8a,Not Applicable,Self-Managed,Self-Managed
+2c92a00d751b651d01752c0469f77f0d,Self-Managed - Starter,Self-Managed,Self-Managed
+8a128649986aaec9019875deb283306e,Dedicated - Ultimate,SaaS,Dedicated
+2c92a007751b54d701752c1ecf625328,Self-Managed - Starter,Self-Managed,Self-Managed
+8a129a378c67c747018c6a4cec274d6f,Not Applicable,SaaS,Dedicated
+8a129b02986acbb50198765524f671f2,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1286f9986aaecb019876551b094039,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1286f9986aaecb0198765507c7400b,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fd5ba41fdf015ba6993e1a777e,Plus,SaaS,GitLab.com
+2c92a0fe62e35aa80162e3b6479a554a,Self-Managed - Starter,Self-Managed,Self-Managed
+8a12924f9880cc29019880ddf0e50632,Not Applicable,Not Applicable,Not Applicable
+2c92a0ff55823ebd01558aa28e2e66bd,Standard,SaaS,GitLab.com
+2c92a00f76f0d5140176f2cd14c23800,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1286f9986aaecb0198762f745432bc,Not Applicable,Not Applicable,Not Applicable
+8a128ab190c00cb50190c10793161b42,Not Applicable,Self-Managed,Self-Managed
+2c92a0ff5819f73201581d2881f11f08,Not Applicable,Not Applicable,Not Applicable
+8a128649986aaec90198762f445d53e2,Not Applicable,Not Applicable,Not Applicable
+8a12947b8cd9b928018cf91f663e262a,Not Applicable,Self-Managed,Self-Managed
+2c92a0076d8c63b1016dac1043d32597,Support,Others,Others
+2c92a0ff774f6412017750392a073b7a,SaaS - Premium,SaaS,GitLab.com
+8a1280c7986aaecf019875de895930ae,Not Applicable,SaaS,Dedicated
+2c92a0ff55768328015579b696533bce,Other,Others,Others
+8a1286f9986aaecb0198762f66e032b0,Not Applicable,Not Applicable,Not Applicable
+8a128ab1904970d601904c3a72f326b3,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12833690c00cb20190c10795be26ff,Not Applicable,Self-Managed,Self-Managed
+2c92a0ff6145d07001614f0ca22f6513,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0ff596d3b490159908d38a049b0,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1290f188b44b840188da81ab6220f0,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fe64b5abea0164d140ee7c016e,Support,Others,Others
+2c92a00876f0d4f80176f30016f21f91,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0ff576f2f7601579fc1420d6281,SaaS - Other,SaaS,GitLab.com
+8a1297377f979abe017f98e468ac7026,Not Applicable,Not Applicable,Not Applicable
+8a128c8d986aaec90198763d9cb10336,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0ff55a0e4920155e44e89092cad,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a00876f0d4f80176f2ffa9aa1d0c,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe6ccd01e1016cfd9dc6f25122,Support,Others,Others
+8a12926d986acbb30198762f5f1e5b87,Not Applicable,Not Applicable,Not Applicable
+8a1299788bcde2ee018bd53c11621e59,Not Applicable,SaaS,GitLab.com
+8a12958d90498d8201904c3aa3e06359,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1297307f2f8e58017f46a5f2c96db6,Dedicated - Ultimate,SaaS,Dedicated
+8a129b6a986acbb4019875de7f081ee8,Dedicated - Ultimate,SaaS,Dedicated
+8a129848986acbb10198763da7622a90,Not Applicable,SaaS,GitLab.com
+2c92a0ff65cb26df0165ce43b8bd3d29,SaaS - Ultimate,SaaS,GitLab.com
+8a129c378cd9b930018cf91a21c05ee2,Not Applicable,SaaS,GitLab.com
+2c92a00871083a3d01710929bd1d01ee,Support,Others,Others
+2c92a0fd63afe3fd0163d6ecac815d85,Other,Others,Others
+8a12865f99f141400199f35dd0cf6b86,Not Applicable,Not Applicable,Not Applicable
+2c92a0086a07f4a8016a2c0a1f7b4b4c,SaaS - Other,SaaS,GitLab.com
+2c92a0fe5ea2f1de015ecb1369351640,Support,Others,Others
+8a1280c7986aaecf01987655044e3fad,Not Applicable,Self-Managed,Self-Managed
+8a12865f986aaecd019875df04dc7991,Dedicated - Ultimate,SaaS,Dedicated
+2c92a00f76f0d5180176f29f64092221,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a010751b54d501752c0e5cfc5c3f,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1288018cd9a259018cf916f07f41c0,Not Applicable,Self-Managed,Self-Managed
+8a129e8a986acbbd0198763da1e453d4,Not Applicable,SaaS,GitLab.com
+8a12972d82e8e4670182ff31089f7e09,Not Applicable,Not Applicable,Not Applicable
+8a12947b8edf9794018ee11b36e66086,Not Applicable,Self-Managed,Self-Managed
+2c92a0ff55823ebf0155838d4f26167e,GitHost,SaaS,GitLab.com
+2c92a0fe63afd5f50163d8825b627b5f,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0ff6145d07001614efff26d15da,Self-Managed - Starter,Self-Managed,Self-Managed
+8a1288a7986aaecb0198763daf5812f4,SaaS - Ultimate,SaaS,GitLab.com
+8a12926d986acbb301987655271b29ae,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a01179e592a90179e7811387099c,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a12862a917adf1f01917c1df8b67388,Not Applicable,Not Applicable,Not Applicable
+8a128c8d986aaec90198765503831331,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a0fe6145beb901614f1379dd167f,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1281b4986aaec101987655292421a9,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0117a2e4f4e017a3567c6d60ce8,SaaS - Bronze,SaaS,GitLab.com
+8a128ab190c00cb50190c107981b1b45,Not Applicable,SaaS,Dedicated
+8a129907986acbba0198762f421a5351,Not Applicable,Not Applicable,Not Applicable
+8a128daa986aaed10198763d9cbc718d,Not Applicable,SaaS,GitLab.com
+8a128ab18bcdc62b018bd5399a4751b1,Not Applicable,SaaS,GitLab.com
+2c92a0fc55a0dc530155a18d0e0e4178,GitHost,SaaS,GitLab.com
+2c92a0fe64175df501641ed7803e0559,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1281b4986aaec101987654fd7b2104,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a00d76f0d4ff0176f30559b93d33,Self-Managed - Premium,Self-Managed,Self-Managed
+8a12850f986aaec2019875dec2d31958,Dedicated - Ultimate,SaaS,Dedicated
+8a128f6d986aaed10198763dbd746e93,SaaS - Ultimate,SaaS,GitLab.com
+8a128ab9986aaec6019876550c231ab7,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1286f9986aaecb0198763d9f94729f,Not Applicable,SaaS,GitLab.com
+2c92a00e778c580d01778d74477d4ee8,Support,Others,Others
+8a1288a79638749401963eceef213a2d,Dedicated - Ultimate,SaaS,Dedicated
+8a1286fb986aaec1019875dead640951,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129848986acbb1019876550cb73f6f,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1282d488b4348e0188da844ced6ab0,Dedicated - Ultimate,SaaS,Dedicated
+8a12931b986acbb40198763da5115c54,Not Applicable,SaaS,GitLab.com
+2c92a0fd58bde3770158d9e2a03d0a25,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a00c751b54dc01752c475e0f009d,SaaS - Ultimate,SaaS,GitLab.com
+8a1286f9986aaecb0198765501704003,Not Applicable,Self-Managed,Self-Managed
+2c92a0fe751b54b701752c7fef736b8e,SaaS - Ultimate,SaaS,GitLab.com
+8a1286f99638749901963eceacf42aac,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fe6145beb901614f137941166d,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1280c7986aaecf0198763d9ccc53c0,SaaS - Premium,SaaS,GitLab.com
+2c92a0ff76f0d5250176f2fe96ab6cb4,SaaS - Premium,SaaS,GitLab.com
+2c92a0fe644967b201645e76bd5d490b,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128a91986aaec90198765508e20a5a,Not Applicable,Self-Managed,Self-Managed
+8a12838d8bcdc621018bd5418bd10d39,Not Applicable,SaaS,Dedicated
+8a12958d8c101a15018c36bc1fbc12bd,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a1292628c67c75a018c69a8f8ac73b7,Not Applicable,Self-Managed,Self-Managed
+8a12820493d3db9e0193da7842570e26,Not Applicable,Not Applicable,Not Applicable
+2c92a00d76f0d5060176f2b951813c89,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129c99986acbb60198763da43a0188,SaaS - Ultimate,SaaS,GitLab.com
+2c92a01076f0c6c50176f300e7450a2b,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a129b4e986acbb60198765500be3f55,Not Applicable,Self-Managed,Self-Managed
+2c92a0fd58c4fff70158d6989f6f2a3d,Self-Managed - Premium,Self-Managed,Self-Managed
+8a1281b4986aaec101987654fd682103,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fd55822bcc01558abff0274562,Other,Others,Others
+2c92a0fd590128e401590996e876688f,Self-Managed - Starter,Self-Managed,Self-Managed
+8a128f1382cebc110182d05b74202b3f,Not Applicable,Not Applicable,Not Applicable
+8a129b6a986acbb40198762f6b3678f0,Not Applicable,Not Applicable,Not Applicable
+8a128dfe986aaebf019875defb07643b,Dedicated - Ultimate,SaaS,Dedicated
+2c92a0fe55823ee501558a8b770b740e,GitHost,SaaS,GitLab.com
+2c92a00d751b651d01752c43ffbc292f,SaaS - Premium,SaaS,GitLab.com
+8a12850f986aaec2019875de7eef1829,Dedicated - Ultimate,SaaS,Dedicated
+8a12991f9223004001924d7c52fa349c,Not Applicable,Not Applicable,Not Applicable
+8a12947b90498d8201904c3a99402562,Self-Managed - Ultimate,Self-Managed,Self-Managed
+2c92a0fe58bdf4e00158d696fff06a41,Self-Managed - Starter,Self-Managed,Self-Managed
+2c92a0fd5a840403015aa6d9ea2c46d6,SaaS - Premium,SaaS,GitLab.com
+8a1280c7986aaecf01987625256d67aa,Not Applicable,SaaS,GitLab.com
+2c92a00c751b54da01752c314cec24bd,Self-Managed - Premium,Self-Managed,Self-Managed
+2c92a00765130b05016518ebaa885a4e,SaaS - Ultimate,SaaS,GitLab.com
+2c92a0ff576f2f7601579fc7255b0548,SaaS - Other,SaaS,GitLab.com
+8a12850f986aaec20198763dae3b624a,SaaS - Premium,SaaS,GitLab.com
+8a1281b4986aaec10198765502722112,Not Applicable,Self-Managed,Self-Managed
+2c92a0fc6145bec001614f0644d2622a,Self-Managed - Starter,Self-Managed,Self-Managed
+8a128ab9986aaec60198763d9ca15d78,Not Applicable,SaaS,GitLab.com
+8a128ab9986aaec60198762f7884123d,Not Applicable,Not Applicable,Not Applicable
+8a128ab9986aaec60198765530d21bc4,Self-Managed - Ultimate,Self-Managed,Self-Managed
+8a128f6d986aaed101987654fdd11a51,Not Applicable,Self-Managed,Self-Managed
+2c92a0ff55823ebf015588a0f682490e,GitHost,SaaS,GitLab.com
+2c92a0ff64f419330165006f69d33162,SaaS - Ultimate,SaaS,GitLab.com
+8a12862988b434930188daa138d424bc,Dedicated - Ultimate,SaaS,Dedicated
+8a12813e7f97846e017f98e0adf06755,Not Applicable,Not Applicable,Not Applicable

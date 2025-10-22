@@ -39,7 +39,7 @@ common_product_tier AS (
 
 common_product_tier_mapping AS (
     SELECT *
-    FROM {{ ref('map_product_tier') }}
+    FROM {{ ref('map_product_tier_v2') }}
 ),
 
 joined AS (
@@ -206,7 +206,12 @@ final AS (
           )
           THEN 'GitLab'
         ELSE NULL
-      END                                                                             AS assignable_feature_set
+      END                                                                             AS assignable_feature_set,
+      {{ product_name_mapped(
+          'product_rate_plan_charge_name',
+          'product_rate_plan_name', 
+          'product_tier_name'
+      ) }}
     FROM joined
 )
 

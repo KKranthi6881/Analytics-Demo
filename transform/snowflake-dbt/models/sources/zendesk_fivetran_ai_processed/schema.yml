@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: zendesk_processed_tickets
+    description: '{{ doc("zendesk_processed_tickets") }}'
+    config:
+      materialized: incremental
+      unique_key: ticket_id
+      tags: ["zendesk", "ai_processed"]
+    columns:
+      - name: ticket_id
+        description: '{{ doc("zendesk_processed_tickets_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: ticket_subject
+        description: '{{ doc("zendesk_processed_tickets_ticket_subject") }}'
+        meta:
+          sensitive: true
+      - name: ticket_description
+        description: '{{ doc("zendesk_processed_tickets_ticket_description") }}'
+        meta:
+          sensitive: true
+      - name: analyze_ticket
+        description: '{{ doc("zendesk_processed_tickets_analyze_ticket") }}'
+      - name: synced_at
+        description: '{{ doc("zendesk_processed_tickets_synced_at") }}'
+        data_tests:
+          - not_null

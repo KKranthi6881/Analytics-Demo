@@ -5,9 +5,9 @@ WITH source AS (
 
 renamed AS (
  SELECT
-   crm_user_id::STRING AS crm_user_id,
-   user_id::STRING AS user_id,
-   row_id::STRING AS row_id,
+   crm_user_id::VARCHAR AS crm_user_id,
+   user_id::VARCHAR AS user_id,
+   row_id::VARCHAR AS row_id,
    is_deleted::BOOLEAN AS is_deleted,
    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
  FROM source

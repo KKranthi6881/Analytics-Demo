@@ -36,11 +36,11 @@ transcript_sentences AS (
     
     -- Extract sentences from transcript JSON
     -- This is a placeholder - actual implementation would need to parse the specific JSON structure
-    sentence_value.value:text::STRING AS sentence,
-    sentence_value.value:speaker_id::STRING AS speaker_id,
+    sentence_value.value:text::VARCHAR AS sentence,
+    sentence_value.value:speaker_id::VARCHAR AS speaker_id,
     sentence_value.value:start_time::NUMBER AS start_time,
     sentence_value.value:end_time::NUMBER AS end_time,
-    sentence_value.value:topic::STRING AS topic,
+    sentence_value.value:topic::VARCHAR AS topic,
     ROW_NUMBER() OVER (PARTITION BY t.conversation_key ORDER BY sentence_value.value:start_time) AS sentence_index,
     
     t.etl_modified_datetime
@@ -85,7 +85,7 @@ enriched_transcripts AS (
   FROM transcript_sentences ts
   LEFT JOIN participants p 
     ON ts.conversation_key = p.conversation_key 
-    AND ts.speaker_id = p.speaker_id::STRING
+    AND ts.speaker_id = p.speaker_id::VARCHAR
 )
 
 SELECT * FROM enriched_transcripts

@@ -41,10 +41,10 @@ call_action_items AS (
   -- This would need to be adjusted based on actual call_spotlight JSON structure
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
-    spotlight_action.value:text::STRING AS snippet,
+    spotlight_action.value:text::VARCHAR AS snippet,
     'spotlight_action' AS action_item_source,
     calls.conversation_key,
-    spotlight_action.value:assigned_to::STRING AS user_id,
+    spotlight_action.value:assigned_to::VARCHAR AS user_id,
     spotlight_action.value:created_at::TIMESTAMP_TZ AS created_datetime,
     calls.call_spotlight
   FROM calls

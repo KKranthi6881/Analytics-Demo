@@ -8,10 +8,10 @@ renamed AS (
     fields_snapshot::VARIANT AS fields_snapshot,
     mapped_fields_snapshot::VARIANT AS mapped_fields_snapshot,
     real_run_time::TIMESTAMP_TZ AS real_run_time,
-    conversation_key::STRING AS conversation_key,
-    object_id::STRING AS object_id,
-    object_type::STRING AS object_type,
-    row_id::STRING AS row_id,
+                    conversation_key::VARCHAR AS conversation_key,
+    object_id::VARCHAR AS object_id,
+    object_type::VARCHAR AS object_type,
+    row_id::VARCHAR AS row_id,
     is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
   FROM source

@@ -43,10 +43,10 @@ enriched_context_integrations AS (
     END AS integration_system,
     
     -- Extract specific field information from snapshots
-    cc.fields_snapshot:account_name::STRING AS account_name,
-    cc.fields_snapshot:opportunity_name::STRING AS opportunity_name,
-    cc.fields_snapshot:contact_name::STRING AS contact_name,
-    cc.mapped_fields_snapshot:deal_stage::STRING AS deal_stage,
+    cc.fields_snapshot:account_name::VARCHAR AS account_name,
+    cc.fields_snapshot:opportunity_name::VARCHAR AS opportunity_name,
+    cc.fields_snapshot:contact_name::VARCHAR AS contact_name,
+    cc.mapped_fields_snapshot:deal_stage::VARCHAR AS deal_stage,
     cc.mapped_fields_snapshot:deal_amount::NUMBER AS deal_amount,
     
     -- Timing information

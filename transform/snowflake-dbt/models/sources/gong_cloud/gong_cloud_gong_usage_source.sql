@@ -5,7 +5,7 @@ WITH source AS (
 
 renamed AS (
  SELECT
-   user_name::STRING AS user_name,
+   user_name::VARCHAR AS user_name,
    usage_date::DATE AS usage_date,
    recorded_calls::NUMBER AS recorded_calls,
    calls_listened_to::NUMBER AS calls_listened_to,
@@ -31,8 +31,8 @@ renamed AS (
    called_with_gong_dialer::NUMBER AS called_with_gong_dialer,
    added_people_to_flows::NUMBER AS added_people_to_flows,
    completed_to_dos::NUMBER AS completed_to_dos,
-   user_id::STRING AS user_id,
-   row_id::STRING AS row_id,
+   user_id::VARCHAR AS user_id,
+   row_id::VARCHAR AS row_id,
    is_deleted::BOOLEAN AS is_deleted,
    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
  FROM source

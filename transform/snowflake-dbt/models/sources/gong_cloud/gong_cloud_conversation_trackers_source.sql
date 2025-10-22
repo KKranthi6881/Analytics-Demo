@@ -5,14 +5,14 @@ WITH source AS (
 
 renamed AS (
  SELECT
-   workspace_id::STRING AS workspace_id,
+   workspace_id::VARCHAR AS workspace_id,
    count::NUMBER AS count,
-   conversation_key::STRING AS conversation_key,
-   tracker_id::STRING AS tracker_id,
-   row_id::STRING AS row_id,
+   conversation_key::VARCHAR AS conversation_key,
+   tracker_id::VARCHAR AS tracker_id,
+   row_id::VARCHAR AS row_id,
    is_deleted::BOOLEAN AS is_deleted,
    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
  FROM source
 )
 
-SELECT * FROM renamed
+SELECT * FROM renamed                                                      

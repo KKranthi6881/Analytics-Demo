@@ -57,7 +57,7 @@ enriched_call_trackers AS (
     
     -- Speaker information (placeholder - would need transcript analysis)
     COALESCE(
-      participants.speaker_id::STRING,
+      participants.speaker_id::VARCHAR,
       'unknown'
     ) AS speaker_id,
     

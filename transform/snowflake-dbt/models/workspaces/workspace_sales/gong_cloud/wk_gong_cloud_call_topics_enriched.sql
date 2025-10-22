@@ -13,7 +13,7 @@ call_topics AS (
   -- Topics from call spotlight key points
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
-    key_point.value::STRING AS name,
+    key_point.value::VARCHAR AS name,
     NULL AS duration,  -- Duration not available in gong_data_cloud
     calls.conversation_key,
     'key_point' AS topic_source,
@@ -28,7 +28,7 @@ call_topics AS (
   -- This would need to be adjusted based on actual call_spotlight JSON structure
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
-    spotlight_topic.value:name::STRING AS name,
+    spotlight_topic.value:name::VARCHAR AS name,
     spotlight_topic.value:duration::NUMBER AS duration,
     calls.conversation_key,
     'spotlight' AS topic_source,

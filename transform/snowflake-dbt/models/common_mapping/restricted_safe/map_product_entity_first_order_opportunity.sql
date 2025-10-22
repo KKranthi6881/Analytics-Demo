@@ -41,8 +41,6 @@ namespace_subscriptions_with_opportunities AS (
       prep_subscription_opportunity_mapping.dim_crm_opportunity_id
     )                                         AS dim_crm_opportunity_id,
     prep_subscription.subscription_status,
-
-    -- Subscription fields for final output
     prep_subscription.subscription_name,
     COALESCE(
       prep_subscription_opportunity_mapping.is_questionable_opportunity_mapping,
@@ -166,7 +164,7 @@ seat_link_only_installations AS (
     ON prep_latest_seat_link_installation.dim_installation_id = ping_installations.dim_installation_id
   WHERE prep_latest_seat_link_installation.dim_installation_id IS NOT NULL
     AND prep_latest_seat_link_installation.dim_instance_id IS NOT NULL
-    AND ping_installations.dim_installation_id IS NULL  -- Only include if NOT in ping_installations
+    AND ping_installations.dim_installation_id IS NULL  -- Only include if NOT in ping_installations to avoid duplicates below
 ),
 
 installations AS (
@@ -194,8 +192,6 @@ installation_subscriptions_with_opportunities AS (
       prep_subscription.dim_crm_opportunity_id,
       prep_subscription_opportunity_mapping.dim_crm_opportunity_id
     )                                                 AS dim_crm_opportunity_id,
-
-    -- Subscription fields for final output
     prep_subscription.subscription_name,
     prep_subscription.subscription_status,
     COALESCE(
@@ -247,6 +243,7 @@ installation_subscriptions_with_opportunities AS (
     AND prep_crm_opportunity.is_live = TRUE
     AND prep_crm_opportunity.is_deleted = FALSE
 
+    -- Priority ranking for selecting the best subscription per installation, matching ranking pattern for namespaces
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY dim_installation_id
     ORDER BY

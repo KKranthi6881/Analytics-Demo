@@ -52,8 +52,8 @@ models:
         - not_null
       tags: ["tdf"]
 
-  - name: map_product_entity_opportunity
-    description: '{{ doc("map_product_entity_opportunity") }}'
+  - name: map_product_entity_first_order_opportunity
+    description: '{{ doc("map_product_entity_first_order_opportunity") }}'
     columns:
       - name: product_entity_id
         description: Unique identifier for the product entity. Either ultimate_parent_namespace_id (GitLab.com) or dim_installation_id (Self-Managed).

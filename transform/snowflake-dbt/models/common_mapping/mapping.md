@@ -136,7 +136,7 @@ It provides a daily snapshot of active subscription product(s) for each installa
 
 {% enddocs %}
 
-{% docs map_product_entity_opportunity %}
+{% docs map_product_entity_first_order_opportunity %}
 
 Maps GitLab.com namespaces and self-managed installations (i.e. product entities) to CRM opportunities through their first paid subscription.
 This model prioritises opportunities that are considered First Orders. In order to obtain a 1:1 mapping between product entities and 

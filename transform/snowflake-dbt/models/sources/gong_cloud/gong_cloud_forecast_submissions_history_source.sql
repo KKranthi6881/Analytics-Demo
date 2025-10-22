@@ -8,7 +8,7 @@ renamed AS (
    line_of_business::VARCHAR AS line_of_business,
    submit_date::TIMESTAMP_TZ AS submit_date,
    submit_by_user_id::VARCHAR AS submit_by_user_id,
-   week::NUMBER AS week,
+   week::NUMBER AS week_number,
    period_type::VARCHAR AS period_type,
    period_year::NUMBER AS period_year,
    period_number::VARCHAR AS period_number,

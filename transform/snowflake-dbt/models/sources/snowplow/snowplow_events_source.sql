@@ -30,7 +30,7 @@ filtered_source as (
 
     SELECT
       -- behavior_at defined here for valid incremental filtering
-      snowplow_gitlab_good_events_sample_source.* EXCLUDE(contexts),
+      snowplow_gitlab_good_events_source.* EXCLUDE(contexts),
       IFF(
         DATE_PART('year', derived_tstamp::TIMESTAMP) > 1970,
         derived_tstamp,

@@ -45,7 +45,7 @@ enriched_users AS (
     u.email_address,
     u.title,
     u.is_active,
-    u.licensed,
+    u.is_licensed,
     u.time_zone,
     u.locale,
     u.manager_id::NUMBER AS manager_id,

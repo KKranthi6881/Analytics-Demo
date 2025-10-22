@@ -129,10 +129,10 @@ enriched_calls AS (
     meetings.organizer_user_id,
     
     -- Browser and presentation metrics
-    calls.browser_duration_sec,
-    calls.presentation_duration_sec,
-    calls.webcam_owner_duration_sec,
-    calls.webcam_non_company_duration_sec,
+    calls.browser_duration_seconds,
+    calls.presentation_duration_seconds,
+    calls.webcam_owner_duration_seconds,
+    calls.webcam_non_company_duration_seconds,
     
     -- Metadata
     calls.owner_id,

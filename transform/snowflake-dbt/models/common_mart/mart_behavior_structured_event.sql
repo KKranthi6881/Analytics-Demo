@@ -204,7 +204,7 @@ report AS (
       AND structured_behavior.host_name = installation.host_name
   LEFT JOIN namespace
     ON structured_behavior.dim_namespace_id = namespace.dim_namespace_id
-  -- Realm coming from snowplow has DQ issues so we need to rely instead on the product deployment type from service ping 
+  -- Realm coming from ai gateway has DQ issues so we need to rely instead on the product deployment type from service ping 
   -- until this is solved: https://gitlab.com/groups/gitlab-org/analytics-section/analytics-instrumentation/-/epics/11
       AND COALESCE(installation.product_deployment_type, structured_behavior.deployment_type) = 'GitLab.com' 
   LEFT JOIN project

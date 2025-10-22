@@ -4,17 +4,14 @@
 
 
 {{ simple_cte([
-    ('dim_namespace', 'dim_namespace'),
-    ('dim_installation', 'dim_installation'),
+    ('prep_namespace', 'prep_namespace'),
+    ('prep_ping_instance', 'prep_ping_instance'),
+    ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
-    ('dim_subscription', 'dim_subscription'),
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
-    ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
-    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
-    ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
-    ('fct_charge', 'fct_charge'),
-    ('dim_product_detail', 'dim_product_detail')
+    ('prep_subscription', 'prep_subscription'),
+    ('prep_crm_opportunity', 'prep_crm_opportunity'),
+    ('prep_charge', 'prep_charge'),
+    ('prep_product_detail', 'dim_product_detail')
 ]) }},
 
 -- ============================================================================
@@ -23,93 +20,86 @@
 
 -- Identify subscriptions with licensed user base product charges (matches RPT filtering)
 subscriptions_with_licensed_product AS (
-  SELECT DISTINCT fct_charge.subscription_name
-  FROM fct_charge
-  INNER JOIN dim_product_detail
-    ON fct_charge.dim_product_detail_id = dim_product_detail.dim_product_detail_id
-  WHERE dim_product_detail.is_licensed_user_base_product = TRUE
-    AND dim_product_detail.product_deployment_type = 'GitLab.com'
-    AND fct_charge.mrr > 0
+  SELECT DISTINCT prep_charge.subscription_name
+  FROM prep_charge
+  INNER JOIN prep_product_detail
+    ON prep_charge.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+  WHERE prep_product_detail.is_licensed_user_base_product = TRUE
+    AND prep_product_detail.product_deployment_type = 'GitLab.com'
+    AND prep_charge.mrr > 0
 ),
 
 namespace_subscriptions_with_opportunities AS (
   SELECT
-    dim_subscription.namespace_id            AS dim_namespace_id,
-    dim_namespace.ultimate_parent_namespace_id,
-    dim_subscription.dim_subscription_id,
-    dim_subscription.subscription_start_date AS subscription_date,
-    dim_subscription.dim_crm_opportunity_id,
-    dim_subscription.subscription_status,
+    prep_subscription.namespace_id            AS dim_namespace_id,
+    prep_namespace.ultimate_parent_namespace_id,
+    prep_subscription.dim_subscription_id,
+    prep_subscription.subscription_start_date AS subscription_date,
+    prep_subscription.dim_crm_opportunity_id,
+    prep_subscription.subscription_status,
 
     -- Subscription fields for final output
-    dim_subscription.subscription_name,
-    dim_subscription.is_questionable_opportunity_mapping,
-
+    prep_subscription.subscription_name,
     -- Opportunity fields for final output
-    fct_crm_opportunity.new_logo_count,
-    fct_crm_opportunity.close_date,
-    fct_crm_opportunity.net_arr,
-    dim_crm_opportunity_flags.is_booked_net_arr,
-    dim_crm_opportunity_source_and_path.subscription_type,
-    dim_crm_opportunity.order_type,
-    dim_sales_qualified_source.sales_qualified_source_name,
+    prep_crm_opportunity.new_logo_count,
+    prep_crm_opportunity.close_date,
+    prep_crm_opportunity.net_arr,
+    prep_crm_opportunity.is_booked_net_arr,
+    prep_crm_opportunity.subscription_type,
+    prep_crm_opportunity.order_type,
+    prep_crm_opportunity.sales_qualified_source,
 
     -- Priority ranking for selecting the best subscription per namespace
     CASE
-      WHEN fct_crm_opportunity.new_logo_count != 0
-        AND dim_crm_opportunity_flags.is_booked_net_arr = TRUE
+      WHEN prep_crm_opportunity.new_logo_count != 0
+        AND prep_crm_opportunity.is_booked_net_arr = TRUE
         THEN 1  -- Priority 1: Strict First Order definition
-      WHEN dim_crm_opportunity_source_and_path.subscription_type = 'New Business'
+      WHEN prep_crm_opportunity.subscription_type = 'New Business'
         THEN 2  -- Priority 2: New Business 
       ELSE 3  -- Priority 3: Everything else (Growth, Renewals, etc.)
     END                                      AS opportunity_priority,
 
     -- Status ranking: prefer Active > Cancelled > Expired
-    CASE dim_subscription.subscription_status
+    CASE prep_subscription.subscription_status
       WHEN 'Active' THEN 1
       WHEN 'Cancelled' THEN 2
       WHEN 'Expired' THEN 3
       ELSE 4
     END                                      AS status_priority
 
-  FROM dim_subscription
-  INNER JOIN dim_namespace
-    ON dim_subscription.namespace_id::NUMBER = dim_namespace.dim_namespace_id
-  INNER JOIN fct_crm_opportunity
-    ON dim_subscription.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
-  INNER JOIN dim_crm_opportunity
-    ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+  FROM prep_subscription
+  INNER JOIN prep_namespace
+    ON prep_subscription.namespace_id::NUMBER = prep_namespace.namespace_id
+    AND prep_namespace.is_currently_valid = TRUE
+  INNER JOIN prep_crm_opportunity
+    ON prep_subscription.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
   -- Join to licensed product filter
   INNER JOIN subscriptions_with_licensed_product
-    ON dim_subscription.subscription_name = subscriptions_with_licensed_product.subscription_name
-  LEFT JOIN dim_crm_opportunity_flags
-    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
-  LEFT JOIN dim_crm_opportunity_source_and_path
-    ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
-  LEFT JOIN dim_sales_qualified_source
-    ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
-  WHERE dim_subscription.namespace_id IS NOT NULL
-    AND dim_subscription.dim_crm_opportunity_id IS NOT NULL
-    AND dim_subscription.subscription_status IN ('Active', 'Cancelled', 'Expired')
-    AND dim_namespace.namespace_is_ultimate_parent = TRUE
-    AND COALESCE(dim_namespace.is_deleted, FALSE) = FALSE
+    ON prep_subscription.subscription_name = subscriptions_with_licensed_product.subscription_name
+  WHERE prep_subscription.namespace_id IS NOT NULL
+    AND prep_subscription.dim_crm_opportunity_id IS NOT NULL
+    AND prep_subscription.subscription_status IN ('Active', 'Cancelled', 'Expired')
+    AND prep_namespace.namespace_is_ultimate_parent = TRUE
+    AND COALESCE(prep_namespace.is_deleted, FALSE) = FALSE
+    AND prep_crm_opportunity.is_live = TRUE
+    AND prep_crm_opportunity.is_deleted = FALSE
 
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY ultimate_parent_namespace_id
     ORDER BY
-      opportunity_priority ASC,               -- Priority 1 (FO) > Priority 2 (New Business) > Priority 3
-      fct_crm_opportunity.close_date ASC,     -- Earlier opportunity close date wins
-      subscription_date ASC,                   -- If same close date, earlier subscription
-      status_priority ASC,                    -- If same date, prefer Active
-      dim_subscription.dim_subscription_id ASC -- Final tie breaker
+      opportunity_priority ASC,                       -- Priority 1 (FO) > Priority 2 (New Business) > Priority 3
+      prep_crm_opportunity.close_date ASC,            -- Earlier opportunity close date wins
+      subscription_date ASC,                          -- If same close date, earlier subscription
+      status_priority ASC,                            -- If same date, prefer Active
+      prep_subscription.dim_subscription_id ASC       -- Final tie breaker
   ) = 1
 ),
 
 namespace_to_opportunity AS (
   SELECT
     'GitLab.com'                                                 AS product_deployment_type,
-    dim_namespace.ultimate_parent_namespace_id::VARCHAR          AS product_entity_id,
-    dim_namespace.dim_namespace_id,
+    prep_namespace.ultimate_parent_namespace_id::VARCHAR         AS product_entity_id,
+    prep_namespace.namespace_id                                  AS dim_namespace_id,
     NULL                                                         AS dim_installation_id,
     namespace_subscriptions_with_opportunities.dim_subscription_id,
     namespace_subscriptions_with_opportunities.dim_crm_opportunity_id,
@@ -119,55 +109,96 @@ namespace_to_opportunity AS (
     namespace_subscriptions_with_opportunities.opportunity_priority,
     namespace_subscriptions_with_opportunities.subscription_name,
     namespace_subscriptions_with_opportunities.subscription_status,
-    namespace_subscriptions_with_opportunities.is_questionable_opportunity_mapping,
     namespace_subscriptions_with_opportunities.new_logo_count,
     namespace_subscriptions_with_opportunities.close_date,
     namespace_subscriptions_with_opportunities.net_arr,
     namespace_subscriptions_with_opportunities.is_booked_net_arr,
-    namespace_subscriptions_with_opportunities.sales_qualified_source_name
-  FROM dim_namespace
+    namespace_subscriptions_with_opportunities.sales_qualified_source
+  FROM prep_namespace
   LEFT JOIN namespace_subscriptions_with_opportunities
-    ON dim_namespace.ultimate_parent_namespace_id = namespace_subscriptions_with_opportunities.ultimate_parent_namespace_id
-  WHERE dim_namespace.namespace_is_ultimate_parent = TRUE
-    AND COALESCE(dim_namespace.is_deleted, FALSE) = FALSE
+    ON prep_namespace.ultimate_parent_namespace_id = namespace_subscriptions_with_opportunities.ultimate_parent_namespace_id
+  WHERE prep_namespace.namespace_is_ultimate_parent = TRUE
+    AND prep_namespace.is_currently_valid = TRUE
+    AND COALESCE(prep_namespace.is_deleted, FALSE) = FALSE
 ),
 
 -- ============================================================================
 -- SELF-MANAGED / DEDICATED INSTALLATIONS
 -- ============================================================================
 
+-- This mimics the key fields from dim_installation needed for this mapping
+ping_installations AS (
+  -- Get most recent deployment type from service ping
+  SELECT
+    dim_installation_id,
+    ping_deployment_type AS product_deployment_type
+  FROM prep_ping_instance
+  WHERE dim_installation_id IS NOT NULL
+  QUALIFY ROW_NUMBER() OVER(PARTITION BY dim_installation_id ORDER BY ping_created_at DESC) = 1
+),
+
+seat_link_only_installations AS (
+  SELECT DISTINCT
+    prep_latest_seat_link_installation.dim_installation_id,
+    IFF(
+      prep_latest_seat_link_installation.product_deployment_type = '(Unknown Deployment Type)',
+      NULL,
+      prep_latest_seat_link_installation.product_deployment_type
+    ) AS product_deployment_type
+  FROM prep_latest_seat_link_installation 
+  LEFT JOIN ping_installations 
+    ON prep_latest_seat_link_installation.dim_installation_id = ping_installations.dim_installation_id
+  WHERE prep_latest_seat_link_installation.dim_installation_id IS NOT NULL
+    AND prep_latest_seat_link_installation.dim_instance_id IS NOT NULL
+    AND ping_installations.dim_installation_id IS NULL  -- Only include if NOT in ping_installations
+),
+
+installations AS (
+  -- Combine both installation sources
+  SELECT 
+    dim_installation_id,
+    product_deployment_type
+  FROM ping_installations
+
+  UNION ALL
+
+  SELECT 
+    dim_installation_id,
+    product_deployment_type
+  FROM seat_link_only_installations
+),
+
 installation_subscriptions_with_opportunities AS (
   SELECT
     map_installation_subscription_product.dim_installation_id,
     map_installation_subscription_product.dim_subscription_id,
     map_installation_subscription_product.date_actual AS subscription_date,
-    dim_subscription.dim_crm_opportunity_id,
+    prep_subscription.dim_crm_opportunity_id,
 
     -- Subscription fields for final output
-    dim_subscription.subscription_name,
-    dim_subscription.subscription_status,
-    dim_subscription.is_questionable_opportunity_mapping,
+    prep_subscription.subscription_name,
+    prep_subscription.subscription_status,
 
     -- Opportunity fields for final output
-    fct_crm_opportunity.new_logo_count,
-    fct_crm_opportunity.close_date,
-    fct_crm_opportunity.net_arr,
-    dim_crm_opportunity_flags.is_booked_net_arr,
-    dim_crm_opportunity_source_and_path.subscription_type,
-    dim_crm_opportunity.order_type,
-    dim_sales_qualified_source.sales_qualified_source_name,
+    prep_crm_opportunity.new_logo_count,
+    prep_crm_opportunity.close_date,
+    prep_crm_opportunity.net_arr,
+    prep_crm_opportunity.is_booked_net_arr,
+    prep_crm_opportunity.subscription_type,
+    prep_crm_opportunity.order_type,
+    prep_crm_opportunity.sales_qualified_source,
 
     CASE
-      WHEN fct_crm_opportunity.new_logo_count != 0
-        AND dim_crm_opportunity_flags.is_booked_net_arr = TRUE
+      WHEN prep_crm_opportunity.new_logo_count != 0
+        AND prep_crm_opportunity.is_booked_net_arr = TRUE
         THEN 1
-      WHEN dim_crm_opportunity_source_and_path.subscription_type = 'New Business'
+      WHEN prep_crm_opportunity.subscription_type = 'New Business'
         THEN 2
       ELSE 3
     END                                               AS opportunity_priority,
 
     -- Status ranking: prefer Active > Cancelled > Expired
-    CASE dim_subscription.subscription_status
+    CASE prep_subscription.subscription_status
       WHEN 'Active' THEN 1
       WHEN 'Cancelled' THEN 2
       WHEN 'Expired' THEN 3
@@ -175,38 +206,32 @@ installation_subscriptions_with_opportunities AS (
     END                                               AS status_priority
 
   FROM map_installation_subscription_product
-  INNER JOIN dim_subscription
-    ON map_installation_subscription_product.dim_subscription_id = dim_subscription.dim_subscription_id
-  INNER JOIN fct_crm_opportunity
-    ON dim_subscription.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
-  INNER JOIN dim_crm_opportunity
-    ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
-  LEFT JOIN dim_crm_opportunity_flags
-    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
-  LEFT JOIN dim_crm_opportunity_source_and_path
-    ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
-  LEFT JOIN dim_sales_qualified_source
-    ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
+  INNER JOIN prep_subscription
+    ON map_installation_subscription_product.dim_subscription_id = prep_subscription.dim_subscription_id
+  INNER JOIN prep_crm_opportunity
+    ON prep_subscription.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
   WHERE map_installation_subscription_product.is_positive_mrr = TRUE
-    AND dim_subscription.dim_crm_opportunity_id IS NOT NULL
+    AND prep_subscription.dim_crm_opportunity_id IS NOT NULL
+    AND prep_crm_opportunity.is_live = TRUE
+    AND prep_crm_opportunity.is_deleted = FALSE
 
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY dim_installation_id
     ORDER BY
       opportunity_priority ASC,                                     -- Priority 1 (FO) > Priority 2 (New Business) > Priority 3
-      fct_crm_opportunity.close_date ASC,                           -- Earlier opportunity close date wins
+      prep_crm_opportunity.close_date ASC,                          -- Earlier opportunity close date wins
       subscription_date ASC,                                        -- If same close date, earlier subscription
-      opportunity_priority ASC,                                     -- If same date, prefer Active
+      status_priority ASC,                                          -- If same date, prefer Active
       map_installation_subscription_product.dim_subscription_id ASC -- Final tie breaker
   ) = 1
 ),
 
 installation_to_opportunity AS (
   SELECT
-    dim_installation.product_deployment_type,
-    dim_installation.dim_installation_id::VARCHAR                   AS product_entity_id,
-    NULL                                                            AS dim_namespace_id,
-    dim_installation.dim_installation_id,
+    installations.product_deployment_type,
+    installations.dim_installation_id::VARCHAR                   AS product_entity_id,
+    NULL                                                         AS dim_namespace_id,
+    installations.dim_installation_id,
     installation_subscriptions_with_opportunities.dim_subscription_id,
     installation_subscriptions_with_opportunities.dim_crm_opportunity_id,
     installation_subscriptions_with_opportunities.subscription_date AS first_subscription_date,
@@ -215,16 +240,15 @@ installation_to_opportunity AS (
     installation_subscriptions_with_opportunities.opportunity_priority,
     installation_subscriptions_with_opportunities.subscription_name,
     installation_subscriptions_with_opportunities.subscription_status,
-    installation_subscriptions_with_opportunities.is_questionable_opportunity_mapping,
     installation_subscriptions_with_opportunities.new_logo_count,
     installation_subscriptions_with_opportunities.close_date,
     installation_subscriptions_with_opportunities.net_arr,
     installation_subscriptions_with_opportunities.is_booked_net_arr,
-    installation_subscriptions_with_opportunities.sales_qualified_source_name
-  FROM dim_installation
+    installation_subscriptions_with_opportunities.sales_qualified_source
+  FROM installations
   LEFT JOIN installation_subscriptions_with_opportunities
-    ON dim_installation.dim_installation_id = installation_subscriptions_with_opportunities.dim_installation_id
-  WHERE dim_installation.product_deployment_type IN ('Self-Managed', 'Dedicated')
+    ON installations.dim_installation_id = installation_subscriptions_with_opportunities.dim_installation_id
+  WHERE installations.product_deployment_type IN ('Self-Managed', 'Dedicated')
 ),
 
 -- ============================================================================
@@ -242,8 +266,7 @@ final AS (
     first_subscription_date,
     subscription_type,
     subscription_name,
-    subscription_status,
-    is_questionable_opportunity_mapping
+    subscription_status
   FROM namespace_to_opportunity
 
   UNION ALL
@@ -258,8 +281,7 @@ final AS (
     first_subscription_date,
     subscription_type,
     subscription_name,
-    subscription_status,
-    is_questionable_opportunity_mapping
+    subscription_status
   FROM installation_to_opportunity
 )
 

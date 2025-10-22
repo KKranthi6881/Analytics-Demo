@@ -290,8 +290,8 @@ installation_to_opportunity AS (
 
 final AS (
   SELECT
-    product_deployment_type,
     product_entity_id,
+    product_deployment_type,
     dim_namespace_id,
     dim_installation_id,
     dim_subscription_id,
@@ -306,8 +306,8 @@ final AS (
   UNION ALL
 
   SELECT
-    product_deployment_type,
     product_entity_id,
+    product_deployment_type,
     dim_namespace_id,
     dim_installation_id,
     dim_subscription_id,

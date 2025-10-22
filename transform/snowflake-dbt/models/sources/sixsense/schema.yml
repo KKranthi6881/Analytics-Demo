@@ -39,8 +39,8 @@ models:
         description: Date of the data
         data_tests:
           - not_null
-      - name: sixsense_mid
-        description: SixSense media ID
+      - name: sixsense_media_mid_id
+        description: SixSense media ID. See [6sense Data Packs documentation](https://support.6sense.com/v1/docs/6sense-data-packs#about-6sense-mid) for more details.
       - name: sixsense_account_name
         description: Name of the SixSense account
       - name: sixsense_account_country
@@ -52,7 +52,7 @@ models:
     description: Base model for SixSense media performance data with account engagement metrics
     columns:
       - name: sixsense_media_mid_id
-        description: SixSense media ID
+        description: SixSense media ID. See [6sense Data Packs documentation](https://support.6sense.com/v1/docs/6sense-data-packs#about-6sense-mid) for more details.
         data_tests:
           - not_null
       - name: date_day

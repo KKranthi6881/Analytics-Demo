@@ -15,7 +15,7 @@ sources:
         description: SixSense media performance data with account engagement metrics
         columns:
           - name: sixsense_mid
-            description: SixSense media ID
+            description: SixSense Master ID, see https://support.6sense.com/v1/docs/6sense-data-packs#about-6sense-mid. 
             data_type: text
           - name: sixsense_account_name
             description: Name of the SixSense account

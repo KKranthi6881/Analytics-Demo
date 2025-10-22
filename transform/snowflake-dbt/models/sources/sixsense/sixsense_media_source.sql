@@ -23,7 +23,7 @@ renamed AS (
     increased_engagement::NUMBER AS increased_engagement,
     spend::NUMBER(18,4) AS spend,
     date_day::DATE AS date_day,
-    sixsense_mid::VARCHAR AS sixsense_mid,
+    sixsense_mid::VARCHAR AS sixsense_media_mid_id,
     sixsense_account_name::VARCHAR AS sixsense_account_name,
     sixsense_account_country::VARCHAR AS sixsense_account_country,
     sixsense_account_domain::VARCHAR AS sixsense_account_domain

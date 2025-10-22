@@ -1620,12 +1620,16 @@ models:
       description: Count of trial starts reaching activation maturity (creation + 14 days) on the reporting date
     - name: activation_maturity_trial_activations
       description: Count of trial starts with team activation reaching activation maturity (creation + 14 days) on the reporting date
+    - name: activation_maturity_valuable_trial_starts
+      description: Count of trial starts containing a valuable signup reaching activation maturity (creation + 14 days) on the reporting date
     - name: activation_maturity_valuable_trial_activations
       description: Count of trial starts containing a valuable signup with team activation reaching activation maturity (creation + 14 days) on the reporting date
     - name: activation_maturity_free_signups
       description: Count of free signups reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: activation_maturity_free_activations
       description: Count of free signups with team activation reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
+    - name: activation_maturity_free_valuable_signups
+      description: Count of free signups containing a valuable signup reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: activation_maturity_free_valuable_activations
       description: Count of free signups containing a valuable signup with team activation reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: primary_key

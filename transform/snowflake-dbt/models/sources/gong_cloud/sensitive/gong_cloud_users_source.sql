@@ -33,7 +33,7 @@ renamed AS (
     is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
   FROM source s 
-  JOIN max_dates md 
+  INNER JOIN max_dates md 
     ON s.user_id = md.user_id 
     AND s.valid_to_datetime = md.max_valid_to_datetime 
 )

@@ -1,10 +1,3 @@
-{{
-  config(
-    materialized='table',
-    description='Enriched call tracker data recreated from Gong Cloud sources to replace gong_call_tracker_source'
-  )
-}}
-
 WITH conversation_trackers AS (
   SELECT *
   FROM {{ ref('gong_cloud_conversation_trackers_source') }}

@@ -1,9 +1,3 @@
-{{
-  config(
-    materialized='table',
-    description='Enriched call context integration data recreated from Gong Cloud sources to replace gong_call_context_integration_source'
-  )
-}}
 
 WITH calls AS (
   SELECT 

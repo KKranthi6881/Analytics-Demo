@@ -1,9 +1,3 @@
-{{
-  config(
-    materialized='table',
-    description='Enriched transcript data recreated from Gong Cloud sources to replace gong_transcript_source'
-  )
-}}
 
 WITH transcripts AS (
   SELECT *

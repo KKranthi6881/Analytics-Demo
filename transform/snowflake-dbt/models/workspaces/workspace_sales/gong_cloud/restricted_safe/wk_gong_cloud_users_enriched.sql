@@ -1,10 +1,3 @@
-{{
-  config(
-    materialized='table',
-    description='Enriched user data recreated from Gong Cloud sources to replace gong_users_source'
-  )
-}}
-
 WITH users AS (
   SELECT *
   FROM {{ ref('gong_cloud_users_source') }}

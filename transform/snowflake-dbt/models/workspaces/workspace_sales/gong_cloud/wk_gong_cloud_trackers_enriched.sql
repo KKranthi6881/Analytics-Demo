@@ -1,9 +1,3 @@
-{{
-  config(
-    materialized='table',
-    description='Enriched tracker data recreated from Gong Cloud sources to replace gong_tracker_source'
-  )
-}}
 
 WITH trackers AS (
   SELECT *

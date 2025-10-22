@@ -1,10 +1,3 @@
-{{
-  config(
-    materialized='table',
-    description='Enriched call interaction data recreated from Gong Cloud sources to replace gong_call_interaction_source'
-  )
-}}
-
 WITH calls AS (
   SELECT 
     conversation_id,

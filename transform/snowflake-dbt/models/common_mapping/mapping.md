@@ -136,12 +136,6 @@ It provides a daily snapshot of active subscription product(s) for each installa
 
 {% enddocs %}
 
-{% docs map_product_tier_charge %}
-
-Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Type, and Ranking.
-
-{% enddocs %}
-
 {% docs map_product_entity_first_order_opportunity %}
 
 Maps GitLab.com namespaces and self-managed installations (i.e. product entities) to CRM opportunities through their first paid subscription.

@@ -11,7 +11,7 @@
     ('prep_subscription_opportunity_mapping', 'prep_subscription_opportunity_mapping'), 
     ('prep_crm_opportunity', 'prep_crm_opportunity'),
     ('prep_charge', 'prep_charge'),
-    ('prep_product_detail', 'dim_product_detail')
+    ('prep_product_detail', 'prep_product_detail')
 ]) }},
 
 -- ============================================================================

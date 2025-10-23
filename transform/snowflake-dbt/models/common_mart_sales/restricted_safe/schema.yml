@@ -1094,8 +1094,6 @@ models:
         description: '{{ doc("sales_qualified_source_name_simplified") }}'
       - name: order_type
         description: '{{ doc("order_type") }}'
-      - name: order_type_current
-        description: '{{ doc("order_type_current") }}'
       - name: order_type_grouped
         description: '{{ doc("order_type_grouped") }}'
       - name: dr_partner_engagement_name
@@ -1754,8 +1752,6 @@ models:
           - not_null
       - name: order_type
         description: '{{ doc("order_type") }}'
-      - name: order_type_current
-        description: '{{ doc("order_type_current") }}'
       - name: vsa_readout
         description: '{{ doc("vsa_readout") }}'
       - name: vsa_start_date_net_arr
@@ -1817,8 +1813,6 @@ models:
         tags: ["tdf"]
       - name: order_type
         description: '{{ doc("order_type") }}'
-      - name: order_type_current
-        description: '{{ doc("order_type_current") }}'
       - name: vsa_readout
         description: '{{ doc("vsa_readout") }}'
       - name: vsa_start_date_net_arr

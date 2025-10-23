@@ -1213,7 +1213,6 @@ models:
       - name: opportunity_term
       - name: opportunity_term_base
       - name: order_type
-      - name: order_type_current
       - name: order_type_grouped
       - name: order_type_stamped
       - name: other_non_recurring_amount
@@ -1538,7 +1537,6 @@ models:
       - name: opportunity_term
       - name: opportunity_term_base
       - name: order_type
-      - name: order_type_current
       - name: order_type_grouped
       - name: order_type_grouped_live
       - name: order_type_live
@@ -1852,7 +1850,6 @@ models:
       - name: opportunity_term
       - name: opportunity_term_base
       - name: order_type
-      - name: order_type_current
       - name: order_type_grouped
       - name: order_type_stamped
       - name: other_non_recurring_amount

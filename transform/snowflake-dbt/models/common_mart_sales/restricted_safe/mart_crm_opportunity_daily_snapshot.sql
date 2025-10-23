@@ -101,7 +101,6 @@ final AS (
     -- Order type fields from dimension
     dim_order_type.order_type_name AS order_type,
     dim_order_type.order_type_grouped,
-    dim_order_type_current.order_type_name AS order_type_current,
     
     -- Partner and alliance fields from dimensions
     dim_dr_partner_engagement.dr_partner_engagement_name,
@@ -713,8 +712,6 @@ final AS (
     ON fct_crm_opportunity.dim_sales_qualified_source_id_simplified = dim_sales_qualified_source_simplified.dim_sales_qualified_source_id
   LEFT JOIN dim_order_type
     ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
-  LEFT JOIN dim_order_type AS dim_order_type_current
-    ON fct_crm_opportunity.dim_order_type_current_id = dim_order_type_current.dim_order_type_id
   LEFT JOIN dim_alliance_type
     ON fct_crm_opportunity.dim_alliance_type_id = dim_alliance_type.dim_alliance_type_id
   LEFT JOIN dim_channel_type

@@ -398,6 +398,7 @@ models:
       - name: sp_objective
       - name: status
       - name: verifiable_outcome
+      - name: web_url
       - name: uploaded_at
         data_tests:
           - not_null

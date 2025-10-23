@@ -8,52 +8,52 @@
 
 WITH prep_epic AS (
 
-    SELECT
-      -- PRIMARY KEY
-      dim_epic_sk,
+  SELECT
+    -- PRIMARY KEY
+    dim_epic_sk,
 
-      -- NATURAL KEY
-      epic_id,
+    -- NATURAL KEY
+    epic_id,
 
-      -- LEGACY NATURAL_KEY TO BE DEPRECATED DURING CHANGE MANAGEMENT PLAN
-      dim_epic_id,
+    -- LEGACY NATURAL_KEY TO BE DEPRECATED DURING CHANGE MANAGEMENT PLAN
+    dim_epic_id,
 
-      -- FOREIGN KEY
-      dim_namespace_sk,
-      ultimate_parent_namespace_id,
-      dim_group_id, 
-      dim_created_date_id,
-      dim_plan_sk_at_creation,
-      dim_user_assignee_sk,
-      dim_user_author_sk,
-      dim_user_updated_by_sk,
-      dim_user_last_edited_by_sk,
+    -- FOREIGN KEY
+    dim_namespace_sk,
+    ultimate_parent_namespace_id,
+    namespace_id,
+    dim_created_date_id,
+    dim_plan_sk_at_creation,
+    dim_user_assignee_sk,
+    dim_user_author_sk,
+    dim_user_updated_by_sk,
+    dim_user_last_edited_by_sk,
 
-      --METADATA
-      epic_internal_id,
-      lock_version,
-      epic_start_date,
-      epic_end_date,
-      epic_last_edited_at,
-      created_at,
-      updated_at,
-      epic_title,
-      -- epic_description, PII masked
-      closed_at,
-      state_id,
-      parent_id,
-      relative_position,
-      start_date_sourcing_epic_id,
-      is_confidential,
-      is_internal_epic,
-      epic_state,
-      epic_title_length,
-      epic_description_length,
-      epic_url,
-      epic_data_source,
-      labels,
-      upvote_count
-    FROM {{ ref('prep_epic') }}
+    --METADATA
+    epic_internal_id,
+    lock_version,
+    epic_start_date,
+    epic_end_date,
+    epic_last_edited_at,
+    created_at,
+    updated_at,
+    epic_title,
+    -- epic_description, PII masked
+    closed_at,
+    state_id,
+    parent_id,
+    relative_position,
+    start_date_sourcing_epic_id,
+    is_confidential,
+    is_internal_epic,
+    epic_state,
+    epic_title_length,
+    epic_description_length,
+    epic_url,
+    epic_data_source,
+    labels,
+    upvote_count
+  FROM {{ ref('prep_epic') }}
 
 )
 

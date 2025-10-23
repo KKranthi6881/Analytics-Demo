@@ -66,7 +66,7 @@ renamed AS (
     closed_date::TIMESTAMP                            AS closed_date,
     git_labcom_group_id_gc::NUMBER                    AS git_labcom_group_id_gc,
     _fivetran_synced::TIMESTAMP                       AS _fivetran_synced,
-    success_plan_link_gc                              AS success_plan_link_gc
+    success_plan_link_gc
   FROM source
 )
 

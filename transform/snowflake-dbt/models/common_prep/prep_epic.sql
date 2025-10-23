@@ -87,9 +87,9 @@
 
       --adding masking logic to a case statement for better readability
       CASE 
-        WHEN gitlab_dotcom_epics_source.epic_data_source IN ('customer_success') THEN FALSE
+        WHEN gitlab_dotcom_epics_source.epic_data_source = 'customer_success' THEN FALSE
         WHEN namespace_prep.visibility_level = 'private' THEN TRUE 
-        ELSE TRUE 
+        ELSE FALSE 
       END                                                                             AS epic_masked_bool, 
 
       -- attributes

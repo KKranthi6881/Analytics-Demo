@@ -37,30 +37,30 @@ user_conversations AS (
 enriched_users AS (
   SELECT
     -- Core identifiers (mapping to original gong_users_source structure)
-    u.user_id::NUMBER AS user_id,
+    users.user_id::NUMBER AS user_id,
     
     -- User details
-    u.first_name,
-    u.last_name,
-    u.email_address,
-    u.title,
-    u.is_active,
-    u.is_licensed,
-    u.time_zone,
-    u.locale,
-    u.manager_id::NUMBER AS manager_id,
+    users.first_name,
+    users.last_name,
+    users.email_address,
+    users.title,
+    users.is_active,
+    users.is_licensed,
+    users.time_zone,
+    users.locale,
+    users.manager_id::NUMBER AS manager_id,
     
     -- Recording and import settings
-    u.should_record_web_conference_calls AS gong_connect_enabled,  -- Mapping similar functionality
-    NOT u.should_record_web_conference_calls AS prevent_web_conference_recording,
-    NOT u.should_sync_emails AS prevent_email_import,
-    u.should_import_telephony_calls,
+    users.should_record_web_conference_calls AS gong_connect_enabled,  -- Mapping similar functionality
+    NOT users.should_record_web_conference_calls AS prevent_web_conference_recording,
+    NOT users.should_sync_emails AS prevent_email_import,
+    users.should_import_telephony_calls,
     
     -- Activity statistics (derived from usage data)
-    COALESCE(activity.total_recorded_calls, 0) AS web_conferences_recorded,
-    COALESCE(activity.total_calls_listened_to, 0) AS emails_imported,  -- Placeholder mapping
-    COALESCE(activity.total_reviewed_calls, 0) AS telephony_calls_imported,  -- Placeholder mapping
-    COALESCE(conversations.total_conversations, 0) AS non_recorded_meetings_imported,  -- Placeholder mapping
+    COALESCE(user_activity.total_recorded_calls, 0) AS web_conferences_recorded,
+    COALESCE(user_activity.total_calls_listened_to, 0) AS emails_imported,  -- Placeholder mapping
+    COALESCE(user_activity.total_reviewed_calls, 0) AS telephony_calls_imported,  -- Placeholder mapping
+    COALESCE(user_conversations.total_conversations, 0) AS non_recorded_meetings_imported,  -- Placeholder mapping
     
     -- Fields that would need default values or business logic
     NULL AS phone_number,  -- Not available in gong_cloud users
@@ -69,37 +69,37 @@ enriched_users AS (
     
 
     -- Additional enriched fields from Gong Cloud
-    u.valid_from_datetime,
-    u.valid_to_datetime,
+    users.valid_from_datetime,
+    users.valid_to_datetime,
     
     -- Activity statistics
-    activity.total_activity_days,
-    activity.total_recorded_calls,
-    activity.total_calls_listened_to,
-    activity.total_minutes_listened,
-    activity.total_reviewed_calls,
-    activity.total_shared_calls,
-    activity.total_commented_calls,
-    activity.last_activity_date,
-    activity.first_activity_date,
+    user_activity.total_activity_days,
+    user_activity.total_recorded_calls,
+    user_activity.total_calls_listened_to,
+    user_activity.total_minutes_listened,
+    user_activity.total_reviewed_calls,
+    user_activity.total_shared_calls,
+    user_activity.total_commented_calls,
+    user_activity.last_activity_date,
+    user_activity.first_activity_date,
     
     -- Conversation statistics
-    conversations.total_conversations,
-    conversations.internal_conversations,
-    conversations.external_conversations,
+    user_conversations.total_conversations,
+    user_conversations.internal_conversations,
+    user_conversations.external_conversations,
     
     -- Timestamps (using valid_from as created date)
-    u.valid_from_datetime AS created_at,
+    users.valid_from_datetime AS created_at,
     
     -- Metadata
-    u.etl_modified_datetime AS _fivetran_synced,
+    users.etl_modified_datetime AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
-  FROM users u
-  LEFT JOIN user_activity activity 
-    ON u.user_id = activity.user_id
-  LEFT JOIN user_conversations conversations 
-    ON u.user_id = conversations.user_id
+  FROM users
+  LEFT JOIN user_activity 
+    ON users.user_id = user_activity.user_id
+  LEFT JOIN user_conversations 
+    ON users.user_id = user_conversations.user_id
 )
 
 SELECT * FROM enriched_users

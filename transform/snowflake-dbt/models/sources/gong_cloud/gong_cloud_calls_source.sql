@@ -6,8 +6,8 @@ WITH source AS (
 renamed AS (
   SELECT
     title::VARCHAR AS title,
-    planned_start_datetime::TIMESTAMP_TZ AS planned_start_datetime,
-    planned_end_datetime::TIMESTAMP_TZ AS planned_end_datetime,
+    planned_start_datetime::TIMESTAMP_TZ AS planned_start_at,
+    planned_end_datetime::TIMESTAMP_TZ AS planned_end_at,
     is_private::BOOLEAN AS is_private,
     disposition::VARCHAR AS disposition,
     phone_number::VARCHAR AS phone_number,
@@ -30,14 +30,14 @@ renamed AS (
     row_id::VARCHAR AS row_id,
     conversation_id::VARCHAR AS conversation_id,
     direction::VARCHAR AS direction,
-    effective_start_datetime::TIMESTAMP_TZ AS effective_start_datetime,
+    effective_start_datetime::TIMESTAMP_TZ AS effective_start_at,
     owner_id::VARCHAR AS owner_id,
     scope::VARCHAR AS scope,
     status::VARCHAR AS status,
     workspace_id::VARCHAR AS workspace_id,
     source_system::VARCHAR AS source_system,
     is_deleted::BOOLEAN AS is_deleted,
-    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
+    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
 )
 

@@ -6,8 +6,8 @@ WITH source AS (
 renamed AS (
   SELECT
     user_id::VARCHAR AS user_id,
-    time_in_call_sec::NUMBER AS time_in_call_sec,
-    created_datetime::TIMESTAMP_TZ AS created_datetime,
+    time_in_call_sec::NUMBER AS time_in_call_seconds,
+    created_datetime::TIMESTAMP_TZ AS created_at,
     comment::VARCHAR AS comment,
     mentions::ARRAY AS mentions,
     tags::ARRAY AS tags,
@@ -16,7 +16,7 @@ renamed AS (
     row_id::VARCHAR AS row_id,
     comment_id::VARCHAR AS comment_id,
     is_deleted::BOOLEAN AS is_deleted,
-    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
+    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
 )
 

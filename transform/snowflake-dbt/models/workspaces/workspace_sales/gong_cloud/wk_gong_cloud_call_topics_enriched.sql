@@ -52,27 +52,27 @@ conversation_contexts AS (
 enriched_topics AS (
   SELECT
     -- Core identifiers (mapping to original gong_call_topic_source structure)
-    ct.call_id,
-    ct.name,
-    ct.duration,
+    call_topics.call_id,
+    call_topics.name,
+    call_topics.duration,
     
     -- Additional enriched fields from Gong Data Cloud
-    ct.conversation_key,
-    ct.topic_source,
+    call_topics.conversation_key,
+    call_topics.topic_source,
     
     -- Context information
-    cc.object_type AS context_object_type,
-    cc.fields_snapshot AS context_fields,
-    cc.mapped_fields_snapshot AS context_mapped_fields,
+    conversation_contexts.object_type AS context_object_type,
+    conversation_contexts.fields_snapshot AS context_fields,
+    conversation_contexts.mapped_fields_snapshot AS context_mapped_fields,
     
     -- Metadata
     CURRENT_TIMESTAMP AS _fivetran_synced,  -- Using current timestamp as placeholder
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
-  FROM call_topics ct
-  LEFT JOIN conversation_contexts cc 
-    ON ct.conversation_key = cc.conversation_key
-  WHERE ct.name IS NOT NULL
+  FROM call_topics
+  LEFT JOIN conversation_contexts 
+    ON call_topics.conversation_key = conversation_contexts.conversation_key
+  WHERE call_topics.name IS NOT NULL
 )
 
 SELECT * FROM enriched_topics

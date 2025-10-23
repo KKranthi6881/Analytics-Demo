@@ -1,4 +1,5 @@
 {{ config(
+    materialized='table',
     tags=["mnpi_exception", "product"]
 ) }}
 
@@ -6,7 +7,8 @@
     ('mart_ping_instance', 'mart_ping_instance'),
     ('mart_arr', 'mart_arr'),
     ('dim_date', 'dim_date'),
-    ('fct_ping_instance_anomalous_users', 'fct_ping_instance_anomalous_users')
+    ('fct_ping_instance_anomalous_users', 'fct_ping_instance_anomalous_users'),
+    ('dim_ping_instance', 'dim_ping_instance')
     ])
 }},
 
@@ -42,21 +44,34 @@ paid_seats AS (
 
 ),
 
--- Note: fct_ping_instance_anomalous_users only contains Self-Managed Free instances
 anomalous_user_counts AS (
 
   SELECT
-    ping_created_date_month AS reporting_month,
-    'Self-Managed' AS delivery_type,
-    'Self-Managed' AS deployment_type,
-    -- Count users in instances flagged as anomalous OR duplicate
+    fct_ping_instance_anomalous_users.ping_created_date_month AS reporting_month,
+    dim_ping_instance.ping_delivery_type                      AS delivery_type,
+    dim_ping_instance.ping_deployment_type                    AS deployment_type,
+    -- Count users in instances flagged for anomalous growth
     SUM(CASE 
-      WHEN is_anomalous_or_duplicate = TRUE 
-      THEN corrected_user_count 
+      WHEN fct_ping_instance_anomalous_users.is_anomalous_user_count_growth_zscore = TRUE 
+      THEN fct_ping_instance_anomalous_users.corrected_user_count 
+      ELSE 0 
+    END) AS total_anomalous_users,
+    -- Count users in instances flagged as likely duplicates
+    SUM(CASE 
+      WHEN fct_ping_instance_anomalous_users.is_likely_duplicate = TRUE 
+      THEN fct_ping_instance_anomalous_users.corrected_user_count 
+      ELSE 0 
+    END) AS total_duplicate_users,
+    -- Count users in instances flagged as anomalous OR duplicate (avoiding double counting)
+    SUM(CASE 
+      WHEN fct_ping_instance_anomalous_users.is_anomalous_or_duplicate = TRUE 
+      THEN fct_ping_instance_anomalous_users.corrected_user_count 
       ELSE 0 
     END) AS total_anomalous_or_duplicate_users
   FROM fct_ping_instance_anomalous_users
-  WHERE ping_created_date_month BETWEEN '2022-01-01' AND DATE_TRUNC('month', CURRENT_DATE) - 1 -- date range matching CTEs above
+  INNER JOIN dim_ping_instance
+    ON fct_ping_instance_anomalous_users.dim_ping_instance_id = dim_ping_instance.dim_ping_instance_id
+  WHERE fct_ping_instance_anomalous_users.ping_created_date_month BETWEEN '2022-01-01' AND DATE_TRUNC('month', CURRENT_DATE) - 1
   GROUP BY 1, 2, 3
 
 ),
@@ -71,11 +86,13 @@ counts_combined AS (
     user_counts.deployment_type,
     user_counts.total_user_count,
     CASE
-      WHEN paid_seats.seat_count > user_counts.total_user_count 
-      THEN user_counts.total_user_count --handle cases where more seats are sold than there are reported registered users (ex: Dedicated)
+      WHEN paid_seats.seat_count > user_counts.total_user_count THEN user_counts.total_user_count --handle cases where more seats are sold than there are reported registered users (ex: Dedicated)
       ELSE IFNULL(paid_seats.seat_count, 0) --using seat count to define paid
     END                                                                   AS paid_user_count,
     total_user_count - paid_user_count                                    AS free_user_count,
+    -- NEW: Add anomalous and duplicate user counts (three separate fields for flexibility)
+    COALESCE(anomalous_user_counts.total_anomalous_users, 0)              AS total_anomalous_users,
+    COALESCE(anomalous_user_counts.total_duplicate_users, 0)              AS total_duplicate_users,
     COALESCE(anomalous_user_counts.total_anomalous_or_duplicate_users, 0) AS total_anomalous_or_duplicate_users
   FROM user_counts
   LEFT JOIN paid_seats --LEFT join because the first several months of reported Dedicated users did not have any paid seats

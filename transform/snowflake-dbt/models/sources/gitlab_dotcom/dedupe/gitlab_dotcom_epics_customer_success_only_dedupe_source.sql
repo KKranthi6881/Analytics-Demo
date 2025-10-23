@@ -18,7 +18,7 @@ renamed AS (
     sp_objective::VARCHAR                    AS sp_objective,
     status::VARCHAR                          AS status,
     verifiable_outcome::VARCHAR              AS verifiable_outcome,
-    web_url::VARCHAR:AS                      AS web_url,
+    web_url::VARCHAR                         AS web_url,
     _uploaded_at::FLOAT                      AS uploaded_at,
     _uploaded_at < MAX(_uploaded_at) OVER () AS is_deleted
   FROM source

@@ -14,10 +14,7 @@ ping_instance_users_with_history AS (
     DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE                                                             AS ping_created_date_month,
     prep_ping_instance.dim_ping_instance_id,
     prep_ping_instance.dim_instance_id,
-    prep_ping_instance.hostname                                                                                               AS host_name,
     prep_ping_instance.dim_installation_id,
-    prep_ping_instance.ping_deployment_type,
-    prep_ping_instance.version                                                                                                AS major_minor_version,
 
     -- Corrected user count
     CASE WHEN prep_ping_instance.instance_user_count < prep_ping_instance.umau_value
@@ -26,17 +23,21 @@ ping_instance_users_with_history AS (
     END                                                                                                                       AS corrected_user_count,
 
     prep_ping_instance.umau_value                                                                                             AS original_umau_value, -- Store original UMAU for reference  
-    IFF(prep_ping_instance.umau_value < 0, 0, prep_ping_instance.umau_value)                                                 AS umau, -- avoid negative values
+    IFF(prep_ping_instance.umau_value < 0, 0, prep_ping_instance.umau_value)                                                  AS umau, -- avoid negative values
 
     -- Previous month instance_user_count for growth analysis
-    LAG(CASE WHEN prep_ping_instance.instance_user_count < prep_ping_instance.umau_value
+    LAG(
+      CASE WHEN prep_ping_instance.instance_user_count < prep_ping_instance.umau_value
         THEN prep_ping_instance.umau_value
-      ELSE prep_ping_instance.instance_user_count
-    END)
-      OVER (PARTITION BY prep_ping_instance.dim_installation_id ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE) AS prev_user_count,
+        ELSE prep_ping_instance.instance_user_count
+        END) 
+      OVER (
+        PARTITION BY prep_ping_instance.dim_installation_id 
+        ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE)                                               AS prev_user_count,
 
     -- Previous month UMAU for growth analysis
-    LAG(umau) OVER (PARTITION BY prep_ping_instance.dim_installation_id ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE) AS prev_umau,
+    LAG(umau) OVER (PARTITION BY prep_ping_instance.dim_installation_id 
+      ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE)                                                 AS prev_umau,
 
     -- UMAU ratio calculation
     umau::FLOAT / corrected_user_count                                                                                        AS umau_ratio,
@@ -67,10 +68,7 @@ user_count_mom_growth_analysis AS (
     ping_instance_users_with_history.ping_created_date_month,
     ping_instance_users_with_history.dim_ping_instance_id,
     ping_instance_users_with_history.dim_instance_id,
-    ping_instance_users_with_history.host_name,
     ping_instance_users_with_history.dim_installation_id,
-    ping_instance_users_with_history.ping_deployment_type,
-    ping_instance_users_with_history.major_minor_version,
     ping_instance_users_with_history.corrected_user_count,
     ping_instance_users_with_history.original_umau_value,
     ping_instance_users_with_history.umau,
@@ -170,10 +168,7 @@ reference_z_scores AS (
     ping_instance_users_with_history.ping_created_date_month,
     ping_instance_users_with_history.dim_ping_instance_id,
     ping_instance_users_with_history.dim_instance_id,
-    ping_instance_users_with_history.host_name,
     ping_instance_users_with_history.dim_installation_id,
-    ping_instance_users_with_history.ping_deployment_type,
-    ping_instance_users_with_history.major_minor_version,
     ping_instance_users_with_history.corrected_user_count,
     ping_instance_users_with_history.original_umau_value,
     ping_instance_users_with_history.umau,
@@ -202,10 +197,7 @@ ping_instance_users AS (
     reference_z_scores.ping_created_date_month,
     reference_z_scores.dim_ping_instance_id,
     reference_z_scores.dim_instance_id,
-    reference_z_scores.host_name,
     reference_z_scores.dim_installation_id,
-    reference_z_scores.ping_deployment_type,
-    reference_z_scores.major_minor_version,
     reference_z_scores.corrected_user_count,
     reference_z_scores.original_umau_value,
     reference_z_scores.umau,
@@ -325,8 +317,6 @@ final AS (
     ping_instance_users.dim_instance_id,
     ping_instance_users.dim_ping_instance_id,
     ping_instance_users.dim_installation_id,
-    ping_instance_users.host_name,
-    ping_instance_users.major_minor_version,
     ping_instance_users.corrected_user_count,
     ping_instance_users.original_umau_value,
     ping_instance_users.umau,
@@ -365,6 +355,13 @@ final AS (
     -- Duplicate flags
     IFF(same_user_count_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_same_large_user_count,
     IFF(multi_install_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE)   AS is_likely_duplicate_multiple_installs,
+    IFF(is_likely_duplicate_same_large_user_count = TRUE 
+      OR is_likely_duplicate_multiple_installs = TRUE,
+      TRUE, FALSE)                                                           AS is_likely_duplicate,
+
+    IFF(is_anomalous_user_count_growth_zscore = TRUE
+      OR is_likely_duplicate = TRUE,
+      TRUE, FALSE)                                                           AS is_anomalous_or_duplicate, -- currently only using is_anomalous_user_count_growth_zscore
 
     -- Context fields - UMAU
     ping_instance_users.avg_umau_growth_pct                                  AS monthly_population_avg_umau_growth,

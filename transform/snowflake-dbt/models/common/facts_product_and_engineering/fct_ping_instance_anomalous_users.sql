@@ -1,56 +1,64 @@
+{{ config(
+    tags=["product"]
+) }}
+
 {% set corrected_user_count_threshold = 100 %}
 
 {{ simple_cte([
-    ('mart_ping_instance', 'mart_ping_instance')
+    ('prep_ping_instance', 'prep_ping_instance'),
+    ('prep_ping_instance_date_flags', 'prep_ping_instance_date_flags')
 ]) }},
 
 ping_instance_users_with_history AS (
   SELECT
-    mart_ping_instance.ping_created_date_month,
-    mart_ping_instance.dim_ping_instance_id,
-    mart_ping_instance.dim_instance_id,
-    mart_ping_instance.host_name,
-    mart_ping_instance.dim_installation_id,
-    mart_ping_instance.ping_deployment_type,
-    mart_ping_instance.major_minor_version,
+    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE                                                             AS ping_created_date_month,
+    prep_ping_instance.dim_ping_instance_id,
+    prep_ping_instance.dim_instance_id,
+    prep_ping_instance.hostname                                                                                               AS host_name,
+    prep_ping_instance.dim_installation_id,
+    prep_ping_instance.ping_deployment_type,
+    prep_ping_instance.version                                                                                                AS major_minor_version,
 
     -- Corrected user count
-    CASE WHEN mart_ping_instance.instance_user_count < mart_ping_instance.umau_value
-        THEN mart_ping_instance.umau_value
-      ELSE mart_ping_instance.instance_user_count
-    END                                                                                                                      AS corrected_user_count,
+    CASE WHEN prep_ping_instance.instance_user_count < prep_ping_instance.umau_value
+        THEN prep_ping_instance.umau_value
+      ELSE prep_ping_instance.instance_user_count
+    END                                                                                                                       AS corrected_user_count,
 
-    mart_ping_instance.umau_value                                                                                            AS original_umau_value, -- Store original UMAU for reference  
-    IFF(mart_ping_instance.umau_value < 0, 0, mart_ping_instance.umau_value)                                                 AS umau, -- avoid negative values
+    prep_ping_instance.umau_value                                                                                             AS original_umau_value, -- Store original UMAU for reference  
+    IFF(prep_ping_instance.umau_value < 0, 0, prep_ping_instance.umau_value)                                                 AS umau, -- avoid negative values
 
     -- Previous month instance_user_count for growth analysis
-    LAG(CASE WHEN mart_ping_instance.instance_user_count < mart_ping_instance.umau_value
-        THEN mart_ping_instance.umau_value
-      ELSE mart_ping_instance.instance_user_count
+    LAG(CASE WHEN prep_ping_instance.instance_user_count < prep_ping_instance.umau_value
+        THEN prep_ping_instance.umau_value
+      ELSE prep_ping_instance.instance_user_count
     END)
-      OVER (PARTITION BY mart_ping_instance.dim_installation_id ORDER BY mart_ping_instance.ping_created_date_month)         AS prev_user_count,
+      OVER (PARTITION BY prep_ping_instance.dim_installation_id ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE) AS prev_user_count,
 
     -- Previous month UMAU for growth analysis
-    LAG(umau) OVER (PARTITION BY mart_ping_instance.dim_installation_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_umau,
+    LAG(umau) OVER (PARTITION BY prep_ping_instance.dim_installation_id ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE) AS prev_umau,
 
     -- UMAU ratio calculation
-    umau::FLOAT / corrected_user_count                                                                                       AS umau_ratio,
+    umau::FLOAT / corrected_user_count                                                                                        AS umau_ratio,
 
     -- Flag for tracking zero UMAU (not floored)
-    IFF(mart_ping_instance.umau_value = 0, TRUE, FALSE)                                                                      AS had_zero_umau
+    IFF(prep_ping_instance.umau_value = 0, TRUE, FALSE)                                                                       AS had_zero_umau
 
-  FROM mart_ping_instance
-  WHERE mart_ping_instance.is_internal = FALSE
-    AND mart_ping_instance.is_last_ping_of_month = TRUE
-    AND mart_ping_instance.ping_deployment_type = 'Self-Managed'
-    AND mart_ping_instance.ping_product_tier = 'Free'
-    AND mart_ping_instance.umau_value IS NOT NULL
+  FROM prep_ping_instance
+  INNER JOIN prep_ping_instance_date_flags
+    ON prep_ping_instance.dim_ping_instance_id = prep_ping_instance_date_flags.dim_ping_instance_id
+  WHERE prep_ping_instance.is_internal = FALSE
+    AND prep_ping_instance.ping_deployment_type = 'Self-Managed'
+    AND prep_ping_instance.product_tier = 'Free'
+    AND prep_ping_instance.umau_value IS NOT NULL
     AND corrected_user_count > 0
     -- Reference population filter: include umau > 0 OR large instances with zero UMAU
     AND (
-      mart_ping_instance.umau_value > 0
+      prep_ping_instance.umau_value > 0
       OR corrected_user_count > {{ corrected_user_count_threshold }}
     )
+    -- Use the pre-computed flag from prep_ping_instance_date_flags
+    AND prep_ping_instance_date_flags.last_ping_of_month_flag = TRUE
 ),
 
 -- USER COUNT growth analysis (parallel to UMAU growth) 
@@ -282,24 +290,33 @@ instances_ever_flagged AS (
 -- Duplicate detection
 same_user_count_duplicates AS (
   SELECT
-    mart_ping_instance.dim_instance_id,
-    mart_ping_instance.ping_created_date_month
-  FROM mart_ping_instance
-  WHERE mart_ping_instance.is_internal = FALSE
-    AND mart_ping_instance.is_last_ping_of_month = TRUE
-  GROUP BY mart_ping_instance.dim_instance_id, mart_ping_instance.ping_created_date_month, mart_ping_instance.instance_user_count
-  HAVING COUNT(mart_ping_instance.dim_installation_id) > 1
+    prep_ping_instance.dim_instance_id,
+    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE AS ping_created_date_month
+  FROM prep_ping_instance
+  INNER JOIN prep_ping_instance_date_flags
+    ON prep_ping_instance.dim_ping_instance_id = prep_ping_instance_date_flags.dim_ping_instance_id
+  WHERE prep_ping_instance.is_internal = FALSE
+    AND prep_ping_instance_date_flags.last_ping_of_month_flag = TRUE
+  GROUP BY 
+    prep_ping_instance.dim_instance_id, 
+    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE, 
+    prep_ping_instance.instance_user_count
+  HAVING COUNT(prep_ping_instance.dim_installation_id) > 1
 ),
 
 multi_install_duplicates AS (
   SELECT
-    mart_ping_instance.dim_instance_id,
-    mart_ping_instance.ping_created_date_month
-  FROM mart_ping_instance
-  WHERE mart_ping_instance.is_internal = FALSE
-    AND mart_ping_instance.is_last_ping_of_month = TRUE
-  GROUP BY mart_ping_instance.dim_instance_id, mart_ping_instance.ping_created_date_month
-  HAVING COUNT(mart_ping_instance.dim_installation_id) > 1
+    prep_ping_instance.dim_instance_id,
+    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE AS ping_created_date_month
+  FROM prep_ping_instance
+  INNER JOIN prep_ping_instance_date_flags
+    ON prep_ping_instance.dim_ping_instance_id = prep_ping_instance_date_flags.dim_ping_instance_id
+  WHERE prep_ping_instance.is_internal = FALSE
+    AND prep_ping_instance_date_flags.last_ping_of_month_flag = TRUE
+  GROUP BY 
+    prep_ping_instance.dim_instance_id, 
+    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE
+  HAVING COUNT(prep_ping_instance.dim_installation_id) > 1
 ),
 
 final AS (

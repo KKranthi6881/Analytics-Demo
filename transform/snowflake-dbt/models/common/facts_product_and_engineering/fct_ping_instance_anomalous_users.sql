@@ -316,40 +316,6 @@ same_user_count_duplicates AS (
   QUALIFY duplicate_count > 1  -- Only include records that have duplicates
 ),
 
-multi_install_duplicates AS (
-  SELECT
-    prep_ping_instance.dim_instance_id,
-    prep_ping_instance.dim_installation_id,
-    prep_ping_instance.dim_ping_instance_id,
-    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE AS ping_created_date_month,
-    prep_ping_instance.instance_user_count,
-    
-    -- Count total installations
-    COUNT(*) OVER (
-      PARTITION BY 
-        prep_ping_instance.dim_instance_id,
-        ping_created_date_month
-    ) AS installation_count,
-    
-    -- Rank them - keep the largest user_count, flag the rest
-    ROW_NUMBER() OVER (
-      PARTITION BY 
-        prep_ping_instance.dim_instance_id,
-        ping_created_date_month
-      ORDER BY 
-        prep_ping_instance.instance_user_count DESC,  -- Highest user count wins
-        prep_ping_instance.ping_created_at,           -- Tie-breaker: earliest
-        prep_ping_instance.dim_installation_id        -- Final tie-breaker
-    ) AS installation_rank
-    
-  FROM prep_ping_instance
-  INNER JOIN prep_ping_instance_date_flags
-    ON prep_ping_instance.dim_ping_instance_id = prep_ping_instance_date_flags.dim_ping_instance_id
-  WHERE prep_ping_instance.is_internal = FALSE
-    AND prep_ping_instance_date_flags.last_ping_of_month_flag = TRUE
-  QUALIFY installation_count > 1  -- Only include instances with multiple installations
-),
-
 final AS (
   SELECT
     ping_instance_users.ping_created_date_month,
@@ -378,12 +344,6 @@ final AS (
     instances_ever_flagged.ever_flagged_umau_growth                          AS is_anomalous_umau_growth_zscore,
     instances_ever_flagged.ever_flagged_user_count_growth                    AS is_anomalous_user_count_growth_zscore,
 
-    IFF(
-      ping_instance_users.corrected_user_count >= 20000
-      AND ping_instance_users.umau = 0,
-      TRUE, 
-      FALSE
-    )                                                                        AS is_impossible_scale_mismatch,
 
     IFF(
       instances_ever_flagged.ever_flagged_ratio = TRUE
@@ -400,22 +360,8 @@ final AS (
     )                                                                        AS is_likely_duplicate_same_large_user_count,
     
     IFF(
-      multi_install_duplicates.dim_instance_id IS NOT NULL 
-      AND multi_install_duplicates.installation_rank > 1,  
-      TRUE, 
-      FALSE
-    )                                                                        AS is_likely_duplicate_multiple_installs,
-    
-    IFF(
-      is_likely_duplicate_same_large_user_count = TRUE 
-      OR is_likely_duplicate_multiple_installs = TRUE,
-      TRUE, 
-      FALSE
-    )                                                                        AS is_likely_duplicate,
-
-    IFF(
       is_anomalous_user_count_growth_zscore = TRUE
-      OR is_likely_duplicate = TRUE,
+      OR is_likely_duplicate_same_large_user_count = TRUE,
       TRUE, 
       FALSE
     )                                                                        AS is_anomalous_or_duplicate,
@@ -442,11 +388,6 @@ final AS (
       AND ping_instance_users.dim_installation_id = same_user_count_duplicates.dim_installation_id
       AND ping_instance_users.dim_ping_instance_id = same_user_count_duplicates.dim_ping_instance_id
       AND ping_instance_users.ping_created_date_month = same_user_count_duplicates.ping_created_date_month
-  LEFT JOIN multi_install_duplicates
-    ON ping_instance_users.dim_instance_id = multi_install_duplicates.dim_instance_id
-      AND ping_instance_users.dim_installation_id = multi_install_duplicates.dim_installation_id
-      AND ping_instance_users.dim_ping_instance_id = multi_install_duplicates.dim_ping_instance_id
-      AND ping_instance_users.ping_created_date_month = multi_install_duplicates.ping_created_date_month
 )
 
 SELECT *

@@ -58,7 +58,7 @@ anomalous_user_counts AS (
     END) AS total_anomalous_users,
     -- Count users in instances flagged as likely duplicates
     SUM(CASE 
-      WHEN fct_ping_instance_anomalous_users.is_likely_duplicate = TRUE 
+      WHEN fct_ping_instance_anomalous_users.is_likely_duplicate_same_large_user_count = TRUE 
       THEN fct_ping_instance_anomalous_users.corrected_user_count 
       ELSE 0 
     END) AS total_duplicate_users,

@@ -69,8 +69,8 @@ enriched_users AS (
     
 
     -- Additional enriched fields from Gong Cloud
-    users.valid_from_datetime,
-    users.valid_to_datetime,
+    users.valid_from_at,
+    users.valid_to_at,
     
     -- Activity statistics
     user_activity.total_activity_days,
@@ -89,10 +89,10 @@ enriched_users AS (
     user_conversations.external_conversations,
     
     -- Timestamps (using valid_from as created date)
-    users.valid_from_datetime AS created_at,
+    users.valid_from_at AS created_at,
     
     -- Metadata
-    users.etl_modified_datetime AS _fivetran_synced,
+    users.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM users

@@ -249,6 +249,10 @@ sheets:
     owner: '@paul_armstrong'
     tabs:
       - sales_training_completion_dates
+  - name: stack_adapt_conversion_data
+    owner: '@paul_armstrong'
+    tabs:
+      - stack_adapt_conversion_data
   - name: sdr_bdr_metric_targets
     owner: '@rkohnke'
     tabs: 

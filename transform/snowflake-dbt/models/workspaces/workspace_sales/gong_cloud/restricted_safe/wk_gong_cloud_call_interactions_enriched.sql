@@ -3,7 +3,7 @@ WITH calls AS (
     conversation_id,
     conversation_key,
     title,
-    effective_start_datetime
+    effective_start_at
   FROM {{ ref('gong_cloud_calls_source') }}
   WHERE NOT is_deleted
 ),
@@ -33,9 +33,9 @@ comments AS (
   SELECT 
     conversation_key,
     user_id,
-    time_in_call_sec,
+    time_in_call_seconds,
     comment,
-    created_datetime,
+    created_at,
     comment_id
   FROM {{ ref('gong_cloud_comments_source') }}
   WHERE NOT is_deleted
@@ -53,7 +53,7 @@ call_interactions AS (
     stats.user_id AS speaker_id,
     'Talk ratio during the call' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_datetime
+    stats.etl_modified_at
   FROM calls
   INNER JOIN interaction_stats stats 
     ON calls.conversation_key = stats.conversation_key
@@ -70,7 +70,7 @@ call_interactions AS (
     stats.user_id AS speaker_id,
     'Longest monologue duration' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_datetime
+    stats.etl_modified_at
   FROM calls
   INNER JOIN interaction_stats stats 
     ON calls.conversation_key = stats.conversation_key
@@ -87,7 +87,7 @@ call_interactions AS (
     stats.user_id AS speaker_id,
     'Interactivity score' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_datetime
+    stats.etl_modified_at
   FROM calls
   INNER JOIN interaction_stats stats 
     ON calls.conversation_key = stats.conversation_key
@@ -104,7 +104,7 @@ call_interactions AS (
     stats.user_id AS speaker_id,
     'Patience score' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_datetime
+    stats.etl_modified_at
   FROM calls
   INNER JOIN interaction_stats stats 
     ON calls.conversation_key = stats.conversation_key
@@ -121,7 +121,7 @@ call_interactions AS (
     stats.user_id AS speaker_id,
     'Question rate during call' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_datetime
+    stats.etl_modified_at
   FROM calls
   INNER JOIN interaction_stats stats 
     ON calls.conversation_key = stats.conversation_key
@@ -134,12 +134,12 @@ call_interactions AS (
     calls.conversation_id::NUMBER AS call_id,
     'comment' AS name,
     1 AS value,  -- Comment count
-    comments.time_in_call_sec AS snippet_start_time,
+    comments.time_in_call_seconds AS snippet_start_time,
     NULL AS value_end_time,
     comments.user_id AS speaker_id,
     comments.comment AS snippet,
     calls.conversation_key,
-    comments.created_datetime AS etl_modified_datetime
+    comments.etl_modified_at
   FROM calls
   INNER JOIN comments 
     ON calls.conversation_key = comments.conversation_key
@@ -165,7 +165,7 @@ enriched_interactions AS (
     ci.conversation_key,
     
     -- Metadata
-    ci.etl_modified_datetime AS _fivetran_synced,
+    ci.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM call_interactions ci

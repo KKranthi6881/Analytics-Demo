@@ -76,7 +76,7 @@ enriched_call_trackers AS (
     participants.affiliation AS speaker_affiliation,
     
     -- Metadata
-    ct.etl_modified_datetime AS _fivetran_synced,
+    ct.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM conversation_trackers ct

@@ -14,7 +14,7 @@ comments AS (
     conversation_key,
     comment,
     user_id,
-    created_datetime,
+    created_at,
     comment_id,
     tags
   FROM {{ ref('gong_cloud_comments_source') }}
@@ -30,7 +30,7 @@ call_action_items AS (
     'next_steps' AS action_item_source,
     calls.conversation_key,
     NULL AS user_id,
-    NULL AS created_datetime,
+    NULL AS created_at,
     calls.call_spotlight
   FROM calls
   WHERE calls.call_spotlight_next_steps IS NOT NULL
@@ -45,7 +45,7 @@ call_action_items AS (
     'spotlight_action' AS action_item_source,
     calls.conversation_key,
     spotlight_action.value:assigned_to::VARCHAR AS user_id,
-    spotlight_action.value:created_at::TIMESTAMP_TZ AS created_datetime,
+    spotlight_action.value:created_at::TIMESTAMP_TZ AS created_at,
     calls.call_spotlight
   FROM calls
   LEFT JOIN LATERAL FLATTEN(input => calls.call_spotlight:action_items) AS spotlight_action
@@ -60,7 +60,7 @@ call_action_items AS (
     'comment_action' AS action_item_source,
     calls.conversation_key,
     comments.user_id,
-    comments.created_datetime,
+    comments.created_at,
     calls.call_spotlight
   FROM calls
   INNER JOIN comments 
@@ -95,7 +95,7 @@ enriched_action_items AS (
     ai.conversation_key,
     ai.action_item_source,
     ai.user_id AS assigned_user_id,
-    ai.created_datetime AS action_created_at,
+    ai.created_at AS action_created_at,
     
     -- User information for assigned user
     u.first_name AS assigned_user_first_name,
@@ -120,7 +120,7 @@ enriched_action_items AS (
     END AS estimated_priority,
     
     -- Metadata
-    COALESCE(ai.created_datetime, CURRENT_TIMESTAMP) AS _fivetran_synced,
+    COALESCE(ai.created_at, CURRENT_TIMESTAMP) AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM call_action_items ai

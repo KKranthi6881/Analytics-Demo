@@ -1,4 +1,3 @@
-
 WITH transcripts AS (
   SELECT *
   FROM {{ ref('gong_cloud_call_transcripts_source') }}
@@ -43,7 +42,7 @@ transcript_sentences AS (
     sentence_value.value:topic::VARCHAR AS topic,
     ROW_NUMBER() OVER (PARTITION BY t.conversation_key ORDER BY sentence_value.value:start_time) AS sentence_index,
     
-    t.etl_modified_datetime
+    t.etl_modified_at
     
   FROM transcripts t
   INNER JOIN calls 
@@ -79,7 +78,7 @@ enriched_transcripts AS (
     ts.conversation_key,
     
     -- Metadata
-    ts.etl_modified_datetime AS _fivetran_synced,
+    ts.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM transcript_sentences ts

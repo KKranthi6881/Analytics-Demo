@@ -6,14 +6,14 @@ WITH source AS (
 renamed AS (
  SELECT
    duration::NUMBER AS duration_seconds,
-   start_datetime::TIMESTAMP_TZ AS start_datetime,
-   end_timetime::TIMESTAMP_TZ AS end_datetime,
+   start_datetime::TIMESTAMP_TZ AS started_at,
+   end_datetime::TIMESTAMP_TZ AS ended_at,
    media_type::VARCHAR AS media_type,
    language::VARCHAR AS language,
    conversation_key::VARCHAR AS conversation_key,
    row_id::VARCHAR AS row_id,
    is_deleted::BOOLEAN AS is_deleted,
-   etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
+   etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
  FROM source
 )
 

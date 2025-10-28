@@ -89,7 +89,7 @@ enriched_calls AS (
     COALESCE(meetings.type, calls.call_spotlight_type) AS purpose,
     
     -- Timestamps
-    calls.planned_start_datetime AS scheduled_at,
+    calls.planned_start_at AS scheduled_at,
     calls.call_url AS media_video_url,  -- Placeholder
     calls.call_url AS media_audio_url,  -- Placeholder
     
@@ -98,7 +98,7 @@ enriched_calls AS (
     calls.question_non_company_count AS non_company_question_count,
     
     -- Effective start time
-    COALESCE(calls.effective_start_datetime, recordings.start_datetime) AS started_at,
+    COALESCE(calls.effective_start_at, recordings.started_at) AS started_at,
     
     -- Additional enriched fields from Gong Cloud
     calls.call_spotlight,

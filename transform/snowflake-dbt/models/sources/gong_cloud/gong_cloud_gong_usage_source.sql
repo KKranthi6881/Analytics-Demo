@@ -1,10 +1,10 @@
 WITH source AS (
- SELECT *
- FROM {{ source('gong_cloud','gong_usage') }}
+  SELECT *
+  FROM {{ source('gong_cloud','gong_usage') }}
 ),
 
 renamed AS (
- SELECT
+  SELECT
    user_name::VARCHAR AS user_name,
    usage_date::DATE AS usage_date,
    recorded_calls::NUMBER AS recorded_calls,

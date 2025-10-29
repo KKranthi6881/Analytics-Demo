@@ -1,18 +1,18 @@
 WITH source AS (
- SELECT *
- FROM {{ source('gong_cloud','deal_likelihood_scores') }}
+  SELECT *
+  FROM {{ source('gong_cloud','deal_likelihood_scores') }}
 ),
 
 renamed AS (
- SELECT
-   crm_deal_id::VARCHAR AS crm_deal_id,
-   last_updated::TIMESTAMP_TZ AS last_updated,
-   score::NUMBER AS score,
-   score_category::VARCHAR AS score_category,
-   row_id::VARCHAR AS row_id,
-   is_deleted::BOOLEAN AS is_deleted,
-   etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
- FROM source
+  SELECT
+    crm_deal_id::VARCHAR AS crm_deal_id,
+    last_updated::TIMESTAMP_TZ AS last_updated_at,
+    score::NUMBER AS score,
+    score_category::VARCHAR AS score_category,
+    row_id::VARCHAR AS row_id,
+    is_deleted::BOOLEAN AS is_deleted,
+    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
+  FROM source
 )
 
 SELECT * FROM renamed

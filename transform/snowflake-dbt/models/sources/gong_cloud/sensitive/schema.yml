@@ -17,7 +17,7 @@ models:
           - not_null
       - name: is_deleted
         description: Whether the record is deleted
-      - name: etl_modified_datetime
+      - name: etl_modified_at
         description: ETL modification timestamp
 
   - name: gong_cloud_comments_source
@@ -25,9 +25,9 @@ models:
     columns:
       - name: user_id
         description: User identifier who made the comment
-      - name: time_in_call_sec
+      - name: time_in_call_seconds
         description: Time in call when comment was made (seconds)
-      - name: created_datetime
+      - name: created_at
         description: Comment creation timestamp
       - name: comment
         description: Comment text
@@ -48,7 +48,7 @@ models:
         description: Comment identifier
       - name: is_deleted
         description: Whether the record is deleted
-      - name: etl_modified_datetime
+      - name: etl_modified_at
         description: ETL modification timestamp
 
   - name: gong_cloud_users_source
@@ -68,9 +68,9 @@ models:
         description: Manager identifier
       - name: title
         description: User title/job position
-      - name: active
+      - name: is_active
         description: Whether the user is active
-      - name: licensed
+      - name: is_licensed
         description: Whether the user is licensed
       - name: should_record_web_conference_calls
         description: Whether to record web conference calls for this user
@@ -80,9 +80,9 @@ models:
         description: Whether to import telephony calls for this user
       - name: user_id
         description: User identifier
-      - name: valid_to_datetime
+      - name: valid_to_at
         description: Valid to timestamp
-      - name: valid_from_datetime
+      - name: valid_from_at
         description: Valid from timestamp
       - name: row_id
         description: Unique row identifier
@@ -91,5 +91,5 @@ models:
           - not_null
       - name: is_deleted
         description: Whether the record is deleted
-      - name: etl_modified_datetime
+      - name: etl_modified_at
         description: ETL modification timestamp

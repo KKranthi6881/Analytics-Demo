@@ -103,9 +103,9 @@ models:
         description: User email address
       - name: title
         description: User job title
-      - name: active
+      - name: is_active
         description: Whether the user is active
-      - name: licensed
+      - name: is_licensed
         description: Whether the user is licensed
       - name: manager_id
         description: Manager user identifier

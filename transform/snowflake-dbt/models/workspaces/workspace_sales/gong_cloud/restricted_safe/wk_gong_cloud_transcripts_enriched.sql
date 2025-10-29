@@ -23,40 +23,32 @@ participants AS (
     affiliation
   FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
-),
+),  
 
--- Parse transcript JSON to extract individual sentences
--- Note: This is a simplified version - actual implementation would depend on transcript JSON structure
 transcript_sentences AS (
   SELECT 
     t.conversation_key,
     calls.conversation_id AS call_id,
     t.workspace_id,
     
-    -- Extract sentences from transcript JSON
-    -- This is a placeholder - actual implementation would need to parse the specific JSON structure
-    sentence_value.value:text::VARCHAR AS sentence,
-    sentence_value.value:speaker_id::VARCHAR AS speaker_id,
-    sentence_value.value:start_time::NUMBER AS start_time,
-    sentence_value.value:end_time::NUMBER AS end_time,
-    sentence_value.value:topic::VARCHAR AS topic,
-    ROW_NUMBER() OVER (PARTITION BY t.conversation_key ORDER BY sentence_value.value:start_time) AS sentence_index,
-    
+     sentence_value.value:text::VARCHAR AS sentence,
+     sentence_value.value:start::NUMBER AS start_time,
+     sentence_value.value:end::NUMBER AS end_time,
+     speaker.value:speakerId::VARCHAR AS speaker_id,
+     speaker.value:topic::VARCHAR AS topic,
     t.etl_modified_at
     
   FROM transcripts t
   INNER JOIN calls 
-    ON t.conversation_key = calls.conversation_key
-  LEFT JOIN LATERAL FLATTEN(input => t.transcript:sentences) AS sentence_value
-  -- Note: The above FLATTEN assumes transcript JSON has a 'sentences' array
-  -- Actual structure may vary and would need to be adjusted
-),
+    ON t.conversation_key = calls.conversation_key,
+  LATERAL FLATTEN(input => PARSE_JSON(t.transcript)) speaker,
+  LATERAL FLATTEN(input => speaker.value:sentences) AS sentence_value
+  
 
-enriched_transcripts AS (
+), enriched_transcripts AS (
   SELECT
     -- Core identifiers (mapping to original gong_transcript_source structure)
     ts.call_id::NUMBER AS call_id,
-    ts.sentence_index AS index,
     ts.workspace_id,
     
     -- Transcript content
@@ -88,7 +80,3 @@ enriched_transcripts AS (
 )
 
 SELECT * FROM enriched_transcripts
-
--- Note: This model makes assumptions about the transcript JSON structure
--- The actual implementation would need to be adjusted based on the specific format
--- of the transcript data in the gong_cloud_call_transcripts_source table

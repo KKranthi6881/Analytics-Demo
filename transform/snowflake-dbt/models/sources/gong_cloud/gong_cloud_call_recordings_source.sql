@@ -7,7 +7,7 @@ renamed AS (
  SELECT
    duration::NUMBER AS duration_seconds,
    start_datetime::TIMESTAMP_TZ AS started_at,
-   end_datetime::TIMESTAMP_TZ AS ended_at,
+   end_timetime::TIMESTAMP_TZ AS ended_at,
    media_type::VARCHAR AS media_type,
    language::VARCHAR AS language,
    conversation_key::VARCHAR AS conversation_key,

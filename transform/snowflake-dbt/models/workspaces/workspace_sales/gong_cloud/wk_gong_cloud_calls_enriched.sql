@@ -139,7 +139,7 @@ enriched_calls AS (
     calls.workspace_id,
     calls.conversation_key,
     calls.status,
-    calls.etl_modified_datetime AS _fivetran_synced,
+    calls.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM calls

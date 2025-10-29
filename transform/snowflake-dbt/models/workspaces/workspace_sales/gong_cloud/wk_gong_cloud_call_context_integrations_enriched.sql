@@ -56,7 +56,7 @@ enriched_context_integrations AS (
     ARRAY_CONSTRUCT(conversation_contexts.object_type) AS systems,
     
     -- Metadata
-    conversation_contexts.etl_modified_datetime AS _fivetran_synced,
+    conversation_contexts.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM calls

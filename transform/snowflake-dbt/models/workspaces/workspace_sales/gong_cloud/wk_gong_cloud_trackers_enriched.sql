@@ -11,8 +11,8 @@ tracker_usage AS (
     tracker_id,
     COUNT(*) AS usage_count,
     SUM(count) AS total_mentions,
-    MIN(etl_modified_datetime) AS first_used,
-    MAX(etl_modified_datetime) AS last_used
+    MIN(etl_modified_at) AS first_used,
+    MAX(etl_modified_at) AS last_used
   FROM {{ ref('gong_cloud_conversation_trackers_source') }}
   WHERE NOT is_deleted
   GROUP BY tracker_id
@@ -58,7 +58,7 @@ enriched_trackers AS (
     tracker_usage.last_used,
     
     -- Metadata
-    trackers.etl_modified_datetime AS _fivetran_synced,
+    trackers.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
   FROM trackers

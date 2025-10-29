@@ -36,7 +36,8 @@ comments AS (
     time_in_call_seconds,
     comment,
     created_at,
-    comment_id
+    comment_id,
+    etl_modified_at
   FROM {{ ref('gong_cloud_comments_source') }}
   WHERE NOT is_deleted
 ),

@@ -11229,7 +11229,7 @@ models:
       - name: due_at
         description: '{{ doc("due_at") }}'
       - name: solved_at
-        description: '{{ doc("solved_at") }}'
+        description: '{{ doc("solved_at") }}' # Note: Uses last_solved_at from source data (renamed to solved_at at fact level)
       - name: first_reply_at
         description: '{{ doc("first_reply_at") }}'
       - name: satisfaction_rating_created_at

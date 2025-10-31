@@ -290,7 +290,8 @@ joined_data AS (
             'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 AND SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model) > 0 -- to avoid divide by zero errors when no complete runs exist
                     THEN ROUND(AVG(evaluation_outcome) / 
                         NULLIF((SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
-                            SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)), 0) * 100, 0),
+                            SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)), 0) * 100, 0)
+                    ELSE NULL END,
             'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
             'median_score', MEDIAN(score),
@@ -318,7 +319,8 @@ joined_data AS (
             'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 AND SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model) > 0 -- to avoid divide by zero errors when no complete runs exist
                     THEN ROUND(AVG(evaluation_outcome) / 
                         NULLIF((SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
-                            SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)), 0) * 100, 0),
+                            SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)), 0) * 100, 0)
+                    ELSE NULL END,
             'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
             'median_score', MEDIAN(score),

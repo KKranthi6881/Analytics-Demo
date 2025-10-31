@@ -6,7 +6,7 @@ models:
     config:
       materialized: incremental
       unique_key: ticket_id
-      tags: ["zendesk", "ai_processed"]
+      tags: [ "zendesk", "ai_processed" ]
     columns:
       - name: ticket_id
         description: '{{ doc("zendesk_processed_tickets_ticket_id") }}'
@@ -21,8 +21,50 @@ models:
         description: '{{ doc("zendesk_processed_tickets_ticket_description") }}'
         meta:
           sensitive: true
-      - name: ai_processed_results
-        description: '{{ doc("zendesk_processed_tickets_ai_processed_results") }}'
+      - name: summary
+        description: '{{ doc("zendesk_processed_tickets_summary") }}'
+      - name: features
+        description: '{{ doc("zendesk_processed_tickets_features") }}'
+      - name: current_version
+        description: '{{ doc("zendesk_processed_tickets_current_version") }}'
+      - name: source_version
+        description: '{{ doc("zendesk_processed_tickets_source_version") }}'
+      - name: upgraded_versions
+        description: '{{ doc("zendesk_processed_tickets_upgraded_versions") }}'
+      - name: issues
+        description: '{{ doc("zendesk_processed_tickets_issues") }}'
+      - name: sentiment
+        description: '{{ doc("zendesk_processed_tickets_sentiment") }}'
+      - name: sentiment_reason
+        description: '{{ doc("zendesk_processed_tickets_sentiment_reason") }}'
+      - name: severity
+        description: '{{ doc("zendesk_processed_tickets_severity") }}'
+      - name: severity_reason
+        description: '{{ doc("zendesk_processed_tickets_severity_reason") }}'
+      - name: status
+        description: '{{ doc("zendesk_processed_tickets_status") }}'
+      - name: status_reason
+        description: '{{ doc("zendesk_processed_tickets_status_reason") }}'
+      - name: trends
+        description: '{{ doc("zendesk_processed_tickets_trends") }}'
+      - name: issue_type
+        description: '{{ doc("zendesk_processed_tickets_issue_type") }}'
+      - name: category
+        description: '{{ doc("zendesk_processed_tickets_category") }}'
+      - name: product_group
+        description: '{{ doc("zendesk_processed_tickets_product_group") }}'
+      - name: product_area
+        description: '{{ doc("zendesk_processed_tickets_product_area") }}'
+      - name: model
+        description: '{{ doc("zendesk_processed_tickets_model") }}'
+      - name: completion_tokens
+        description: '{{ doc("zendesk_processed_tickets_completion_tokens") }}'
+      - name: prompt_tokens
+        description: '{{ doc("zendesk_processed_tickets_prompt_tokens") }}'
+      - name: total_tokens
+        description: '{{ doc("zendesk_processed_tickets_total_tokens") }}'
+      - name: created
+        description: '{{ doc("zendesk_processed_tickets_created") }}'
       - name: synced_at
         description: '{{ doc("zendesk_processed_tickets_synced_at") }}'
         data_tests:

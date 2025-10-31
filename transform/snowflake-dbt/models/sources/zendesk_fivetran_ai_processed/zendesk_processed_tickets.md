@@ -28,29 +28,100 @@ The subject line of the support ticket as entered by the user.
 The detailed description of the support ticket provided by the user when creating the ticket. 
 {% enddocs %}
 
-{% docs zendesk_processed_tickets_ai_processed_results %}
-The result of AI analysis performed on the combined ticket content (ID, subject, description, and comments). This field contains the output from the `analyze_ticket` UDF which processes the ticket data to extract insights, categorize issues, or perform other AI-driven analysis. The analysis is run in production mode (`is_prod => TRUE`) only in the `PROD` environment, or if you force it. This is done to prevent the costs for AI processing.
+{% docs zendesk_processed_tickets_summary %}
+AI-generated robust summary of the ticket subject, description and comments that provides key context about the
+customer's situation and request.
+{% enddocs %}
 
-The output format is:
-1. `ticket_id`: from TICKET_ID field
-1. `summary`: robust summary of the ticket subject, description and comments that provides key context about the customers situation and request
-1. `features`: specific GitLab features impacted
-1. `current_version`: Current version of GitLab mentioned
-1. `source_version`: Source version of GitLab, if mentioned
-1. `upgraded_versions`: List of versions the customer upgraded through, if mentioned
-1. `issues`: technical problems, root causes, error details
-1. `sentiment`: Frustrated/Concerned/Satisfied/Neutral
-1. `sentiment_reason`: brief justification for the reason a sentiment category was selected
-1. `severity`: Critical/High/Medium/Low
-1. `secerity_reason`: brief business reason the severy category was selected
-1. `status`: Resolved/Partially Resolved/Open/Unclear
-1. `status_reason`: brief explanation for why the status category was selected
-1. `trends`: recurring patterns, systemic issues identified
-1. `issue_type`: primary issue classification: Product Bug/Performance Issue/Infrastructure Problem/Integration Issue/Security Issue/User Error/Documentation Gap/UI-UX Confusion/Feature Request/Training Need/Configuration Error/Setup Problem/Environment Issue/Migration Issue/Account-Billing/General Inquiry/Data Issue/Repository Problem/Other
-1. `category`: primary GitLab product stage affected: Plan/Create/Verify/Package/Deploy/Monitor/Secure/Govern/Analytics/AI-powered/ModelOps/Infrastructure/Data Access/Production Engineering/Other
-1. `product_group`: identify the specific GitLab product group responsible for the feature or component mentioned in the ticket based on GitLabs product. (e.g., pipeline execution, code review, runner, duo chat). If no specific product group can be determined, use: not applicable
-1. `product_area`: Categorize ONLY if the customer issue clearly relates to one of these areas: Monetization/Security/AI/Platforms & Infrastructure/Core DevOps. Otherwise use: not applicabl
+{% docs zendesk_processed_tickets_features %}
+AI-identified specific GitLab features that are impacted or mentioned in the ticket.
+{% enddocs %}
 
+{% docs zendesk_processed_tickets_current_version %}
+Current version of GitLab mentioned in the ticket, as identified by AI analysis.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_source_version %}
+Source version of GitLab mentioned in the ticket, typically relevant for upgrade scenarios.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_upgraded_versions %}
+List of GitLab versions the customer upgraded through, if mentioned in the ticket.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_issues %}
+AI-identified technical problems, root causes, and error details from the ticket content.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_sentiment %}
+AI-classified customer sentiment from the ticket. Possible values: Frustrated, Concerned, Satisfied, Neutral.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_sentiment_reason %}
+Brief AI-generated justification for why a particular sentiment category was selected.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_severity %}
+AI-classified severity level of the issue. Possible values: Critical, High, Medium, Low.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_severity_reason %}
+Brief AI-generated business reason explaining why a particular severity category was selected.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_status %}
+AI-classified resolution status of the ticket. Possible values: Resolved, Partially Resolved, Open, Unclear.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_status_reason %}
+Brief AI-generated explanation for why a particular status category was selected.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_trends %}
+AI-identified recurring patterns and systemic issues from the ticket content.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_issue_type %}
+AI-classified primary issue type. Possible values: Product Bug, Performance Issue, Infrastructure Problem, Integration
+Issue, Security Issue, User Error, Documentation Gap, UI-UX Confusion, Feature Request, Training Need, Configuration
+Error, Setup Problem, Environment Issue, Migration Issue, Account-Billing, General Inquiry, Data Issue, Repository
+Problem, Other.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_category %}
+AI-classified primary GitLab product stage affected. Possible values: Plan, Create, Verify, Package, Deploy, Monitor,
+Secure, Govern, Analytics, AI-powered, ModelOps, Infrastructure, Data Access, Production Engineering, Other.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_product_group %}
+AI-identified specific GitLab product group responsible for the feature or component mentioned in the ticket (e.g.,
+pipeline execution, code review, runner, duo chat). Returns "not applicable" if no specific product group can be
+determined.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_product_area %}
+AI-classified product area, categorized only if the customer issue clearly relates to one of these areas: Monetization,
+Security, AI, Platforms & Infrastructure, Core DevOps. Otherwise returns "not applicable".
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_model %}
+The AI model used for processing the ticket content (e.g., GPT model version).
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_completion_tokens %}
+Number of tokens used in the AI model's completion/response for this ticket analysis.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_prompt_tokens %}
+Number of tokens used in the prompt sent to the AI model for this ticket analysis.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_total_tokens %}
+Total number of tokens (prompt + completion) used for this ticket's AI analysis.
+{% enddocs %}
+
+{% docs zendesk_processed_tickets_created %}
+Timestamp when the AI analysis was created/processed, converted from Unix timestamp.
 {% enddocs %}
 
 {% docs zendesk_processed_tickets_synced_at %}

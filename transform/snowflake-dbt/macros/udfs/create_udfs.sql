@@ -18,6 +18,7 @@
     {{analyze_ticket()}}
 
 
+
 {%- else -%}
     
     {# Need to create analytics for gitlab_dotcom models #}

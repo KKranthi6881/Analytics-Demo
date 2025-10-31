@@ -21,8 +21,8 @@ models:
         description: '{{ doc("zendesk_processed_tickets_ticket_description") }}'
         meta:
           sensitive: true
-      - name: analyze_ticket
-        description: '{{ doc("zendesk_processed_tickets_analyze_ticket") }}'
+      - name: ai_processed_results
+        description: '{{ doc("zendesk_processed_tickets_ai_processed_results") }}'
       - name: synced_at
         description: '{{ doc("zendesk_processed_tickets_synced_at") }}'
         data_tests:

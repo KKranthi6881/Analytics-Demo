@@ -19,16 +19,16 @@ WITH base AS (
        OR ticket_form_id = '334447'         -- saas
        OR ticket_form_id = '360001264259'   -- emergencies
        OR ticket_form_id = '4414917877650') -- dedicated
-     AND (ticket_status = 'closed'
-       OR ticket_status = 'solved')
+     AND (ticket_status = 'closed')
      AND ticket_subject IS NOT NULL
      AND LENGTH(ticket_subject) > 10
 
     {% if is_incremental() %}
 
-      AND synced_at > (SELECT MAX(synced_at) FROM {{this}})
+      AND ticket_id NOT IN (SELECT ticket_id FROM {{this}})
 
     {% endif %}
+
 ), ticket_comments AS (
 
   SELECT ticket_id,
@@ -69,40 +69,60 @@ SELECT
 
     -- Enhanced comment processing with text reduction
     LISTAGG(
-        DISTINCT {{ this.schema }}.clean_content(content_text=>ticket_comments.ticket_comment_body_text),
+        DISTINCT {{ this.database }}.{{ this.schema }}.clean_content(content_text=>ticket_comments.ticket_comment_body_text),
         '\n\n'
     ) AS comments,
     MAX(base.synced_at) AS synced_at
- FROM base
- LEFT JOIN ticket_comments
-   ON base.ticket_id = ticket_comments.ticket_id
- LEFT JOIN ticket_tags
-   ON base.ticket_id = ticket_tags.ticket_id
-  AND (base.ticket_description IS NOT NULL
-    OR LENGTH(COALESCE(ticket_comments.ticket_comment_body_text, '')) > 0)
-  AND NOT UPPER(TRIM(ticket_comments.ticket_comment_body_text)) LIKE ANY ('## ORGANIZATION NOTES%',
-                                                                          '--- ## ORGANIZATION NOTES%',
-                                                                          '## THIS ORGANIZATION HAS THE FOLLOWING ACTIVE SUBSCRIPTION TYPES%')
-GROUP BY base.ticket_id,
-         base.ticket_subject,
-         base.ticket_description
-HAVING remove_tags IS NULL
- LIMIT 10
+   FROM base
+   LEFT JOIN ticket_comments
+     ON base.ticket_id = ticket_comments.ticket_id
+   LEFT JOIN ticket_tags
+     ON base.ticket_id = ticket_tags.ticket_id
+    AND (base.ticket_description IS NOT NULL
+      OR LENGTH(COALESCE(ticket_comments.ticket_comment_body_text, '')) > 0)
+    AND NOT UPPER(TRIM(ticket_comments.ticket_comment_body_text)) LIKE ANY ('## ORGANIZATION NOTES%',
+                                                                            '--- ## ORGANIZATION NOTES%',
+                                                                            '## THIS ORGANIZATION HAS THE FOLLOWING ACTIVE SUBSCRIPTION TYPES%')
+  GROUP BY base.ticket_id,
+           base.ticket_subject,
+           base.ticket_description
+  HAVING remove_tags IS NULL
 
 ), analyzed AS (
 
-SELECT filtered.ticket_id,
-       filtered.ticket_subject,
-       filtered.ticket_description,
-       {{ this.schema }}.analyze_ticket(comments => CONCAT(filtered.ticket_id, ' ',
-                                         filtered.ticket_subject , ' ',
-                                         filtered.ticket_description, ' ',
-                                         filtered.comments),
-                      is_prod      => FALSE),
-       filtered.synced_at
+  SELECT filtered.ticket_id,
+         filtered.ticket_subject,
+         filtered.ticket_description,
+         {{ this.database }}.{{ this.schema }}.analyze_ticket(comments => CONCAT(filtered.ticket_id, ' ',
+                                           filtered.ticket_subject , ' ',
+                                           filtered.ticket_description, ' ',
+                                           filtered.comments),
+                        is_prod      => TRUE) AS ai_processed_results,
+         filtered.synced_at
   FROM filtered
-
+ LIMIT 10
 )
 
-  SELECT *
-  FROM analyzed
+SELECT
+    analyzed.ticket_id,
+    analyzed.ticket_subject,
+    analyzed.ticket_description,
+    analyzed.ai_processed_results:summary::STRING AS summary,
+    analyzed.ai_processed_results:features::STRING AS features,
+    analyzed.ai_processed_results:current_version::STRING AS current_version,
+    analyzed.ai_processed_results:source_version::STRING AS source_version,
+    analyzed.ai_processed_results:upgraded_versions::STRING AS upgraded_versions,
+    analyzed.ai_processed_results:issues::STRING AS issues,
+    analyzed.ai_processed_results:sentiment::STRING AS sentiment,
+    analyzed.ai_processed_results:sentiment_reason::STRING AS sentiment_reason,
+    analyzed.ai_processed_results:severity::STRING AS severity,
+    analyzed.ai_processed_results:severity_reason::STRING AS severity_reason,
+    analyzed.ai_processed_results:status::STRING AS status,
+    analyzed.ai_processed_results:status_reason::STRING AS status_reason,
+    analyzed.ai_processed_results:trends::STRING AS trends,
+    analyzed.ai_processed_results:issue_type::STRING AS issue_type,
+    analyzed.ai_processed_results:category::STRING AS category,
+    analyzed.ai_processed_results:product_group::STRING AS product_group,
+    analyzed.ai_processed_results:product_area::STRING AS product_area,
+    analyzed.synced_at
+FROM analyzed

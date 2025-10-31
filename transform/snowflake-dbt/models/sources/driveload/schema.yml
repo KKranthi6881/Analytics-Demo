@@ -62,3 +62,5 @@ models:
   description: Report of future dated pending invoices in Zuora (e.g. for multiyear ramp orders billed annually)
 - name: driveload_invoice_aging_detail_source
   description: Report of historical invoice balances and days overdue per accounting period as in Zuora
+- name: driveload_stack_adapt_conversion_data_source
+  description: StackAdapt conversion data including advertiser, campaign, and conversion tracking information

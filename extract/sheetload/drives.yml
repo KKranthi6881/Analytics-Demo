@@ -64,3 +64,8 @@ folders:
     folder_name: gdpr_delete_requests
     table_name: gdpr_delete_requests
     table_replace_append: 0
+  - name: stack_adapt_conversion_data
+    owner: '@paul_armstrong'
+    folder_name: stack_adapt_conversion_data
+    table_name: stack_adapt_conversion_data
+    table_replace_append: 0

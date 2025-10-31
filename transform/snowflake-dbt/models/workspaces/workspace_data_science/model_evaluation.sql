@@ -285,13 +285,12 @@ joined_data AS (
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(
             'population_count', COUNT(*),
-            'population_pct', COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model),
+            'population_pct', COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model),0),
             'outcome_rate', AVG(evaluation_outcome),
-            'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 
-                         THEN ROUND(AVG(evaluation_outcome) / 
-                                (SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
-                                  SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)) * 100, 0)
-                         ELSE NULL END,
+            'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 AND SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model) > 0 -- to avoid divide by zero errors when no complete runs exist
+                    THEN ROUND(AVG(evaluation_outcome) / 
+                        NULLIF((SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
+                            SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)), 0) * 100, 0),
             'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
             'median_score', MEDIAN(score),
@@ -314,13 +313,12 @@ joined_data AS (
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(
             'population_count', COUNT(*),
-            'population_pct', COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model),
+            'population_pct', COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model),0),
             'outcome_rate', AVG(evaluation_outcome),
-            'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 
+            'lift', CASE WHEN SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) > 0 AND SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model) > 0 -- to avoid divide by zero errors when no complete runs exist
                     THEN ROUND(AVG(evaluation_outcome) / 
-                           (SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
-                             SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)) * 100, 0)
-                    ELSE NULL END,
+                        NULLIF((SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model) / 
+                            SUM(COUNT(*)) OVER (PARTITION BY run_id, sub_model)), 0) * 100, 0),
             'positive_capture_pct', SUM(evaluation_outcome) / NULLIF(SUM(SUM(evaluation_outcome)) OVER (PARTITION BY run_id, sub_model), 0),
             'avg_score', AVG(score),
             'median_score', MEDIAN(score),

@@ -22,7 +22,7 @@ renamed AS (
 
   SELECT
     source.primary_key                                                                                                                                                                                                                                                                  AS source_primary_key,
-    resource_labels_flat.value['key']::VARCHAR                                                                                                                                                                                                                                          AS resource_label_key,
+        resource_labels_flat.value['key']::VARCHAR                                                                                                                                                                                                                                          AS resource_label_key,
     resource_labels_flat.value['value']::VARCHAR                                                                                                                                                                                                                                        AS resource_label_value,
     source.uploaded_at,
         {{ dbt_utils.generate_surrogate_key([

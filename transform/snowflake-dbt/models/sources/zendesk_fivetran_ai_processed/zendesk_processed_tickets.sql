@@ -41,8 +41,10 @@ WITH base AS (
   SELECT ticket_id,
          tag_name
     FROM {{ ref('zendesk_fivetran_ticket_tag_source') }}
+
 ), filtered AS (
-SELECT
+
+  SELECT
     base.ticket_id,
     base.ticket_subject,
     base.ticket_description,
@@ -101,28 +103,56 @@ SELECT
          filtered.synced_at
   FROM filtered
  LIMIT 10
+), formatted AS (
+
+  SELECT ticket_id,
+         ticket_subject,
+         ticket_description,
+         TRY_PARSE_JSON(REPLACE(REPLACE(ai_processed_results,'```',''),'json','')) AS ai_processed_results,
+         synced_at
+    FROM analyzed
+
+), final AS (
+
+  SELECT ticket_id,
+         ticket_subject,
+         ticket_description,
+         TRY_PARSE_JSON(REPLACE(TRY_PARSE_JSON(ai_processed_results):"choices"[0]:"messages",'\n',''))[0]
+                                                                               AS ai_processed_results,
+         DATEADD('sec', ai_processed_results:created, '1970-01-01')::TIMESTAMP AS created,
+         ai_processed_results:model::VARCHAR                                   AS model,
+         ai_processed_results:usage:completion_tokens                          AS completion_tokens,
+         ai_processed_results:usage:prompt_tokens::NUMBER                      AS prompt_tokens,
+         ai_processed_results:usage:total_tokens::NUMBER                       AS total_tokens,
+         synced_at                                                             AS synced_at
+    FROM formatted
+
 )
 
-SELECT
-    analyzed.ticket_id,
-    analyzed.ticket_subject,
-    analyzed.ticket_description,
-    analyzed.ai_processed_results:summary::STRING AS summary,
-    analyzed.ai_processed_results:features::STRING AS features,
-    analyzed.ai_processed_results:current_version::STRING AS current_version,
-    analyzed.ai_processed_results:source_version::STRING AS source_version,
-    analyzed.ai_processed_results:upgraded_versions::STRING AS upgraded_versions,
-    analyzed.ai_processed_results:issues::STRING AS issues,
-    analyzed.ai_processed_results:sentiment::STRING AS sentiment,
-    analyzed.ai_processed_results:sentiment_reason::STRING AS sentiment_reason,
-    analyzed.ai_processed_results:severity::STRING AS severity,
-    analyzed.ai_processed_results:severity_reason::STRING AS severity_reason,
-    analyzed.ai_processed_results:status::STRING AS status,
-    analyzed.ai_processed_results:status_reason::STRING AS status_reason,
-    analyzed.ai_processed_results:trends::STRING AS trends,
-    analyzed.ai_processed_results:issue_type::STRING AS issue_type,
-    analyzed.ai_processed_results:category::STRING AS category,
-    analyzed.ai_processed_results:product_group::STRING AS product_group,
-    analyzed.ai_processed_results:product_area::STRING AS product_area,
-    analyzed.synced_at
-FROM analyzed
+  SELECT ticket_id::NUMBER                               AS ticket_id,
+         ticket_subject::VARCHAR                         AS ticket_subject,
+         ticket_description::VARCHAR                     AS ticket_description,
+         ai_processed_results:summary::VARCHAR           AS summary,
+         ai_processed_results:features::VARCHAR          AS features,
+         ai_processed_results:current_version::VARCHAR   AS current_version,
+         ai_processed_results:source_version::VARCHAR    AS source_version,
+         ai_processed_results:upgraded_versions::VARCHAR AS upgraded_versions,
+         ai_processed_results:issues::VARCHAR            AS issues,
+         ai_processed_results:sentiment::VARCHAR         AS sentiment,
+         ai_processed_results:sentiment_reason::VARCHAR  AS sentiment_reason,
+         ai_processed_results:severity::VARCHAR          AS severity,
+         ai_processed_results:severity_reason::VARCHAR   AS severity_reason,
+         ai_processed_results:status::VARCHAR            AS status,
+         ai_processed_results:status_reason::VARCHAR     AS status_reason,
+         ai_processed_results:trends::VARCHAR            AS trends,
+         ai_processed_results:issue_type::VARCHAR        AS issue_type,
+         ai_processed_results:category::VARCHAR          AS category,
+         ai_processed_results:product_group::VARCHAR     AS product_group,
+         ai_processed_results:product_area::VARCHAR      AS product_area,
+         model::VARCHAR                                  AS model,
+         completion_tokens::NUMBER                       AS completion_tokens,
+         prompt_tokens ::NUMBER                          AS prompt_tokens,
+         total_tokens::NUMBER                            AS total_tokens,
+         created::TIMESTAMP                              AS created,
+         synced_at::TIMESTAMP                            AS synced_at
+  FROM final

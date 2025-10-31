@@ -15,6 +15,8 @@ renamed AS (
     is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
+  WHERE started_at >= DATEADD('YEAR', -1, GETDATE())
+ 
 )
 
 SELECT * FROM renamed

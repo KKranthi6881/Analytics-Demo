@@ -36,6 +36,7 @@ renamed AS (
   INNER JOIN max_dates md 
     ON s.user_id = md.user_id 
     AND s.valid_to_datetime = md.max_valid_to_at 
+  where valid_to_at >= DATEADD('YEAR', -1, GETDATE())
 )
 
 SELECT * FROM renamed

@@ -99,7 +99,7 @@ WITH base AS (
                                            filtered.ticket_subject , ' ',
                                            filtered.ticket_description, ' ',
                                            filtered.comments),
-                        is_prod      => TRUE) AS ai_processed_results,
+                        is_prod      => FALSE) AS ai_processed_results,
          filtered.synced_at
   FROM filtered
  LIMIT 10

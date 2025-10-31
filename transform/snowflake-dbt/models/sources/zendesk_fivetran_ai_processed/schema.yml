@@ -15,12 +15,8 @@ models:
           - unique
       - name: ticket_subject
         description: '{{ doc("zendesk_processed_tickets_ticket_subject") }}'
-        meta:
-          sensitive: true
       - name: ticket_description
         description: '{{ doc("zendesk_processed_tickets_ticket_description") }}'
-        meta:
-          sensitive: true
       - name: summary
         description: '{{ doc("zendesk_processed_tickets_summary") }}'
       - name: features
@@ -65,6 +61,8 @@ models:
         description: '{{ doc("zendesk_processed_tickets_total_tokens") }}'
       - name: created
         description: '{{ doc("zendesk_processed_tickets_created") }}'
+        data_tests:
+          - not_null
       - name: synced_at
         description: '{{ doc("zendesk_processed_tickets_synced_at") }}'
         data_tests:

@@ -101,11 +101,17 @@ WITH base AS (
                                            filtered.comments),
                         is_prod      => {% if target.name == 'prod' %} 'TRUE' {% else %} 'FALSE' {% endif %} ) AS ai_processed_results,
                         -- this parameter is set to TRUE, only if it in production to reduce the AI processing costs
-                        -- for testing on purpose, set this param to TRUE and do some limitations
-                        -- for the number of rows (LIMIT 10)
+                        -- for testing on purpose, set this param to TRUE
          filtered.synced_at
   FROM filtered
- LIMIT 10
+  -- Do some rows limitations for the testing
+  -- full run will happen only on PROD
+  {% if target.name != 'prod' %}
+
+    LIMIT 10 {% else %}
+
+  {% endif %}
+
 ), formatted AS (
 
   SELECT ticket_id,

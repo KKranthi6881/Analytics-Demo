@@ -1,6 +1,7 @@
 {{ config(
      materialized = "incremental",
      unique_key=['run_id', 'model_name', 'model_version', 'sub_model', 'score_date', 'metric_type', 'metric_group'],
+     incremental_strategy='delete+insert',
      on_schema_change='append_new_columns',
      tags=["mnpi_exception"],
      merge_exclude_columns=['created_at']
@@ -72,6 +73,7 @@ scoring_windows AS (
     WHERE run_id NOT IN (
         SELECT run_id FROM {{ this }} WHERE evaluation_status = 'Complete'
         )
+
     {% endif %}
     
 ),

@@ -9,7 +9,7 @@ rpt_arr AS (
     -- exclude EDU subscription booked using non-EDU products
     SELECT *
     FROM {{ ref('rpt_arr_snapshot_combined')}}
-    WHERE IFNULL(product_rate_plan_charge_name, 'not_applicable') NOT LIKE ('Hosted Runners%')
+    WHERE NOT IFNULL(product_rate_plan_charge_name, 'not_applicable') ILIKE ANY ('Hosted Runners%', 'Duo%Agent%Platform%')
     AND NOT (subscription_name = 'A-S00110043' AND arr_month >= '2025-08-01')
 
 ),

@@ -99,7 +99,10 @@ WITH base AS (
                                            filtered.ticket_subject , ' ',
                                            filtered.ticket_description, ' ',
                                            filtered.comments),
-                        is_prod      => FALSE) AS ai_processed_results,
+                        is_prod      => {% if target.name == 'prod' %} 'TRUE' {% else %} 'FALSE' {% endif %} ) AS ai_processed_results,
+                        -- this parameter is set to TRUE, only if it in production to reduce the AI processing costs
+                        -- for testing on purpose, set this param to TRUE and do some limitations
+                        -- for the number of rows (LIMIT 10)
          filtered.synced_at
   FROM filtered
  LIMIT 10

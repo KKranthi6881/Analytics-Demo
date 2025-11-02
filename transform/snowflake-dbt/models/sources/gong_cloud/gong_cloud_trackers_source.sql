@@ -4,6 +4,7 @@ WITH source AS (
 ),
 
 renamed AS (
+
   SELECT
     workspace_id::VARCHAR AS workspace_id,
     tracker_type::VARCHAR AS tracker_type,
@@ -14,6 +15,7 @@ renamed AS (
     is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
+  
 )
 
 SELECT * FROM renamed

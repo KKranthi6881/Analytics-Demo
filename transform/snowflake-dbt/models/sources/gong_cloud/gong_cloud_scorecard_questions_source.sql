@@ -27,7 +27,7 @@ renamed AS (
     is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
-  WHERE answer_created_at >= DATEADD('YEAR', -1, GETDATE())
+  WHERE scorecard_created_datetime >= DATEADD('YEAR', -1, GETDATE())
  
 )
 

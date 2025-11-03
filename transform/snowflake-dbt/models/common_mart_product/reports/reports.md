@@ -571,10 +571,12 @@ Provides metrics on pipeline execution, build activity, and compute resource con
 
 **Description:** Table used for reporting PLG metrics anchored on different dates
 
-**Data Grain:** One record per reporting date per deployment type
+**Data Grain:** One record per reporting date per deployment type per valuable signup status per team activation status
 
 * reporting_date
 * deployment_type
+* product_entity_contains_valuable_signup
+* has_team_activation
 
 **Filters Applied to Model:**
 
@@ -587,5 +589,6 @@ Provides metrics on pipeline execution, build activity, and compute resource con
 * `activation_maturity` metrics are anchored on creation + 14 days
 * GitLab.com metrics are available daily
 * `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. (They will appear twice per week)
+* The `product_entity_contains_valuable_signup` and `has_team_activation` fields are included for use in Tableau. It is recommended to SUM across these dimensions and use the pre-built calculated metrics/fields/columns in querying and ad hoc reporting
 
 {% enddocs %}

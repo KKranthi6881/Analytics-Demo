@@ -216,7 +216,7 @@ report AS (
   LEFT JOIN plan
     ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
   LEFT JOIN dates
-    ON{{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
+    ON {{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
 
 )
 

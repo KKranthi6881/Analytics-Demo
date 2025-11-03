@@ -6972,10 +6972,6 @@ models:
         description: This is a calculated field which takes the invoice_item_unit_price and calculates the yearly price. For example, if it's a monthly charge it will multiply by 12 and a 2 year price will be divided by 2.
       - name: invoice_item_unit_price
         description: The per-unit price of the invoice item. Calculated from multiple fields in Product Rate Plan Charge and Product Rate Plan Charge Tier objects.
-
-  - name: fct_invoice_items_agg
-    description: Aggregate fact table with invoice items summarized on charge level
-    columns:
       - name: charge_id
         data_tests:
           - not_null

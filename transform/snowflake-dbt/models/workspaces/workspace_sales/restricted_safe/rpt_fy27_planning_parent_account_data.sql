@@ -265,7 +265,8 @@ domestic_parent_totals AS (
   SELECT 
     parent_id,
     SUM(domestic_parent_max_emp_count) AS sum_of_domestic_parent_max_emp_counts,
-    COUNT(*) AS number_of_domestic_parents
+    COUNT(*) AS number_of_domestic_parents,
+    SUM(dp_total_cur_arr) AS upa_carr
   FROM valid_domestic_parents
   GROUP BY parent_id
 ),
@@ -358,8 +359,12 @@ domestic_parent_details AS (
     plc.parent_lam_2_0,
     dpt.sum_of_domestic_parent_max_emp_counts,
     dpt.number_of_domestic_parents,
+    dpt.upa_carr,
+    GREATEST(0, plc.parent_lam_2_0 - dpt.upa_carr) AS global_remaining_lam,
     ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / 
-          NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS parent_lam_distributed
+          NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS distributed_total_lam_by_dpa,
+    ROUND(GREATEST(0, plc.parent_lam_2_0 - dpt.upa_carr) * vdp.domestic_parent_max_emp_count / 
+          NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS domestic_parent_remaining_lam
   FROM valid_domestic_parents AS vdp
   LEFT JOIN domestic_parent_attributes AS dpa
     ON vdp.parent_id = dpa.parent_id
@@ -398,10 +403,14 @@ SELECT
   segment AS carving_segment,
 
   parent_lam_2_0 AS global_parent_lam,
+  upa_carr,
+  global_remaining_lam,
   global_lam_dev_count,
   domestic_lam_dev_count,
-  parent_lam_distributed AS remaining_lam,
-  CASE WHEN has_customer = 1 THEN parent_lam_distributed ELSE 0 END AS customer_remaining_lam,
+  distributed_total_lam_by_dpa,
+  domestic_parent_remaining_lam,
+  CASE WHEN has_customer = 1 THEN domestic_parent_remaining_lam ELSE 0 END AS domestic_customer_remaining_lam,
+  CASE WHEN has_customer = 0 THEN domestic_parent_remaining_lam ELSE 0 END AS domestic_prospect_remaining_lam,
   
   CASE WHEN has_customer = 1 THEN 'Customer' ELSE 'Prospect' END AS dpa_type,
   CASE WHEN has_customer = 1 THEN 1 ELSE 0 END AS is_customer,
@@ -419,8 +428,8 @@ SELECT
   CASE 
     WHEN has_customer = 1 
       AND (
-        (segment = 'Large' AND parent_lam_distributed >= 400000 AND (dp_total_cur_arr / NULLIF(dp_total_cur_arr + parent_lam_distributed, 0)) < 0.35)
-        OR (segment = 'Mid-Market' AND parent_lam_distributed >= 100000 AND (dp_total_cur_arr / NULLIF(dp_total_cur_arr + parent_lam_distributed, 0)) < 0.35)
+        (segment = 'Large' AND domestic_parent_remaining_lam >= 400000 AND (dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) < 0.35)
+        OR (segment = 'Mid-Market' AND domestic_parent_remaining_lam >= 100000 AND (dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) < 0.35)
       )
     THEN 'High LAM Customer'
     WHEN has_customer = 1 
@@ -429,14 +438,14 @@ SELECT
   END AS lam_classification,
 
   dp_total_cur_arr AS carr,
-  dp_total_py_carr AS py_carr,
-  dp_total_py2_carr AS py2_carr,
+  dp_total_py_cur_arr AS py_carr,
+  dp_total_py2_cur_arr AS py2_carr,
   dp_total_cur_premium_arr AS premium_arr,
   dp_total_cur_ultimate_arr AS ultimate_arr,
   dp_total_duo_arr AS duo_arr,
   CASE 
-    WHEN (dp_total_cur_arr + parent_lam_distributed) > 0 
-    THEN ROUND((dp_total_cur_arr / (dp_total_cur_arr + parent_lam_distributed)) * 100, 2) 
+    WHEN (dp_total_cur_arr + domestic_parent_remaining_lam) > 0 
+    THEN ROUND((dp_total_cur_arr / (dp_total_cur_arr + domestic_parent_remaining_lam)) * 100, 2) 
   END AS penetration_pct,
 
   dp_total_cur_seats AS total_cur_seats,
@@ -474,7 +483,7 @@ SELECT
   
 FROM domestic_parent_details
 ORDER BY 
-  parent_lam_distributed DESC,
+  domestic_parent_remaining_lam DESC,
   parent_id,
   du_region,
   carving_geo

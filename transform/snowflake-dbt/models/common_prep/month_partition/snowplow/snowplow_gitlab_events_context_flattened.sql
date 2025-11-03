@@ -77,6 +77,7 @@ filtered_source as (
             {'field':'instance_version'},
             {'field':'host_name', 'alias':"gsc_host_name"},
             {'field':'realm', 'alias':"gsc_realm"},
+            {'field':'deployment_type', 'alias':"gsc_deployment_type"},
             {'field':'global_user_id'},
             {'field':'correlation_id'},
             {'field':'interface'},
@@ -110,15 +111,6 @@ filtered_source as (
       IFF(google_analytics_id = '', NULL,
           SPLIT_PART(google_analytics_id, '.', 3) || '.' ||
           SPLIT_PART(google_analytics_id, '.', 4))::VARCHAR                                                                                                   AS google_analytics_client_id,
-      CASE
-        WHEN gsc_realm IN ('SaaS','saas')
-          THEN 'SaaS'
-        WHEN gsc_realm IN ('Self-Managed','self-managed')
-          THEN 'Self-Managed'
-        WHEN gsc_realm IS NULL
-          THEN NULL
-        ELSE gsc_realm
-      END                                                                                                                                                     AS gsc_delivery_type,
 
       -- Web Page Context Columns
        {{
@@ -157,7 +149,7 @@ filtered_source as (
             {'field':'suffix_length', 'data_type':'int'},
             {'field':'language'},
             {'field':'user_agent'},
-            {'field':'gitlab_realm'},
+            {'field':'code_suggestions_realm'},
             {'field':'api_status_code', 'data_type':'int'},
             {'field':'gitlab_saas_namespace_ids', 'alias':'saas_namespace_ids'},
             {'field':'gitlab_saas_duo_pro_namespace_ids', 'alias':'duo_namespace_ids'},
@@ -187,15 +179,6 @@ filtered_source as (
             ]
         )
       }},
-      CASE
-        WHEN gitlab_realm IN ('SaaS','saas')
-          THEN 'SaaS'
-        WHEN gitlab_realm IN ('Self-Managed','self-managed')
-          THEN 'Self-Managed'
-        WHEN gitlab_realm IS NULL
-          THEN NULL
-        ELSE gitlab_realm
-      END                                                                                                                                                     AS delivery_type,
       COALESCE(
         IFF(duo_namespace_ids = '[]', NULL, duo_namespace_ids),
         IFF(saas_namespace_ids = '[]', NULL, saas_namespace_ids)
@@ -259,16 +242,43 @@ filtered_source as (
             {'field':'unloadEventStart', 'data_type':'int', 'alias':'unload_event_start'}
             ]
         )
-      }}
+      }},
 
+      -- Billable Usage Context Columns
+      {{
+        snowplow_schema_field_aliasing(
+          schema='iglu:com.gitlab/billable_usage/jsonschema/%',
+          context_name='billable_usage',
+          field_alias_datatype_list=[
+            {'field':'event_id', 'alias':'billable_event_id'},
+            {'field':'instance_id', 'alias':'billable_instance_id'},
+            {'field':'unique_instance_id', 'alias':'billable_unique_instance_id'},
+            {'field':'global_user_id', 'alias':'billable_global_user_id'},
+            {'field':'unit_of_measure', 'alias':'billable_unit_of_measure'},
+            {'field':'host_name', 'alias':'billable_host_name'},
+            {'field':'event_type', 'alias':'billable_event_type'},
+            {'field':'timestamp', 'alias':'billable_timestamp'},
+            {'field':'quantity', 'data_type':'number', 'alias':'billable_quantity'},
+            {'field':'deployment_type', 'alias':'billable_deployment_type'},
+            {'field':'project_id', 'data_type':'int', 'alias':'billable_project_id'},
+            {'field':'namespace_id', 'data_type':'int', 'alias':'billable_namespace_id'},
+            {'field':'subject', 'alias':'billable_subject'},
+            {'field':'root_namespace_id', 'data_type':'int', 'alias':'billable_root_namespace_id'},
+            {'field':'correlation_id', 'alias':'billable_correlation_id'},
+            {'field':'seat_ids', 'data_type':'variant', 'alias':'billable_seat_ids'},
+            {'field':'assignments', 'data_type':'variant', 'alias':'billable_assignments'},
+            {'field':'entity_id', 'alias':'billable_entity_id'},
+            {'field':'metadata', 'data_type':'variant', 'alias':'billable_metadata'}
+            ]
+        )
+      }}
     FROM base
 
 )
 
 SELECT 
-  * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type),
+  * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type, gsc_deployment_type, deployment_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type),
   COALESCE(instance_version, gitlab_instance_version)               AS instance_version,
-  COALESCE(gsc_delivery_type, delivery_type)                        AS delivery_type,
   COALESCE(gsc_instance_id, instance_id)                            AS instance_id,
   COALESCE(gsc_host_name, host_name)                                AS host_name,
   COALESCE(global_user_id, gitlab_global_user_id)                   AS gitlab_global_user_id,
@@ -277,5 +287,19 @@ SELECT
   COALESCE(gsc_model_name, model_name)                              AS model_name,
   COALESCE(gsc_input_tokens, input_tokens)                          AS input_tokens,
   COALESCE(gsc_output_tokens, output_tokens)                        AS output_tokens,
-  COALESCE(feature_enablement_type, gitlab_feature_enablement_type) AS feature_enablement_type
+  COALESCE(feature_enablement_type, gitlab_feature_enablement_type) AS feature_enablement_type,
+  CASE
+    WHEN gsc_deployment_type = 'dedicated'
+      THEN 'Dedicated'
+    WHEN COALESCE(gsc_deployment_type, gsc_realm, code_suggestions_realm) IN ('.com', 'SaaS', 'saas')
+      THEN 'GitLab.com'
+    WHEN COALESCE(gsc_deployment_type, gsc_realm, code_suggestions_realm) IN ('self-managed', 'Self-Managed')
+      THEN 'Self-Managed'
+  END                                                               AS deployment_type,
+  CASE 
+    WHEN deployment_type IN ('Dedicated', 'GitLab.com') 
+      THEN 'SaaS'
+    WHEN COALESCE(gsc_deployment_type, code_suggestions_realm, gsc_realm) = 'Self-Managed'
+      THEN 'Self-Managed'
+  END                                                               AS delivery_type
 FROM column_selection

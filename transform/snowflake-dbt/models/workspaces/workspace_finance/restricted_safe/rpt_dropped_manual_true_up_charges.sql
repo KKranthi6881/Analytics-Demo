@@ -18,4 +18,4 @@ SELECT *
 FROM base_all_time
 WHERE subscription_name NOT IN (SELECT subscription_name FROM base_live)
 -- Three subscriptions were incorrectly labeled as true-ups, so these exceptions need to be manually removed from the list of dropped true ups.
-  AND subscription_name NOT IN ('A-S00069616', 'A-S00047777', 'A-S00052622', 'A-S00040440')
+  AND subscription_name NOT IN ('A-S00069616', 'A-S00047777', 'A-S00052622', 'A-S00040440', 'A-S00056722')

@@ -150,6 +150,7 @@ filtered_source as (
             {'field':'language'},
             {'field':'user_agent'},
             {'field':'code_suggestions_realm'},
+            {'field':'gitlab_realm'},
             {'field':'api_status_code', 'data_type':'int'},
             {'field':'gitlab_saas_namespace_ids', 'alias':'saas_namespace_ids'},
             {'field':'gitlab_saas_duo_pro_namespace_ids', 'alias':'duo_namespace_ids'},
@@ -277,7 +278,7 @@ filtered_source as (
 )
 
 SELECT 
-  * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type, gsc_deployment_type, deployment_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type),
+  * EXCLUDE (instance_version,gitlab_instance_version, gsc_deployment_type, billable_deployment_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type),
   COALESCE(instance_version, gitlab_instance_version)               AS instance_version,
   COALESCE(gsc_instance_id, instance_id)                            AS instance_id,
   COALESCE(gsc_host_name, host_name)                                AS host_name,
@@ -289,17 +290,18 @@ SELECT
   COALESCE(gsc_output_tokens, output_tokens)                        AS output_tokens,
   COALESCE(feature_enablement_type, gitlab_feature_enablement_type) AS feature_enablement_type,
   CASE
-    WHEN gsc_deployment_type = 'dedicated'
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type) = 'dedicated'
       THEN 'Dedicated'
-    WHEN COALESCE(gsc_deployment_type, gsc_realm, code_suggestions_realm) IN ('.com', 'SaaS', 'saas')
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('.com', 'SaaS', 'saas')
       THEN 'GitLab.com'
-    WHEN COALESCE(gsc_deployment_type, gsc_realm, code_suggestions_realm) IN ('self-managed', 'Self-Managed')
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('self-managed', 'Self-Managed')
       THEN 'Self-Managed'
-  END                                                               AS deployment_type,
+  END AS deployment_type,
   CASE 
-    WHEN deployment_type IN ('Dedicated', 'GitLab.com') 
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type) = 'dedicated'
+      OR COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('.com', 'SaaS', 'saas')
       THEN 'SaaS'
-    WHEN COALESCE(gsc_deployment_type, code_suggestions_realm, gsc_realm) = 'Self-Managed'
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('self-managed', 'Self-Managed')
       THEN 'Self-Managed'
-  END                                                               AS delivery_type
+  END AS delivery_type
 FROM column_selection

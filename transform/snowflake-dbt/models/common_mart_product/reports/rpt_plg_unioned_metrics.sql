@@ -119,5 +119,5 @@ basic_metrics AS ( --metrics anchored on trial start or creation date
 
 SELECT
   *,
-  {{ dbt_utils.generate_surrogate_key(['reporting_date', 'deployment_type']) }} AS primary_key
+  {{ dbt_utils.generate_surrogate_key(['reporting_date', 'deployment_type', 'product_entity_contains_valuable_signup', 'has_team_activation']) }} AS primary_key
 FROM unioned

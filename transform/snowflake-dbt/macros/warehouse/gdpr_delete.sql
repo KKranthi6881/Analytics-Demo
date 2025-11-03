@@ -20,7 +20,7 @@
                 LISTAGG(column_name,',') AS email_column_names
             FROM "RAW"."INFORMATION_SCHEMA"."COLUMNS"
             WHERE LOWER(column_name) LIKE '%email%'
-                AND table_schema NOT IN ('SNAPSHOTS','SHEETLOAD')
+                AND table_schema NOT IN ('SNAPSHOTS','SHEETLOAD', 'CORTEX_MONITORING')
                 AND data_type NOT IN {{data_types}}
             GROUP BY 1
         

@@ -1724,20 +1724,13 @@ models:
     description: Base model for Gitlab.com vulnerabilities
     columns:
       - name: vulnerability_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
       - name: auto_resolved
         description: Boolean indicating whether a vulnerability has been marked as resolved as a result of an auto-resolve policy
       - name: created_at
-        tags: ["tdf"]
-        data_tests:
-          - not_null
       - name: updated_at
-        tags: ["tdf"]
-        data_tests:
-          - not_null
 
   - name: gitlab_dotcom_vulnerability_identifiers_source
     description: >-

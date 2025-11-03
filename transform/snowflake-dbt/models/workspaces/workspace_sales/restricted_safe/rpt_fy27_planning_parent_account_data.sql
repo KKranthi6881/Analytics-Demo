@@ -67,6 +67,8 @@ fy27_base AS (
     dim_crm_account_id AS child_id,
     crm_account_name,
     global_ultimate_parent_account_id AS parent_id,
+    global_ultimate_parent_account_name,
+    current_global_account_owner_name,
     final_geo,
     du_region,
     parent_industry,
@@ -74,6 +76,12 @@ fy27_base AS (
     carving_segment,
     child_account_billingcountrycode,
     child_account_billingstatecode,
+    child_account_billingcity,
+    child_account_billingpostalcode,
+    global_ultimate_billingcountrycode,
+    global_ultimate_billingstatecode,
+    global_ultimate_billingcity,
+    global_ultimate_billingpostalcode,
     child_account_employee_count,  
     global_max_emp_count,
     carving_geo,
@@ -82,7 +90,10 @@ fy27_base AS (
     crm_account_owner_region,        
     crm_account_owner_user_segment,  
     crm_account_owner_area,
+    pubsec_type,
     cur_arr,
+    cur_premium_arr,
+    cur_ultimate_arr,
     target_industry,
     high_ptp,
     py_cur_arr,
@@ -109,7 +120,11 @@ fy27_base AS (
     fy26_pipe_gen,
     fy26_atr,
     fy27_atr,
-    ttm_net_arr
+    fy27_sub_atr,
+    ttm_net_arr,
+    duo_arr,
+    lam_dev_count_parent,
+    lam_dev_count_child
   FROM rpt_fy27_planning_account_data
   WHERE (du_region != 'JIHU' OR du_region IS NULL)
     AND carving_segment NOT IN ('JIHU')
@@ -124,6 +139,8 @@ child_accounts AS (
     f.carving_segment AS segment,
     f.child_account_billingcountrycode AS billing_country_code,
     f.child_account_billingstatecode AS billingstatecode,
+    f.child_account_billingcity AS billing_city,
+    f.child_account_billingpostalcode AS billing_postal_code,
     f.carving_area AS area, 
     a.type AS account_type,
     CASE 
@@ -194,6 +211,8 @@ domestic_parent_regions AS (
       WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) OR COALESCE(high_ptp, 0) = 1 THEN 1 
       ELSE 0 
     END) AS has_tier2_icp,
+    MAX(CASE WHEN pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
+    MAX(CASE WHEN pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
     SUM(cur_arr) AS dp_total_cur_arr,
     SUM(py_cur_arr) AS dp_total_py_cur_arr,
     SUM(py2_cur_arr) AS dp_total_py2_cur_arr,
@@ -207,6 +226,8 @@ domestic_parent_regions AS (
     SUM(fy26_seats) AS dp_total_fy26_seats,
     SUM(cur_premium_seats) AS dp_total_cur_premium_seats,
     SUM(cur_ultimate_seats) AS dp_total_cur_ultimate_seats,
+    SUM(cur_premium_arr) AS dp_total_cur_premium_arr,
+    SUM(cur_ultimate_arr) AS dp_total_cur_ultimate_arr,
     SUM(fy23_net_arr) AS dp_total_fy23_net_arr,
     SUM(fy24_net_arr) AS dp_total_fy24_net_arr,
     SUM(fy25_net_arr) AS dp_total_fy25_net_arr,
@@ -219,7 +240,9 @@ domestic_parent_regions AS (
     SUM(fy26_pipe_gen) AS dp_total_fy26_pipe_gen,
     SUM(fy26_atr) AS dp_total_fy26_atr,
     SUM(fy27_atr) AS dp_total_fy27_atr,
-    SUM(ttm_net_arr) AS dp_total_ttm_net_arr
+    SUM(fy27_sub_atr) AS dp_total_fy27_sub_atr,
+    SUM(ttm_net_arr) AS dp_total_ttm_net_arr,
+    SUM(duo_arr) AS dp_total_duo_arr
   FROM (
     SELECT * FROM child_accounts
     WHERE NOT (
@@ -259,6 +282,18 @@ domestic_parent_representative AS (
     c.crm_account_owner_region,        
     c.crm_account_owner_area,         
     c.crm_account_owner_user_segment,
+    c.global_ultimate_parent_account_name,
+    c.current_global_account_owner_name,
+    c.global_ultimate_billingcountrycode,
+    c.global_ultimate_billingstatecode,
+    c.global_ultimate_billingcity,
+    c.global_ultimate_billingpostalcode,
+    c.lam_dev_count_parent,
+    c.lam_dev_count_child,
+    c.billing_country_code,
+    c.billingstatecode,
+    c.billing_city,
+    c.billing_postal_code,
     ROW_NUMBER() OVER (
       PARTITION BY c.parent_id, c.du_region, c.carving_geo 
       ORDER BY 
@@ -281,7 +316,19 @@ domestic_parent_attributes AS (
     crm_account_owner_geo,           
     crm_account_owner_region,        
     crm_account_owner_area,         
-    crm_account_owner_user_segment
+    crm_account_owner_user_segment,
+    global_ultimate_parent_account_name,
+    current_global_account_owner_name,
+    global_ultimate_billingcountrycode AS global_parent_country,
+    global_ultimate_billingstatecode AS global_parent_state,
+    global_ultimate_billingcity AS global_parent_city,
+    global_ultimate_billingpostalcode AS global_parent_zip,
+    lam_dev_count_parent AS global_lam_dev_count,
+    lam_dev_count_child AS domestic_lam_dev_count,
+    billing_country_code AS domestic_parent_country,
+    billingstatecode AS domestic_parent_state,
+    billing_city AS domestic_parent_city,
+    billing_postal_code AS domestic_parent_zip
   FROM domestic_parent_representative
   WHERE rn = 1  
 ),
@@ -295,7 +342,19 @@ domestic_parent_details AS (
     dpa.crm_account_owner_geo,           
     dpa.crm_account_owner_region,       
     dpa.crm_account_owner_area,          
-    dpa.crm_account_owner_user_segment,  
+    dpa.crm_account_owner_user_segment,
+    dpa.global_ultimate_parent_account_name,
+    dpa.current_global_account_owner_name,
+    dpa.global_parent_country,
+    dpa.global_parent_state,
+    dpa.global_parent_city,
+    dpa.global_parent_zip,
+    dpa.global_lam_dev_count,
+    dpa.domestic_lam_dev_count,
+    dpa.domestic_parent_country,
+    dpa.domestic_parent_state,
+    dpa.domestic_parent_city,
+    dpa.domestic_parent_zip,
     plc.parent_lam_2_0,
     dpt.sum_of_domestic_parent_max_emp_counts,
     dpt.number_of_domestic_parents,
@@ -314,7 +373,19 @@ domestic_parent_details AS (
 
 SELECT 
   parent_id,
+  global_ultimate_parent_account_name AS parent_account_name,
+  current_global_account_owner_name AS current_global_owner,
   du_region,
+
+  global_parent_country,
+  global_parent_state,
+  global_parent_city,
+  global_parent_zip,
+
+  domestic_parent_country,
+  domestic_parent_state,
+  domestic_parent_city,
+  domestic_parent_zip,
 
   crm_account_owner_geo AS current_owner_geo,
   crm_account_owner_region AS current_owner_region,
@@ -327,10 +398,18 @@ SELECT
   segment AS carving_segment,
 
   parent_lam_2_0 AS global_parent_lam,
+  global_lam_dev_count,
+  domestic_lam_dev_count,
   parent_lam_distributed AS remaining_lam,
   CASE WHEN has_customer = 1 THEN parent_lam_distributed ELSE 0 END AS customer_remaining_lam,
   
   CASE WHEN has_customer = 1 THEN 'Customer' ELSE 'Prospect' END AS dpa_type,
+  CASE WHEN has_customer = 1 THEN 1 ELSE 0 END AS is_customer,
+  CASE WHEN has_customer = 0 THEN 1 ELSE 0 END AS is_prospect,
+
+  is_us_pubsec,
+  is_row_pubsec,
+
   child_count,
   domestic_parent_max_emp_count,
 
@@ -350,8 +429,11 @@ SELECT
   END AS lam_classification,
 
   dp_total_cur_arr AS carr,
-  dp_total_py_cur_arr AS py_carr,
-  dp_total_py2_cur_arr AS py2_carr,
+  dp_total_py_carr AS py_carr,
+  dp_total_py2_carr AS py2_carr,
+  dp_total_cur_premium_arr AS premium_arr,
+  dp_total_cur_ultimate_arr AS ultimate_arr,
+  dp_total_duo_arr AS duo_arr,
   CASE 
     WHEN (dp_total_cur_arr + parent_lam_distributed) > 0 
     THEN ROUND((dp_total_cur_arr / (dp_total_cur_arr + parent_lam_distributed)) * 100, 2) 
@@ -385,6 +467,7 @@ SELECT
 
   dp_total_fy26_atr AS total_fy26_atr,
   dp_total_fy27_atr AS total_fy27_atr,
+  dp_total_fy27_sub_atr AS total_fy27_sub_atr,
 
   sum_of_domestic_parent_max_emp_counts AS parent_total_emp_across_dpas,
   number_of_domestic_parents AS parent_dpa_count

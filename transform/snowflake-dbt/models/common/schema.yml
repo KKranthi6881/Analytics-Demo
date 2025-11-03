@@ -6973,14 +6973,6 @@ models:
       - name: invoice_item_unit_price
         description: The per-unit price of the invoice item. Calculated from multiple fields in Product Rate Plan Charge and Product Rate Plan Charge Tier objects.
 
-  - name: fct_invoice_items_agg
-    description: Aggregate fact table with invoice items summarized on charge level
-    columns:
-      - name: charge_id
-        data_tests:
-          - not_null
-          - unique
-
   - name: fct_invoice_payment
     description: '{{ doc("fct_invoice_payment") }}'
     columns:

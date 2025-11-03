@@ -7,6 +7,7 @@ WITH source AS (
 
     SELECT
       id::NUMBER                        AS vulnerability_id,
+      auto_resolved::BOOLEAN            AS auto_resolved,
       confidence::NUMBER                AS confidence,
       confidence_overridden::BOOLEAN    AS is_confidence_overridden, 
       confirmed_at::TIMESTAMP           AS confirmed_at,

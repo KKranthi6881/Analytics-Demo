@@ -28,6 +28,10 @@ WITH zuora_invoice AS (
   WHERE zuora_invoice.is_deleted = FALSE
     AND zuora_invoice_item.is_deleted= FALSE
     AND zuora_invoice.status='Posted'
+    -- Exclude non-subscription items with empty charge_ids
+    -- These are one-off manual invoices (e.g., for bad debt write-offs)
+    -- that don't go through the standard CPQ process
+    AND zuora_invoice_item.RATE_PLAN_CHARGE_ID != ''
   GROUP BY 1, 2
 )
 

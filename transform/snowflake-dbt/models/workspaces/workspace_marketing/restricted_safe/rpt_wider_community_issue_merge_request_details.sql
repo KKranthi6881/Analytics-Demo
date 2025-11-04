@@ -191,7 +191,7 @@ cocreate_accounts AS (
 product_community_contribution_mrs AS (
     SELECT 
         dmr.merge_request_id                                                                            AS merge_request_id,
-        dmr.merge_request_internal_id                                                                   AS merge_request_internal_id,
+        dmr.merge_request_iid                                                                           AS merge_request_internal_id,
         dmr.merge_request_state                                                                         AS merge_request_state,
         dmr.merge_request_title                                                                         AS merge_request_title,
         dmr.merge_request_description                                                                   AS merge_request_description,
@@ -223,7 +223,7 @@ product_community_contribution_mrs AS (
 product_community_contribution_mrs_all AS (
     SELECT 
         dmr.merge_request_id                                                                            AS merge_request_id,
-        dmr.merge_request_internal_id                                                                   AS merge_request_internal_id,
+        dmr.merge_request_iid                                                                           AS merge_request_internal_id,
         dmr.merge_request_state                                                                         AS merge_request_state,
         dmr.merge_request_title                                                                         AS merge_request_title,
         dmr.merge_request_description                                                                   AS merge_request_description,
@@ -319,16 +319,16 @@ mr_summary AS (
     UNION ALL
     
     SELECT 
-        'Merge Request'                 AS type,
-        'company'                       AS mr_type,
-        mrs_all.merged_at               AS merged_at,
-        mrs_all.author_id               AS author_id,
-        mrs_all.merge_request_id        AS merge_request_id,
-        mrs_all.merge_request_state     AS merge_request_state,
-        mrs_all.merge_request_title     AS merge_request_title,
-        mrs_all.merge_request_description AS merge_request_description,
-        mrs_all.is_part_of_product      AS is_part_of_product,
-        mrs_all.group_name              AS group_name
+        'Merge Request'                                                                                 AS type,
+        'company'                                                                                       AS mr_type,
+        mrs_all.merged_at                                                                               AS merged_at,
+        mrs_all.author_id                                                                               AS author_id,
+        mrs_all.merge_request_id                                                                        AS merge_request_id,
+        mrs_all.merge_request_state                                                                     AS merge_request_state,
+        mrs_all.merge_request_title                                                                     AS merge_request_title,
+        mrs_all.merge_request_description                                                               AS merge_request_description,
+        mrs_all.is_part_of_product                                                                      AS is_part_of_product,
+        mrs_all.group_name                                                                              AS group_name
     FROM community_mr_authors_all mrs_all
     LEFT JOIN community_mr_authors mrs
         ON mrs_all.merge_request_id = mrs.merge_request_id

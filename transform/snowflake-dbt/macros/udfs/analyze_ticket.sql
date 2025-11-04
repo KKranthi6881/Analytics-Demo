@@ -11,7 +11,7 @@
 {% for db in production_databases %}
     {%- set db_name = get_database_name(db, is_production) -%}
 
-    CREATE OR REPLACE FUNCTION {{ db_name }}.{{target_schema_name}}.{{ function_name }}(
+    CREATE OR REPLACE FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(
     comments   VARCHAR,
     is_prod    BOOLEAN DEFAULT FALSE,
     model_name VARCHAR DEFAULT 'claude-4-sonnet')
@@ -80,7 +80,7 @@ Process all tickets in this batch:',
         )
     $$;
 
-    GRANT USAGE ON FUNCTION {{ db_name }}.{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
+    GRANT USAGE ON FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
 
     {% endfor %}
 {% endmacro %}

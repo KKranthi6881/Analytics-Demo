@@ -11,7 +11,7 @@
 {% for db in production_databases %}
     {%- set db_name = get_database_name(db, is_production) -%}
 
-    CREATE OR REPLACE FUNCTION {{ db_name }}.{{target_schema_name}}.{{ function_name }}(content_text STRING)
+    CREATE OR REPLACE FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(content_text STRING)
     RETURNS STRING
     LANGUAGE SQL
     COMMENT = 'Cleans text content by removing PII, paths, and noise'
@@ -38,7 +38,7 @@
         )
     $$;
 
-    GRANT USAGE ON FUNCTION {{ db_name }}.{{target_schema_name}}.{{ function_name }}(STRING) TO ROLE TRANSFORMER;
+    GRANT USAGE ON FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(STRING) TO ROLE TRANSFORMER;
 
     {% endfor %}
 {% endmacro %}

@@ -73,7 +73,7 @@ cicd_projects AS (
 ci_cd_mrs AS (
     SELECT
         dmr.merge_request_id                                                                            AS merge_request_id,
-        dmr.merge_request_internal_id                                                                   AS merge_request_internal_id,
+        dmr.merge_request_iid                                                                           AS merge_request_internal_id,
         dmr.merge_request_state                                                                         AS merge_request_state,
         dmr.merge_request_title                                                                         AS merge_request_title,
         dmr.merge_request_description                                                                   AS merge_request_description,
@@ -88,8 +88,8 @@ ci_cd_mrs AS (
         cicd.cicd_user_name                                                                             AS cicd_user_name,
         cicd.description                                                                                AS description,
         cicd.visibility_level                                                                           AS visibility_level,
-        ROW_NUMBER() OVER (PARTITION BY dmr.merge_request_id ORDER BY dmr.merged_at DESC)              AS merge_request_order,
-        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(dmr.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ') AS group_name
+        ROW_NUMBER() OVER (PARTITION BY dmr.merge_request_id ORDER BY dmr.merged_at DESC)               AS merge_request_order,
+        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(dmr.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ')   AS group_name
     FROM ref_dim_merge_request dmr
     INNER JOIN cicd_projects cicd
         ON dmr.dim_project_sk = cicd.project_id
@@ -242,8 +242,8 @@ product_community_contribution_mrs_all AS (
             WHEN dmr.merge_request_state = 'merged' THEN COALESCE(dmr.merged_at, CURRENT_DATE)
             ELSE CURRENT_DATE
         END                                                                                             AS last_date_reported,
-        DATEDIFF('day', dmr.created_at, last_date_reported)                                            AS mr_age,
-        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(dmr.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ') AS group_name
+        DATEDIFF('day', dmr.created_at, last_date_reported)                                             AS mr_age,
+        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(dmr.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ')   AS group_name
     FROM ref_dim_merge_request dmr
     LEFT JOIN ref_dim_user du
         ON dmr.dim_user_author_sk = du.dim_user_sk
@@ -279,7 +279,7 @@ community_mr_authors_all AS (
         mrs.merge_request_description                                                                   AS merge_request_description,
         mrs.is_part_of_product                                                                          AS is_part_of_product,
         mrs.masked_label_title                                                                          AS masked_label_title,
-        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(mrs.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ') AS group_name
+        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(mrs.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ')   AS group_name
     FROM product_community_contribution_mrs_all mrs
 ),
 
@@ -350,7 +350,7 @@ issue_summary AS (
         i.issue_title                                                                                   AS issue_title,
         i.issue_description                                                                             AS issue_description,
         i.is_part_of_product                                                                            AS is_part_of_product,
-        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(i.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ')   AS group_name
+        ARRAY_TO_STRING(REGEXP_SUBSTR_ALL(i.masked_label_title, 'group::([^,]+)', 1, 1, 'e'), ', ')     AS group_name
     FROM ref_dim_issue i
     LEFT JOIN ref_dim_user created_user
         ON i.dim_user_author_sk = created_user.dim_user_sk

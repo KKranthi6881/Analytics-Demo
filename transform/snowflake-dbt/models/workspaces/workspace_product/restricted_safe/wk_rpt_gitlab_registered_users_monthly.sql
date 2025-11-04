@@ -84,18 +84,21 @@ counts_combined AS (
     dim_date.fiscal_quarter_name_fy,
     user_counts.delivery_type,
     user_counts.deployment_type,
-    user_counts.total_user_count,
+    
+    -- Adjusted total excluding anomalous/duplicate users
+    user_counts.total_user_count - 
+      COALESCE(anomalous_user_counts.total_anomalous_or_duplicate_users, 0)   AS total_user_count,
+    
+    -- Paid user count capped at adjusted total
     CASE
-      WHEN paid_seats.seat_count > user_counts.total_user_count THEN user_counts.total_user_count --handle cases where more seats are sold than there are reported registered users (ex: Dedicated)
-      ELSE IFNULL(paid_seats.seat_count, 0) --using seat count to define paid
-    END                                                                   AS paid_user_count,
-    total_user_count - paid_user_count                                    AS free_user_count,
-    -- NEW: Add anomalous and duplicate user counts (three separate fields for flexibility)
-    COALESCE(anomalous_user_counts.total_anomalous_users, 0)              AS total_anomalous_users,
-    COALESCE(anomalous_user_counts.total_duplicate_users, 0)              AS total_duplicate_users,
-    COALESCE(anomalous_user_counts.total_anomalous_or_duplicate_users, 0) AS total_anomalous_or_duplicate_users
+      WHEN paid_seats.seat_count > total_user_count
+        THEN total_user_count
+      ELSE IFNULL(paid_seats.seat_count, 0)
+    END                                                                       AS paid_user_count,
+    
+    total_user_count - paid_user_count                                        AS free_user_count
   FROM user_counts
-  LEFT JOIN paid_seats --LEFT join because the first several months of reported Dedicated users did not have any paid seats
+  LEFT JOIN paid_seats
     ON user_counts.reporting_month = paid_seats.arr_month
       AND user_counts.delivery_type = paid_seats.product_delivery_type
       AND user_counts.deployment_type = paid_seats.product_deployment_type

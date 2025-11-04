@@ -87,16 +87,16 @@ counts_combined AS (
     
     -- Adjusted total excluding anomalous/duplicate users
     user_counts.total_user_count - 
-      COALESCE(anomalous_user_counts.total_anomalous_or_duplicate_users, 0)   AS total_user_count,
+      COALESCE(anomalous_user_counts.total_anomalous_or_duplicate_users, 0)   AS total_user_count_adjusted,
     
     -- Paid user count capped at adjusted total
     CASE
-      WHEN paid_seats.seat_count > total_user_count
-        THEN total_user_count
+      WHEN paid_seats.seat_count > total_user_count_adjusted
+        THEN total_user_count_adjusted
       ELSE IFNULL(paid_seats.seat_count, 0)
     END                                                                       AS paid_user_count,
     
-    total_user_count - paid_user_count                                        AS free_user_count
+    total_user_count_adjusted - paid_user_count                               AS free_user_count
   FROM user_counts
   LEFT JOIN paid_seats
     ON user_counts.reporting_month = paid_seats.arr_month
@@ -109,7 +109,22 @@ counts_combined AS (
   INNER JOIN dim_date
     ON user_counts.reporting_month = dim_date.date_actual
 
+),
+
+final AS (
+
+  SELECT
+    reporting_month,
+    is_first_day_of_last_month_of_fiscal_quarter,
+    fiscal_quarter_name_fy,
+    delivery_type,
+    deployment_type,
+    total_user_count_adjusted AS total_user_count,
+    paid_user_count,
+    free_user_count
+  FROM counts_combined
+  
 )
 
 SELECT *
-FROM counts_combined
+FROM final

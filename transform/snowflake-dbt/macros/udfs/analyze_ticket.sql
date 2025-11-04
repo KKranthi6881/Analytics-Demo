@@ -2,7 +2,6 @@
 
 {%- set production_targets = production_targets() -%}
 {%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
-{%- set db_prod = env_var("SNOWFLAKE_PROD_DATABASE") -%}
 {%- set production_databases = [db_prep] -%}
 {%- set target_schema_name = "ZENDESK_FIVETRAN_AI_PROCESSED" -%}
 {%- set function_name = "ANALYZE_TICKET" -%}
@@ -65,18 +64,18 @@ Process all tickets in this batch:',
             ----------------------------------------------
             -- TEST MODE: Return dummy response
             ----------------------------------------------
-            PARSE_JSON('{
+            PARSE_JSON(CONCAT('{
                "choices": [{
                    "messages": "[{\\"ticket_id\\": \\"TEST-12345\\", \\"summary\\": \\"Test ticket analysis - This is a dummy response for testing purposes\\", \\"features\\": [\\"Test Feature 1\\", \\"Test Feature 2\\", \\"CI/CD Pipeline\\"], \\"version\\": \\"16.5.0, 16.6.0\\", \\"issues\\": [\\"Test issue 1: Sample error description\\"], \\"sentiment\\": \\"neutral - test data\\", \\"severity\\": \\"Medium - test ticket\\", \\"status\\": \\"Open - dummy status\\", \\"category\\": \\"Other\\", \\"trends\\": [\\"Test pattern 1\\"], \\"issue_type\\": \\"General Inquiry\\", \\"product_group\\": \\"other\\"}]"
                }],
-               "created": 1234567890,
+               "created": ', DATEDIFF('sec', '1970-01-01', CURRENT_TIMESTAMP()), ',
                "model": "test-mode",
                "usage": {
                    "completion_tokens": 100,
                    "prompt_tokens": 50,
                    "total_tokens": 150
                }
-           }')
+           }'))
         )
     $$;
 

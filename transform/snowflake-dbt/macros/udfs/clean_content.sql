@@ -2,7 +2,6 @@
 
 {%- set production_targets = production_targets() -%}
 {%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
-{%- set db_prod = env_var("SNOWFLAKE_PROD_DATABASE") -%}
 {%- set production_databases = [db_prep] -%}
 {%- set target_schema_name = "ZENDESK_FIVETRAN_AI_PROCESSED" -%}
 {%- set function_name = "CLEAN_CONTENT" -%}

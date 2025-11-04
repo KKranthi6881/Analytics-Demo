@@ -11724,21 +11724,12 @@ Timestamp when the ticket was first marked as solved. For tickets that are reope
 
 {% enddocs %}
 
-{% docs last_solved_at %}
-
-Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the most recent resolution timestamp.
-
-{% enddocs %}
-
-{% docs final_solved_at %}
-
-Alias for last_solved_at. Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the final resolution timestamp.
-
-{% enddocs %}
-
 {% docs solved_at %}
 
-Derived from final_solved_at. Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the final resolution timestamp.
+Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the most recent resolution timestamp. This field uses `last_solved_at` from the source data (renamed to `solved_at` at the fact level).
+
+{% enddocs %}
+
 
 {% enddocs %}
 

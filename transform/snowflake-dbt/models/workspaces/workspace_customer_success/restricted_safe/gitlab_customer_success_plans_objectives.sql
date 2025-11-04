@@ -10,7 +10,7 @@
 call_to_action AS (
   SELECT
     *,
-    REPLACE(git_lab_objective_id_gc, 'gid://gitlab/Epic/', '')::INT AS objective_id
+    REPLACE(gitlab_objective_id_gc, 'gid://gitlab/Epic/', '')::INT AS objective_id
   FROM {{ ref('call_to_action') }}
 ),
 
@@ -49,7 +49,7 @@ final AS (
 
   FROM dim_epic
   LEFT JOIN gitlab_labels ON dim_epic.epic_id = gitlab_labels.epic_id
-  LEFT JOIN success_plan ON dim_epic.namespace_id = success_plan.git_labcom_group_id_gc
+  LEFT JOIN success_plan ON dim_epic.namespace_id = success_plan.gitlabcom_group_id_gc
   LEFT JOIN call_to_action ON dim_epic.epic_id = call_to_action.objective_id
   LEFT JOIN gs_company ON success_plan.company_id = gs_company.gsid
   WHERE

@@ -223,7 +223,7 @@ product_community_contribution_mrs AS (
 product_community_contribution_mrs_all AS (
     SELECT 
         dmr.merge_request_id                                                                            AS merge_request_id,
-        dmr.merge_request_iid                                                                           AS merge_request_internal_id,
+        dmr.merge_request_internal_id                                                                   AS merge_request_internal_id,
         dmr.merge_request_state                                                                         AS merge_request_state,
         dmr.merge_request_title                                                                         AS merge_request_title,
         dmr.merge_request_description                                                                   AS merge_request_description,

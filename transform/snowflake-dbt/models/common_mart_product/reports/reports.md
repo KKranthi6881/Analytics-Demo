@@ -569,7 +569,7 @@ Provides metrics on pipeline execution, build activity, and compute resource con
 
 {% docs rpt_plg_unioned_metrics %}
 
-**Description:** Table used for reporting PLG metrics anchored on different dates
+**Description:** Table used for reporting PLG metrics anchored on different dates. These metrics have different date anchors, and so the model uses a union to centralize the report around one report date to make this table easy to use, especially in Tableau.
 
 **Data Grain:** One record per reporting date per deployment type per valuable signup status per team activation status
 
@@ -582,13 +582,19 @@ Provides metrics on pipeline execution, build activity, and compute resource con
 
 * `Inherited` - See `rpt_plg_funnel`
 * For GitLab.com, Group namespaces only (User namespaces are excluded)
+* Last 24 complete months
+  * Going further back would lead to incomplete activation data since we only surface product usage data from the last 24 months
+
+**Date Anchors:**
+
+* "Basic"/non-maturity metrics (ex: `trial_starts`, `free_signups`, etc) are anchored on trial start or creation date
+* `activation_maturity` metrics are anchored on creation date + 14 days
+* `conversion_maturity` metrics are anchored on trial start or creation date + 45 days
 
 **Other Comments:**
 
-* `conversion_maturity` metrics are anchored on trial start or creation + 45 days
-* `activation_maturity` metrics are anchored on creation + 14 days
 * GitLab.com metrics are available daily
-* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. (They will appear twice per week)
+* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. They will appear twice per week, one day with the "basic"/non-maturity and `activation_maturity` metrics (Mondays), the other with `conversion_maturity` metrics (Thursdays). This is due to the metrics being anchored on different dates and necessitates a UNION in the code to successfully populate all records (see in-line comments)
 * The `product_entity_contains_valuable_signup` and `has_team_activation` fields are included for use in Tableau. It is recommended to SUM across these dimensions and use the pre-built calculated metrics/fields/columns in querying and ad hoc reporting
 
 {% enddocs %}

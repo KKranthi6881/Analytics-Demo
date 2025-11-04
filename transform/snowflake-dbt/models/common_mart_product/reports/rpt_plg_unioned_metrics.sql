@@ -65,6 +65,15 @@ basic_metrics AS ( --metrics anchored on trial start or creation date
 
 ), unioned AS (
 
+  /*
+  A UNION is required because Self-Managed data is not available daily (but rather weekly) in rpt_plg_funnel.
+  As such, records from basic_metrics and activation_maturity_metrics come in on one day of the week (Mondays), 
+  and records from conversion_maturity_metrics come in on a different day of the week (Thursdays). Due to the JOINs 
+  on more than just date (i.e., deployment_type, product_entity_contains_valuable_signup, and has_team_activation), 
+  the records from conversion_maturity_metrics would not appear without the UNION (since they are anchored to a 
+  different date than basic_metrics). Therefore, we need the UNION to have complete coverage of all Self-Managed metrics.
+  */
+
   SELECT
     dim_date.date_actual AS reporting_date,
     COALESCE(basic_metrics.deployment_type, activation_maturity_metrics.deployment_type, conversion_maturity_metrics.deployment_type) AS deployment_type,
@@ -87,7 +96,7 @@ basic_metrics AS ( --metrics anchored on trial start or creation date
     AND basic_metrics.product_entity_contains_valuable_signup = conversion_maturity_metrics.product_entity_contains_valuable_signup
     AND basic_metrics.has_team_activation = conversion_maturity_metrics.has_team_activation
   WHERE dim_date.date_actual < CURRENT_DATE --no future dates
-    AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months
+    AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months (which is how far back complete activation data goes)
 
   UNION
 
@@ -113,7 +122,7 @@ basic_metrics AS ( --metrics anchored on trial start or creation date
     AND conversion_maturity_metrics.product_entity_contains_valuable_signup = activation_maturity_metrics.product_entity_contains_valuable_signup
     AND conversion_maturity_metrics.has_team_activation = activation_maturity_metrics.has_team_activation
   WHERE dim_date.date_actual < CURRENT_DATE --no future dates
-    AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months
+    AND dim_date.date_actual >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE)) --last 24 months (which is how far back complete activation data goes)
 
 )
 

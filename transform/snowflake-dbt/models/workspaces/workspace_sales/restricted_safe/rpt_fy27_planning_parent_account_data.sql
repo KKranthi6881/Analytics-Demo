@@ -185,8 +185,7 @@ parent_lam_with_calc AS (
     ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100) AS parent_estimated_dev_count,
     LEAST(
       GREATEST(0, 
-        ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100 * 780) - COALESCE(p.parent_total_arr, 0)
-      ),
+        ROUND(p.parent_total_emp_count * dp.median_dev_pct / 100 * 780)),
       10000000
     ) AS parent_lam_2_0
   FROM parent_lam_calc AS p

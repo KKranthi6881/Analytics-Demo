@@ -292,16 +292,16 @@ SELECT
   CASE
     WHEN COALESCE(gsc_deployment_type, billable_deployment_type) = 'dedicated'
       THEN 'Dedicated'
-    WHEN COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('.com', 'SaaS', 'saas')
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type) IN ('.com')
       THEN 'GitLab.com'
-    WHEN COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('self-managed', 'Self-Managed')
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type) IN ('self-managed', 'Self-Managed')
       THEN 'Self-Managed'
   END AS deployment_type,
   CASE 
     WHEN COALESCE(gsc_deployment_type, billable_deployment_type) = 'dedicated'
-      OR COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('.com', 'SaaS', 'saas')
+      OR COALESCE(gsc_deployment_type, billable_deployment_type) IN ('.com')
       THEN 'SaaS'
-    WHEN COALESCE(gsc_deployment_type, billable_deployment_type, gsc_realm, gitlab_realm) IN ('self-managed', 'Self-Managed')
+    WHEN COALESCE(gsc_deployment_type, billable_deployment_type) IN ('self-managed', 'Self-Managed')
       THEN 'Self-Managed'
   END AS delivery_type
 FROM column_selection

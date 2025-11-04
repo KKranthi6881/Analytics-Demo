@@ -102,7 +102,7 @@ report AS (
     dates.date_actual AS behavior_date,
     structured_behavior.app_id,
     installation.dim_installation_id,
-    COALESCE(installation.product_deployment_type, structured_behavior.deployment_type) AS deployment_type,   
+    COALESCE(structured_behavior.deployment_type, installation.product_deployment_type) AS deployment_type,   
     structured_behavior.user_snowplow_domain_id,
     structured_behavior.contexts,
     structured_behavior.page_url_path,
@@ -147,7 +147,7 @@ report AS (
       ELSE NULL 
     END AS major_minor_version_num,
     structured_behavior.gsc_correlation_id,
-    COALESCE(installation.product_delivery_type, structured_behavior.delivery_type) AS delivery_type,
+    COALESCE(structured_behavior.delivery_type, installation.product_delivery_type) AS delivery_type,
     structured_behavior.gitlab_global_user_id,
     structured_behavior.interface,
     structured_behavior.client_name,
@@ -204,9 +204,8 @@ report AS (
       AND structured_behavior.host_name = installation.host_name
   LEFT JOIN namespace
     ON structured_behavior.dim_namespace_id = namespace.dim_namespace_id
-  -- Realm coming from ai gateway has DQ issues so we need to rely instead on the product deployment type from service ping 
-  -- until this is solved: https://gitlab.com/groups/gitlab-org/analytics-section/analytics-instrumentation/-/epics/11
-      AND COALESCE(installation.product_deployment_type, structured_behavior.deployment_type) = 'GitLab.com' 
+      -- For historical data, we need to rely on deployment and delivery type from service ping
+      AND COALESCE(structured_behavior.deployment_type, installation.product_deployment_type) = 'GitLab.com' 
   LEFT JOIN project
     ON structured_behavior.dim_project_id = project.dim_project_id
   LEFT JOIN operating_system
@@ -217,13 +216,12 @@ report AS (
     ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
   LEFT JOIN dates
     ON {{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
-
 )
 
 {{ dbt_audit(
     cte_ref="report",
     created_by="@pempey",
-    updated_by="@gsaravanan19",
+    updated_by="@lisvinueza",
     created_date="2023-02-22",
     updated_date="2025-10-22"
 ) }}

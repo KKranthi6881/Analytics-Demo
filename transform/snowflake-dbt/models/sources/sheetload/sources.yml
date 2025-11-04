@@ -19,7 +19,6 @@ sources:
       - name: abuse_top_ci_data
       - name: abuse_top_download_data
       - name: abuse_top_storage_data
-      - name: adaptive_headcount_reporting
       - name: ally_certificate
       - name: ar_aging_details
       - name: bizible_to_pathfactory_mapping

@@ -9,7 +9,7 @@ rpt_arr AS (
     -- exclude EDU subscription booked using non-EDU products
     SELECT *
     FROM {{ ref('rpt_arr_snapshot_combined')}}
-    WHERE IFNULL(product_rate_plan_charge_name, 'not_applicable') NOT LIKE ('Hosted Runners%')
+    WHERE NOT IFNULL(product_rate_plan_charge_name, 'not_applicable') ILIKE ANY ('Hosted Runners%', 'Duo%Agent%Platform%')
     AND NOT (subscription_name = 'A-S00110043' AND arr_month >= '2025-08-01') 
 
 ),
@@ -286,3 +286,5 @@ SELECT
   CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN uptier_change_arr ELSE 0 END AS uptier_change_arr,
   CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN downtier_change_arr ELSE 0 END AS downtier_change_arr
 FROM final_with_delta
+-- Exclude dim_parent_crm_account_id = '0016100001TD1u5AAD' from August 2025 onwards (issue #25374)
+WHERE NOT (dim_parent_crm_account_id = '0016100001TD1u5AAD' AND delta_arr_month >= '2025-08-01')

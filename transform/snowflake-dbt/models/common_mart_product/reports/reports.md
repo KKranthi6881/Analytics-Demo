@@ -594,7 +594,32 @@ Provides metrics on pipeline execution, build activity, and compute resource con
 **Other Comments:**
 
 * GitLab.com metrics are available daily
-* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. They will appear twice per week, one day with the "basic"/non-maturity and `activation_maturity` metrics (Mondays), the other with `conversion_maturity` metrics (Thursdays). This is due to the metrics being anchored on different dates and necessitates a UNION in the code to successfully populate all records (see in-line comments)
+* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. They will appear twice per week, one day with the "basic"/non-maturity and `activation_maturity` metrics (Mondays), the other with `conversion_maturity` metrics (Thursdays). This is due to the metrics being anchored on different dates and necessitates a UNION in the code to successfully populate all records (see more details below)
 * The `product_entity_contains_valuable_signup` and `has_team_activation` fields are included for use in Tableau. It is recommended to SUM across these dimensions and use the pre-built calculated metrics/fields/columns in querying and ad hoc reporting
+
+**Why a UNION is required:**
+ 
+The Problem: Self-Managed data is surfaced on different days:
+* Mondays: Basic metrics (trial_starts, free_signups) + activation metrics (14-day measurements)
+* Thursdays: Conversion metrics (45-day measurements)
+
+Why different days? Each metric type is anchored to a different date:
+* Basic metrics → anchored to trial start/creation date
+* Activation metrics → anchored to creation date + 14 days  
+* Conversion metrics → anchored to trial start/creation date + 45 days
+
+Why UNION is Needed: When you JOIN tables on multiple columns (date + deployment_type + valuable_signup + team_activation), you need **all** those values to match.
+
+Without UNION:
+* Monday's data has basic + activation metrics at one set of dates
+* Thursday's data has conversion metrics at different dates (+45 days offset)
+* A JOIN would miss Thursday's conversion records because the dates do not align
+
+With UNION:
+* First query: Joins basic + activation + conversion (anchored on basic_metrics dates)
+* Second query: Joins conversion + basic + activation (anchored on conversion_metrics dates)
+* Together they capture all records regardless of which date they are anchored to
+
+The UNION ensures you get complete Self-Managed data even though it arrives on different days with different date anchors.
 
 {% enddocs %}

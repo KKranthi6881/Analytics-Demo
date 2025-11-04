@@ -10647,11 +10647,6 @@ Deadline for a ticket to be resolved.
 
 {% enddocs %}
 
-{% docs solved_at %}
-
-Timestamp when a ticket was resolved.
-
-{% enddocs %}
 
 {% docs was_first_reply_sla_achieved %}
 

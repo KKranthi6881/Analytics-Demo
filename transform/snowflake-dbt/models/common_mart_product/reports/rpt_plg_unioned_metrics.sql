@@ -16,7 +16,7 @@ basic_metrics AS ( --metrics anchored on trial start or creation date
   SELECT
     date_day, --date_day = COALESCE(first_trial_start_date, created_date)
     deployment_type,
-    product_entity_contains_valuable_signup,
+    IFNULL(product_entity_contains_valuable_signup::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,
     has_team_activation,
     COUNT(DISTINCT IFF(source_type = 'Trial', product_entity_id, NULL)) AS trial_starts,
     COUNT(DISTINCT IFF(source_type = 'Trial' AND product_entity_contains_valuable_signup = TRUE, product_entity_id, NULL)) AS valuable_trial_starts,
@@ -32,7 +32,7 @@ basic_metrics AS ( --metrics anchored on trial start or creation date
   SELECT
     DATEADD('day', 14, created_date) AS activation_maturity_date,
     deployment_type,
-    product_entity_contains_valuable_signup,
+    IFNULL(product_entity_contains_valuable_signup::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,
     has_team_activation,
     COUNT(DISTINCT IFF(source_type = 'Trial', product_entity_id, NULL)) AS activation_maturity_trial_starts,
     COUNT(DISTINCT IFF(source_type = 'Trial' AND has_team_activation = TRUE, product_entity_id, NULL)) AS activation_maturity_trial_activations,
@@ -52,7 +52,7 @@ basic_metrics AS ( --metrics anchored on trial start or creation date
   SELECT
     DATEADD('day', 45, date_day) AS conversion_maturity_date, --date_day = COALESCE(first_trial_start_date, created_date)
     deployment_type,
-    product_entity_contains_valuable_signup,
+    IFNULL(product_entity_contains_valuable_signup::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,
     has_team_activation,
     COUNT(DISTINCT IFF(source_type = 'Trial', product_entity_id, NULL)) AS conversion_maturity_trial_starts,
     COUNT(DISTINCT IFF(source_type = 'Trial' AND product_entity_contains_valuable_signup = TRUE, product_entity_id, NULL)) AS conversion_maturity_valuable_trial_starts,

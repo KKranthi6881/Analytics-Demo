@@ -1609,9 +1609,9 @@ models:
     - name: deployment_type
       description: Deployment type of product entities (either `GitLab.com` or `Self-Managed`)
     - name: product_entity_contains_valuable_signup
-      description: Denotes whether the product entity contains a valuable signup (signup with a business email domain)
+      description: String (not boolean) that denotes whether the product entity contains a valuable signup (signup with a business email domain). This will be `Unknown` for Self-Managed installations that we cannot map to an email address
     - name: has_team_activation
-      description: Denotes whether the product entity reached the threshold for team activation in the first 14 days
+      description: Boolean that denotes whether the product entity reached the threshold for team activation in the first 14 days
     - name: trial_starts
       description: Count of trial starts on the reporting date
     - name: valuable_trial_starts
@@ -1619,7 +1619,7 @@ models:
     - name: free_signups
       description: Count of free signups on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: valuable_free_signups
-      description: Count of free signups containing a valuable signup on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
+      description: Count of free signups containing a valuable signup on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE. For Self-Managed, free valuable signup data is incomplete
     - name: activation_maturity_trial_starts
       description: Count of trial starts reaching activation maturity (creation + 14 days) on the reporting date
     - name: activation_maturity_trial_activations
@@ -1633,9 +1633,9 @@ models:
     - name: activation_maturity_free_activations
       description: Count of free signups with team activation reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: activation_maturity_valuable_free_signups
-      description: Count of free signups containing a valuable signup reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
+      description: Count of free signups containing a valuable signup reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE. For Self-Managed, free valuable signup data is incomplete
     - name: activation_maturity_valuable_free_activations
-      description: Count of free signups containing a valuable signup with team activation reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE      
+      description: Count of free signups containing a valuable signup with team activation reaching activation maturity (creation + 14 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE. For Self-Managed, free valuable signup data is incomplete
     - name: conversion_maturity_trial_starts
       description: Count of trial starts reaching conversion maturity (trial start date + 45 days) on the reporting date
     - name: conversion_maturity_valuable_trial_starts
@@ -1643,7 +1643,7 @@ models:
     - name: conversion_maturity_free_signups
       description: Count of free signups reaching conversion maturity (creation + 45 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
     - name: conversion_maturity_valuable_free_signups
-      description: Count of free signups containing a valuable signup reaching converison maturity (creation + 45 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE
+      description: Count of free signups containing a valuable signup reaching converison maturity (creation + 45 days) on the reporting date. For Self-Managed, this only includes free signups with a first ping_edition of EE. For Self-Managed, free valuable signup data is incomplete
     - name: primary_key
       description: Key consisting of reporting_date, deployment_type, product_entity_contains_valuable_signup, and has_team_activation
       data_tests:

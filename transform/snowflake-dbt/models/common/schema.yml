@@ -5987,8 +5987,6 @@ models:
       description: The user segment associated with the opportunity
     - name: order_type
       description: '{{ doc("order_type") }}'
-    - name: order_type_current
-      description: '{{ doc("order_type_current") }}'
     - name: opportunity_category
       description: The category of the opportunity
     - name: tam_notes
@@ -6610,8 +6608,6 @@ models:
       description: ID for the sales qualified source dimension.
     - name: dim_order_type_id
       description: '{{ doc("order_type") }}'
-    - name: dim_order_type_current_id
-      description: '{{ doc("order_type_current") }}'
     
     # Date Fields and IDs
     - name: created_date_id

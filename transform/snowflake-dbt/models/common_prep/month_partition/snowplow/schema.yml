@@ -251,7 +251,7 @@ models:
           description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
         - name: user_type
           description: ' {{ doc("user_type") }} '
-        - name: gsc_realm
+        - name: realm
           description: >
             Security realm classification used by Cloud Connector to segment traffic. 
             It can be 'SaaS' (GitLab.com only), 'Self-Managed' (customer-hosted instances including dedicated)

@@ -349,7 +349,7 @@ joined_data AS (
     SELECT 
         run_id, model_name, model_version, sub_model, score_date, evaluation_status,
         'performance' as metric_type,
-        0 as metric_group,
+        'performance' as metric_group,
         
         -- Performance metrics as JSON
         OBJECT_CONSTRUCT(

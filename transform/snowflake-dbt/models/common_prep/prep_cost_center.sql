@@ -96,6 +96,8 @@ final AS (
                 THEN 'Y'
             WHEN modified_department ILIKE 'Global Digital -%'
                 THEN 'Y'
+            WHEN modified_department ILIKE 'New Business %'
+                THEN 'Y'     
             ELSE 'N'
         END                                                           AS is_quota_carrying
     FROM all_cost_centers

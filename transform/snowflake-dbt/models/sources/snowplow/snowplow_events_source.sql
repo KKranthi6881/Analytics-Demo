@@ -43,7 +43,7 @@ filtered_source as (
     INNER JOIN clean_events
       ON event_id = clean_events.clean_event_id
       AND uploaded_at = clean_events.last_uploaded_at
-      AND {{ incremental_backfill_filter('behavior_at','behavior_at') }}
+    WHERE {{ incremental_backfill_filter('behavior_at','behavior_at') }}
 ),
 
 renaming AS (

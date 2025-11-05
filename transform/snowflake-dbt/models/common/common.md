@@ -2142,9 +2142,9 @@ information during a specific period of time.
 
 {% enddocs %}
 
-{% docs fct_ping_instance_anomalous_users %}
+{% docs fct_ping_instance_anomalous_user %}
 
-Report table for detecting anomalous user counts in GitLab ping instance data using Z-score statistical analysis. This model identifies instances with improbable UMAU (Unique Monthly Active Users) ratios and anomalous user count growth patterns to help filter out potentially inaccurate data from Self-Managed Free tier instances.
+Fact table for detecting anomalous user counts in GitLab ping instance data using Z-score statistical analysis. This model identifies instances with improbable UMAU (Unique Monthly Active Users) ratios and anomalous user count growth patterns to help filter out potentially inaccurate data from Self-Managed Free tier instances.
 
 **Methodology**:
 - Uses Z-score analysis to detect statistical outliers in UMAU-to-user-count ratios

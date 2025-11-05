@@ -2,20 +2,6 @@ version: 2
 
 models:
     
-    - name: version_conversational_development_indices_source
-      description: Conversational development index information by usage data id.
-      columns:
-        - name: id
-          tags:
-            - tdf
-          data_tests: 
-            - not_null
-        - name: usage_data_id
-          tags:
-            - tdf
-          data_tests:
-            - not_null    
-
     - name: version_hosts_source
       description: Basic information for self-managed instances.
       columns:

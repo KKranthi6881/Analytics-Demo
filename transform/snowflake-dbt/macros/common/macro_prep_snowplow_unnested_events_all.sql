@@ -36,19 +36,25 @@ SELECT
   gsc_pseudonymized_user_id,
   page_urlhost                                                                                                 AS page_url_host,
   app_id,
-  /* Deployment type:
-
-    - Dedicated: Check app_id suffix first as it's the most specific identifier
-    - SM: Check app_id suffix or Self-Managed delivery type
-    - GitLab.com: Default for remaining SaaS instances or specific instance ID
-
-    This order helps avoid misclassifying Dedicated instances as GitLab.com
-  */
+  -- More information about this: https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-guides/duo-analysis/#mapping-usage-to-installations
   CASE
-    WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
-    WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed'
-    WHEN delivery_type = 'SaaS' OR instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com'
+    WHEN deployment_type = 'gitlab.com'
+      OR realm = 'saas'
+        THEN 'GitLab.com'
+    WHEN deployment_type = 'dedicated' OR app_id LIKE '%_dedicated'
+      THEN 'Dedicated'
+    WHEN deployment_type = 'self-managed' OR app_id LIKE '%_sm'
+      THEN 'Self-Managed'
   END                                                                                                          AS deployment_type,
+  CASE 
+    WHEN deployment_type IN ('dedicated', '.com')
+      OR app_id LIKE '%_dedicated'
+        OR realm IN ('saas')
+      THEN 'SaaS'
+    WHEN deployment_type = 'self-managed'
+      OR app_id LIKE '%_sm'
+        THEN 'Self-Managed'
+  END                                                                                                          AS delivery_type,
   domain_sessionid                                                                                             AS session_id,
   lc_targeturl                                                                                                 AS link_click_target_url,
   NULLIF(lc_elementid, '')                                                                                     AS link_click_element_id,

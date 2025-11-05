@@ -331,6 +331,8 @@ base_with_sorted_columns AS (
     events_with_flattened_context.user_agent,
     events_with_flattened_context.delivery_type,
     events_with_flattened_context.deployment_type,
+    events_with_flattened_context.gsc_realm,
+    events_with_flattened_context.gitlab_realm,
     events_with_flattened_context.api_status_code,
     events_with_flattened_context.duo_namespace_ids,
     events_with_flattened_context.saas_namespace_ids,

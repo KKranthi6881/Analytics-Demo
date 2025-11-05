@@ -1727,7 +1727,7 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: auto_resolved
+      - name: is_auto_resolved
         description: Boolean indicating whether a vulnerability has been marked as resolved as a result of an auto-resolve policy
       - name: created_at
       - name: updated_at

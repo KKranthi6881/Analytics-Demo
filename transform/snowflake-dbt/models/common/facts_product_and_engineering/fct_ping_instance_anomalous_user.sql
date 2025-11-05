@@ -11,7 +11,7 @@
 
 ping_instance_users_with_history AS (
   SELECT
-    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE                                                             AS ping_created_date_month,
+    DATE_TRUNC('month', prep_ping_instance.ping_created_at)::DATE                                                             AS ping_created_date_month,
     prep_ping_instance.dim_ping_instance_id,
     prep_ping_instance.dim_instance_id,
     prep_ping_instance.dim_installation_id,
@@ -33,11 +33,11 @@ ping_instance_users_with_history AS (
         END) 
       OVER (
         PARTITION BY prep_ping_instance.dim_installation_id 
-        ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE)                                               AS prev_user_count,
+        ORDER BY DATE_TRUNC('month', prep_ping_instance.ping_created_at)::DATE)                                               AS prev_user_count,
 
     -- Previous month UMAU for growth analysis
     LAG(umau) OVER (PARTITION BY prep_ping_instance.dim_installation_id 
-      ORDER BY DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE)                                                 AS prev_umau,
+      ORDER BY DATE_TRUNC('month', prep_ping_instance.ping_created_at)::DATE)                                                 AS prev_umau,
 
     -- UMAU ratio calculation
     umau::FLOAT / corrected_user_count                                                                                        AS umau_ratio,
@@ -285,7 +285,7 @@ same_user_count_duplicates AS (
     prep_ping_instance.dim_instance_id,
     prep_ping_instance.dim_installation_id,
     prep_ping_instance.dim_ping_instance_id,
-    DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at)::DATE AS ping_created_date_month,
+    DATE_TRUNC('month', prep_ping_instance.ping_created_at)::DATE AS ping_created_date_month,
     prep_ping_instance.instance_user_count,
     
     -- Count how many installations have this same user_count

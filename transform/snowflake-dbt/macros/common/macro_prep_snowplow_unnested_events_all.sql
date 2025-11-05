@@ -38,21 +38,21 @@ SELECT
   app_id,
   -- More information about this: https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-guides/duo-analysis/#mapping-usage-to-installations
   CASE
-    WHEN deployment_type = 'gitlab.com'
-      OR realm = 'saas'
+    WHEN unioned_view.deployment_type = 'gitlab.com'
+      OR unioned_view.realm = 'saas'
         THEN 'GitLab.com'
-    WHEN deployment_type = 'dedicated' OR app_id LIKE '%_dedicated'
+    WHEN unioned_view.deployment_type = 'dedicated' OR unioned_view.app_id LIKE '%_dedicated'
       THEN 'Dedicated'
-    WHEN deployment_type = 'self-managed' OR app_id LIKE '%_sm'
+    WHEN unioned_view.deployment_type = 'self-managed' OR unioned_view.app_id LIKE '%_sm'
       THEN 'Self-Managed'
   END                                                                                                          AS deployment_type,
   CASE 
-    WHEN deployment_type IN ('dedicated', '.com')
-      OR app_id LIKE '%_dedicated'
-        OR realm IN ('saas')
+    WHEN unioned_view.deployment_type IN ('dedicated', '.com')
+      OR unioned_view.app_id LIKE '%_dedicated'
+        OR unioned_view.realm IN ('saas')
       THEN 'SaaS'
-    WHEN deployment_type = 'self-managed'
-      OR app_id LIKE '%_sm'
+    WHEN unioned_view.deployment_type = 'self-managed'
+      OR unioned_view.app_id LIKE '%_sm'
         THEN 'Self-Managed'
   END                                                                                                          AS delivery_type,
   domain_sessionid                                                                                             AS session_id,

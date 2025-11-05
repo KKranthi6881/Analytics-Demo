@@ -149,7 +149,6 @@ filtered_source as (
             {'field':'suffix_length', 'data_type':'int'},
             {'field':'language'},
             {'field':'user_agent'},
-            {'field':'code_suggestions_realm'},
             {'field':'gitlab_realm'},
             {'field':'api_status_code', 'data_type':'int'},
             {'field':'gitlab_saas_namespace_ids', 'alias':'saas_namespace_ids'},
@@ -278,7 +277,7 @@ filtered_source as (
 )
 
 SELECT 
-  * EXCLUDE (instance_version,gitlab_instance_version,gsc_instance_id,gsc_deployment_type, billable_deployment_type,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type),
+  * EXCLUDE (instance_version,gitlab_instance_version,gsc_instance_id,gsc_realm, gitlab_realm,gsc_deployment_type, billable_deployment_type,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type),
   COALESCE(instance_version, gitlab_instance_version)               AS instance_version,
   COALESCE(gsc_instance_id, instance_id)                            AS instance_id,
   COALESCE(gsc_host_name, host_name)                                AS host_name,

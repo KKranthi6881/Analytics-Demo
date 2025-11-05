@@ -20,14 +20,6 @@ This model processes Zendesk tickets for AI analysis by filtering and preparing 
 Unique identifier for the Zendesk support ticket. This serves as the primary key for the model and links back to the original ticket in Zendesk.
 {% enddocs %}
 
-{% docs zendesk_processed_tickets_ticket_subject %}
-The subject line of the support ticket as entered by the user. 
-{% enddocs %}
-
-{% docs zendesk_processed_tickets_ticket_description %}
-The detailed description of the support ticket provided by the user when creating the ticket. 
-{% enddocs %}
-
 {% docs zendesk_processed_tickets_summary %}
 AI-generated robust summary of the ticket subject, description and comments that provides key context about the
 customer's situation and request.

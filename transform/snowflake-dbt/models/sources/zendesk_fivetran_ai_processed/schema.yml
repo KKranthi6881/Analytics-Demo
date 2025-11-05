@@ -13,10 +13,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: ticket_subject
-        description: '{{ doc("zendesk_processed_tickets_ticket_subject") }}'
-      - name: ticket_description
-        description: '{{ doc("zendesk_processed_tickets_ticket_description") }}'
       - name: summary
         description: '{{ doc("zendesk_processed_tickets_summary") }}'
       - name: features

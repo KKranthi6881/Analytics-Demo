@@ -139,8 +139,6 @@ WITH base AS (
 )
 
   SELECT ticket_id::NUMBER                               AS ticket_id,
-         ticket_subject::VARCHAR                         AS ticket_subject,
-         ticket_description::VARCHAR                     AS ticket_description,
          ai_processed_results:summary::VARCHAR           AS summary,
          ai_processed_results:features::VARCHAR          AS features,
          ai_processed_results:current_version::VARCHAR   AS current_version,

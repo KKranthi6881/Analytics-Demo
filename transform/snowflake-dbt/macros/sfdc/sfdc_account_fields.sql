@@ -62,9 +62,9 @@ WITH map_merged_crm_account AS (
 
 ), deleted_sfdc_account AS (
      SELECT 
-       id AS account_id, 
+       account_id, 
        MAX(COALESCE( dbt_valid_to, '9999-12-31'::TIMESTAMP)) AS dbt_valid_to_inf, 
-       '9999-12-31'::TIMESTAMP as dbt_valid_to
+       '9999-12-31'::TIMESTAMP                               AS dbt_valid_to
      FROM {{ ref('sfdc_account_snapshots_source') }}
      GROUP BY 1
      HAVING dbt_valid_to_inf != '9999-12-31'
@@ -93,7 +93,7 @@ WITH map_merged_crm_account AS (
            ON snapshot_dates.date_actual >= sfdc_account_snapshots_source.dbt_valid_from
            AND snapshot_dates.date_actual < COALESCE(deleted_sfdc_account.dbt_valid_to, sfdc_account_snapshots_source.dbt_valid_to, '9999-12-31'::TIMESTAMP)
     {%- endif %}
-    WHERE account_id IS NOT NULL
+    WHERE sfdc_account_snapshots_source.account_id IS NOT NULL
     {%- if model_type == 'snapshot' %}
       {% if is_incremental() %}
 
@@ -104,7 +104,7 @@ WITH map_merged_crm_account AS (
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY 
           snapshot_id, 
-          account_id 
+          sfdc_account_snapshots_source.account_id 
         ORDER BY dbt_valid_from DESC
         ) = 1
 

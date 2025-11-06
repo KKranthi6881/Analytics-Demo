@@ -11626,8 +11626,8 @@ models:
       - name: last_sales_dev_activity_date
         description: Date of the last logged task or meeting on the lead or contact by a Sales Development team member
         
-  - name: fct_ping_instance_anomalous_users
-    description: '{{ doc("fct_ping_instance_anomalous_users") }}'
+  - name: fct_ping_instance_anomalous_user
+    description: '{{ doc("fct_ping_instance_anomalous_user") }}'
     columns:
       - name: ping_created_date_month
         description: '{{ doc("ping_created_date_month") }}'

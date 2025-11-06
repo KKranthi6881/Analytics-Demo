@@ -7,8 +7,7 @@
     ('mart_ping_instance', 'mart_ping_instance'),
     ('mart_arr', 'mart_arr'),
     ('dim_date', 'dim_date'),
-    ('fct_ping_instance_anomalous_users', 'fct_ping_instance_anomalous_users'),
-    ('dim_ping_instance', 'dim_ping_instance')
+    ('fct_ping_instance_anomalous_user', 'fct_ping_instance_anomalous_user')
     ])
 }},
 
@@ -47,31 +46,31 @@ paid_seats AS (
 anomalous_user_counts AS (
 
   SELECT
-    fct_ping_instance_anomalous_users.ping_created_date_month AS reporting_month,
-    dim_ping_instance.ping_delivery_type                      AS delivery_type,
-    dim_ping_instance.ping_deployment_type                    AS deployment_type,
+    fct_ping_instance_anomalous_user.ping_created_date_month AS reporting_month,
+    mart_ping_instance.ping_delivery_type                      AS delivery_type,
+    mart_ping_instance.ping_deployment_type                    AS deployment_type,
     -- Count users in instances flagged for anomalous growth
     SUM(CASE 
-      WHEN fct_ping_instance_anomalous_users.is_anomalous_user_count_growth_zscore = TRUE 
-      THEN fct_ping_instance_anomalous_users.corrected_user_count 
+      WHEN fct_ping_instance_anomalous_user.is_anomalous_user_count_growth_zscore = TRUE 
+      THEN fct_ping_instance_anomalous_user.corrected_user_count 
       ELSE 0 
     END) AS total_anomalous_users,
     -- Count users in instances flagged as likely duplicates
     SUM(CASE 
-      WHEN fct_ping_instance_anomalous_users.is_likely_duplicate_same_large_user_count = TRUE 
-      THEN fct_ping_instance_anomalous_users.corrected_user_count 
+      WHEN fct_ping_instance_anomalous_user.is_likely_duplicate_same_large_user_count = TRUE 
+      THEN fct_ping_instance_anomalous_user.corrected_user_count 
       ELSE 0 
     END) AS total_duplicate_users,
     -- Count users in instances flagged as anomalous OR duplicate (avoiding double counting)
     SUM(CASE 
-      WHEN fct_ping_instance_anomalous_users.is_anomalous_or_duplicate = TRUE 
-      THEN fct_ping_instance_anomalous_users.corrected_user_count 
+      WHEN fct_ping_instance_anomalous_user.is_anomalous_or_duplicate = TRUE 
+      THEN fct_ping_instance_anomalous_user.corrected_user_count 
       ELSE 0 
     END) AS total_anomalous_or_duplicate_users
-  FROM fct_ping_instance_anomalous_users
-  INNER JOIN dim_ping_instance
-    ON fct_ping_instance_anomalous_users.dim_ping_instance_id = dim_ping_instance.dim_ping_instance_id
-  WHERE fct_ping_instance_anomalous_users.ping_created_date_month BETWEEN '2022-01-01' AND DATE_TRUNC('month', CURRENT_DATE) - 1
+  FROM fct_ping_instance_anomalous_user
+  INNER JOIN mart_ping_instance
+    ON fct_ping_instance_anomalous_user.dim_ping_instance_id = mart_ping_instance.dim_ping_instance_id
+  WHERE fct_ping_instance_anomalous_user.ping_created_date_month BETWEEN '2022-01-01' AND DATE_TRUNC('month', CURRENT_DATE) - 1
   GROUP BY 1, 2, 3
 
 ),

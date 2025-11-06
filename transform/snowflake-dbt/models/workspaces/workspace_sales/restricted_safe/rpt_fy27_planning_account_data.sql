@@ -97,6 +97,7 @@ global_ultimate_account AS (
     account.name AS global_ultimate_parent_account_name,
     user.name AS current_global_account_owner_name,
     trachier__primary_master_account__c,
+    account.REVENUE__C AS parent_revenue,
 
     --use updated ZI data when available if there is no override
     CASE 
@@ -300,10 +301,15 @@ accounts_by_industry AS (
     trachier__primary_master_account__c,
     industry,
     COUNT(id) AS accounts,
+    CASE 
+      WHEN industry IN ('Internet Software & Services', 'Banking', 'Finance', 'Insurance', 'Technology') THEN 1 
+      WHEN industry IN ('Telecommunications', 'Aerospace & Defense', 'Healthcare', 'Pharmaceuticals', 'Automotive', 'Manufacturing') THEN 2
+      ELSE 3
+    END                                                                                                              AS icp_priority,
     ROW_NUMBER() OVER (
       PARTITION BY trachier__primary_master_account__c
-      ORDER BY COUNT(id) DESC
-    )         AS row_number
+      ORDER BY COUNT(id) DESC, icp_priority ASC, industry ASC 
+    )                                                                                                                AS row_number
   FROM account
   GROUP BY
     trachier__primary_master_account__c,
@@ -699,6 +705,7 @@ base_with_regions AS (
     --new FY27 parent account id and name
     global_ultimate_parent_account_id,
     global_ultimate_parent_account_name,
+    parent_revenue,
 
     child_account_id                                                                                                                                                   AS dim_crm_account_id,
     child_account_name                                                                                                                                                 AS crm_account_name,
@@ -734,6 +741,7 @@ base_with_regions AS (
       ELSE 'Other'
     END                                                                                                                                                                AS industry_group,
     CASE WHEN (parent_industry IN ('Internet Software & Services', 'Banking', 'Finance', 'Insurance', 'Technology') OR a.pubsec_type = 'ROW-PubSec') THEN 1 ELSE 0 END AS target_industry,
+    CASE WHEN parent_industry IN ('Telecommunications', 'Aerospace & Defense', 'Healthcare', 'Pharmaceuticals', 'Automotive', 'Manufacturing') THEN 1 ELSE 0 END AS expanded_industry_only,
 
     --ptp values
     COALESCE(max_trial_ptp_score, 1)                                                                                                                                   AS max_trial_ptp_score,
@@ -811,8 +819,8 @@ base_with_regions AS (
 
     COALESCE(raw.number_of_employees_manual_admin__c, raw.zi_employees__c, a.crm_account_employee_count)                                                               AS child_account_employee_count,
 
-    icp.f500,
-    icp.successful_profile,
+    MAX(COALESCE(icp.f500, 0))                                                                                                                                         AS f500,
+    MAX(COALESCE(icp.successful_profile, 0))                                                                                                                           AS successful_profile,
 
     MAX(COALESCE(a.pte_score, 1))                                                                                                                                      AS max_pte_score,
     MIN(COALESCE(a.ptc_score, 1))                                                                                                                                      AS min_ptc_score
@@ -1091,14 +1099,14 @@ SELECT
   COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+", 0)                                                          AS "Total Ultimate Seats on Gitlab 17.2+",
   COALESCE(versioning."Total Premium Seats on Gitlab 17.2+", 0)                                                           AS "Total Premium Seats on Gitlab 17.2+",
   open_renewal_opps.count_of_open_renewal_opportunities__c,
-  CASE WHEN arr.cur_arr > 0
-      THEN 'Customer'
+  CASE WHEN arr.cur_arr > 0 THEN 'Customer'
     ELSE 'Prospect'
   END                                                                                                                     AS account_type,
-
+  
+  base_with_area.parent_revenue,
   CASE
-    WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) AND COALESCE(high_ptp, 0) = 1 THEN 'ICP Tier 1'
-    WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) OR COALESCE(high_ptp, 0) = 1 THEN 'ICP Tier 2'
+    WHEN (base_with_area.f500 = 1 OR base_with_area.target_industry = 1) AND (base_with_area.global_max_emp_count > 250 OR base_with_area.parent_revenue > 40000000) THEN 'ICP Tier 1'
+    WHEN base_with_area.expanded_industry_only = 1 AND (base_with_area.global_max_emp_count > 250 OR base_with_area.parent_revenue > 40000000) THEN 'ICP Tier 2'
     ELSE 'Non-ICP'
   END                                                                                                                     AS icp_tier,
 

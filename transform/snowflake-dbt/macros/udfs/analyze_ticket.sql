@@ -31,7 +31,7 @@
                         OBJECT_CONSTRUCT(
                             'role', 'user',
                             'content', CONCAT(
-                                'Analyze these support tickets. PRIVACY CRITICAL: Remove ALL personal info. Remove any names, emails, IP addresses or personal identifiable data you might encounter in the text and replace it with a tag [MASKED].
+                                'Analyze these support tickets. PRIVACY CRITICAL: Remove ALL personal info. Remove any names, emails, IP addresses or personal identifiable data in the text. When necessary replace it with a generic term such as customer / support agent / support manager / account team / etc..
 Return ONLY a JSON array with one object for each ticket. Do not include any text before or after the JSON array. Each JSON object must follow this structure:
 
 ticket_id: [from TICKET_ID field]

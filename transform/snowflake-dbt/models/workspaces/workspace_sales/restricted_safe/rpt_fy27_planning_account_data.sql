@@ -689,7 +689,7 @@ icp_f500_data AS (
 
 ),
 
-base AS (
+base_with_regions AS (
 
   SELECT
     --new hierarchy ids
@@ -766,62 +766,54 @@ base AS (
       WHEN child_account_billingcountrycode IN ('CN', 'HK', 'MO') THEN 'JIHU'
     END                                                                                                                                                                AS du_geo,
 
-    CASE WHEN global_geo != du_geo THEN 1 ELSE 0 END                                                                                                                   AS domestic_split_hierarchy,
-
-    --if domestic split, use child account address; otherwise use global ultimate address    
-    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingcountrycode ELSE global_ultimate_billingcountrycode END                                           AS final_country,
-    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingstatecode ELSE global_ultimate_billingstatecode END                                               AS final_state,
-    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingcity ELSE global_ultimate_billingcity END                                                         AS final_city,
-    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingpostalcode ELSE global_ultimate_billingpostalcode END                                             AS final_postalcode,
-
+    
     CASE
-      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
       WHEN global_ultimate_billingcountrycode IN ('AU', 'CK', 'CX', 'FJ', 'HM', 'IO', 'KI', 'MH', 'NC', 'NF', 'NR', 'NU', 'PF', 'PG', 'PN', 'SB', 'TK', 'TL', 'TO', 'TV', 'VU', 'WS', 'NZ') THEN 'ANZ'
       WHEN global_ultimate_billingcountrycode IN ('AQ', 'BN', 'CC', 'ID', 'KH', 'KP', 'KR', 'LA', 'MM', 'MN', 'MY', 'PH', 'SG', 'TF', 'TH', 'TW', 'VN') THEN 'ASIA'
-      WHEN global_ultimate_billingcountrycode IN ('AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'IL', 'LT', 'LV', 'EE') THEN 'EGC'
+      WHEN global_ultimate_billingcountrycode IN ('CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'LT', 'LV', 'EE') THEN 'EGC'
+      WHEN global_ultimate_billingcountrycode IN ('DZ', 'EH', 'MA', 'TN', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BG', 'IL', 'TR') THEN 'MED'
       WHEN global_ultimate_billingcountrycode = 'CA' THEN 'CAN'
-      WHEN global_ultimate_billingcountrycode IN ('BE', 'LU', 'DZ', 'EH', 'MA', 'TN', 'FR', 'MC', 'RE', 'AD', 'ES', 'PT', 'IT', 'SM', 'VA') THEN 'SEUR'
+      WHEN global_ultimate_billingcountrycode IN ('BE', 'LU', 'FR', 'MC', 'RE', 'AD', 'ES', 'PT', 'IT', 'SM', 'VA') THEN 'SEUR'
       WHEN global_ultimate_billingcountrycode IN ('AT', 'CH', 'DE', 'LI') THEN 'DACH'
       WHEN global_ultimate_billingcountrycode IN ('BR', 'AG', 'AI', 'AR', 'AW', 'BB', 'BL', 'BM', 'BO', 'BQ', 'BS', 'BZ', 'CL', 'CO', 'CR', 'CU', 'CW', 'DM', 'DO', 'EC', 'FK', 'GD', 'GF', 'GP', 'GS', 'GT', 'GY', 'HN', 'HT', 'JM', 'KN', 'KY', 'LC', 'MF', 'MQ', 'MS', 'MX', 'NI', 'PA', 'PE', 'PM', 'PY', 'SR', 'SV', 'SX', 'TC', 'TT', 'UY', 'VC', 'VE', 'VG', 'WF') THEN 'LATAM'
       WHEN global_ultimate_billingcountrycode IN ('BD', 'BT', 'IN', 'LK', 'MV', 'NP') THEN 'IN'
       WHEN global_ultimate_billingcountrycode = 'JP' THEN 'JAPAN'
-      WHEN global_ultimate_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'SA', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'TR') THEN 'META'
+      WHEN global_ultimate_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'SA', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM') THEN 'META'
       WHEN global_ultimate_billingcountrycode IN ('NL', 'AX', 'BV', 'DK', 'FI', 'FO', 'GL', 'IS', 'NO', 'SE', 'SJ', 'GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'NEUR'
       WHEN global_ultimate_billingcountrycode IN ('BY', 'RU') THEN 'RUS'
       WHEN global_ultimate_billingcountrycode IN ('CN', 'HK', 'MO') THEN 'JIHU'
-      WHEN global_ultimate_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
       WHEN global_ultimate_billingcountrycode = 'US' THEN 'AMER'
     END                                                                                                                                                                AS global_region,
 
     CASE
-      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
       WHEN child_account_billingcountrycode IN ('AU', 'CK', 'CX', 'FJ', 'HM', 'IO', 'KI', 'MH', 'NC', 'NF', 'NR', 'NU', 'PF', 'PG', 'PN', 'SB', 'TK', 'TL', 'TO', 'TV', 'VU', 'WS', 'NZ') THEN 'ANZ'
       WHEN child_account_billingcountrycode IN ('AQ', 'BN', 'CC', 'ID', 'KH', 'KP', 'KR', 'LA', 'MM', 'MN', 'MY', 'PH', 'SG', 'TF', 'TH', 'TW', 'VN') THEN 'ASIA'
-      WHEN child_account_billingcountrycode IN ('AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'IL', 'LT', 'LV', 'EE') THEN 'EGC'
+      WHEN child_account_billingcountrycode IN ('CZ', 'HU', 'PL', 'RO', 'SK','AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ','LT', 'LV', 'EE') THEN 'EGC'
+      WHEN child_account_billingcountrycode IN ('DZ', 'EH', 'MA', 'TN','AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BG', 'IL','TR') THEN 'MED'
       WHEN child_account_billingcountrycode = 'CA' THEN 'CAN'
-      WHEN child_account_billingcountrycode IN ('BE', 'LU', 'DZ', 'EH', 'MA', 'TN', 'FR', 'MC', 'RE', 'AD', 'ES', 'PT', 'IT', 'SM', 'VA') THEN 'SEUR'
+      WHEN child_account_billingcountrycode IN ('FR', 'MC', 'RE', 'AD', 'ES', 'PT', 'IT', 'SM', 'VA') THEN 'SEUR'
       WHEN child_account_billingcountrycode IN ('AT', 'CH', 'DE', 'LI') THEN 'DACH'
       WHEN child_account_billingcountrycode IN ('BR', 'AG', 'AI', 'AR', 'AW', 'BB', 'BL', 'BM', 'BO', 'BQ', 'BS', 'BZ', 'CL', 'CO', 'CR', 'CU', 'CW', 'DM', 'DO', 'EC', 'FK', 'GD', 'GF', 'GP', 'GS', 'GT', 'GY', 'HN', 'HT', 'JM', 'KN', 'KY', 'LC', 'MF', 'MQ', 'MS', 'MX', 'NI', 'PA', 'PE', 'PM', 'PY', 'SR', 'SV', 'SX', 'TC', 'TT', 'UY', 'VC', 'VE', 'VG', 'WF') THEN 'LATAM'
       WHEN child_account_billingcountrycode IN ('BD', 'BT', 'IN', 'LK', 'MV', 'NP') THEN 'IN'
       WHEN child_account_billingcountrycode = 'JP' THEN 'JAPAN'
-      WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'SA', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'TR') THEN 'META'
-      WHEN child_account_billingcountrycode IN ('NL', 'AX', 'BV', 'DK', 'FI', 'FO', 'GL', 'IS', 'NO', 'SE', 'SJ', 'GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'NEUR'
+      WHEN child_account_billingcountrycode IN ( 'AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'SA', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM') THEN 'META'
+      WHEN child_account_billingcountrycode IN ('BE', 'LU', 'NL', 'AX', 'BV', 'DK', 'FI', 'FO', 'GL', 'IS', 'NO', 'SE', 'SJ', 'GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'NEUR'
       WHEN child_account_billingcountrycode IN ('BY', 'RU') THEN 'RUS'
       WHEN child_account_billingcountrycode IN ('CN', 'HK', 'MO') THEN 'JIHU'
-      WHEN child_account_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
       WHEN child_account_billingcountrycode = 'US' THEN 'AMER'
     END                                                                                                                                                                AS du_region,
 
-    --if domestic split, use du value; otherwise use global value
-    CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END                                                                       AS final_geo,
-    CASE WHEN domestic_split_hierarchy = 1 OR global_region IS NULL THEN du_region ELSE global_region END                                                              AS final_region,
+    CASE
+      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
+      WHEN child_account_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
+      ELSE NULL
+     END                                                                                                                                                               AS vertical,
 
     COALESCE(raw.number_of_employees_manual_admin__c, raw.zi_employees__c, a.crm_account_employee_count)                                                               AS child_account_employee_count,
 
     icp.f500,
     icp.successful_profile,
 
-    MAX(child_account_employee_count) OVER (PARTITION BY global_ultimate_parent_account_id)                                                                            AS global_max_emp_count,
     MAX(COALESCE(a.pte_score, 1))                                                                                                                                      AS max_pte_score,
     MIN(COALESCE(a.ptc_score, 1))                                                                                                                                      AS min_ptc_score
 
@@ -844,7 +836,22 @@ base AS (
     AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
     AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
     AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-  {{ dbt_utils.group_by(n=41) }}
+  {{ dbt_utils.group_by(n=35) }}
+
+),
+
+base AS (
+  SELECT
+    *,
+    MAX(child_account_employee_count) OVER (PARTITION BY global_ultimate_parent_account_id)                                                                            AS global_max_emp_count,
+    CASE WHEN global_geo != du_geo THEN 1 ELSE 0 END                                                                                                                   AS domestic_split_hierarchy,
+    CASE WHEN (global_geo != du_geo) OR (global_region != du_region) THEN child_account_billingcountrycode ELSE global_ultimate_billingcountrycode END                 AS final_country,
+    CASE WHEN (global_geo != du_geo) OR (global_region != du_region) THEN child_account_billingstatecode ELSE global_ultimate_billingstatecode END                     AS final_state,
+    CASE WHEN (global_geo != du_geo) OR (global_region != du_region) THEN child_account_billingcity ELSE global_ultimate_billingcity END                               AS final_city,
+    CASE WHEN (global_geo != du_geo) OR (global_region != du_region) THEN child_account_billingpostalcode ELSE global_ultimate_billingpostalcode END                   AS final_postalcode,
+    CASE WHEN (global_geo != du_geo) OR (global_geo IS NULL) OR (global_region != du_region) THEN du_geo ELSE global_geo END                                           AS final_geo,
+    CASE WHEN (global_geo != du_geo) OR (global_region IS NULL) OR (global_region != du_region) THEN du_region ELSE global_region END                                  AS final_region
+  FROM base_with_regions
 
 ),
 
@@ -853,7 +860,7 @@ base_with_segment AS (
     base.*,
     CASE
       WHEN global_geo = 'JIHU' THEN 'JIHU'
-      WHEN pubsec_type = 'US-PubSec' THEN 'PubSec'
+      WHEN pubsec_type IN ('US-PubSec', 'ROW-PubSec') THEN 'PubSec'
       WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
       WHEN global_max_emp_count > 4000 THEN 'Large'
       WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250) OR du_region IN ('JAPAN', 'LATAM') OR cur_arr > 30000) THEN 'Mid-Market'
@@ -879,7 +886,7 @@ base_with_area AS (
       WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'AMER' THEN 'AMER'
       WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'APJ' THEN 'APJ'
       WHEN base_with_segment.carving_segment = 'SMB' AND base_with_segment.final_geo = 'EMEA' THEN 'EMEA'
-      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH', 'GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'NEUR'
+      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'NEUR'
       WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE', 'IT', 'VA', 'SM', 'ES', 'PT', 'AD') THEN 'SEUR'
       WHEN base_with_segment.final_country IN ('AT', 'LI', 'CH', 'DE') THEN 'DACH'
       WHEN base_with_segment.final_country IN ('CA', 'NZ') AND base_with_segment.carving_segment = 'Mid-Market' THEN 'COMM'
@@ -900,31 +907,31 @@ base_with_area AS (
             WHEN base_with_segment.final_geo = 'APJ' THEN 'APJ'
             ELSE 'UNKNOWN'
           END
-      WHEN prep_region = 'PUBSEC' THEN base_with_segment.crm_account_owner_area
-      WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Large' AND prep_region = 'FINS'
-        THEN
-          CASE
-            WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT', 'AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'EAST'
-            WHEN base_with_segment.final_state IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY', 'AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN', 'CA', 'AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WEST'
-            ELSE 'UNKNOWN'
-          END
-      WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Mid-Market' AND prep_region = 'FINS' THEN 'COMM'
+      WHEN base_with_segment.vertical = 'PUBSEC' THEN base_with_segment.crm_account_owner_area
+        WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Large' AND base_with_segment.vertical = 'FINS'
+          THEN
+            CASE
+              WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT', 'AS', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV') THEN 'EAST'
+              WHEN base_with_segment.final_state IN ('AK', 'HI', 'ID', 'SD', 'WA', 'WY', 'AL', 'AR', 'FL', 'GA', 'KS', 'KY', 'LA', 'MO', 'MS', 'NC', 'NE', 'OH', 'OK', 'SC', 'TN', 'CA', 'AZ', 'CO', 'NM', 'NV', 'UT', 'OR', 'IA', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'TX', 'WI') THEN 'WEST'
+              ELSE 'UNKNOWN'
+            END
+      WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Mid-Market' AND base_with_segment.vertical = 'FINS' THEN 'COMM'
       WHEN base_with_segment.final_country = 'US' AND prep_region = 'COMM'
         THEN
-          CASE
-            WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV', 'IA', 'IL', 'IN', 'MI', 'MN', 'WI', 'AL', 'AR', 'FL', 'GA', 'KY', 'LA', 'MO', 'MS', 'NC', 'OH', 'SC', 'TN') THEN 'EAST'
-            WHEN base_with_segment.final_state IN ('AS', 'AK', 'HI', 'ID', 'MT', 'ND', 'SD', 'WA', 'WY', 'KS', 'NE', 'OK', 'CA', 'AZ', 'CO', 'NM', 'NV', 'TX', 'UT', 'OR') THEN 'WEST'
-            ELSE 'UNKNOWN'
-          END
+        CASE
+          WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT', 'DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV', 'AL', 'AR', 'FL', 'GA', 'KY', 'LA', 'MO', 'MS', 'NC', 'OH', 'SC', 'TN') THEN 'EAST'
+          WHEN base_with_segment.final_state IN ('AS', 'AK', 'HI', 'ID', 'SD', 'WA', 'WY', 'KS', 'NE', 'OK', 'CA', 'AZ', 'CO', 'NM', 'NV', 'UT', 'OR', 'IA', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'TX', 'WI') THEN 'WEST'
+          ELSE 'UNKNOWN'
+        END
       WHEN base_with_segment.final_country = 'US' AND base_with_segment.carving_segment = 'Large'
         THEN
           CASE
             WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
             WHEN base_with_segment.final_state IN ('DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV', 'AS', 'AL', 'AR', 'FL', 'GA', 'KY', 'LA', 'MO', 'MS', 'NC', 'OH', 'SC', 'TN', 'KS', 'NE', 'OK') THEN 'SE'
-            WHEN base_with_segment.final_state IN ('AK', 'HI', 'IA', 'ID', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'SD', 'WA', 'WI', 'WY') THEN 'NORTH'
-            WHEN base_with_segment.final_state IN ('AZ', 'CO', 'NM', 'NV', 'TX', 'UT') THEN 'SW'
-            WHEN base_with_segment.final_state IN ('OR') THEN 'WESTCOAST'
-            WHEN base_with_segment.final_state = 'CA' THEN 'WESTCOAST/SW SPLIT'
+            WHEN base_with_segment.final_state IN ('IA', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'TX', 'WI') THEN 'CTL'
+            WHEN base_with_segment.final_state IN ('AK', 'HI', 'ID', 'SD', 'WA', 'WY', 'OR') THEN 'NW'
+            WHEN base_with_segment.final_state IN ('AZ', 'CO', 'NM', 'NV', 'UT') THEN 'SW'
+            WHEN base_with_segment.final_state = 'CA' THEN 'BAY'
             ELSE 'UNKNOWN'
           END
       WHEN base_with_segment.final_country = 'CA' THEN 'CAN'
@@ -949,15 +956,16 @@ base_with_area AS (
       WHEN base_with_segment.final_country IN ('AT', 'LI', 'CH') THEN 'ALPS_COMM'
       WHEN base_with_segment.final_country = 'DE' AND base_with_segment.carving_segment = 'Large' THEN 'DE'
       WHEN base_with_segment.final_country = 'DE' THEN 'DE_COMM'
-      WHEN base_with_segment.final_country IN ('AL', 'AM', 'AZ', 'BA', 'BG', 'HR', 'CY', 'CZ', 'EE', 'GE', 'GR', 'HU', 'IL', 'KZ', 'KG', 'LV', 'LT', 'MK', 'MT', 'MD', 'ME', 'PL', 'RO', 'RS', 'SK', 'SI', 'TJ', 'UA', 'UZ') THEN 'EGC'
+      WHEN base_with_segment.final_country IN ('CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'LT', 'LV', 'EE') THEN 'EGC'
+      WHEN base_with_segment.final_country IN ('DZ', 'EH', 'MA', 'TN', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BG', 'IL', 'TR') THEN 'MED'
       WHEN base_with_segment.final_country IN ('IT', 'VA', 'SM') AND base_with_segment.carving_segment = 'Large' THEN 'Italy'
       WHEN base_with_segment.final_country IN ('ES', 'PT', 'AD') AND base_with_segment.carving_segment = 'Large' THEN 'Iberia'
       WHEN base_with_segment.final_country IN ('IT', 'VA', 'SM', 'ES', 'PT', 'AD', 'FR', 'MC', 'RE') AND base_with_segment.carving_segment = 'Mid-Market' THEN 'SEUR_COMM'
       WHEN base_with_segment.final_country IN ('FR', 'MC', 'RE') AND base_with_segment.carving_segment = 'Large' THEN 'FR'
-      WHEN base_with_segment.final_country IN ('AF', 'AO', 'BH', 'BJ', 'BW', 'BF', 'BI', 'CM', 'CV', 'CF', 'TD', 'KM', 'CG', 'CD', 'CI', 'DJ', 'EG', 'GQ', 'ER', 'ET', 'GA', 'GM', 'GH', 'GN', 'GW', 'IR', 'IQ', 'JO', 'KE', 'KW', 'LB', 'LS', 'LR', 'LY', 'MG', 'MW', 'ML', 'MR', 'MU', 'YT', 'MZ', 'NA', 'NE', 'NG', 'OM', 'PK', 'PS', 'QA', 'RW', 'SH', 'ST', 'SA', 'SN', 'SC', 'SL', 'SO', 'ZA', 'SS', 'SD', 'SZ', 'SY', 'TZ', 'TG', 'TR', 'TM', 'UG', 'AE', 'YE', 'ZM', 'ZW') THEN 'META'
+      WHEN base_with_segment.final_country IN ('AF', 'AO', 'BH', 'BJ', 'BW', 'BF', 'BI', 'CM', 'CV', 'CF', 'TD', 'KM', 'CG', 'CD', 'CI', 'DJ', 'EG', 'GQ', 'ER', 'ET', 'GA', 'GM', 'GH', 'GN', 'GW', 'KE', 'KW', 'LS', 'LR', 'LY', 'MG', 'MW', 'ML', 'MR', 'MU', 'YT', 'MZ', 'NA', 'NE', 'NG', 'OM', 'PK', 'QA', 'RW', 'SH', 'ST', 'SA', 'SN', 'SC', 'SL', 'SO', 'ZA', 'SS', 'SD', 'SZ', 'TZ', 'TG', 'TM', 'UG', 'AE', 'YE', 'ZM', 'ZW') THEN 'META'
       WHEN base_with_segment.final_country IN ('BY', 'RU') THEN 'RUS'
-      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') AND base_with_segment.carving_segment = 'Large' THEN 'NORNET'
-      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'DZ', 'BE', 'LU', 'MA', 'TN', 'EH') THEN 'NORNET_COMM'
+      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'BE', 'LU') AND base_with_segment.carving_segment = 'Large' THEN 'NORNET'
+      WHEN base_with_segment.final_country IN ('AX', 'BV', 'DK', 'FO', 'FI', 'GL', 'IS', 'NL', 'NO', 'SJ', 'SE', 'BE', 'LU') THEN 'NORNET_COMM'
       WHEN base_with_segment.final_country IN ('GB', 'GG', 'GI', 'IE', 'IM', 'JE') AND base_with_segment.carving_segment = 'Large' THEN 'UKI'
       WHEN base_with_segment.final_country IN ('GB', 'GG', 'GI', 'IE', 'IM', 'JE') THEN 'UKI_COMM'
 
@@ -966,13 +974,14 @@ base_with_area AS (
     END AS carving_area,
 
     CASE 
-      WHEN carving_area IN ('SW', 'WESTCOAST', 'NORTH', 'WESTCOAST/SW SPLIT') THEN 'WEST'
+      WHEN vertical = 'PUBSEC' THEN 'PUBSEC'
+      WHEN vertical = 'FINS' THEN 'FINS'
+      WHEN carving_area IN ('EGC', 'MED', 'META') THEN 'EMRG'
+      WHEN carving_area IN ('SW', 'NW', 'CTL', 'BAY') THEN 'WEST'
       WHEN carving_area IN ('SE', 'NE') THEN 'EAST'
       ELSE prep_region
     END AS carving_region
-
   FROM base_with_segment
-
 ),
 
 parent_industry_mode AS (

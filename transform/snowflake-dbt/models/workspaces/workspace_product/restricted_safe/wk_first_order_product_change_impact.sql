@@ -15,7 +15,7 @@
 Step 1: Identify FO opportunities
 */
 
-WITH fo_opps AS (
+fo_opps AS (
 
   SELECT
     dim_crm_opportunity_id,

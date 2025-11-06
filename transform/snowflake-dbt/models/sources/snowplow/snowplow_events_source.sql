@@ -334,3 +334,4 @@ context_flattening AS (
 
 SELECT *
 FROM derived_fields
+ORDER BY {{ config.get('cluster_by') | join(",") }}

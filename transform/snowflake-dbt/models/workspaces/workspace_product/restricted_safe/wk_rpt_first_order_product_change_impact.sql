@@ -29,13 +29,14 @@ fo_opps AS (
     CASE
       WHEN CONTAINS(LOWER(product_details), 'ultimate') THEN 'Ultimate'
       WHEN CONTAINS(LOWER(product_details), 'premium') THEN 'Premium'
+      WHEN CONTAINS(LOWER(product_category), 'ultimate') THEN 'Ultimate'
+      WHEN CONTAINS(LOWER(product_category), 'premium') THEN 'Premium'
       ELSE 'Unknown'
     END AS product_tier,
-    product_details,
     new_logo_count
   FROM mart_crm_opportunity opp
   WHERE is_booked_net_arr = TRUE
-    AND close_fiscal_year >= 2026 --FY26 product changes+
+    AND close_fiscal_year >= 2026 -->=FY26 product changes
     AND new_logo_count != 0
 
 ), 
@@ -67,7 +68,8 @@ About 1 CTE per product change
 */
 
 pricing_info_on_user_billing_page_prep AS (
-
+  
+  --engagement criteria defined in https://gitlab.com/gitlab-data/product-analytics/-/issues/3099
   SELECT DISTINCT
     'Pricing Info on User-Level Billing Page' AS change_name,
     flattened.value AS namespace_id,
@@ -93,6 +95,7 @@ pricing_info_on_user_billing_page_prep AS (
 
 ), route_help_compare_plans_to_group_billing_page AS (
 
+  --engagement criteria defined in https://gitlab.com/gitlab-data/product-analytics/-/issues/3099
   SELECT
     'Route Help > Compare Plans to In-Product Group Billing Page' AS change_name,
     ultimate_parent_namespace_id::VARCHAR AS product_entity_id,

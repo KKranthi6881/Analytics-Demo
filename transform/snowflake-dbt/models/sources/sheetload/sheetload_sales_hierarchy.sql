@@ -14,7 +14,7 @@ WITH source AS (
       area::VARCHAR             AS area,
       role_type::VARCHAR        AS role_type,
       segment::VARCHAR          AS segment	
-    FROM {{ source('sheetload', 'fy26_sales_hierarchy') }}
+    FROM {{ source('sheetload', 'sales_hierarchy') }}
 
 )
 

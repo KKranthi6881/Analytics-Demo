@@ -1,6 +1,24 @@
 version: 2
 
 models:
+  - name: gitlab_dotcom_ai_usage_events_source
+    description: Base model for Gitlab.com AI usage events
+    columns:
+      - name: ai_usage_event_id
+        data_tests:
+          - not_null
+          - unique
+      - name: namespace_id
+      - name: created_at
+        data_tests:
+          - not_null
+      - name: organization_id
+      - name: event_at
+        description: Timestamp when the AI usage event occurred
+      - name: ai_usage_event
+        description: Numeric identifier for the type of AI event
+      - name: user_id
+
   - name: gitlab_dotcom_alert_management_alert_assignees_source
     description: Base model for Gitlab.com alert_management_alert_assignees
     columns:
@@ -613,6 +631,39 @@ models:
         tags: ["tdf"]
         data_tests:
           - not_null
+
+  - name: gitlab_dotcom_duo_workflows_workflows_source
+    description: Base model for Gitlab.com Duo Workflows
+    columns:
+      - name: duo_workflow_id
+        data_tests:
+          - not_null
+          - unique
+      - name: ai_catalog_item_version_id
+        description: Reference to AI catalog item version
+      - name: duo_workflow_status
+        description: Numeric status of the workflow
+      - name: created_at
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_tests:
+          - not_null
+      - name: pre_approved_agent_privileges
+        description: JSON field containing pre-approved agent privileges
+      - name: allow_agent_to_request_user
+        description: Boolean flag indicating if agent can request user interaction
+      - name: duo_workflow_environment
+        description: Numeric identifier for the environment
+      - name: namespace_id
+      - name: user_id"
+      - name: project_id
+      - name: agent_privileges
+        description: JSON field containing agent privileges
+      - name: duo_workflow_definition
+        description: JSON field containing the workflow definition
+      - name: duo_workflow_image
+        description: Container image used for the workflow
 
   - name: gitlab_dotcom_elasticsearch_indexed_namespaces_source
     description: Base model for GitLab.com elasticsearch indexed namespaces.

@@ -32,6 +32,8 @@ sources:
         identifier: gitlab_db_approval_merge_request_rules
       - name: approvals
         identifier: gitlab_db_approvals
+      - name: ai_usage_events
+        identifier: gitlab_db_ai_usage_events
       - name: audit_events
         identifier: gitlab_db_audit_events
         freshness:
@@ -174,6 +176,8 @@ sources:
       - name: deployment_merge_requests
         identifier: gitlab_db_deployment_merge_requests
         freshness: null
+      - name: duo_workflows_workflows
+        identifier: gitlab_db_duo_workflows_workflows
       - name: elasticsearch_indexed_namespaces
         identifier: gitlab_db_elasticsearch_indexed_namespaces
         freshness:

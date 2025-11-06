@@ -24,7 +24,7 @@ WITH clean_events as (
     SELECT *
     FROM {{ ref('snowplow_event_counts') }}
     WHERE event_count = 1
-
+    AND {{ incremental_backfill_filter_with_buffer('last_uploaded_at','uploaded_at') }}
 ),
 
 

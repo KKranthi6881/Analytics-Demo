@@ -103,6 +103,7 @@ schema_mapping AS (
       WHEN json_value::VARCHAR LIKE '%com.gitlab/ide_extension_version/%' THEN 'ide_extension_version'
       WHEN json_value::VARCHAR LIKE '%org.w3/PerformanceTiming/%' THEN 'performance_timing'
       WHEN json_value::VARCHAR LIKE '%com.snowplowanalytics.snowplow/web_page/%' THEN 'web_page'
+      WHEN json_value::VARCHAR LIKE '%com.gitlab/billable_usage/%' THEN 'billable_usage'
     END                                                                                   AS context_name,
     -- Add schema version extraction
     REGEXP_SUBSTR(json_value::VARCHAR, 'jsonschema/([0-9]+-[0-9]+-[0-9]+)', 1, 1, 'e', 1) AS schema_version,

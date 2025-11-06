@@ -27,8 +27,6 @@ fo_opps AS (
       ELSE 'Sales Assist (Y+Z)' 
     END AS growth_motion,
     CASE
-      WHEN CONTAINS(LOWER(product_details), 'ultimate') THEN 'Ultimate'
-      WHEN CONTAINS(LOWER(product_details), 'premium') THEN 'Premium'
       WHEN CONTAINS(LOWER(product_category), 'ultimate') THEN 'Ultimate'
       WHEN CONTAINS(LOWER(product_category), 'premium') THEN 'Premium'
       ELSE 'Unknown'

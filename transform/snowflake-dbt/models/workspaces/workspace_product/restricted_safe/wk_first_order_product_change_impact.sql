@@ -1,0 +1,153 @@
+{{ config({    
+    "materialized":"view",
+    "tags":["product", "mnpi_exception"]
+}) }}
+
+{{ simple_cte([
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
+    ('map_product_entity_first_order_opportunity', 'map_product_entity_first_order_opportunity'),
+    ('mart_behavior_structured_event', 'mart_behavior_structured_event'),
+    ('dim_namespace', 'dim_namespace')
+    ])
+}},
+
+/*
+Step 1: Identify FO opportunities
+*/
+
+WITH fo_opps AS (
+
+  SELECT
+    dim_crm_opportunity_id,
+    close_date,
+    sales_qualified_source_name,
+    CASE
+      WHEN sales_qualified_source_name IN ('Web Direct Generated') THEN 'Web Direct (X)' 
+      ELSE 'Sales Assist (Y+Z)' 
+    END AS growth_motion,
+    CASE
+      WHEN CONTAINS(LOWER(product_details), 'ultimate') THEN 'Ultimate'
+      WHEN CONTAINS(LOWER(product_details), 'premium') THEN 'Premium'
+      ELSE 'Unknown'
+    END AS product_tier,
+    product_details,
+    new_logo_count
+  FROM mart_crm_opportunity opp
+  WHERE is_booked_net_arr = TRUE
+    AND close_fiscal_year >= 2026 --FY26 product changes+
+    AND new_logo_count != 0
+
+), 
+
+/*
+Step 2: Map those FO opps to product entities (where possible)
+*/
+
+fo_product_entities AS (
+
+  SELECT
+    fo_opps.dim_crm_opportunity_id,
+    fo_opps.close_date,
+    mapping.product_entity_id,
+    mapping.product_deployment_type,
+    rpt_plg_funnel.product_entity_contains_valuable_signup,
+    rpt_plg_funnel.has_team_activation
+  FROM fo_opps
+  JOIN map_product_entity_first_order_opportunity mapping
+    ON fo_opps.dim_crm_opportunity_id = mapping.dim_crm_opportunity_id
+  LEFT JOIN common_mart_product.rpt_plg_funnel
+    ON mapping.product_entity_id = rpt_plg_funnel.product_entity_id
+
+), 
+
+/*
+Step 3: Look for product entities that engaged with product changes
+About 1 CTE per product change
+*/
+
+pricing_info_on_user_billing_page_prep AS (
+
+  SELECT DISTINCT
+    'Pricing Info on User-Level Billing Page' AS change_name,
+    flattened.value AS namespace_id,
+    MIN(behavior_date) AS first_event_date
+  FROM mart_behavior_structured_event events,
+  LATERAL FLATTEN(input => PARSE_JSON(events.event_property)) flattened
+  WHERE behavior_at >= '2025-10-07' -- new experience rolled out to 100% 
+    AND event_category = 'profiles:billings:index' 
+    AND event_action IN ('click_link_navigate_to_group', 'click_button_upgrade_to_premium', 
+                         'click_link_compare_plans', 'click_dropdown_group_selection', 
+                         'click_button_manage_billing')
+  GROUP BY 1,2
+
+), pricing_info_on_user_billing_page AS (
+
+  SELECT
+    prep.change_name,
+    dim_namespace.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
+    prep.first_event_date
+  FROM pricing_info_on_user_billing_page_prep prep
+  LEFT JOIN dim_namespace
+    ON prep.namespace_id = dim_namespace.namespace_id
+
+), route_help_compare_plans_to_group_billing_page AS (
+
+  SELECT
+    'Route Help > Compare Plans to In-Product Group Billing Page' AS change_name,
+    ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
+    MIN(behavior_date) AS first_event_date
+  FROM mart_behavior_structured_event
+  WHERE behavior_at >= '2025-06-27'
+    AND event_action = 'click_link' 
+    AND event_label = 'compare_gitlab_plans' 
+  GROUP BY 1,2
+
+), 
+
+/*
+Step 4: Join the product change data back to the FO product entities
+*/
+
+entities_with_product_changes AS (
+
+  SELECT
+    fo_product_entities.*,
+    IFF(pricing_info_on_user_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS pricing_info_on_user_billing_page,
+    IFF(route_help_compare_plans_to_group_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS route_help_compare_plans_to_group_billing_page
+  FROM fo_product_entities
+  LEFT JOIN pricing_info_on_user_billing_page
+    ON fo_product_entities.product_entity_id = pricing_info_on_user_billing_page.product_entity_id
+    AND fo_product_entities.close_date >= pricing_info_on_user_billing_page.first_event_date --close on/after product interaction date
+  LEFT JOIN route_help_compare_plans_to_group_billing_page
+    ON fo_product_entities.product_entity_id = route_help_compare_plans_to_group_billing_page.product_entity_id
+    AND fo_product_entities.close_date >= route_help_compare_plans_to_group_billing_page.first_event_date --close on/after product interaction date
+
+), 
+
+/*
+Step 5: Aggregate the product entity data back to the opportunity level
+(A single opp can be associated with multiple product entities)
+*/
+
+opp_level AS (
+
+  SELECT
+    fo_opps.dim_crm_opportunity_id,
+    fo_opps.close_date,
+    fo_opps.growth_motion,
+    fo_opps.product_tier,
+    fo_opps.new_logo_count,
+    IFNULL(MAX(entities.product_deployment_type), 'Unknown') AS product_deployment_type,
+    IFNULL(MAX(entities.product_entity_contains_valuable_signup)::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,
+    IFNULL(MAX(entities.has_team_activation)::VARCHAR, 'Unknown') AS has_team_activation,
+    IFNULL(MAX(entities.pricing_info_on_user_billing_page)::VARCHAR, 'Unknown') AS pricing_info_on_user_billing_page,
+    IFNULL(MAX(entities.route_help_compare_plans_to_group_billing_page)::VARCHAR, 'Unknown') AS route_help_compare_plans_to_group_billing_page
+  FROM fo_opps
+  LEFT JOIN entities_with_product_changes entities
+    ON fo_opps.dim_crm_opportunity_id = entities.dim_crm_opportunity_id
+  GROUP BY 1,2,3,4,5
+
+)
+
+SELECT *
+FROM opp_level

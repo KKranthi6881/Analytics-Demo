@@ -6,6 +6,7 @@
 {{ simple_cte([
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('map_product_entity_first_order_opportunity', 'map_product_entity_first_order_opportunity'),
+    ('rpt_plg_funnel', 'rpt_plg_funnel'),
     ('mart_behavior_structured_event', 'mart_behavior_structured_event'),
     ('dim_namespace', 'dim_namespace')
     ])
@@ -55,7 +56,7 @@ fo_product_entities AS (
   FROM fo_opps
   JOIN map_product_entity_first_order_opportunity mapping
     ON fo_opps.dim_crm_opportunity_id = mapping.dim_crm_opportunity_id
-  LEFT JOIN common_mart_product.rpt_plg_funnel
+  LEFT JOIN rpt_plg_funnel
     ON mapping.product_entity_id = rpt_plg_funnel.product_entity_id
 
 ), 

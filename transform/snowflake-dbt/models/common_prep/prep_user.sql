@@ -50,9 +50,10 @@ user_preferences AS (
   SELECT
     user_id,
     COALESCE(early_access_program_participant::VARCHAR, 'Unknown') AS early_access_program_participant,
-    COALESCE(early_access_studio_participant::VARCHAR, 'Unknown') AS early_access_studio_participant,
+    COALESCE(early_access_studio_participant::VARCHAR, 'Unknown')  AS early_access_studio_participant,
     COALESCE(timezone::VARCHAR, 'Unknown')                         AS timezone,
-    COALESCE(text_editor_type::VARCHAR, 'Unknown')                 AS text_editor_type
+    COALESCE(text_editor_type::VARCHAR, 'Unknown')                 AS text_editor_type,
+    COALESCE(project_studio_enabled::VARCHAR, 'Unknown')           AS project_studio_enabled
   FROM gitlab_dotcom_user_preferences
 
 ),
@@ -239,6 +240,7 @@ renamed AS (
     COALESCE(user_preferences.timezone, 'Not Found')                                            AS timezone,
     COALESCE(user_details.jobs_to_be_done, 'Not Found')                                         AS jobs_to_be_done,
     COALESCE(user_preferences.text_editor_type, 'Not Found')                                    AS text_editor_type,
+    COALESCE(user_preferences.project_studio_enabled, 'Not Found')                              AS project_studio_enabled,
     COALESCE(customer_leads.for_business_use, 'Not Found')                                      AS for_business_use,
     COALESCE(customer_leads.employee_count, 'Not Found')                                        AS employee_count,
     COALESCE(customer_leads.country, 'Not Found')                                               AS country,

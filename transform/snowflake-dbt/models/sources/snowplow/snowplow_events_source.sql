@@ -184,6 +184,7 @@ derived_fields_base AS (
       COALESCE(gitlab_standard_output_tokens, code_suggestions_context_output_tokens)                                                                                  AS output_tokens,
       COALESCE(gitlab_standard_feature_enablement_type, code_suggestions_context_gitlab_feature_enablement_type)                                                       AS feature_enablement_type,
       LOWER(COALESCE(gitlab_standard_realm, code_suggestions_context_gitlab_realm))                                                                                    AS realm,
+      -- need to coalesce with billing one once available 
       LOWER(gitlab_standard_deployment_type)                                                                                                                           AS deployment_type,
       ARRAY_SIZE(code_suggestions_context_context_items)                                                                                                               AS context_items_count,
       IFF(gitlab_standard_google_analytics_id = '',
@@ -234,20 +235,20 @@ derived_fields_calcs AS (
   SELECT
     derived_fields_base.*,
       CASE
-        WHEN gitlab_standard_deployment_type = 'gitlab.com'
+        WHEN deployment_type = 'gitlab.com'
           OR realm = 'saas'
             THEN 'GitLab.com'
-        WHEN gitlab_standard_deployment_type = 'dedicated' OR app_id LIKE '%_dedicated'
+        WHEN deployment_type = 'dedicated' OR app_id LIKE '%_dedicated'
           THEN 'Dedicated'
-        WHEN gitlab_standard_deployment_type = 'self-managed' OR app_id LIKE '%_sm'
+        WHEN deployment_type = 'self-managed' OR app_id LIKE '%_sm'
           THEN 'Self-Managed'
       END                                                                                                          AS product_deployment_type,
       CASE 
-        WHEN gitlab_standard_deployment_type IN ('dedicated', '.com')
+        WHEN deployment_type IN ('dedicated', '.com')
           OR app_id LIKE '%_dedicated'
             OR realm IN ('saas')
           THEN 'SaaS'
-        WHEN gitlab_standard_deployment_type = 'self-managed'
+        WHEN deployment_type = 'self-managed'
           OR app_id LIKE '%_sm'
             THEN 'Self-Managed'
       END                                                                                                          AS product_delivery_type,

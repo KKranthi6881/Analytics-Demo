@@ -70,3 +70,30 @@ models:
         description: Monthly usage value recorded for the specific metric path and product entity
       - name: total_metric_value
         description: Cumulative total value recorded for the specific metric path and product entity
+
+  - name: wk_rpt_first_order_product_change_impact
+    description: Model to look at the _directional_ impact of product changes on first orders
+    columns:
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: close_date
+        description: '{{ doc("close_date") }}'
+      - name: growth_motion
+        description: Either `Web Direct (X)` (meaning that the sales_qualified_source_name was `Web Direct Generated`) or `Sales Assist (Y+Z)` (which captures any other sales_qualified_source_name)
+      - name: product_tier
+        description: Product tier of the FO opportunity, dervied from the product_details attached to the opportunity. `Unknown` means that the product_details did not contain `Premium` or `Ultimate`
+      - name: new_logo_count
+        description: '{{ doc("new_logo_count") }}'
+      - name: product_deployment_type
+        description: Product deployment type (ex: `GitLab.com`, `Self-Managed`) associated with the product entity mapped to the opportunity. This will be `Unknown` if we cannot map the opportunity to a product entity
+      - name: product_entity_contains_valuable_signup
+        description: Flag denoting whether one of the product entities associated with the opportunity contains a valuable signup. This will be `Unknown` if we cannot map the oppotunity to a product entity _OR_ if we cannot map the product entity to an email address (ex: Self-Managed)
+      - name: has_team_activation
+        description: Flag denoting whether one of the product entities associated with the opportunity reached team activation. This will be `Unknown` if we cannot map the opportunity to a product entity
+      - name: pricing_info_on_user_billing_page
+        description: Flag denoting whether one of the product entities associated with the opportunity interacted with the newly-added pricing information on the user-level billing page ([details here](https://gitlab.com/groups/gitlab-org/-/epics/18264)) on or before the opportunity close date. This will be `Unknown` if we cannot map the opportunity to a product entity
+      - name: route_help_compare_plans_to_group_billing_page
+        description: Flag denoting whether one of the product entities associated with the opportunity interacted with the Help > Compare Plans link after it was redirected to the in-product group billing page ([details here](https://gitlab.com/gitlab-org/gitlab/-/issues/546002)) on or before the opportunity close date. This will be `Unknown` if we cannot map the opportunity to a product entity

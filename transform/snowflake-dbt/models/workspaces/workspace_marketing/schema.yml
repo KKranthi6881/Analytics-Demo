@@ -313,4 +313,6 @@ models:
         description: Number of accounts with increased engagement
       - name: spend
         description: Ad spend amount
-      
+
+  - name: rpt_wider_community_issue_merge_request_details
+    description: main source for wider community issue and merge request details, contains all the issues and merge request ids related to wider community

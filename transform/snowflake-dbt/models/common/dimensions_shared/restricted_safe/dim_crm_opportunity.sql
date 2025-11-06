@@ -39,7 +39,6 @@ distinct_values AS (
     forecast_category_name,
     user_segment,
     order_type,
-    order_type_current,
     opportunity_category,
     tam_notes,
     payment_schedule,

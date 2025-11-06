@@ -5987,8 +5987,6 @@ models:
       description: The user segment associated with the opportunity
     - name: order_type
       description: '{{ doc("order_type") }}'
-    - name: order_type_current
-      description: '{{ doc("order_type_current") }}'
     - name: opportunity_category
       description: The category of the opportunity
     - name: tam_notes
@@ -6610,8 +6608,6 @@ models:
       description: ID for the sales qualified source dimension.
     - name: dim_order_type_id
       description: '{{ doc("order_type") }}'
-    - name: dim_order_type_current_id
-      description: '{{ doc("order_type_current") }}'
     
     # Date Fields and IDs
     - name: created_date_id
@@ -6972,14 +6968,6 @@ models:
         description: This is a calculated field which takes the invoice_item_unit_price and calculates the yearly price. For example, if it's a monthly charge it will multiply by 12 and a 2 year price will be divided by 2.
       - name: invoice_item_unit_price
         description: The per-unit price of the invoice item. Calculated from multiple fields in Product Rate Plan Charge and Product Rate Plan Charge Tier objects.
-
-  - name: fct_invoice_items_agg
-    description: Aggregate fact table with invoice items summarized on charge level
-    columns:
-      - name: charge_id
-        data_tests:
-          - not_null
-          - unique
 
   - name: fct_invoice_payment
     description: '{{ doc("fct_invoice_payment") }}'

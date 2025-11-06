@@ -78,7 +78,6 @@ final AS (
     prep_crm_opportunity.invoice_number,                                                                                                                                                                                                                                       
     {{ get_keyed_nulls('prep_sales_qualified_source.dim_sales_qualified_source_id') }}   AS dim_sales_qualified_source_id,
     {{ get_keyed_nulls('prep_order_type.dim_order_type_id') }}                           AS dim_order_type_id,
-    {{ get_keyed_nulls('prep_order_type_current.dim_order_type_id') }}                   AS dim_order_type_current_id,
     {{ get_keyed_nulls('prep_dr_partner_engagement.dim_dr_partner_engagement_id') }}     AS dim_dr_partner_engagement_id,
     {{ get_keyed_nulls('prep_alliance_type.dim_alliance_type_id') }}                     AS dim_alliance_type_id,
     {{ get_keyed_nulls('prep_alliance_type_current.dim_alliance_type_id') }}             AS dim_alliance_type_current_id,
@@ -391,8 +390,6 @@ final AS (
     ON prep_crm_opportunity.sales_qualified_source = prep_sales_qualified_source.sales_qualified_source_name
   LEFT JOIN prep_order_type 
     ON prep_crm_opportunity.order_type = prep_order_type.order_type_name
-  LEFT JOIN prep_order_type AS prep_order_type_current
-    ON prep_crm_opportunity.order_type_current = prep_order_type_current.order_type_name
   LEFT JOIN prep_dr_partner_engagement
     ON prep_crm_opportunity.dr_partner_engagement = prep_dr_partner_engagement.dr_partner_engagement_name
   LEFT JOIN prep_alliance_type

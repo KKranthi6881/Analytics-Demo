@@ -36,7 +36,8 @@ renamed AS (
     merge_request_dashboard_list_type::NUMBER    AS merge_request_dashboard_list_type,
     keyboard_shortcuts_enabled::BOOLEAN          AS keyboard_shortcuts_enabled,
     project_studio_enabled::BOOLEAN              AS project_studio_enabled,
-    merge_request_dashboard_show_drafts::BOOLEAN AS merge_request_dashboard_show_drafts 
+    merge_request_dashboard_show_drafts::BOOLEAN AS merge_request_dashboard_show_drafts,
+    early_access_studio_participant::BOOLEAN  AS early_access_studio_participant
   FROM source
 
 )

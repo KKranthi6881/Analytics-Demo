@@ -1,0 +1,214 @@
+# Data Quality Issue
+
+## Data Quality Reporter Section to Complete
+
+Instructions:
+
+The Data Quality Problem reporter should review all questions in the below sections of the issue template and provide responses for all applicable questions up until and including the [FINAL CHECKLIST BEFORE SUBMISSION](#final-checklist-before-submission) section. This will help the Team to validate the Data Quality problem and determine what is the right approach to resolve the problem.
+
+**Requirements**
+- For [Sev1/Sev2](https://handbook.gitlab.com/handbook/enterprise-data/data-governance/incident-management/#2-incident-severity) issues: Notify #data-team Slack channel immediately and tag `@data-governance`
+- Include evidence: SQL queries, screenshots, specific examples
+- Check for existing similar issues before creating new one
+
+## Issue Classification & Severity
+**Severity Level:** 
+<!-- Include this in the label too --> 
+- [ ] Sev1 - Critical (4hr response) - Revenue/customer affecting
+- [ ] Sev2 - High (24hr response) - Executive reporting/strategy affected  
+- [ ] Sev3 - Medium (72hr response) - Operational inefficiency
+- [ ] Sev4 - Low (1 week response) - Minor inconvenience
+
+**Data Quality Dimension:**
+- [ ] Accuracy - Incorrect values vs reality
+- [ ] Completeness - Missing required data
+- [ ] Consistency - Conflicting data across systems
+- [ ] Timeliness - Outdated or delayed data
+- [ ] Validity - Format/constraint violations
+- [ ] Uniqueness - Duplicate records
+
+## Problem Description
+
+### What is the problem?
+<!-- Provide detailed description of the data quality issue --> 
+
+
+### Where did you discover this data quality problem?
+<!--Specify dashboard, report, system, or process where issue was found--> 
+
+
+### When did you first discover this data quality problem?
+<!--Date and time of discovery--> 
+
+### Identifying Fields
+<!-- UUID/Hostname, Namespace_ID, Subscription ID, etc.--> 
+
+### Technical Details
+<!-- Provide technical root cause explanation, SQL queries, code snippets, Screenshots of incorrect data, Specific Record examples, Error messages or logs, Before/after comparisons if applicable--> 
+```sql
+-- Include relevant SQL or code here
+```
+
+### Correct Values/Expected Behavior
+<!-- If possible, provide what the correct values/numbers should be--> 
+
+## Impact Assessment
+
+### Business Impact
+**Customer Impact:** <!-- Number of customers affected or "None" -->
+
+**ARR Impact:** <!-- Dollar amount or "None" -->
+
+**Records Impacted:** <!-- Number of records affected -->
+
+**Strategic Impact (Other):**
+
+### Affected Data Domain
+- [ ] Sales (pipeline, customer retention metrics)
+- [ ] Finance (billing, revenue, subscriptions)
+- [ ] Product (usage, feature adoption, instrumentation)
+- [ ] Marketing (campaigns, attribution)
+- [ ] People (employee data, organizational metrics)
+- [ ] Other
+
+## Systems & Data Sources
+
+### Primary Affected System
+- [ ] Salesforce/SFDC
+- [ ] Snowflake
+- [ ] Tableau
+- [ ] Gainsight
+- [ ] Zuora
+- [ ] CustomersDot
+- [ ] GitLab.com
+- [ ] Snowplow
+- [ ] Monte Carlo
+- [ ] Other 
+
+### Source Systems Creating This Data
+<!-- Check all that apply-->
+- [ ] Versions App
+- [ ] Salesforce
+- [ ] Zuora
+- [ ] CustomersDot
+- [ ] GitLab.com
+- [ ] LicenseDot
+- [ ] Snowplow
+- [ ] Google Analytics
+- [ ] Marketo
+- [ ] Other
+
+## ⚠️ FINAL CHECKLIST BEFORE SUBMISSION
+<!-- Ensure these are complete -->
+- [ ] All required sections filled with specific details
+- [ ] Severity level matches the defined criteria
+- [ ] Evidence included (queries, screenshots, data samples)
+- [ ] Atleast one option selected from each checkbox group
+- [ ] Labels command prepared at bottom
+- [ ] Slack notification sent for Sev1/Sev2 issues
+
+## Root Cause Analysis (To be filled by issue resolver)
+
+### Root Cause Category
+- [ ] Source System Issues - Data entry problems, instrumentation issues
+- [ ] Integration Issues - ETL/pipeline failures, sync errors
+- [ ] Business Rule Issues - Logic errors, calculation mistakes
+- [ ] Process Issues - Manual validation failures, workflow gaps
+- [ ] Infrastructure Issues - System performance, reliability
+- [ ] Training Issues - User error patterns, misinterpretation
+
+### Immediate Fix Required
+<!-- Describe SPECIFIC actions needed:
+Exact queries/code to run, Systems to update, Data to correct, Temporary workarounds if applicable.
+Be detailed enough that another team member could execute the fix-->
+
+
+### Validation Steps
+- [ ] DBT tests added/updated
+- [ ] Monte Carlo monitors configured
+- [ ] Cross-system validation completed
+- [ ] Historical data impact assessed
+- [ ] Documentation updated
+
+### Prevention Score:
+- [ ] 1 - Not Preventable (External factors, vendor issues)
+- [ ] 2 - Difficult to Prevent (Complex dependencies, multiple systems)
+- [ ] 3 - Moderately Preventable (Requires significant process changes)
+- [ ] 4 - Easily Preventable (Simple validation or monitoring would catch)
+- [ ] 5 - Highly Preventable (Basic checks or existing processes should have caught)
+
+### Prevention Measures (Optional)
+<!-- If prevention score is 4 or 5, what are the recommended prevention measures -->
+
+
+## Related Issues & Context
+
+### Related to Existing DQ Issues or Similar Patterns Observed?
+<!-- Link to related issues or similar resolved issues -->
+- Related issues: #
+
+### External Team Issue Created?
+- [ ] Yes - Issue #: 
+- [ ] No
+- [ ] Not needed - Data Team owns resolution
+
+## Escalation Status
+
+### Requires Escalation?
+- [ ] No escalation needed
+- [ ] Level 2 - Manager (cross-team coordination)
+- [ ] Level 3 - Director (customer impact)
+- [ ] Level 4 - Executive (revenue >$1M, systemic failures)
+
+### Internal Stakeholder Communication Required?
+- [ ] Yes <!-- (For example: CSMs notified via slack etc.) -->
+- [ ] No
+
+---
+
+**Required Labels - Select One from Each Category:**
+
+1. **Core Label** (always apply):
+   - `Data Quality Issue`
+
+2. **Severity** (select one):
+   - `Sev1` / `Sev2` / `Sev3` / `Sev4`
+
+3. **Champion** (select one from the list of available values)
+
+4. **Team** (select one from the list of available values)
+
+5. **DQ Dimension** (select one):
+   - `DQ-Accuracy` / `DQ-Completeness` / `DQ-Consistency` / `DQ-Timeliness` / `DQ-Validity` / `DQ-Uniqueness`
+
+6. **Root Cause** (select one):
+   - `RC-Source-System` / `RC-Integration` / `RC-Business-Rules` / `RC-Process` / `RC-Infrastructure` / `RC-Training`
+
+### Quick Label Command Template:
+```
+/label ~"Data Quality Issue" ~"Sev1" ~"Champion: XX" ~"Team: XX" ~"DQ-XX" ~"RC-XX" ~"workflow::1 - triage & validation"
+```
+
+### Example for P0 Product Issue owned by Analytics Engineering:
+```
+/label ~"Data Quality Issue" ~"Sev1" ~"Champion: Product Data Insights" ~"Team: Analytics Engineering" ~"DQ-Accuracy" ~"RC-Integration" ~"workflow::1 - triage & validation"
+```
+
+---
+
+## Checklist Before Closing
+
+### Resolution Checklist
+- [ ] Root cause identified and documented
+- [ ] Fix implemented and tested
+- [ ] Downstream impacts assessed
+- [ ] Monitors/alerts configured
+- [ ] Documentation updated
+- [ ] Stakeholders notified
+- [ ] Prevention measures implemented
+
+### Data Quality Program Tracking
+- [ ] Appropriate labels applied to the issue
+- [ ] Prevention score assessed
+- [ ] Pattern documented for future prevention
+- [ ] Team capability gaps identified

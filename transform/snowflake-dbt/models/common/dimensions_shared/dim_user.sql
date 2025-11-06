@@ -49,6 +49,7 @@ WITH prep_user AS (
     state,
     timezone,
     early_access_program_participant,
+    early_access_studio_participant,
     preferred_language,
     user_locked,
     job_title,
@@ -94,7 +95,7 @@ WITH prep_user AS (
 {{ dbt_audit(
     cte_ref="prep_user",
     created_by="@mpeychet_",
-    updated_by="@cbraza",
+    updated_by="@gsaravanan19",
     created_date="2021-06-28",
     updated_date="2025-05-05"
 ) }}

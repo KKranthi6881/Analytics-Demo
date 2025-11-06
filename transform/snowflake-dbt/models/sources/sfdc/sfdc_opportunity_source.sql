@@ -91,7 +91,6 @@ renamed AS (
     subscription_end_date,
     subscription_renewal_date,
     true_up_value,
-    order_type_current,
     order_type_stamped,
     net_arr,
     arr_basis,

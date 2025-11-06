@@ -1720,6 +1720,18 @@ models:
       - name: role
         description: This is the string translation of the "role" column stored as an integer in the source database. It is converted using the `user_role_mapping` macro.
 
+  - name: gitlab_dotcom_vulnerabilities_source
+    description: Base model for Gitlab.com vulnerabilities
+    columns:
+      - name: vulnerability_id
+        data_tests:
+          - not_null
+          - unique
+      - name: is_auto_resolved
+        description: Boolean indicating whether a vulnerability has been marked as resolved as a result of an auto-resolve policy
+      - name: created_at
+      - name: updated_at
+
   - name: gitlab_dotcom_vulnerability_identifiers_source
     description: >-
       Base model for Gitlab.com vulnerability_identifiers.

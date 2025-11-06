@@ -72,7 +72,7 @@ models:
         description: Cumulative total value recorded for the specific metric path and product entity
 
   - name: wk_rpt_first_order_product_change_impact
-    description: Model to look at the _directional_ impact of product changes on first orders
+    description: '{{ doc("wk_rpt_first_order_product_change_impact") }}'
     columns:
       - name: dim_crm_opportunity_id
         description: '{{ doc("dim_crm_opportunity_id") }}'
@@ -84,7 +84,7 @@ models:
       - name: growth_motion
         description: Either `Web Direct (X)` (meaning that the sales_qualified_source_name was `Web Direct Generated`) or `Sales Assist (Y+Z)` (which captures any other sales_qualified_source_name)
       - name: product_tier
-        description: Product tier of the FO opportunity, dervied from the product_details attached to the opportunity. `Unknown` means that the product_details did not contain `Premium` or `Ultimate`
+        description: Product tier of the FO opportunity, dervied from the product_category attached to the opportunity. `Unknown` means that the product_category did not contain `Premium` or `Ultimate`
       - name: new_logo_count
         description: '{{ doc("new_logo_count") }}'
       - name: product_deployment_type

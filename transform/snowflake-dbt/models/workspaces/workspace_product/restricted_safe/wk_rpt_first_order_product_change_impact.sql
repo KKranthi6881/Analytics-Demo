@@ -86,10 +86,11 @@ pricing_info_on_user_billing_page_prep AS (
   SELECT
     prep.change_name,
     dim_namespace.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
-    prep.first_event_date
+    MIN(prep.first_event_date) AS first_event_date
   FROM pricing_info_on_user_billing_page_prep prep
   LEFT JOIN dim_namespace
     ON prep.namespace_id = dim_namespace.namespace_id
+  GROUP BY 1,2
 
 ), route_help_compare_plans_to_group_billing_page AS (
 

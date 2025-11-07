@@ -102,6 +102,8 @@ joined AS (
     zuora_subscription.turn_on_auto_renewal,
     zuora_subscription.contract_seat_reconciliation,
     zuora_subscription.turn_on_seat_reconciliation,
+    zuora_subscription.is_usage_overage_billing_allowed,
+    zuora_subscription.is_usage_overage_terms_accepted,
     zuora_subscription.created_date                                                                                                                                                               AS subscription_created_datetime,
     zuora_subscription.updated_date                                                                                                                                                               AS subscription_updated_datetime,
     zuora_subscription.created_date::DATE                                                                                                                                                         AS subscription_created_date,

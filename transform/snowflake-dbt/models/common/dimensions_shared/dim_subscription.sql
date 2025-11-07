@@ -195,6 +195,8 @@ WITH prep_amendment AS (
       subscription.turn_on_auto_renewal,
       subscription.contract_seat_reconciliation,
       subscription.turn_on_seat_reconciliation,
+      subscription.is_usage_overage_billing_allowed,
+      subscription.is_usage_overage_terms_accepted,
       subscription.is_questionable_opportunity_mapping,
       subscription.invoice_owner_account,
       subscription.creator_account,

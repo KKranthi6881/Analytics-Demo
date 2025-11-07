@@ -1781,7 +1781,7 @@ models:
       - name: is_auto_resolved
         description: Boolean indicating whether a vulnerability has been marked as resolved as a result of an auto-resolve policy
       - name: severity
-        description: Numeric severity level of the vulnerability. Values map to enum (info: 1, unknown: 2, low: 4, medium: 5, high: 6, critical: 7)
+        description: Numeric severity level of the vulnerability. Values map to enum (info - 1, unknown - 2, low - 4, medium - 5, high - 6, critical - 7)
       - name: created_at
       - name: updated_at
 

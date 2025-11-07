@@ -102,3 +102,8 @@ models:
     description: Source layer for Zuora Refunds for renaming
   - name: zuora_subscription_source
     description: Source layer for Zuora Subscriptions for cleaning and renaming
+    columns:
+      - name: is_usage_overage_billing_allowed
+        description: Boolean flag that controls whether a subscription can be billed for usage overages. When false, prevents all overage billing regardless of other settings. When null or true, allows overage billing if terms are accepted.
+      - name: is_usage_overage_terms_accepted
+        description: Boolean flag indicating whether the customer has accepted the terms and conditions for usage overage billing. Must be true (along with is_usage_overage_billing_allowed not being false) for overage billing to occur.

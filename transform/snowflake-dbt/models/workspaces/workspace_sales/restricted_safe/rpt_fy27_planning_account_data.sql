@@ -740,7 +740,7 @@ base_with_regions AS (
       WHEN parent_industry IN ('Agriculture') THEN 'Agriculture'
       ELSE 'Other'
     END                                                                                                                                                                AS industry_group,
-    CASE WHEN (parent_industry IN ('Internet Software & Services', 'Banking', 'Finance', 'Insurance', 'Technology') OR a.pubsec_type = 'ROW-PubSec') THEN 1 ELSE 0 END AS target_industry,
+    CASE WHEN (parent_industry IN ('Internet Software & Services', 'Banking', 'Finance', 'Insurance', 'Technology') OR a.pubsec_type IN ('ROW-PubSec', 'US-PubSec')) THEN 1 ELSE 0 END AS target_industry,
     CASE WHEN parent_industry IN ('Telecommunications', 'Aerospace & Defense', 'Healthcare', 'Pharmaceuticals', 'Automotive', 'Manufacturing') THEN 1 ELSE 0 END AS expanded_industry_only,
 
     --ptp values
@@ -987,6 +987,7 @@ base_with_area AS (
       WHEN carving_area IN ('EGC', 'MED', 'META') THEN 'EMRG'
       WHEN carving_area IN ('SW', 'NW', 'CTL', 'BAY') THEN 'WEST'
       WHEN carving_area IN ('SE', 'NE') THEN 'EAST'
+      WHEN carving_area IN ('NORNET_COMM', 'ALPS_COMM', 'DE_COMM', 'UKI_COMM', 'SEUR_COMM') THEN 'COMM'
       ELSE prep_region
     END AS carving_region
   FROM base_with_segment

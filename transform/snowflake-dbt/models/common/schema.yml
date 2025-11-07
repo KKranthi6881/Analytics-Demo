@@ -195,7 +195,7 @@ models:
         description: '{{ doc("product_delivery_type")}} '
       - name: product_deployment_type
         description: '{{ doc("product_deployment_type")}} '
-        
+
   - name: dim_accounting_event
     description: '{{ doc("dim_accounting_event") }}'
     columns:
@@ -260,7 +260,7 @@ models:
       - name: account_status
         description: The status of the account in the system. Can be draft, active, cancelled.
       - name: parent_id
-        description: The identifier of the parent customer account      
+        description: The identifier of the parent customer account
       - name: crm_account_code
         description: The code for the sfdc account
       - name: crm_entity
@@ -294,9 +294,9 @@ models:
           - unique
         tags: ["tdf"]
       - name: snapshot_id
-        description: Unique Date Id between dbt_valid_from and dbt_valid_to in Snapshots  
+        description: Unique Date Id between dbt_valid_from and dbt_valid_to in Snapshots
       - name: dim_billing_account_id
-        description: The id of the Zuora account the subscription is associated with the customer   
+        description: The id of the Zuora account the subscription is associated with the customer
       - name: dim_crm_account_id
         description: The customer account ID for the account
       - name: billing_account_number
@@ -306,7 +306,7 @@ models:
       - name: account_status
         description: The status of the account in the system. Can be draft, active, cancelled.
       - name: parent_id
-        description: The identifier of the parent customer account      
+        description: The identifier of the parent customer account
       - name: crm_account_code
         description: The code for the crm sfdc account
       - name: crm_entity
@@ -419,9 +419,9 @@ models:
       - name: net_new_source_categories
         description: A [case statement](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/macros/sfdc/sfdc_source_buckets.sql) that categorizes lead sources into pre-defined buckets.
       - name: number_of_employees
-        description: The total count of employees at the SFDC record's company/account. 
+        description: The total count of employees at the SFDC record's company/account.
       - name: company_address_country
-        description: The record's company's country of address. 
+        description: The record's company's country of address.
       - name: bizible_touchpoint_position
         description: The actions done when the person took their First Touch (FT) through Bizible. This will also contain other actions in a comma-separated, [Bizible has their meaning documented](https://experienceleague.adobe.com/docs/bizible/using/introduction-to-bizible/overview-resources/bizible-attribution-models.html?lang=en).
       - name: bizible_marketing_channel_path
@@ -437,35 +437,35 @@ models:
       - name: is_partner_recalled
         description: A boolean field from Salesforce on the lead and contact, these are persons taken back by GitLab when the person was previously passed to partners. The partner had exceeded the time period in which they were supposed to qualify the lead, so they return to GitLab’s possession
       - name: bizible_mql_touchpoint_id
-        description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_touchpoint_date
-        description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_form_url
-        description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_sfdc_campaign_id
-        description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_ad_campaign_name
-        description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_marketing_channel
-        description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_marketing_channel_path
-        description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_most_recent_touchpoint_id
-        description: The bizible touchpoint id, of the most recent touchpoint.  
+        description: The bizible touchpoint id, of the most recent touchpoint.
       - name: bizible_most_recent_touchpoint_date
-        description: The bizible touchpoint date, of the most recent touchpoint.  
+        description: The bizible touchpoint date, of the most recent touchpoint.
       - name: bizible_most_recent_form_url
-        description: The bizible touchpoint form url,of the most recent touchpoint. 
+        description: The bizible touchpoint form url,of the most recent touchpoint.
       - name: bizible_most_recent_sfdc_campaign_id
-        description: The sfdc campaign id, of the most recent touchpoint. 
+        description: The sfdc campaign id, of the most recent touchpoint.
       - name: bizible_most_recent_ad_campaign_name
         description: The bizible touchpoint ad campaign name, of the most recent touchpoint.
       - name: bizible_most_recent_marketing_channel
-        description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
+        description: The bizible touchpoint marketing channel, of the most recent touchpoint.
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
       - name: is_no_longer_at_company
-        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
+        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to.
       - name: usergem_past_account_id
         description: The ID of the UserGem's Past account.
       - name: usergem_past_account_type
@@ -514,7 +514,7 @@ models:
         tags: ["tdf"]
       - name: pipe_council_grouping
         description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
-  
+
   - name: dim_crm_touchpoint
     description: '{{ doc("dim_crm_touchpoint") }}'
     columns:
@@ -526,7 +526,7 @@ models:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
         tags: ["tdf"]
       - name: dim_crm_buyer_touchpoint_id
-        description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
+        description: The dim_crm_touchpoint_id of the related buyer TP from SFDC.
       - name: is_dg_influenced
         description: Flag indicating a touchpoint is influenced by Demand Gen based on its segment being Demand Gen.
       - name: is_dg_sourced
@@ -547,7 +547,7 @@ models:
         description: The `utm_allptnr` (alliance/partner) parameter of the `bizible_landing_page`
       - name: bizible_landing_page_utm_partnerid
         description: The `utm_partnerid` parameter of the `bizible_landing_page`
-      - name: utm_campaign 
+      - name: utm_campaign
         description: First non-null value of `utm_campaign` parameter between `bizible_landing_page` and `bizible_form_url`
       - name: utm_source
         description: First non-null value of `utm_source` parameter between `bizible_landing_page` and `bizible_form_url`
@@ -568,7 +568,7 @@ models:
       - name: devrel_campaign_influence_type
         description: The output the devrel team created to contribute to the campaign.
       - name: touchpoint_offer_type
-        description: The initial grouping of bizible touchpoint dimensions, creating an offer type bucket. 
+        description: The initial grouping of bizible touchpoint dimensions, creating an offer type bucket.
       - name: touchpoint_offer_type_grouped
         description: The final grouping of bizible touchpoint dimensions, creating an offer type bucket.
       - name: utm_campaign_date
@@ -593,7 +593,7 @@ models:
         description: The asset type portion of the new utm_content structure.
       - name: utm_content_industry
         description: The industry portion of the new utm_content structure.
-        
+
   - name: dim_date
     description: '{{ doc("dim_date") }}'
     columns:
@@ -726,7 +726,7 @@ models:
 
       - name: is_first_day_of_last_month_of_fiscal_year
         description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_year") }}'
-        
+
       - name: snapshot_date_fpa
         description: '{{ doc("date_snapshot_date_fpa") }}'
 
@@ -738,31 +738,31 @@ models:
 
       - name: current_day_of_month
         description: '{{ doc("current_day_of_month") }}'
-      
+
       - name: current_day_of_fiscal_quarter
         description: '{{ doc("current_day_of_fiscal_quarter") }}'
-      
+
       - name: current_day_of_fiscal_year
         description: '{{ doc("current_day_of_fiscal_year") }}'
-      
+
       - name: is_fiscal_month_to_date
         description: '{{ doc("is_fiscal_month_to_date") }}'
-      
+
       - name: is_fiscal_quarter_to_date
         description: '{{ doc("is_fiscal_quarter_to_date") }}'
-      
+
       - name: is_fiscal_year_to_date
         description: '{{ doc("is_fiscal_year_to_date") }}'
-      
+
       - name: fiscal_days_ago
         description: '{{ doc("fiscal_days_ago") }}'
-      
+
       - name: fiscal_weeks_ago
         description: '{{ doc("fiscal_weeks_ago") }}'
-      
+
       - name: fiscal_months_ago
         description: '{{ doc("fiscal_months_ago") }}'
-      
+
       - name: fiscal_quarters_ago
         description: '{{ doc("fiscal_quarters_ago") }}'
 
@@ -939,7 +939,7 @@ models:
           - not_null
           - unique
       - name: iterable_campaign_id
-        description: Iterable's internal ID for the campaign. 
+        description: Iterable's internal ID for the campaign.
         data_tests:
           - not_null
       - name: iterable_campaign_state
@@ -954,7 +954,7 @@ models:
         description: An array of all list IDs used in the campaign
       - name: iterable_campaign_suppression_list_id_array
         description: An array of all suppression list IDs used in the campaign
-      
+
   - name: dim_iterable_event
     description: Dimensional information on the Iterable Event object
     columns:
@@ -1311,7 +1311,7 @@ models:
         description: A test score value of the activity
       - name: score_change_net_value
         description: The delta between old and new scores for score change activities
-    
+
   - name: dim_order
     description: '{{ doc("dim_order") }}'
     columns:
@@ -1340,7 +1340,7 @@ models:
       - name: order_action_sequence
         description: The sequence in which the actions were carried out on an order
       - name: is_auto_renew
-        description: Boolean field, if true, this subscription automatically renews at the end of the subscription term 
+        description: Boolean field, if true, this subscription automatically renews at the end of the subscription term
       - name: cancellation_policy
         description: The type of cancellation policy on the subscription
       - name: term_type
@@ -1603,7 +1603,7 @@ models:
       - name: member_count
         description: Do not use this count, it is incorrect. Use [gitlab_dotcom_memberships](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.gitlab_dotcom_memberships) for member counts.
       - name: has_merge_trains_enabled
-        description: '{{ doc("has_merge_trains_enabled") }}'   
+        description: '{{ doc("has_merge_trains_enabled") }}'
 
   - name: dim_revenue_contract
     description: '{{ doc("dim_revenue_contract") }}'
@@ -1772,7 +1772,7 @@ models:
       - name: oldest_subscription_cohort_month
         description: '{{ doc("oldest_subscription_cohort_month") }}'
       - name: ramp_id
-        description: The unique identifier of each ramp deal.  
+        description: The unique identifier of each ramp deal.
       - name: is_ramp
         description: The indicator flag to identify ramp deals based on ramp_id and multi_year_deal_subscription_linkage fields.
       - name: subscription_created_datetime
@@ -1806,7 +1806,7 @@ models:
         description: '{{ doc("version_number") }}'
       - name: next_version_release_date
         description: '{{ doc("next_version_release_date") }}'
-      
+
 
   - name: dim_subscription_snapshot_bottom_up
     description: Daily snapshot of subscriptions starting from 2020-03-01. This is built from the bottom up using snapshotted source tables.
@@ -1929,7 +1929,7 @@ models:
       - name: quantity
         description: Sum of the quantity where the unit of measurement is 'Seats'.
       - name: arr
-        description: Annual recurring revenue associated with the subscription. 
+        description: Annual recurring revenue associated with the subscription.
       - name: dim_parent_crm_account_id
         description: '{{ doc("dim_parent_crm_account_id") }}'
       - name: dim_product_detail_id
@@ -1972,7 +1972,7 @@ models:
         description: '{{ doc("arr") }}'
       - name: dim_product_detail_id
         description: '{{ doc("dim_product_detail_id") }}'
-      
+
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
     columns:
@@ -1995,10 +1995,10 @@ models:
         description: Weight of touchpoint in [full path attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#full-path) which tracks the entire lifecycle of the record from `First Touch` through the point of becoming a customer - `Customer Close`.
       - name: bizible_count_u_shaped
         description: Weight of touchpoint in [u-shaped attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#u-shaped) which racks every single touchpoint up to the point of lead creation. It emphasizes the importance of two touchpoints -
-          1. the first touch that brought the lead to us (while anonymous) - `First Touch` 
+          1. the first touch that brought the lead to us (while anonymous) - `First Touch`
           2. the touchpoint that converted the lead to a known prospect - `Lead Creation`
       - name: bizible_count_w_shaped
-        description: Weight of touchpoint in [w-shaped attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#w-shaped) which emphasizes the importance of three touchpoints - 
+        description: Weight of touchpoint in [w-shaped attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#w-shaped) which emphasizes the importance of three touchpoints -
           1. the first touch that brought the lead to us (while anonymous) - `First Touch`
           2. the touchpoint that converted the lead to a known prospect - `Lead Creation`
           3. the touchpoint that converted that prospect to an opportunity - `Opportunity Creation`
@@ -2037,7 +2037,7 @@ models:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
         tags: ["tdf"]
-        
+
   - name: fct_crm_person
     description: '{{ doc("fct_crm_person") }}'
     columns:
@@ -2068,11 +2068,11 @@ models:
       - name: is_mql
         description: a boolean field created in the warehouse to flag Marketing Qualified Leads.
       - name: traction_first_response_time
-        description: The response time from Traction. 
+        description: The response time from Traction.
       - name: traction_first_response_time_seconds
-        description: The response time from Traction in seconds. 
+        description: The response time from Traction in seconds.
       - name: traction_response_time_in_business_hours
-        description: The response time from Traction, based only in working hours for the user/rep. 
+        description: The response time from Traction, based only in working hours for the user/rep.
       - name: propensity_to_purchase_score_date
         description: This field indicates the date when most recent probability to purchase score was calculated.
       - name: propensity_to_purchase_score_group
@@ -2080,13 +2080,13 @@ models:
       - name: pql_namespace_creator_job_description
         description: namespace creator self-described job description
       - name: pql_namespace_id
-        description: ID of the PQL's namespace, from SFDC. 
+        description: ID of the PQL's namespace, from SFDC.
       - name: pql_namespace_name
-        description: Name of the PQL's namespace, from SFDC. 
+        description: Name of the PQL's namespace, from SFDC.
       - name: pql_namespace_users
         description: number of namespace users
       - name: is_product_qualified_lead
-        description: Whether or not the lead is a PQL. 
+        description: Whether or not the lead is a PQL.
       - name: propensity_to_purchase_insights
         description: This field provides insights into the probability score of a record to purchase.
       - name: is_ptp_contact
@@ -3321,7 +3321,7 @@ models:
       - name: source_sha
         description: In merge request pipelines, the SHA hash of the source branch HEAD at pipeline creation time
       - name: target_sha
-        description: In merge request pipelines, the SHA hash of the target branch HEAD at pipeline creation time  
+        description: In merge request pipelines, the SHA hash of the target branch HEAD at pipeline creation time
       - name: before_sha
         description: The SHA hash of the parent/previous commit (what the branch was pointing to before the current commit)
 
@@ -3341,9 +3341,9 @@ models:
       - name: user_id
         description: Natural key representing the unique identifier for the user.
       - name: it_job_title_hierarchy
-        description: > 
-          Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers, 
-          managers, or individual contributors within IT, information systems, or engineering. Titles 
+        description: >
+          Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers,
+          managers, or individual contributors within IT, information systems, or engineering. Titles
           outside these areas are assigned NULL.
       - name: email
         description: User's email address
@@ -3466,17 +3466,17 @@ models:
       - name: color_mode
         description: User's preferred color mode setting
       - name: group_view
-        description: User's preferred view when visiting groups 
+        description: User's preferred view when visiting groups
       - name: project_view
         description: User's preferred initial view when visiting projects
       - name: dashboard
         description: User's preferred dashboard layout
       - name: layout
-        description: User's preferred page layout setting 
+        description: User's preferred page layout setting
       - name: theme
-        description: User's preferred navigation theme 
+        description: User's preferred navigation theme
       - name: color_scheme
-        description: User's preferred syntax highlighting theme 
+        description: User's preferred syntax highlighting theme
 
 
   - name: dim_ci_runner
@@ -3564,6 +3564,8 @@ models:
         description: Foreign key that shows the ID of the user who triggered the CI Build
       - name: ci_build_created_date_id
         description: Foreign key to `dim_date` that shows the ID of the date on which the stage was created.
+      - name: ci_build_created_at
+      - name: ci_build_updated_at
       - name: ci_build_started_at
       - name: ci_build_finished_at
       - name: ci_build_duration_in_s
@@ -5404,7 +5406,7 @@ models:
           - unique
         tags: ["tdf"]
       - name: rate_plan_charge_description
-        description: Description for a rate plan charge in Zuora. This can be used to identify orders that received transition pricing in FY24. Note, the description field will not show a transition pricing tag for sales-assisted orders. 
+        description: Description for a rate plan charge in Zuora. This can be used to identify orders that received transition pricing in FY24. Note, the description field will not show a transition pricing tag for sales-assisted orders.
         tags: ["tdf"]
       - name: subscription_name
         description: '{{ doc("subscription_name") }}'
@@ -5422,7 +5424,7 @@ models:
           - unique
         tags: ["tdf"]
       - name: dim_parent_crm_account_id
-        description: Ultimate parent account 18 character Salesforce ID 
+        description: Ultimate parent account 18 character Salesforce ID
       - name: dim_crm_user_id
       - name: merged_to_account_id
         description: For deleted accounts, this is the SFDC account they were merged into
@@ -5639,15 +5641,15 @@ models:
       - name: six_sense_account_update_date
         description: The latest update date and time when 6sense Scores were updated.
       - name: six_sense_account_6_qa_end_date
-        description: The date the account was disqualified from 6QA status 
+        description: The date the account was disqualified from 6QA status
       - name: six_sense_account_6_qa_age_days
-        description: The age of the Account's 6QA data, in days. 
+        description: The age of the Account's 6QA data, in days.
       - name: six_sense_account_6_qa_start_date
-        description: The date the account qualified for 6QA status 
+        description: The date the account qualified for 6QA status
       - name: six_sense_account_intent_score
         description: A measure, between 0 and 100, of how much an account is behaving like accounts with which there is a history of previously opened opportunities.
       - name: six_sense_segments
-        description: The Account's 6QA segment. 
+        description: The Account's 6QA segment.
       - name: gs_health_csm_sentiment
         description: This is what the TAM thinks the health of this account should be - Formerly was just Health Score - Gainsight is the SSOT for this field and its value can only be updated in Gainsight.
       - name: tam_manager
@@ -5671,11 +5673,11 @@ models:
       - name: actively_working_start_date
         description: Automatically datestamps the date and time that an account was moved to a BDRs outbound prospecting list.
       - name: qualified_days_since_last_activity
-        description: Qualified's calculation, in days, of time elapsed since last activity on the account. 
+        description: Qualified's calculation, in days, of time elapsed since last activity on the account.
       - name: qualified_signals_active_session_time
-        description: Qualified's calculation of active session time. 
+        description: Qualified's calculation of active session time.
       - name: qualified_signals_bot_conversation_count
-        description: Qualified's count of bot conversations. 
+        description: Qualified's count of bot conversations.
       - name: qualified_condition
         description: Qualified's Account condition
       - name: qualified_score
@@ -5735,7 +5737,7 @@ models:
         description: Account ID from SFDC identifing the customer
         tags: ["tdf"]
       - name: dim_parent_crm_account_id
-        description: Ultimate parent account 18 character Salesforce ID 
+        description: Ultimate parent account 18 character Salesforce ID
       - name: dim_crm_user_id
       - name: merged_to_account_id
         description: For deleted accounts, this is the SFDC account they were merged into
@@ -5969,7 +5971,7 @@ models:
         description: Indicates the account status in the typical customer life cycle of an account. The status is automatically inferred by looking at activities, engagement signals and opportunities
       - name: compensation_target_account
         description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
-      
+
   - name: dim_crm_opportunity
     description: '{{ doc("dim_crm_opportunity") }}'
     columns:
@@ -6152,8 +6154,8 @@ models:
         description: The unique identifier for each row, consisting of dim_crm_opportunity_id and the date in prep_crm_opportunity.
         data_tests:
         - not_null
-        - unique  
-          
+        - unique
+
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'
     columns:
@@ -6500,17 +6502,17 @@ models:
       - name: gs_last_csm_activity_date_id
         description: ' {{ doc("gs_last_csm_activity_date") }} '
       - name: number_of_active_namespaces
-        description: Total count of namespaces associated with the Account in SFDC. 
+        description: Total count of namespaces associated with the Account in SFDC.
       - name: last_updated_date_usage_data
-        description: The date the usage data was last updated. 
+        description: The date the usage data was last updated.
       - name: first_ping_date
         description: Date of the first telemetry ping received from this GitLab instance, indicating when usage tracking began.
       - name: last_ping_date
         description: Date of the most recent telemetry ping received from this GitLab instance. Helps identify active vs inactive instances.
       - name: gitlab_version
-        description: Total count of active stages. 
+        description: Total count of active stages.
       - name: monthly_active_users
-        description: Total count of active users. 
+        description: Total count of active users.
       - name: devops_score
         description: Total count of active namespaces that are exceeding storage.
       - name: collaboration_score
@@ -6608,7 +6610,7 @@ models:
       description: ID for the sales qualified source dimension.
     - name: dim_order_type_id
       description: '{{ doc("order_type") }}'
-    
+
     # Date Fields and IDs
     - name: created_date_id
       description: A foreign key generated from `get_date_id` macro with created_date for use with dim_date.
@@ -6632,7 +6634,7 @@ models:
       description: A foreign key generated from the subscription renewal date for use with dim_date.
     - name: quote_start_date_id
       description: A foreign key generated from the quote start date for use with dim_date.
-    
+
     # Stage Information
     - name: stage_name
       description: The current stage name of the opportunity.
@@ -6642,7 +6644,7 @@ models:
       description: The stage name if the opportunity is in stage 4 or above.
     - name: stage_category
       description: The category of the stage (e.g., early, mid, late).
-    
+
     # Stage Progression Date IDs
     - name: stage_0_pending_acceptance_date_id
       description: A foreign key generated from `get_date_id` macro with stage_0_pending_acceptance_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/04Y4M000000g0GE) date.
@@ -6662,7 +6664,7 @@ models:
       description: A foreign key generated from `get_date_id` macro with stage_6_closed_won_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSbE) date.
     - name: stage_6_closed_lost_date_id
       description: A foreign key generated from `get_date_id` macro with stage_6_closed_lost_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSbD) date.
-    
+
     # Stage Duration Metrics
     - name: days_in_0_pending_acceptance
       description: Number of days the opportunity spent in the Pending Acceptance stage. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HlNEI).
@@ -6686,7 +6688,7 @@ models:
       description: Number of days since the opportunity became a Sales Accepted Opportunity. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N4M00000Ib8xV).
     - name: days_since_last_activity
       description: Number of days since the last activity on the opportunity.
-    
+
     # Technical Evaluation
     - name: sa_tech_evaluation_close_status
       description: The status of the technical evaluation closure.
@@ -6696,13 +6698,13 @@ models:
       description: The start date of the technical evaluation.
     - name: technical_evaluation_date_id
       description: A foreign key generated from the technical evaluation date for use with dim_date.
-    
+
     # PTC Related Fields
     - name: ptc_predicted_arr
       description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
     - name: ptc_predicted_renewal_risk_category
       description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
-    
+
     # Financial Amounts
     - name: amount
       description: From [salesforce UI](https://gitlab.my.salesforce.com/_ui/common/config/field/StandardFieldAttributes/d?id=Amount&type=Opportunity&retURL=%2Fp%2Fsetup%2Flayout%2FLayoutFieldList%3Ftype%3DOpportunity%26setupid%3DOpportunityFields&_CONFIRMATIONTOKEN=VmpFPSxNakF5TVMwd09TMHdOVlF5TVRveE1UbzFNQzQzTmpWYSx5UXdBZFY3d0NtN21rekRFcUttcVVtLFl6UTNNekF5&setupid=OpportunityFields) "This is the same as Total Contract Value. It takes the value of the entire agreement."
@@ -6722,7 +6724,7 @@ models:
       description: The calculated discount applied to the opportunity.
     - name: professional_services_value
       description: Amount on an opportunity that is from Professional Services only
-    
+
     # ARR Metrics
     - name: arr
       description: A WIP Salesforce [formula field](https://gitlab.my.salesforce.com/00N4M00000IbIE2) that returns 0.
@@ -6760,7 +6762,7 @@ models:
       description: Net ARR from opportunities which were created and won in the same fiscal quarter.
     - name: booked_ps_value
       description: '{{ doc("booked_ps_value") }}'
-    
+
     # Deal & Logo Counts
     - name: new_logo_count
       description: Count of new logos associated with the opportunity.
@@ -6786,7 +6788,7 @@ models:
       description: The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE), encompassing both won and lost deals, or sets to 0 if not eligible.
     - name: created_deals
       description: Count of all created deals.
-    
+
     # Churn and Contraction Metrics
     - name: churned_contraction_deal_count
       description: Count of churn or contraction deals.
@@ -6800,7 +6802,7 @@ models:
       description: '{{ doc("forecasted_churn_for_clari") }}'
     - name: probability
       description: The probability of closing the opportunity successfully
-      
+
     # Incremental and Ratio Metrics
     - name: iacv
       description: A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HJpyB) with the help text "For New Business or Add On, takes all first year recurring revenue + true ups. If Renewal, the recurring revenue + true ups minus the Renewal ACV. If the Renewal ACV is null, then the Incremental ACV is null."
@@ -6820,17 +6822,17 @@ models:
       description: Count of campaigns associated with the opportunity.
     - name: count_crm_attribution_touchpoints
       description: Count of CRM attribution touchpoints associated with the opportunity.
-    
+
     # SA Specific Metrics
     - name: number_of_sa_activity_tasks
       description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity.
-    
+
     # XDR Specific Metrics
     - name: xdr_net_arr_stage_1
       description: Net ARR from opportunities at stage 1 originated by XDRs.
     - name: xdr_net_arr_stage_3
       description: Net ARR from opportunities at stage 3 originated by XDRs.
-    
+
     # Clari Specific Fields
     - name: won_arr_basis_for_clari
       description: '{{ doc("won_arr_basis_for_clari") }}'
@@ -6858,11 +6860,11 @@ models:
         description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
       - name: booked_ps_value
         description: '{{ doc("booked_ps_value") }}'
-  
-  - name: fct_targets_actuals_daily_snapshot 
+
+  - name: fct_targets_actuals_daily_snapshot
     description: '{{ doc("fct_targets_actuals_daily_snapshot") }}'
     tags: [ "tdf"]
-    columns: 
+    columns:
       - name: targets_actuals_daily_snapshot_pk
         data_tests:
           - not_null
@@ -6881,7 +6883,7 @@ models:
         description: '{{ doc("dim_invoice_id") }}'
       - name: dim_billing_account_id
         description: '{{ doc("dim_billing_account_id") }}'
-      
+
   - name: fct_invoice
     description: '{{ doc("fct_invoice") }}'
     columns:
@@ -6927,7 +6929,7 @@ models:
         description: '{{ doc("dim_product_detail_id") }}'
       - name: dim_billing_account_id
         description: '{{ doc("dim_billing_account_id") }}'
-      
+
   - name: fct_invoice_item
     description: '{{ doc("fct_invoice_item") }}'
     columns:
@@ -7111,7 +7113,7 @@ models:
         description: '{{ doc("subscription_status") }}'
       - name: unit_of_measure
         description: '{{ doc("unit_of_measure") }}'
-      
+
 
   - name: fct_mrr_weekly_with_zero_dollar_charges
     description: One row represents Monthly Recurring Revenue per week, by rate plan charge. Includes charges with $0 MRR such as EDU/OSS charges.
@@ -7575,10 +7577,10 @@ models:
         description: '{{ doc("is_health_score_metric") }}'
 
   - name: fct_crm_event
-    description: The Events portion of Activities from SFDC. 
+    description: The Events portion of Activities from SFDC.
     columns:
       - name: dim_crm_event_sk
-        description: The utility-generated ID key, from the event_id. 
+        description: The utility-generated ID key, from the event_id.
         data_tests:
           - unique
           - not_null
@@ -7597,15 +7599,15 @@ models:
       - name: event_date_id
         description: ID of the event_Date field
       - name: event_date
-        description: Date the event took place. 
+        description: Date the event took place.
       - name: event_end_date_id
-        description: ID of event's end date field. 
+        description: ID of event's end date field.
       - name: event_end_date
-        description: Day of the end of the Event. 
+        description: Day of the end of the Event.
       - name: reminder_date_id
         description: ID of the reminder date
       - name: reminder_date_time
-        description: Date/Time that a reminder was set for this event. 
+        description: Date/Time that a reminder was set for this event.
       - name: event_recurrence_end_date_id
         description: ID of the Event's recurrence end date
       - name: event_recurrence_end_date
@@ -7626,20 +7628,20 @@ models:
         description: ID of the last modified date
 
   - name: dim_crm_event
-    description: The Events portion of Activities from SFDC. 
+    description: The Events portion of Activities from SFDC.
     columns:
       - name: dim_crm_event_sk
-        description: The utility-generated ID key, from the event_id. 
+        description: The utility-generated ID key, from the event_id.
       - name: dim_crm_event_sk
         description: Utility-generated secondary key, from the event_id
       - name: event_id
-        description: The SFDC ID for the Event. 
+        description: The SFDC ID for the Event.
       - name: event_subject
         description: The Subject of the Event, from SFDC.
       - name: event_source
         description: The Event's Source, from SFDC
       - name: outreach_meeting_type
-        description: The Outreach Meeting Type for the Event, from Outreach. 
+        description: The Outreach Meeting Type for the Event, from Outreach.
       - name: event_type
         description: The Type of the Event, from SFDC
       - name: event_disposition
@@ -7649,93 +7651,93 @@ models:
       - name: event_subtype
         description: The Subtype of the Event, from SFDC
       - name: booked_by_employee_number
-        description: The Employee number of the Employee that booked the event/meeting. 
+        description: The Employee number of the Employee that booked the event/meeting.
       - name: sa_activity_type
-        description: The SA's Activity Type of the Event. 
+        description: The SA's Activity Type of the Event.
       - name: event_show_as
         description: What the Event shows as in SFDC
       - name: assigned_to_role
-        description: The SFDC Role, of the user assigned to the Event. 
+        description: The SFDC Role, of the user assigned to the Event.
       - name: csm_activity_type
-        description: The CSM's Activity Type of the Event. 
+        description: The CSM's Activity Type of the Event.
       - name: customer_interaction_sentiment
         description: The Csutomer's sentiment/feedback on the Event
       - name: google_doc_link
-        description: The link to a google doc related to the event. 
+        description: The link to a google doc related to the event.
       - name: comments
-        description: Comments left by the rep assigned to the event. 
+        description: Comments left by the rep assigned to the event.
       - name: qualified_convo_or_meeting
-        description: Whether or not the meeting/event was a qualified conversation. 
+        description: Whether or not the meeting/event was a qualified conversation.
       - name: first_opportunity_event_created_date
-        description: The earliest event completion date, related to an opportunity. 
+        description: The earliest event completion date, related to an opportunity.
       - name: event_start_date_time
-        description: The Start Date/Time of the Event. 
+        description: The Start Date/Time of the Event.
       - name: reminder_date_time
-        description: The Date/Time of the reminder set for the Event. 
+        description: The Date/Time of the reminder set for the Event.
       - name: event_end_date_time
-        description: The Event's End Date/Time. 
+        description: The Event's End Date/Time.
       - name: event_date
-        description: The Date the Event took place. 
+        description: The Date the Event took place.
       - name: event_datetime
-        description: The Date/Time the Event took place. 
+        description: The Date/Time the Event took place.
       - name: created_at
-        description: The Date the Event was created. 
+        description: The Date the Event was created.
       - name: event_end_date
-        description: The End Date of the Event. 
+        description: The End Date of the Event.
       - name: is_all_day_event
-        description: Boolean value - Whether or not the Event is an all day event. 
+        description: Boolean value - Whether or not the Event is an all day event.
       - name: is_archived
-        description: Boolean value -Whether or not the event is now archvied. 
+        description: Boolean value -Whether or not the event is now archvied.
       - name: is_child_event
-        description: Boolean value - Whether or not the Event is the child of another Event. 
+        description: Boolean value - Whether or not the Event is the child of another Event.
       - name: is_group_event
-        description: Boolean value - Whether or not the Event was a Group event. 
+        description: Boolean value - Whether or not the Event was a Group event.
       - name: is_private_event
-        description: Boolean value - Whether or not the Event was a private event. 
+        description: Boolean value - Whether or not the Event was a private event.
       - name: is_recurrence
-        description: Boolean value - Whether or not the Event is a recurring Event.  
+        description: Boolean value - Whether or not the Event is a recurring Event.
       - name: has_reminder_set
-        description: Boolean value - Whether or not there is a reminder set for this Event. 
+        description: Boolean value - Whether or not there is a reminder set for this Event.
       - name: is_answered
-        description: Boolean value - Whether or not the prospect/customer answered/responded to the Event invite. 
+        description: Boolean value - Whether or not the prospect/customer answered/responded to the Event invite.
       - name: is_correct_contact
-        description: Boolean value - Whether or not the sales rep reached the correct contact.   
+        description: Boolean value - Whether or not the sales rep reached the correct contact.
       - name: is_meeting_canceled
-        description: Boolean value - Whether or not the meeting was cancelled. 
+        description: Boolean value - Whether or not the meeting was cancelled.
       - name: is_closed_event
-        description: Boolean value - Whether or not the Event is closed. 
+        description: Boolean value - Whether or not the Event is closed.
       - name: event_recurrence_activity_id
-        description: ID of the Event's recurring activity. 
+        description: ID of the Event's recurring activity.
       - name: event_recurrence_day_of_week
-        description: Day of the week for the recurrence of this event. 
+        description: Day of the week for the recurrence of this event.
       - name: event_recurrence_day_of_month
-        description: Day of the month for the recurrence of this event. 
+        description: Day of the month for the recurrence of this event.
       - name: event_recurrence_end_date
-        description: The End Date for the recurrence of this event. 
+        description: The End Date for the recurrence of this event.
       - name: event_recurrence_instance
-        description: Whether or not the event is recurring. 
+        description: Whether or not the event is recurring.
       - name: event_recurrence_interval
-        description: The interval in which the event reoccurs. 
+        description: The interval in which the event reoccurs.
       - name: event_recurrence_month_of_year
-        description: Month of the year for the recurrence of this event. 
+        description: Month of the year for the recurrence of this event.
       - name: event_recurrence_start_date_time
-        description: The Starting date/time of the recurrence of this event. 
+        description: The Starting date/time of the recurrence of this event.
       - name: event_recurrence_timezone_key
-        description: The Timezone key for the recurrence of this event's date/time fields. 
+        description: The Timezone key for the recurrence of this event's date/time fields.
       - name: event_recurrence_type
-        description: The type of recurring Event. 
+        description: The type of recurring Event.
       - name: is_recurrence_2_exclusion
-        description: Boolean - Whether or not the recurrence is excluded. 
+        description: Boolean - Whether or not the recurrence is excluded.
       - name: is_recurrence_2
-        description: Boolean - Whether or not the recurrence is valid. 
+        description: Boolean - Whether or not the recurrence is valid.
       - name: is_recurrence_2_exception
-        description: Boolean - Whether or not the recurrence is an exception. 
+        description: Boolean - Whether or not the recurrence is an exception.
       - name: last_modified_id
-        description: The ID of the last modifier of this event. 
+        description: The ID of the last modifier of this event.
       - name: last_modified_date
-        description: The Date the event was last modified. 
+        description: The Date the event was last modified.
       - name: systemmodstamp
-        description: The time/date stamp from SFDC when this record was created. 
+        description: The time/date stamp from SFDC when this record was created.
       - name: partner_marketing_task_subject
         description: A non-pii field with the type of subject.
 
@@ -7805,7 +7807,7 @@ models:
       - name: crm_user_area
         description: The Sales Dev Rep's area
       - name: sales_dev_manager_full_name
-        description: The Sales Dev Rep's Manager's full name. 
+        description: The Sales Dev Rep's Manager's full name.
       - name: sales_dev_manager_email
         description: The Sales Dev Rep's Manager'semail
       - name: sales_dev_manager_employee_number
@@ -7813,7 +7815,7 @@ models:
       - name: sales_dev_manager_user_role_name
         description: The Sales Dev Rep's Manager'srole name
       - name: sales_dev_rep_leader_full_name
-        description: The Sales Dev Rep's Leader's full name. 
+        description: The Sales Dev Rep's Leader's full name.
       - name: sales_dev_rep_leader_full_name
         description: The Sales Dev Rep's Leader's full name
       - name: sales_dev_leader_employee_number
@@ -7839,7 +7841,7 @@ models:
 
   - name: dim_behavior_browser
     description: '{{ doc("dim_behavior_browser") }}'
-    columns: 
+    columns:
       - name: dim_behavior_browser_sk
         data_tests:
           - not_null
@@ -7868,7 +7870,7 @@ models:
 
   - name: dim_behavior_operating_system
     description: '{{ doc("dim_behavior_operating_system") }}'
-    columns: 
+    columns:
       - name: dim_behavior_operating_system_sk
         data_tests:
           - not_null
@@ -7910,39 +7912,39 @@ models:
                 # warn_if: ">10" #}
         description: '{{ doc("dim_behavior_website_page_sk") }}'
       - name: page_url
-        description: '{{ doc("page_url") }}' 
+        description: '{{ doc("page_url") }}'
       - name: page_url_host_path
-        description: '{{ doc("page_url_host_path") }}' 
+        description: '{{ doc("page_url_host_path") }}'
       - name: app_id
-        description: '{{ doc("app_id") }}'         
+        description: '{{ doc("app_id") }}'
       - name: page_url_host
-        description: '{{ doc("page_url_host") }}' 
+        description: '{{ doc("page_url_host") }}'
       - name: page_url_path
-        description: '{{ doc("page_url_path") }}' 
+        description: '{{ doc("page_url_path") }}'
       - name: page_url_query
-        description: '{{ doc("page_url_query") }}' 
+        description: '{{ doc("page_url_query") }}'
       - name: clean_url_path
-        description: '{{ doc("clean_url_path") }}' 
+        description: '{{ doc("clean_url_path") }}'
       - name: page_url_scheme
-        description: '{{ doc("page_url_scheme") }}' 
+        description: '{{ doc("page_url_scheme") }}'
       - name: page_group
-        description: '{{ doc("page_group") }}' 
+        description: '{{ doc("page_group") }}'
       - name: page_type
-        description: '{{ doc("page_type") }}' 
+        description: '{{ doc("page_type") }}'
       - name: page_sub_type
-        description: '{{ doc("page_sub_type") }}' 
+        description: '{{ doc("page_sub_type") }}'
       - name: url_namespace_id
-        description: '{{ doc("behavior_url_namespace_id") }}' 
+        description: '{{ doc("behavior_url_namespace_id") }}'
       - name: url_project_id
-        description: '{{ doc("behavior_url_project_id") }}' 
+        description: '{{ doc("behavior_url_project_id") }}'
       - name: url_path_category
-        description: '{{ doc("url_path_category") }}' 
+        description: '{{ doc("url_path_category") }}'
       - name: is_url_interacting_with_security
-        description: '{{ doc("is_url_interacting_with_security") }}' 
+        description: '{{ doc("is_url_interacting_with_security") }}'
       - name: min_event_timestamp
-        description: '{{ doc("min_timestamp_behavior_model") }}' 
+        description: '{{ doc("min_timestamp_behavior_model") }}'
       - name: max_event_timestamp
-        description: '{{ doc("max_timestamp_behavior_model") }}' 
+        description: '{{ doc("max_timestamp_behavior_model") }}'
       - name: created_by
         description: '{{ doc("created_by") }}'
       - name: updated_by
@@ -7961,31 +7963,31 @@ models:
           - unique:
               config:
                 where: "behavior_at >= DATEADD('day',-3,CURRENT_DATE())"
-        description: '{{ doc("fct_behavior_website_page_view_sk") }}'  
+        description: '{{ doc("fct_behavior_website_page_view_sk") }}'
       - name: dim_behavior_website_page_sk
-        description: '{{ doc("dim_behavior_website_page_sk") }}' 
+        description: '{{ doc("dim_behavior_website_page_sk") }}'
       - name: dim_behavior_referrer_page_sk
-        description: '{{ doc("dim_behavior_referrer_page_sk") }}' 
+        description: '{{ doc("dim_behavior_referrer_page_sk") }}'
       - name: dim_namespace_id
-        description: '{{ doc("dim_namespace_id_behavior_model") }}' 
+        description: '{{ doc("dim_namespace_id_behavior_model") }}'
       - name: dim_project_id
-        description: '{{ doc("dim_project_id_behavior_model") }}' 
+        description: '{{ doc("dim_project_id_behavior_model") }}'
       - name: page_view_start_at
-        description: '{{ doc("page_view_start_at") }}' 
+        description: '{{ doc("page_view_start_at") }}'
       - name: page_view_end_at
-        description: '{{ doc("page_view_end_at") }}' 
+        description: '{{ doc("page_view_end_at") }}'
       - name: behavior_at
-        description: '{{ doc("behavior_at") }}' 
+        description: '{{ doc("behavior_at") }}'
       - name: session_id
-        description: '{{ doc("session_id") }}' 
+        description: '{{ doc("session_id") }}'
       - name: event_id
-        description: '{{ doc("event_id_behavior_model") }}'  
+        description: '{{ doc("event_id_behavior_model") }}'
       - name: user_snowplow_domain_id
-        description: '{{ doc("user_snowplow_domain_id") }}' 
+        description: '{{ doc("user_snowplow_domain_id") }}'
       - name: gsc_environment
-        description: '{{ doc("environment_behavior_model") }}' 
+        description: '{{ doc("environment_behavior_model") }}'
       - name: gsc_extra
-        description: '{{ doc("gsc_extra") }}' 
+        description: '{{ doc("gsc_extra") }}'
       - name: gsc_google_analytics_client_id
         description: '{{ doc("gsc_google_analytics_client_id") }}'
       - name: gsc_plan
@@ -8009,18 +8011,18 @@ models:
       - name: page_url_path
         description: '{{ doc("page_url_path") }}'
       - name: referer_url_path
-        description: '{{ doc("referer_url_path") }}' 
+        description: '{{ doc("referer_url_path") }}'
       - name: event_name
-        description: '{{ doc("event_name_behavior_model") }}' 
+        description: '{{ doc("event_name_behavior_model") }}'
       - name: sf_formid
       - name: engaged_seconds
-        description: '{{ doc("engaged_seconds") }}' 
+        description: '{{ doc("engaged_seconds") }}'
       - name: page_load_time_in_ms
-        description: '{{ doc("page_load_time_in_ms") }}' 
+        description: '{{ doc("page_load_time_in_ms") }}'
       - name: page_view_index
-        description: '{{ doc("page_view_index") }}' 
+        description: '{{ doc("page_view_index") }}'
       - name: page_view_in_session_index
-        description: '{{ doc("page_view_in_session_index") }}' 
+        description: '{{ doc("page_view_in_session_index") }}'
       - name: page_url
         description: '{{ doc("page_url") }}'
       - name: referrer_url
@@ -8073,7 +8075,7 @@ models:
 
   - name: fct_behavior_structured_event
     description: '{{ doc("fct_behavior_structured_event") }}'
-    columns: 
+    columns:
       - name: behavior_structured_event_pk
         data_tests:
           - not_null
@@ -8396,7 +8398,7 @@ models:
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
-    columns: 
+    columns:
       - name: behavior_structured_event_pk
         data_tests:
           - not_null
@@ -8699,7 +8701,7 @@ models:
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
-    columns: 
+    columns:
       - name: behavior_structured_event_pk
         data_tests:
           - not_null
@@ -9002,7 +9004,7 @@ models:
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
-    columns: 
+    columns:
       - name: behavior_structured_event_pk
         data_tests:
           - not_null
@@ -9063,7 +9065,7 @@ models:
       - name: gsc_source
         description: '{{ doc("gsc_source") }}'
       - name: gsc_environment
-        description: '{{ doc("environment_behavior_model") }}'  
+        description: '{{ doc("environment_behavior_model") }}'
       - name: created_by
         description: '{{ doc("created_by") }}'
       - name: updated_by
@@ -9168,7 +9170,7 @@ models:
       - name: gsc_pseudonymized_user_id
         description: '{{ doc("gsc_pseudonymized_user_id") }}'
       - name: gsc_environment
-        description: '{{ doc("environment_behavior_model") }}' 
+        description: '{{ doc("environment_behavior_model") }}'
       - name: gsc_extra
         description: '{{ doc("gsc_extra") }}'
       - name: gsc_plan
@@ -9207,7 +9209,7 @@ models:
       - name: dim_behavior_operating_system_sk
         description: '{{ doc("dim_behavior_operating_system_sk") }}'
       - name: behavior_at
-        description: '{{ doc("behavior_at") }}' 
+        description: '{{ doc("behavior_at") }}'
       - name: gsc_pseudonymized_user_id
         description: '{{ doc("gsc_pseudonymized_user_id") }}'
       - name: gsc_is_gitlab_team_member
@@ -9931,9 +9933,9 @@ models:
         description: '{{ doc("dim_crm_account_id") }}'
       - name: dim_oldest_subscription_in_cohort_id
         description: '{{ doc("dim_oldest_subscription_in_cohort_id") }}'
-      - name: product_tier_name 
+      - name: product_tier_name
         description: '{{ doc("product_tier_name") }}'
-      - name: previous_month_product_tier_name 
+      - name: previous_month_product_tier_name
         description: '{{ doc("previous_month_product_tier_name") }}'
       - name: product_delivery_type
         description: '{{ doc("product_delivery_type") }}'
@@ -9963,7 +9965,7 @@ models:
         description: '{{ doc("end_quantity") }}'
       - name: annual_price_per_seat_change
         description: '{{ doc("annual_price_per_seat_change") }}'
- 
+
   - name: dim_team_member
     description: '{{ doc("dim_team_member") }}'
     data_tests:
@@ -9973,7 +9975,7 @@ models:
               - valid_from
     columns:
       - name: employee_id
-        description: Workday Employee Identification 
+        description: Workday Employee Identification
         data_tests:
           - not_null
       - name: valid_from
@@ -9984,7 +9986,7 @@ models:
       - name: work_email
         description: Team member work email
       - name: gitlab_username
-        description: Team member gitlab username 
+        description: Team member gitlab username
       - name: region
         description: Current/latest region the team member resides in
       - name: team_id
@@ -10007,27 +10009,27 @@ models:
         description: Masked. Team member nationality.
         meta:
           masking_policy: analyst_people_sensitive
-      - name: ethnicity 
+      - name: ethnicity
         description: Masked. Team member ethnicity.
         meta:
           masking_policy: analyst_people_sensitive
-      - name: gender 
+      - name: gender
         description: Masked. Team member gender
         meta:
           masking_policy: analyst_people_sensitive
-      - name: date_of_birth 
+      - name: date_of_birth
         description: Masked. Team member date of birth
         meta:
           masking_policy: analyst_people_sensitive
-      - name: key_talent_status 
+      - name: key_talent_status
         description: Masked. Team member Key Talent status
         meta:
           masking_policy: analyst_people_sensitive
-      - name: growth_potential_rating 
+      - name: growth_potential_rating
         description: Masked. Team member growth potential rating
         meta:
           masking_policy: analyst_people_sensitive
-      - name: performance_rating 
+      - name: performance_rating
         description: Masked. Team member performance rating
         meta:
           masking_policy: analyst_people_sensitive
@@ -10095,7 +10097,7 @@ models:
               - status_effective_date
     columns:
       - name: employee_id
-        description: Workday Employee Identification 
+        description: Workday Employee Identification
         data_tests:
           - not_null
       - name: employment_status
@@ -10225,15 +10227,15 @@ models:
       - name: is_position_active
         description: Whether the team member's job position is active.
       - name: employment_status
-        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave)
         meta:
-          masking_policy: analyst_people_sensitive        
+          masking_policy: analyst_people_sensitive
         data_tests:
           - not_null
       - name: termination_reason
         description: Masked. The reason why a team member has been terminated
         meta:
-          masking_policy: analyst_people_sensitive      
+          masking_policy: analyst_people_sensitive
       - name: termination_type
         description: Masked. Category that indicates whether the termination was voluntary or involuntary.
         meta:
@@ -10245,10 +10247,10 @@ models:
       - name: is_current
         description: Whether the team status is the most current as of the date the query is run.
       - name: valid_from
-        data_tests: 
+        data_tests:
           - not_null
       - name: valid_to
-        data_tests: 
+        data_tests:
           - not_null
 
   - name: fct_trial
@@ -10266,7 +10268,7 @@ models:
     - name: internal_trial_id
       description: The original trial ID from the trials table. NULL for historical trials from orders table.
     - name: dim_namespace_id
-      description: The id of the namespace related to the trial.  
+      description: The id of the namespace related to the trial.
     - name: product_rate_plan_id
       description: >
         The unique ID of a product rate plan. Note that when trials expire, this value changes to 'free-plan-id'.
@@ -10281,7 +10283,7 @@ models:
       description: The date when the user was created at gitlab.com portal
     - name: namespace_created_at
       description: '{{ doc("namespace_created_at") }}'
-    - name: namespace_type 
+    - name: namespace_type
       description: '{{ doc("namespace_type") }}'
     - name: country
       description: The country selected by the User during registration
@@ -10320,7 +10322,7 @@ models:
       data_tests:
         - not_null
     - name: dim_namespace_id
-      description: The id of the namespace related to the first trial. 
+      description: The id of the namespace related to the first trial.
     - name: internal_customer_id
       description: The unique ID of a CDot customer. It can be used as a Join key to join to CDot Customers only. It cannot be used to join to Gitlab.com Users as this is a system specific key generated by CDot
     - name: user_id
@@ -10331,7 +10333,7 @@ models:
       description: The date when the user was first created at gitlab.com portal
     - name: namespace_created_at
       description: '{{ doc("namespace_created_at") }}'
-    - name: namespace_type 
+    - name: namespace_type
       description: '{{ doc("namespace_type") }}'
     - name: country
       description: The country selected by the User during registration
@@ -10341,7 +10343,7 @@ models:
       description: Indicates the source of the trial data - 'orders' for historical trials before 2025-08-12, or 'trials' for new trials from 2025-08-12 onwards.
     - name: order_created_at
       description: The date when the trial was first created
-    - name: trial_start_date 
+    - name: trial_start_date
       description: The date when the trial period begins for a product rate plan
     - name: trial_end_date
       description: The expiration date of the trial, which is usually 30 days from the trial start date
@@ -10362,7 +10364,7 @@ models:
       data_tests:
         - not_null
     - name: dim_namespace_id
-      description: The id of the namespace related to the latest trial. 
+      description: The id of the namespace related to the latest trial.
     - name: internal_customer_id
       description: The unique ID of a customer. It can be used as a Join key to join to CDot Customers only. It cannot be used to join to Gitlab.com Users as this is a system specific key generated by CDot
     - name: user_id
@@ -10373,7 +10375,7 @@ models:
       description: The date when the user was created at gitlab.com portal
     - name: namespace_created_at
       description: '{{ doc("namespace_created_at") }}'
-    - name: namespace_type 
+    - name: namespace_type
       description: '{{ doc("namespace_type") }}'
     - name: country
       description: The country selected by the User during registration
@@ -10536,7 +10538,7 @@ models:
         description: '{{ doc("milestone_due_date") }}'
       - name: milestone_status
         description: '{{ doc("milestone_status") }}'
-        
+
   - name: fct_latest_seat_link_installation
     description: '{{ doc("fct_latest_seat_link_installation") }}'
     columns:
@@ -10740,13 +10742,13 @@ models:
       - name: position_valid_to
       - name: absence_start
         description: The team member's absence start date
-        data_tests: 
+        data_tests:
           - not_null
       - name: absence_end
         description: The team member's absence end date
-      - name: absence_date  
-        description: The team member's day of absence   
-        data_tests: 
+      - name: absence_date
+        description: The team member's day of absence
+        data_tests:
           - not_null
       - name: is_pto
         description: If this absence day overlaps with a PTO.
@@ -10793,13 +10795,13 @@ models:
         data_tests:
           - not_null
       - name: employee_id
-        description: Workday Employee Identification 
+        description: Workday Employee Identification
       - name: hire_rank_asc
         description: Hire event of a team member ranked earliest by date
       - name: hire_date
         description: Date of hire
       - name: term_date
-        description: Date of termination of employment  
+        description: Date of termination of employment
       - name: term_rank_asc
         description: Termination event of a team member ranked earliest by date
       - name: last_date
@@ -10839,13 +10841,13 @@ models:
         data_tests:
           - not_null
       - name: employee_id
-        description: Workday Employee Identification 
+        description: Workday Employee Identification
       - name: job_profile_workday_id
         description: A unique ID for workday job profiles
       - name: hire_rank
         description: Hire event of a team member ranked earliest by date
       - name: job_combination_id
-        description: A unique ID for each team member and their job position information 
+        description: A unique ID for each team member and their job position information
       - name: job_code
         description: The code of the team member's job position
       - name: job_family
@@ -11103,7 +11105,7 @@ models:
       - name: employee_id
         description: Workday Employee Identification
       - name: hire_rank
-        description: Hire event of a team member ranked earliest by date        
+        description: Hire event of a team member ranked earliest by date
       - name: valid_from
         description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
       - name: valid_to
@@ -11585,7 +11587,7 @@ models:
         description: Number of days between the touchpoint date and the first forecast progression date
       - name: is_mpp_touchpoint_flag
         description: >
-          Boolean flag indicating if touchpoint qualifies for MPP attribution 
+          Boolean flag indicating if touchpoint qualifies for MPP attribution
           (within 90 days of first progression, after pipeline creation, before close date)
       - name: touchpoint_forecast_stage
         description: '{{ doc("touchpoint_forecast_stage") }}'
@@ -11610,10 +11612,10 @@ models:
 
     columns:
       - name: is_sales_dev_converted
-        description: Boolean flag which indicates whether the lead has been converted to a sales dev opportunity or not 
+        description: Boolean flag which indicates whether the lead has been converted to a sales dev opportunity or not
       - name: last_sales_dev_activity_date
         description: Date of the last logged task or meeting on the lead or contact by a Sales Development team member
-        
+
   - name: fct_ping_instance_anomalous_user
     description: '{{ doc("fct_ping_instance_anomalous_user") }}'
     columns:

@@ -310,7 +310,8 @@ final AS (
           '%Self-Managed - Ultimate%',
           '%SaaS - Ultimate%',
           '%SaaS - Premium%',
-          '%Dedicated - Ultimate%'
+          '%Dedicated - Ultimate%',
+          '%Support%'
         )
           THEN product_tier_legacy
         WHEN product_tier_active LIKE ANY ('%Legacy%', NULL, '', '%None%') 

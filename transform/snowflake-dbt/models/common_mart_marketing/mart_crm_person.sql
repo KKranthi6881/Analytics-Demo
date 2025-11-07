@@ -10,8 +10,22 @@
     ('dim_date','dim_date'),
     ('dim_crm_user', 'dim_crm_user'),
     ('map_person_title_to_persona_group', 'map_person_title_to_persona_group'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
+    ('map_person_order_type', 'map_person_order_type'),
+    ('map_person_territory', 'map_person_territory'),
+    ('fct_sales_dev_lead_conversion', 'fct_sales_dev_lead_conversion')
 ]) }}
+
+, sales_dev_lead_conversion_prep AS ( --necessary as the fct_sales_dev_lead_conversion is on the person, opportunity grain
+    SELECT 
+      dim_crm_person_id,
+      MAX(is_sales_dev_converted)                                        AS is_sales_dev_converted,
+      MAX(last_sales_dev_activity_date)                                  AS last_sales_dev_activity_date,
+    FROM 
+      fct_sales_dev_lead_conversion
+    GROUP BY 1
+)
+
 
 , final AS (
 
@@ -21,120 +35,113 @@
       dim_crm_person.dim_crm_account_id,
       dim_crm_person.sfdc_record_id,
       dim_crm_person.marketo_lead_id,
-      mql_date_first.date_id                   AS mql_date_first_id,
-      mql_date_first.date_day                  AS mql_date_first,
-      initial_mql_date_first.date_id           AS initial_mql_date_first_id,
-      initial_mql_date_first.date_day          AS initial_mql_date_first,
-      legacy_mql_date_first.date_id            AS legacy_mql_date_first_id,
-      legacy_mql_date_first.date_day           AS legacy_mql_date_first,
+      mql_date_first.date_id                                             AS mql_date_first_id,
+      mql_date_first.date_day                                            AS mql_date_first,
+      initial_mql_date_first.date_id                                     AS initial_mql_date_first_id,
+      initial_mql_date_first.date_day                                    AS initial_mql_date_first,
+      legacy_mql_date_first.date_id                                      AS legacy_mql_date_first_id,
+      legacy_mql_date_first.date_day                                     AS legacy_mql_date_first,
       fct_crm_person.mql_datetime_first,
       fct_crm_person.mql_datetime_first_pt,
-      mql_date_first_pt.date_day               AS mql_date_first_pt,
-      mql_date_first.first_day_of_month        AS mql_month_first,
-      mql_date_first_pt.first_day_of_month     AS mql_month_first_pt,
-      mql_date_latest_pt.fiscal_quarter_name_fy
-                                               AS mql_fiscal_quarter_name_fy,
-      mql_date_latest.date_day                 AS mql_date_latest,
-      initial_mql_date_first_pt.date_day       AS initial_mql_date_first_pt,
-      initial_mql_date_first.first_day_of_month
-                                               AS initial_mql_month_first,
-      initial_mql_date_first_pt.first_day_of_month
-                                               AS initial_mql_month_first_pt,
-      legacy_mql_date_first_pt.date_day        AS legacy_mql_date_first_pt,
-      legacy_mql_date_first.first_day_of_month AS legacy_mql_month_first,
-      legacy_mql_date_first_pt.first_day_of_month
-                                               AS legacy_mql_month_first_pt,
-      legacy_mql_date_latest.date_day          AS legacy_mql_date_latest,
+      mql_date_first_pt.date_day                                         AS mql_date_first_pt,
+      mql_date_first.first_day_of_month                                  AS mql_month_first,
+      mql_date_first_pt.first_day_of_month                               AS mql_month_first_pt,
+      mql_date_first_pt.fiscal_quarter_name_fy                           AS mql_fiscal_quarter_name_fy,
+      mql_date_first_pt.day_of_fiscal_quarter_normalised                 AS mql_day_of_fiscal_quarter_normalised,
+      mql_date_first_pt.day_of_fiscal_year                               AS mql_day_of_fiscal_year,
+      mql_date_first_pt.fiscal_quarters_ago                              AS mql_fiscal_quarters_ago,                                         
+      mql_date_latest.date_day                                           AS mql_date_latest,
+      initial_mql_date_first_pt.date_day                                 AS initial_mql_date_first_pt,
+      initial_mql_date_first.first_day_of_month                          AS initial_mql_month_first,
+      initial_mql_date_first_pt.first_day_of_month                       AS initial_mql_month_first_pt,
+      legacy_mql_date_first_pt.date_day                                  AS legacy_mql_date_first_pt,
+      legacy_mql_date_first.first_day_of_month                           AS legacy_mql_month_first,
+      legacy_mql_date_first_pt.first_day_of_month                        AS legacy_mql_month_first_pt,
+      legacy_mql_date_latest.date_day                                    AS legacy_mql_date_latest,
       fct_crm_person.mql_datetime_latest,
       fct_crm_person.mql_datetime_latest_pt,
-      mql_date_latest_pt.date_day              AS mql_date_latest_pt,
-      mql_date_latest.first_day_of_month       AS mql_month_latest,
-      mql_date_latest_pt.first_day_of_month    AS mql_month_latest_pt,
-      legacy_mql_date_latest_pt.date_day       AS legacy_mql_date_latest_pt,
-      legacy_mql_date_latest.first_day_of_month
-                                               AS legacy_mql_month_latest,
-      legacy_mql_date_latest_pt.first_day_of_month
-                                               AS legacy_mql_month_latest_pt,
+      mql_date_latest_pt.date_day                                        AS mql_date_latest_pt,
+      mql_date_latest.first_day_of_month                                 AS mql_month_latest,
+      mql_date_latest_pt.first_day_of_month                              AS mql_month_latest_pt,
+      legacy_mql_date_latest_pt.date_day                                 AS legacy_mql_date_latest_pt,
+      legacy_mql_date_latest.first_day_of_month                          AS legacy_mql_month_latest,
+      legacy_mql_date_latest_pt.first_day_of_month                       AS legacy_mql_month_latest_pt,
       fct_crm_person.inferred_mql_date_first,
       fct_crm_person.inferred_mql_datetime_first_pt,
       fct_crm_person.inferred_mql_datetime_first,
       fct_crm_person.inferred_mql_date_latest,
       fct_crm_person.inferred_mql_datetime_latest_pt,
       fct_crm_person.inferred_mql_datetime_latest,
-      created_date.date_day                    AS created_date,
-      created_date_pt.date_day                 AS created_date_pt,
-      created_date.first_day_of_month          AS created_month,
-      created_date_pt.first_day_of_month       AS created_month_pt,
-      lead_created_date.date_day               AS lead_created_date,
-      lead_created_date_pt.date_day            AS lead_created_date_pt,
-      lead_created_date.first_day_of_month     AS lead_created_month,
-      lead_created_date_pt.first_day_of_month  AS lead_created_month_pt,
-      contact_created_date.date_day            AS contact_created_date,
-      contact_created_date_pt.date_day         AS contact_created_date_pt,
-      contact_created_date.first_day_of_month  AS contact_created_month,
-      contact_created_date_pt.first_day_of_month
-                                               AS contact_created_month_pt,
-      true_inquiry_date.date_day               AS true_inquiry_date,
-      true_inquiry_date_pt.date_day            AS true_inquiry_date_pt,
-      true_inquiry_date.first_day_of_month     AS true_inquiry_month,
-      true_inquiry_date_pt.first_day_of_month  AS true_inquiry_month_pt,
-      true_inquiry_date_pt.fiscal_quarter_name_fy
-                                               AS true_inquiry_fiscal_quarter_name_fy,
-      inquiry_date.date_day                    AS inquiry_date,
-      inquiry_date_pt.date_day                 AS inquiry_date_pt,
-      inquiry_date.first_day_of_month          AS inquiry_month,
-      inquiry_date_pt.first_day_of_month       AS inquiry_month_pt,
-      inquiry_inferred_datetime.date_day       AS inquiry_inferred_date,
+      created_date.date_day                                              AS created_date,
+      created_date_pt.date_day                                           AS created_date_pt,
+      created_date.first_day_of_month                                    AS created_month,
+      created_date_pt.first_day_of_month                                 AS created_month_pt,
+      lead_created_date.date_day                                         AS lead_created_date,
+      lead_created_date_pt.date_day                                      AS lead_created_date_pt,
+      lead_created_date.first_day_of_month                               AS lead_created_month,
+      lead_created_date_pt.first_day_of_month                            AS lead_created_month_pt,
+      contact_created_date.date_day                                      AS contact_created_date,
+      contact_created_date_pt.date_day                                   AS contact_created_date_pt,
+      contact_created_date.first_day_of_month                            AS contact_created_month,
+      contact_created_date_pt.first_day_of_month                         AS contact_created_month_pt,
+      true_inquiry_date.date_day                                         AS true_inquiry_date,
+      true_inquiry_date_pt.date_day                                      AS true_inquiry_date_pt,
+      true_inquiry_date.first_day_of_month                               AS true_inquiry_month,
+      true_inquiry_date_pt.first_day_of_month                            AS true_inquiry_month_pt,
+      true_inquiry_date_pt.fiscal_quarter_name_fy                        AS true_inquiry_fiscal_quarter_name_fy,
+      inquiry_date.date_day                                              AS inquiry_date,
+      inquiry_date_pt.date_day                                           AS inquiry_date_pt,
+      inquiry_date.first_day_of_month                                    AS inquiry_month,
+      inquiry_date_pt.first_day_of_month                                 AS inquiry_month_pt,
+      inquiry_date_pt.fiscal_quarter_name_fy                             AS inquiry_fiscal_quarter_name_fy,
+      inquiry_date_pt.day_of_fiscal_quarter_normalised                   AS inquiry_day_of_fiscal_quarter_normalised,
+      inquiry_date_pt.day_of_fiscal_year                                 AS inquiry_day_of_fiscal_year,
+      inquiry_date_pt.fiscal_quarters_ago                                AS inquiry_fiscal_quarters_ago,   
+      inquiry_inferred_datetime.date_day                                 AS inquiry_inferred_date,
       fct_crm_person.inquiry_inferred_datetime,
-      inquiry_inferred_datetime_pt.date_day
-                                               AS inquiry_inferred_date_pt,
-      inquiry_inferred_datetime.first_day_of_month
-                                               AS inquiry_inferred_month,
-      inquiry_inferred_datetime.first_day_of_month
-                                               AS inquiry_inferred_month_pt,
-      accepted_date.date_day                   AS accepted_date,
+      inquiry_inferred_datetime_pt.date_day                              AS inquiry_inferred_date_pt,
+      inquiry_inferred_datetime.first_day_of_month                       AS inquiry_inferred_month,
+      inquiry_inferred_datetime.first_day_of_month                       AS inquiry_inferred_month_pt,
+      accepted_date.date_day                                             AS accepted_date,
       fct_crm_person.accepted_datetime,
       fct_crm_person.accepted_datetime_pt,
-      accepted_date_pt.date_day                AS accepted_date_pt,
-      accepted_date.first_day_of_month         AS accepted_month,
-      accepted_date_pt.first_day_of_month      AS accepted_month_pt,
-      mql_sfdc_date.date_day                   AS mql_sfdc_date,
+      accepted_date_pt.date_day                                          AS accepted_date_pt,
+      accepted_date.first_day_of_month                                   AS accepted_month,
+      accepted_date_pt.first_day_of_month                                AS accepted_month_pt,
+      mql_sfdc_date.date_day                                             AS mql_sfdc_date,
       fct_crm_person.mql_sfdc_datetime,
-      mql_sfdc_date_pt.date_day                AS mql_sfdc_date_pt,
-      mql_sfdc_date.first_day_of_month         AS mql_sfdc_month,
-      mql_sfdc_date_pt.first_day_of_month      AS mql_sfdc_month_pt,
-      mql_inferred_date.date_day               AS mql_inferred_date,
+      mql_sfdc_date_pt.date_day                                          AS mql_sfdc_date_pt,
+      mql_sfdc_date.first_day_of_month                                   AS mql_sfdc_month,
+      mql_sfdc_date_pt.first_day_of_month                                AS mql_sfdc_month_pt,
+      mql_inferred_date.date_day                                         AS mql_inferred_date,
       fct_crm_person.mql_inferred_datetime,
-      mql_inferred_date_pt.date_day            AS mql_inferred_date_pt,
-      mql_inferred_date.first_day_of_month     AS mql_inferred_month,
-      mql_inferred_date_pt.first_day_of_month  AS mql_inferred_month_pt,
-      qualifying_date.date_day                 AS qualifying_date,
-      qualifying_date_pt.date_day              AS qualifying_date_pt,
-      qualifying_date.first_day_of_month       AS qualifying_month,
-      qualifying_date_pt.first_day_of_month    AS qualifying_month_pt,
-      qualified_date.date_day                  AS qualified_date,
-      qualified_date_pt.date_day               AS qualified_date_pt,
-      qualified_date.first_day_of_month        AS qualified_month,
-      qualified_date_pt.first_day_of_month     AS qualified_month_pt,
-      converted_date.date_day                  AS converted_date,
-      converted_date_pt.date_day               AS converted_date_pt,
-      converted_date.first_day_of_month        AS converted_month,
-      converted_date_pt.first_day_of_month     AS converted_month_pt,
-      worked_date.date_day                     AS worked_date,
-      worked_date_pt.date_day                  AS worked_date_pt,
-      worked_date.first_day_of_month           AS worked_month,
-      worked_date_pt.first_day_of_month        AS worked_month_pt,
-      initial_recycle_date.date_day            AS initial_recycle_date,
-      initial_recycle_date_pt.date_day         AS initial_recycle_date_pt,
-      initial_recycle_date.first_day_of_month  AS initial_recycle_month,
-      initial_recycle_date_pt.first_day_of_month 
-                                               AS initial_recycle_month_pt,
-      most_recent_recycle_date.date_day        AS most_recent_recycle_date,
-      most_recent_recycle_date_pt.date_day     AS most_recent_recycle_date_pt,
-      most_recent_recycle_date.first_day_of_month           
-                                               AS most_recent_recycle_month,
-      most_recent_recycle_date_pt.first_day_of_month       
-                                               AS most_recent_recycle_month_pt,
+      mql_inferred_date_pt.date_day                                      AS mql_inferred_date_pt,
+      mql_inferred_date.first_day_of_month                               AS mql_inferred_month,
+      mql_inferred_date_pt.first_day_of_month                            AS mql_inferred_month_pt,
+      qualifying_date.date_day                                           AS qualifying_date,
+      qualifying_date_pt.date_day                                        AS qualifying_date_pt,
+      qualifying_date.first_day_of_month                                 AS qualifying_month,
+      qualifying_date_pt.first_day_of_month                              AS qualifying_month_pt,
+      qualified_date.date_day                                            AS qualified_date,
+      qualified_date_pt.date_day                                         AS qualified_date_pt,
+      qualified_date.first_day_of_month                                  AS qualified_month,
+      qualified_date_pt.first_day_of_month                               AS qualified_month_pt,
+      converted_date.date_day                                            AS converted_date,
+      converted_date_pt.date_day                                         AS converted_date_pt,
+      converted_date.first_day_of_month                                  AS converted_month,
+      converted_date_pt.first_day_of_month                               AS converted_month_pt,
+      worked_date.date_day                                               AS worked_date,
+      worked_date_pt.date_day                                            AS worked_date_pt,
+      worked_date.first_day_of_month                                     AS worked_month,
+      worked_date_pt.first_day_of_month                                  AS worked_month_pt,
+      initial_recycle_date.date_day                                      AS initial_recycle_date,
+      initial_recycle_date_pt.date_day                                   AS initial_recycle_date_pt,
+      initial_recycle_date.first_day_of_month                            AS initial_recycle_month,
+      initial_recycle_date_pt.first_day_of_month                         AS initial_recycle_month_pt,
+      most_recent_recycle_date.date_day                                  AS most_recent_recycle_date,
+      most_recent_recycle_date_pt.date_day                               AS most_recent_recycle_date_pt,
+      most_recent_recycle_date.first_day_of_month                        AS most_recent_recycle_month,
+      most_recent_recycle_date_pt.first_day_of_month                     AS most_recent_recycle_month_pt,
       fct_crm_person.high_priority_datetime,
       dim_crm_person.email_domain,
       dim_crm_person.email_domain_type,
@@ -206,9 +213,6 @@
       dim_crm_person.matched_account_type,
       dim_crm_person.matched_account_gtm_strategy,
       dim_crm_person.matched_account_bdr_prospecting_status,
-      dim_crm_person.is_first_order_initial_mql,
-      dim_crm_person.is_first_order_mql,
-      dim_crm_person.is_first_order_person,
       dim_crm_user_hierarchy.crm_user_sales_segment                       AS account_demographics_sales_segment,
       dim_crm_user_hierarchy.crm_user_sales_segment_grouped               AS account_demographics_sales_segment_grouped,
       dim_crm_user_hierarchy.crm_user_geo                                 AS account_demographics_geo,
@@ -258,7 +262,7 @@
         WHEN LOWER(dim_crm_person.lead_source) LIKE '%trial - gitlab.com%' THEN TRUE
         WHEN LOWER(dim_crm_person.lead_source) LIKE '%trial - enterprise%' THEN TRUE
         ELSE FALSE
-      END                                                        AS is_lead_source_trial,
+      END                                                                 AS is_lead_source_trial,
       dim_crm_person.person_first_country,
       dim_crm_person.is_exclude_from_reporting,
 
@@ -314,9 +318,34 @@
       dim_crm_person.bizible_most_recent_sfdc_campaign_id,
       dim_crm_person.bizible_most_recent_ad_campaign_name,
       dim_crm_person.bizible_most_recent_marketing_channel,
-      dim_crm_person.bizible_most_recent_marketing_channel_path
+      dim_crm_person.bizible_most_recent_marketing_channel_path,
+
+      -- Report Person Geo fields 
+      map_person_territory.report_geo                                     AS report_person_geo,
+      map_person_territory.report_region                                  AS report_person_region,
+      map_person_territory.report_area                                    AS report_person_area,
+      map_person_territory.report_country                                 AS report_person_country,
+      map_person_territory.report_country_iso_2_country_code              AS report_person_country_iso_2_country_code,
+      map_person_territory.report_sales_segment                           AS report_person_sales_segment,
+      IFF(map_person_territory.report_sales_segment NOT IN ('SMB', 'JIHU'),
+        TRUE, FALSE)                                                      AS is_mid_market_plus,
+
+      -- Report Order Type fields 
+      map_person_order_type.person_order_type_first                       AS report_person_order_type,
+      IFF(map_person_order_type.person_order_type_first = 'First Order',
+          TRUE, FALSE)                                                    AS is_first_order_person,
+      
+
+      -- Sales Dev Worked Fields
+      sales_dev_lead_conversion_prep.is_sales_dev_converted,
+      IFF(
+        sales_dev_lead_conversion_prep.last_sales_dev_activity_date >= 
+        mql_date_first_pt.date_day, TRUE, FALSE)                          AS is_sales_dev_worked_mql,
+      IFF(
+        sales_dev_lead_conversion_prep.last_sales_dev_activity_date >=
+        inquiry_date_pt.date_day, TRUE, FALSE)                            AS is_sales_dev_worked_inquiry 
     FROM fct_crm_person
-    LEFT JOIN dim_crm_person
+    INNER JOIN dim_crm_person
       ON fct_crm_person.dim_crm_person_id = dim_crm_person.dim_crm_person_id
     LEFT JOIN dim_sales_segment
       ON fct_crm_person.dim_account_sales_segment_id = dim_sales_segment.dim_sales_segment_id
@@ -408,6 +437,12 @@
       ON dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk = fct_crm_person.dim_account_demographics_hierarchy_sk
     LEFT JOIN map_person_title_to_persona_group
       ON fct_crm_person.dim_crm_person_id = map_person_title_to_persona_group.dim_crm_person_id
+    INNER JOIN map_person_order_type
+      ON fct_crm_person.dim_crm_person_id = map_person_order_type.dim_crm_person_id
+    INNER JOIN map_person_territory
+      ON fct_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
+    INNER JOIN sales_dev_lead_conversion_prep
+      ON fct_crm_person.dim_crm_person_id = sales_dev_lead_conversion_prep.dim_crm_person_id  
 
 )
 

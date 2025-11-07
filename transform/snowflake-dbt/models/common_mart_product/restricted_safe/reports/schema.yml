@@ -1037,3 +1037,5 @@ models:
         description: Number of licensed users for the GitLab base product.
       - name: gitlab_billable_users_coalesced
         description: Number of billable users for the GitLab base product.
+
+        

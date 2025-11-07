@@ -1,3 +1,8 @@
+<!-- This template should be used for brand new data sources. Examples: we procure a new system and need to extract the data into Snowflake, or a new object is created in an existing source (like a new object in Zuora that needs to be extracted). 
+
+If you only need to add a new column from an existing source that is already extracted into the warehouse, please use the New Data Column template instead. -->
+
+
 Please take notice of the new data source request [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#new-data-source) before submitting this new data source request. If you have any questions, please ask in the #data slack channel.
  
 ## Business Use Case (Please explain what this data will be used for):
@@ -86,7 +91,7 @@ use contact the Data Engineer assigned below for confirmation.
     - [ ] Legal Privacy (@emccrann).
 * [ ] Will the Personal Data to be extracted include "sensitive Personal Data," which is data related to race/ethnicity, health or medical details, biometric or genetic data, religion, political affiliation or philosophy, sexual orientation, criminal offenses, citizenship/immigraion, or trade unions. Sensitive Personal Data may be prohibited from being processed under certain privacy legislation. If checked, the following approvals are required:
     - [ ] Legal Privacy (@emccrann)
-    - [ ] People Operations, if sensitive Personal Data is related to Team Members (@mpatel8).
+    - [ ] People Compliance, if sensitive Personal Data is related to Team Members (@cgudgenov).
 * [ ] If this requrest is related to ****Workday**, look in the [handbook](https://internal.gitlab.com/handbook/enterprise-data/platform/pipelines/#fivetranworkday---change-management) for additional steps to perform. 
  
 **Admin**
@@ -104,6 +109,6 @@ use contact the Data Engineer assigned below for confirmation.
 
 <!-- Do not edit below this line -->
  
-/label ~"new data source" ~"workflow::1 - triage & validation" ~"Team::Data Platform" ~"Priority::3-Other"
+/label ~"new data source" ~"workflow::1 - triage & validation" ~"Team::Data Platform" ~"Work Category::Business Operations" 
  
  

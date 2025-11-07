@@ -51,3 +51,38 @@ models:
       data_tests:
         - not_null
       tags: ["tdf"]
+
+  - name: map_product_entity_first_order_opportunity
+    description: '{{ doc("map_product_entity_first_order_opportunity") }}'
+    columns:
+      - name: product_entity_id
+        description: Unique identifier for the product entity. Either ultimate_parent_namespace_id (GitLab.com) or dim_installation_id (Self-Managed).
+        data_tests:
+          - not_null
+          - unique
+      - name: product_deployment_type
+        description: The deployment type of the product entity. Either 'GitLab.com' or 'Self-Managed'.
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_crm_opportunity_id
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+        data_tests:
+          - relationships:
+              to: ref('fct_crm_opportunity')
+              field: dim_crm_opportunity_id
+              where: "dim_crm_opportunity_id IS NOT NULL"
+              severity: warn
+      - name: first_subscription_date
+        description: The date when the product entity's first paid subscription began (first positive MRR date).
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: subscription_status
+        description: '{{ doc("subscription_status") }}'
+      - name: is_questionable_opportunity_mapping
+        description: Flag indicating potential data quality issues with the mapping. Determined by multiple quote and invoice fields in prep_subscription_opportunity_mapping being NULL. 
+
+

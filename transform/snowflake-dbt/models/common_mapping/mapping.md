@@ -136,8 +136,16 @@ It provides a daily snapshot of active subscription product(s) for each installa
 
 {% enddocs %}
 
-{% docs map_product_tier_charge %}
+{% docs map_product_entity_first_order_opportunity %}
 
-Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Type, and Ranking.
+Maps GitLab.com namespaces and self-managed installations (i.e. product entities) to CRM opportunities through their first paid subscription.
+This model prioritises opportunities that are considered First Orders. In order to obtain a 1:1 mapping between product entities and 
+opportunities, we rank opportunities with the highest being one with new_logo_count != 0 AND is_booked_net_arr = TRUE; 
+if one couldn't be found with that then we fall back on the opportunity linked to a subscription_type being New Business 
+and if we can't find an opportunity_id that gives that then we pick the most recent opportunity_id for that namespace/installation.
+
+Only includes ultimate parent namespaces 
+(top-level namespaces) that are not deleted. Namespaces without paid subscriptions 
+will have NULL values for subscription and opportunity fields.
 
 {% enddocs %}

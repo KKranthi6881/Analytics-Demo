@@ -1,0 +1,35 @@
+WITH source AS (
+
+  SELECT *
+  FROM {{ source('sixsense', 'sixsense_media') }}
+
+),
+
+renamed AS (
+
+  SELECT
+    crm_account_id::VARCHAR AS crm_account_id,
+    crm_account_name::VARCHAR AS crm_account_name,
+    crm_account_country::VARCHAR AS crm_account_country,
+    crm_account_domain::VARCHAR AS crm_account_domain,
+    sixsense_campaign_name::VARCHAR AS sixsense_campaign_name,
+    sixsense_campaign_id::VARCHAR AS sixsense_campaign_id,
+    ad_group::VARCHAR AS ad_group,
+    ad_name::VARCHAR AS ad_name,
+    ad_id::VARCHAR AS ad_id,
+    impressions::NUMBER AS impressions,
+    clicks::NUMBER AS clicks,
+    newly_engaged::NUMBER AS newly_engaged,
+    increased_engagement::NUMBER AS increased_engagement,
+    spend::NUMBER(18,4) AS spend,
+    date_day::DATE AS date_day,
+    sixsense_mid::VARCHAR AS sixsense_media_mid_id,
+    sixsense_account_name::VARCHAR AS sixsense_account_name,
+    sixsense_account_country::VARCHAR AS sixsense_account_country,
+    sixsense_account_domain::VARCHAR AS sixsense_account_domain
+  FROM source
+
+)
+
+SELECT *
+FROM renamed

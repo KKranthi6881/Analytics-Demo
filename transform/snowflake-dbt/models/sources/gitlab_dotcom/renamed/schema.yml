@@ -1,6 +1,24 @@
 version: 2
 
 models:
+  - name: gitlab_dotcom_ai_usage_events_source
+    description: Base model for Gitlab.com AI usage events
+    columns:
+      - name: ai_usage_event_id
+        data_tests:
+          - not_null
+          - unique
+      - name: namespace_id
+      - name: created_at
+        data_tests:
+          - not_null
+      - name: organization_id
+      - name: event_at
+        description: Timestamp when the AI usage event occurred
+      - name: ai_usage_event
+        description: Numeric identifier for the type of AI event
+      - name: user_id
+
   - name: gitlab_dotcom_alert_management_alert_assignees_source
     description: Base model for Gitlab.com alert_management_alert_assignees
     columns:
@@ -160,7 +178,7 @@ models:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
       - name: created_at
         tags: ["tdf"]
-      
+
   - name: gitlab_dotcom_ci_builds_metadata_source
     description: Base model for Gitlab.com ci_builds
     columns:
@@ -613,6 +631,39 @@ models:
         tags: ["tdf"]
         data_tests:
           - not_null
+
+  - name: gitlab_dotcom_duo_workflows_workflows_source
+    description: Base model for Gitlab.com Duo Workflows
+    columns:
+      - name: duo_workflow_id
+        data_tests:
+          - not_null
+          - unique
+      - name: ai_catalog_item_version_id
+        description: Reference to AI catalog item version
+      - name: duo_workflow_status
+        description: Numeric status of the workflow
+      - name: created_at
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_tests:
+          - not_null
+      - name: pre_approved_agent_privileges
+        description: JSON field containing pre-approved agent privileges
+      - name: allow_agent_to_request_user
+        description: Boolean flag indicating if agent can request user interaction
+      - name: duo_workflow_environment
+        description: Numeric identifier for the environment
+      - name: namespace_id
+      - name: user_id"
+      - name: project_id
+      - name: agent_privileges
+        description: JSON field containing agent privileges
+      - name: duo_workflow_definition
+        description: JSON field containing the workflow definition
+      - name: duo_workflow_image
+        description: Container image used for the workflow
 
   - name: gitlab_dotcom_elasticsearch_indexed_namespaces_source
     description: Base model for GitLab.com elasticsearch indexed namespaces.
@@ -1286,7 +1337,7 @@ models:
         data_tests:
           - not_null
           - unique
-  
+
   - name: gitlab_dotcom_project_security_settings_source
     description: Base model for Gitlab.com project settings
     columns:
@@ -1585,7 +1636,7 @@ models:
         tags: ["tdf"]
         data_tests:
           - not_null
-  
+
   - name: gitlab_dotcom_subscription_user_add_on_assignment_versions_source
     description: Base model for Gitlab.com subscriptions_add_ons_user_add_on_assignments
     columns:
@@ -1601,7 +1652,7 @@ models:
       - name: add_on_name
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
+              values: ['code_suggestions', 'duo_enterprise', 'duo_core']
 
   - name: gitlab_dotcom_system_note_metadata_source
     description: Base model for Gitlab.com system_note_metadata
@@ -1719,7 +1770,19 @@ models:
           - not_null
       - name: role
         description: This is the string translation of the "role" column stored as an integer in the source database. It is converted using the `user_role_mapping` macro.
-              
+
+  - name: gitlab_dotcom_vulnerabilities_source
+    description: Base model for Gitlab.com vulnerabilities
+    columns:
+      - name: vulnerability_id
+        data_tests:
+          - not_null
+          - unique
+      - name: is_auto_resolved
+        description: Boolean indicating whether a vulnerability has been marked as resolved as a result of an auto-resolve policy
+      - name: created_at
+      - name: updated_at
+
   - name: gitlab_dotcom_vulnerability_identifiers_source
     description: >-
       Base model for Gitlab.com vulnerability_identifiers.
@@ -1734,7 +1797,7 @@ models:
       - name: updated_at
         data_tests:
           - not_null
-          
+
   - name: gitlab_dotcom_vulnerability_reads_source
     description: A base model for Gitlab.com vulnerability_reads.
     columns:
@@ -1947,3 +2010,12 @@ models:
       - name: due_date_fixed
         description: Fixed due date for the work item (date, nullable)
         tags: ["tdf"]
+
+  - name: gitlab_dotcom_ci_runner_machines_source
+    description: >-
+      Base model for Gitlab.com ci runner machines
+    columns:
+      - name: labels
+      - name: labels_env
+      - name: labels_shard
+      - name: labels_worker

@@ -50,6 +50,8 @@ WITH tiers AS (
       license.license_plan,
       license.is_trial,
       license.is_internal,
+      license.email_domain,
+      license.email_domain_classification,
       license.company,
       license.license_start_date,
       license.license_expire_date,
@@ -76,7 +78,7 @@ WITH tiers AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@jpeguero",
+    updated_by="@cbraza",
     created_date="2021-01-08",
-    updated_date="2023-07-04"
+    updated_date="2025-10-08"
 ) }}

@@ -136,3 +136,8 @@ models:
           - dim_sales_qualified_source_id
           - dim_order_type_id
 
+  - name: rpt_forecast_metrics_pack_aggregate
+    description: This model combines forecast, target, and bookings data for the Forecast Metrics Pack dashboard. VP level (role level 1) and AVP level (role level 2) data are unioned together rather than stored in separate columns, because the sum of AVP-level metrics does not equal VP-level metrics in the source data.
+
+  - name: rpt_forecast_metrics_pack_aggregate_eoq
+    description: This model is similar to rpt_forecast_metrics_pack_aggregate but provides an end-of-quarter view, replacing forecast metrics with the prior quarter's actuals.

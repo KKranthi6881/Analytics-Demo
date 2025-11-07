@@ -21,7 +21,6 @@ sources:
       - name: lam_corrections
       - name: marketing_dnc_list
       - name: ssa_coverage_fitted_curves
-      - name: ssa_quarterly_aggregated_metrics_for_coverage
       - name: zuora_revenue_billing_waterfall_report
       - name: zuora_revenue_rc_rollforward_report
       - name: zuora_revenue_unreleased_pob_report
@@ -35,3 +34,5 @@ sources:
       - name: booking_to_billing_monthly_reconciliation
       - name: pending_invoices_report
       - name: invoice_aging_detail
+      - name: stack_adapt_conversion_data
+        description: StackAdapt conversion data including advertiser, campaign, and conversion tracking information

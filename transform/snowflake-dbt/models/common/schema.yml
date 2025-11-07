@@ -2366,10 +2366,6 @@ models:
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
         data_tests:
@@ -3213,6 +3209,10 @@ models:
         description: Boolean flag noting if the license was generated as part of a trial.
       - name: is_internal
         description: Derived boolean flag noting if the email recipient and company associated with the license is part of GitLab.
+      - name: email_domain
+        description: Email domain associated with the license
+      - name: email_domain_classification
+        description: Classification of the email address domain associated with the license
       - name: company
         description: The company the license was generated for.
       - name: license_start_date
@@ -4691,10 +4691,6 @@ models:
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
         data_tests:
@@ -5991,8 +5987,6 @@ models:
       description: The user segment associated with the opportunity
     - name: order_type
       description: '{{ doc("order_type") }}'
-    - name: order_type_current
-      description: '{{ doc("order_type_current") }}'
     - name: opportunity_category
       description: The category of the opportunity
     - name: tam_notes
@@ -6614,8 +6608,6 @@ models:
       description: ID for the sales qualified source dimension.
     - name: dim_order_type_id
       description: '{{ doc("order_type") }}'
-    - name: dim_order_type_current_id
-      description: '{{ doc("order_type_current") }}'
     
     # Date Fields and IDs
     - name: created_date_id
@@ -6850,33 +6842,22 @@ models:
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
     tags: [ "tdf"]
-    versions:
-    - v: 1
-      defined_in: fct_crm_opportunity_daily_snapshot.sql
-      columns:
-        - name: crm_opportunity_snapshot_id
-          description: Unique identifier of a crm opportunity in the daily snapshot models
-          data_tests:
-            - not_null
-            - unique
-        - name: professional_services_value
-          description: Amount on an opportunity that is from Professional Services only
-        - name: edu_services_value
-          description: Amount on an opportunity that is from Educational Services only
-        - name: investment_services_value
-          description: Amount on an opportunity that is from Investment Services only
-        - name: aggregate_partner
-          description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
-        - name: booked_ps_value
-          description: '{{ doc("booked_ps_value") }}'
-    - v: 2
-      columns:
+    columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
         data_tests:
           - not_null
           - unique
-    latest_version: 1
+      - name: professional_services_value
+        description: Amount on an opportunity that is from Professional Services only
+      - name: edu_services_value
+        description: Amount on an opportunity that is from Educational Services only
+      - name: investment_services_value
+        description: Amount on an opportunity that is from Investment Services only
+      - name: aggregate_partner
+        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+      - name: booked_ps_value
+        description: '{{ doc("booked_ps_value") }}'
   
   - name: fct_targets_actuals_daily_snapshot 
     description: '{{ doc("fct_targets_actuals_daily_snapshot") }}'
@@ -6987,14 +6968,6 @@ models:
         description: This is a calculated field which takes the invoice_item_unit_price and calculates the yearly price. For example, if it's a monthly charge it will multiply by 12 and a 2 year price will be divided by 2.
       - name: invoice_item_unit_price
         description: The per-unit price of the invoice item. Calculated from multiple fields in Product Rate Plan Charge and Product Rate Plan Charge Tier objects.
-
-  - name: fct_invoice_items_agg
-    description: Aggregate fact table with invoice items summarized on charge level
-    columns:
-      - name: charge_id
-        data_tests:
-          - not_null
-          - unique
 
   - name: fct_invoice_payment
     description: '{{ doc("fct_invoice_payment") }}'
@@ -9688,10 +9661,6 @@ models:
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
         data_tests:
@@ -11649,3 +11618,84 @@ models:
       - name: last_sales_dev_activity_date
         description: Date of the last logged task or meeting on the lead or contact by a Sales Development team member
         
+  - name: fct_ping_instance_anomalous_user
+    description: '{{ doc("fct_ping_instance_anomalous_user") }}'
+    columns:
+      - name: ping_created_date_month
+        description: '{{ doc("ping_created_date_month") }}'
+      - name: dim_instance_id
+        description: '{{ doc("dim_instance_id") }}'
+        data_tests:
+          - not_null
+      - name: dim_ping_instance_id
+        description: '{{ doc("dim_ping_instance_id") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+        data_tests:
+          - not_null
+      - name: host_name
+        description: Host name of the GitLab instance.
+      - name: major_minor_version
+        description: GitLab version in major.minor format.
+      - name: corrected_user_count
+        description: Adjusted user count using the higher of instance_user_count or umau_value to address data quality issues.
+      - name: original_umau_value
+        description: Original UMAU (Unique Monthly Active Users) value from the ping data for reference.
+      - name: umau
+        description: Unique Monthly Active Users (UMAU) value with negative values floored to 0.
+      - name: prev_umau
+        description: Previous month's UMAU value for growth analysis.
+      - name: prev_user_count
+        description: Previous month's corrected user count for growth analysis.
+      - name: umau_growth_pct
+        description: Month-over-month percentage growth in UMAU.
+      - name: user_count_growth_pct
+        description: Month-over-month percentage growth in user count.
+      - name: umau_ratio
+        description: Ratio of UMAU to corrected user count.
+      - name: log_umau_ratio
+        description: Natural logarithm of UMAU ratio plus small constant for statistical analysis.
+      - name: z_score_raw
+        description: Z-score for raw UMAU ratio compared to monthly population.
+      - name: z_score_log
+        description: Z-score for log-transformed UMAU ratio compared to monthly population.
+      - name: umau_growth_zscore_raw
+        description: Z-score for raw UMAU growth percentage compared to monthly population.
+      - name: umau_growth_zscore_log
+        description: Z-score for log-transformed UMAU growth compared to monthly population.
+      - name: user_count_growth_zscore_raw
+        description: Z-score for raw user count growth percentage compared to monthly population.
+      - name: user_count_growth_zscore_log
+        description: Z-score for log-transformed user count growth compared to monthly population.
+      - name: had_zero_umau
+        description: Boolean flag indicating if the original UMAU value was zero (before flooring).
+      - name: is_improbable_zscore_umau_ratio_log
+        description: Boolean flag for instances with log UMAU ratio Z-score < -5, indicating improbable ratios.
+      - name: is_anomalous_umau_growth_zscore
+        description: Boolean flag for instances with absolute UMAU growth Z-score > 5.
+      - name: is_anomalous_user_count_growth_zscore
+        description: Boolean flag for instances with absolute user count growth Z-score > 5.
+      - name: is_impossible_scale_mismatch
+        description: Boolean flag for large instances (≥20K users) with zero UMAU, indicating impossible scale mismatch.
+      - name: is_high_confidence_anomaly
+        description: Boolean flag for instances flagged for both improbable UMAU ratio and anomalous user count growth.
+      - name: is_likely_duplicate_same_large_user_count
+        description: Boolean flag for instances with identical large user counts in the same month, indicating potential duplicates.
+      - name: is_likely_duplicate_multiple_installs
+        description: Boolean flag for instances with multiple installations reporting in the same month.
+      - name: monthly_population_avg_umau_growth
+        description: Average UMAU growth percentage for the monthly population, used for Z-score context.
+      - name: monthly_population_stddev_umau_growth
+        description: Standard deviation of UMAU growth percentage for the monthly population.
+      - name: monthly_population_avg_user_count_growth
+        description: Average user count growth percentage for the monthly population, used for Z-score context.
+      - name: monthly_population_stddev_user_count_growth
+        description: Standard deviation of user count growth percentage for the monthly population.
+      - name: monthly_population_avg_ratio
+        description: Average UMAU ratio for the monthly population, used for Z-score context.
+      - name: monthly_population_stddev_ratio
+        description: Standard deviation of UMAU ratio for the monthly population.
+      - name: monthly_population_avg_log_ratio
+        description: Average log-transformed UMAU ratio for the monthly population.
+      - name: monthly_population_stddev_log_ratio
+        description: Standard deviation of log-transformed UMAU ratio for the monthly population.

@@ -524,6 +524,7 @@ aggregated_main_targets AS (
     crm_user_role_level_2,
     'Sales Assisted'                                AS sales_qualified_source_name,
     SUM(new_logos_daily_allocated_target)           AS new_logos_daily_allocated_target,
+    SUM(new_logos_weekly_allocated_target)           AS new_logos_weekly_allocated_target,
     SUM(new_logos_monthly_allocated_target)         AS new_logos_monthly_allocated_target,
     SUM(new_logos_quarterly_allocated_target)       AS new_logos_quarterly_allocated_target,
     SUM(new_logos_yearly_allocated_target)          AS new_logos_yearly_allocated_target,
@@ -565,10 +566,10 @@ unioned AS (
     fiscal_year,
     crm_user_role_level_1,
     crm_user_role_level_2,
-    'Web Direct Generated' as sales_qualified_source_name,
+    sales_qualified_source_name,
     new_logos_daily_allocated_target,
     new_logos_monthly_allocated_target,
-    NULL AS total_booked_target_week, -- Weekly targets not available for main targets
+    new_logos_weekly_allocated_target as total_booked_target_week,
     new_logos_quarterly_allocated_target,
     new_logos_yearly_allocated_target,
     new_logos_month_to_date_allocated_target,
@@ -590,4 +591,4 @@ final AS (
 )
 
 SELECT *
-FROM final
+FROM final 

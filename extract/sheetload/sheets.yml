@@ -63,10 +63,7 @@ sheets:
     owner: '@kathleentam'
     tabs:
       - data_team_capacity
-  - name: days_sales_outstanding
-    owner: '@s_mccauley'
-    tabs:
-      - days_sales_outstanding
+
   - name: days_to_close
     owner: '@iweeks'
     tabs:
@@ -174,10 +171,6 @@ sheets:
     owner: '@michellecooper'
     tabs:
       - manual_arr_true_up_allocation
-  - name: manual_public_company_metrics
-    owner: '@iweeks'
-    tabs:
-      - manual_public_company_metrics
   - name: map_ramp_deals
     owner: '@vagrawalg'
     tabs:
@@ -328,14 +321,7 @@ sheets:
     owner: '@hselim'
     tabs:
       - xactly_credit_sheetload
-  - name: sales_analytics_tableau_rls_users
-    owner: '@j_kim'
-    tabs: 
-      - sales_analytics_tableau_rls_users
-  - name: sales_analytics_tableau_rls_roles
-    owner: '@j_kim'
-    tabs: 
-      - sales_analytics_tableau_rls_roles
+
   - name: toy_marketing_handbook
     owner: '@jstemmer1'
     tabs: 
@@ -446,3 +432,8 @@ sheets:
     owner: '@dmicovic'
     tabs:
       - cpmo_weekly_marketing_metrics
+  - name: fy27_planning_accounts_exceptions
+    owner: '@barrettbroome'
+    tabs:
+      - child_account_exceptions_fy27_planning
+      - parent_account_exceptions_fy27_planning

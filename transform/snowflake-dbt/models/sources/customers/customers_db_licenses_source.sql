@@ -11,6 +11,7 @@ WITH source AS (
       name::VARCHAR                              AS name,
       company::VARCHAR                           AS company,
       email::VARCHAR                             AS email,
+      SPLIT_PART(email::VARCHAR, '@', 2)         AS email_domain,
       users_count::NUMBER                        AS license_user_count,
       license_file::VARCHAR                      AS license_file,
       expires_at::DATE                           AS license_expire_date,

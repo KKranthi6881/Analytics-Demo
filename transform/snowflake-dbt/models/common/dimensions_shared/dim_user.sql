@@ -49,6 +49,7 @@ WITH prep_user AS (
     state,
     timezone,
     early_access_program_participant,
+    early_access_studio_participant,
     preferred_language,
     user_locked,
     job_title,
@@ -62,6 +63,7 @@ WITH prep_user AS (
     days_from_account_creation_to_last_activity,
     user_state,
     text_editor_type,
+    project_studio_enabled,
     color_mode,
     group_view,
     project_view,
@@ -94,7 +96,7 @@ WITH prep_user AS (
 {{ dbt_audit(
     cte_ref="prep_user",
     created_by="@mpeychet_",
-    updated_by="@cbraza",
+    updated_by="@utkarsh060",
     created_date="2021-06-28",
-    updated_date="2025-05-05"
+    updated_date="2025-06-06"
 ) }}

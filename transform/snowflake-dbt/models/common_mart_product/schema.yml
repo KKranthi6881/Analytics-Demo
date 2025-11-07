@@ -380,10 +380,6 @@ models:
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
         data_tests:
@@ -733,3 +729,33 @@ models:
         description: ' {{ doc("scheduling_type") }} '
       - name: ci_pipeline_source
         description: ' {{ doc("ci_pipeline_source") }} '
+
+
+  - name: rpt_plg_funnel
+    description: 'PLG base model to combine SM and Gitlab.com Data'
+    columns:
+      - name: product_entity_id
+        description: ID of dim_installation_id for Self-Managed or ultimate_parent_namespace_id for Gitlab.com
+        data_tests:
+          - not_null
+          - unique
+      - name: ultimate_parent_namespace_id
+        description: Unique identifier for the GitLab.com ultimate parent namespace. This will be NULL for Self-Managed installations.
+      - name: dim_installation_id
+        description: Unique identifier for the Self-Managed installation. This will be NULL for GitLab.com namespaces.
+      - name: namespace_type_or_ping_edition
+        description: Dimension of whether source is EE/CE for Self-Managed or User/Group for Namespace Type. Filtered before reporting as User and CE often removed.
+      - name: date_day
+        description: WiP date column to allow one date column for pivoting that defaults to expected grain of stakeholders. ie/ Trials should land where they started.
+      - name: first_trial_start_date
+        description: For Self-Managed the first service ping with is_trial flag and for GitLab.com the date of first_trial_start_date from rpt_namespace_onboarding.
+      - name: created_date
+        description: For Self-Managed the first service ping and for GitLab.com the date of creating the namespace.
+      - name: product_entity_contains_valuable_signup
+        description: For Self-Managed this is TRUE if a licensee associated with the installation was a valuable signup. It will be NULL if no license is associated with the installation. For GitLab.com, this is the flag from rpt_namespace_onboarding.
+      - name: has_team_activation
+        description: For Self-Managed this is a flag defined by the code and for GitLab.com the flag from rpt_namespace_onboarding.
+      - name: source_type
+        description: Logic to bin entities to Trial or Free depending on whether they used a trial or not.
+      - name: deployment_type
+        description: Defines whether sourced from GitLab.com data or service ping for Self-Managed.

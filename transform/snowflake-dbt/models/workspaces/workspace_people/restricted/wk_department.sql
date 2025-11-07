@@ -105,6 +105,8 @@ SELECT
             THEN 'Y'
         WHEN modified_department ILIKE 'Global Digital -%'
             THEN 'Y'
+        WHEN modified_department ILIKE 'New Business %'
+            THEN 'Y'    
         ELSE 'N'
     END                                                               AS is_quota_carrying,
     is_active,

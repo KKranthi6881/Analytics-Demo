@@ -31,9 +31,6 @@ models:
       - name: opportunity_id
         data_tests:
             - not_null
-  - name: wk_sales_daily_case_automation_test
-    description: >
-      This is the test model for the PUMP version so we can test changes to the case creation logic.
   - name: wk_sales_gds_account_snapshots
     description: >
       Account snapshots with business logic specific to the Global Digital SMB Sales team
@@ -296,8 +293,16 @@ models:
         description: Number of licenses associated with subscription events
       - name: source_type_description
         description: Human-readable description of the source type
-
+  
   - name: rpt_pipeline_metrics_combined_snapshot
     description: >
       Report table for the metrics pack dashboard, used for end-of-quarter reporting. The metrics are based on the third business day of the following quarter, ensuring they reflect post-EoQ processing.
       The table is formatted by unioning each metric to support a tabular format in Tableau.
+
+  - name: rpt_pipeline_metrics_pack_scaffold
+    description: Scaffold model for the Pipeline Metrics Pack data source
+    columns:
+      - name: rpt_pipelne_metrics_pack_scaffold_sk
+        data_tests:
+          - not_null
+          - unique

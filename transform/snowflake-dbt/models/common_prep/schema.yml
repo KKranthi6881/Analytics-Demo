@@ -95,14 +95,14 @@ models:
           - unique
 
   - name: prep_bizible_touchpoint_keystone
-    description: Bizible touchpoints joined to the content marketing keystone values. 
+    description: Bizible touchpoints joined to the content marketing keystone values.
     columns:
       - name: dim_crm_touchpoint_id
         description: The Bizible Touchpoint's Unique ID
       - name: content_name
         description: The name of the content associated with the TP
       - name: gitlab_epic
-        description: The marketing epic for the content associated with the TP 
+        description: The marketing epic for the content associated with the TP
       - name: gtm
         description: The Go to Market motion of the content associated with the TP
       - name: url_slug
@@ -139,10 +139,10 @@ models:
           - unique
 
   - name: prep_iterable_campaign_metrics
-    description: Prep source for Iterable campaign metrics. 
+    description: Prep source for Iterable campaign metrics.
     columns:
       - name: iterable_campaign_id
-        description: Iterable's campaign id. 
+        description: Iterable's campaign id.
         data_tests:
           - not_null
       - name: iterable_campaign_date
@@ -230,7 +230,7 @@ models:
       - name: iterable_campaign_click_rate
         description: The campaign's calculated click rate
       - name: iterable_campaign_unique_click_rate
-        description: The campaign's calculated unique click rate 
+        description: The campaign's calculated unique click rate
       - name: iterable_campaign_click_to_open_rate
         description: The campaign's calculated click to open rate
       - name: iterable_campaign_unique_click_to_open_rate
@@ -241,7 +241,7 @@ models:
         description: The campaign's calculated unique unsubscribe rate
 
   - name: prep_iterable_email_template
-    description: Prep source for Iterable email templates. 
+    description: Prep source for Iterable email templates.
     columns:
       - name: dim_iterable_template_sk
         description: The email template's unique id - surrogate key of template_id and updated_at
@@ -306,7 +306,7 @@ models:
         description: The last date the email template was updated
 
   - name: prep_iterable_list
-    description: Prep source for Iterable lists. 
+    description: Prep source for Iterable lists.
     columns:
       - name: dim_iterable_list_sk
         description: Surrogate unique id for lists
@@ -333,7 +333,7 @@ models:
         description: The date the list was updated
 
   - name: prep_iterable_message_type
-    description: Prep source for Iterable messages. 
+    description: Prep source for Iterable messages.
     columns:
       - name: iterable_message_type_id
         description: The message's id
@@ -355,7 +355,7 @@ models:
         description: The date the message was last updated
 
   - name: prep_iterable_user
-    description: Prep source for Iterable users. 
+    description: Prep source for Iterable users.
     columns:
       - name: dim_iterable_user_history_sk
         description: Surrogate unique id for users
@@ -433,66 +433,66 @@ models:
           - not_null
           - unique
       - name: is_high_priority
-        description: A person-level flag to indicate if the person is a high prioirty person, according to Salesforce field logic. 
+        description: A person-level flag to indicate if the person is a high prioirty person, according to Salesforce field logic.
       - name: person_first_country
         description: >
           Selects the first country contact enhancement services using available data. Following the order:  Account Demographics UPA Country, Zoominfo Company Country, Persons Country.
       - name: lead_score_classification
-        description: The Salesforce grade of the lead score for a lead/contact. 
+        description: The Salesforce grade of the lead score for a lead/contact.
       - name: is_defaulted_trial
         description: Boolean value of whether or not a lead/contact was defaulted to a trial.
       - name: number_of_employees
-        description: The total count of employees at the SFDC record's company/account. 
+        description: The total count of employees at the SFDC record's company/account.
       - name: company_address_country
-        description: The record's company's country of address. 
+        description: The record's company's country of address.
       - name: bizible_mql_touchpoint_id
-        description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_touchpoint_date
-        description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_form_url
-        description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_sfdc_campaign_id
-        description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_ad_campaign_name
-        description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_marketing_channel
-        description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_marketing_channel_path
-        description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_most_recent_touchpoint_id
-        description: The bizible touchpoint id, of the most recent touchpoint.  
+        description: The bizible touchpoint id, of the most recent touchpoint.
       - name: bizible_most_recent_touchpoint_date
-        description: The bizible touchpoint date, of the most recent touchpoint.  
+        description: The bizible touchpoint date, of the most recent touchpoint.
       - name: bizible_most_recent_form_url
-        description: The bizible touchpoint form url,of the most recent touchpoint. 
+        description: The bizible touchpoint form url,of the most recent touchpoint.
       - name: bizible_most_recent_sfdc_campaign_id
-        description: The sfdc campaign id, of the most recent touchpoint. 
+        description: The sfdc campaign id, of the most recent touchpoint.
       - name: bizible_most_recent_ad_campaign_name
         description: The bizible touchpoint ad campaign name, of the most recent touchpoint.
       - name: bizible_most_recent_marketing_channel
-        description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
+        description: The bizible touchpoint marketing channel, of the most recent touchpoint.
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
       - name: has_six_sense_6_qa
         description: The 6QA status of the person for the product.
       - name: six_sense_account_6_qa_end_date
-        description: The date the person's account was disqualified from 6QA status 
+        description: The date the person's account was disqualified from 6QA status
       - name: six_sense_account_6_qa_start_date
-        description: The date the person's account qualified for 6QA status 
+        description: The date the person's account qualified for 6QA status
       - name: six_sense_account_buying_stage
         description: The 6QA buying stage of the person's account
       - name: six_sense_account_profile_fit
         description: A measure of how similar a person's company is to the ideal customer profile.
       - name: six_sense_person_grade
-        description: The 6Sense gradation of a person's engagement score. 
+        description: The 6Sense gradation of a person's engagement score.
       - name: six_sense_person_profile_fit
         description: A measure of how similar a person is to the ideal customer profile.
       - name: six_sense_person_update_date
         description: The latest update date and time when 6sense Scores were updated.
       - name: six_sense_segments
-        description: The Person's 6QA segment. 
+        description: The Person's 6QA segment.
       - name: is_no_longer_at_company
-        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
+        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to.
       - name: usergem_past_account_id
         description: The ID of the UserGem's Past account.
       - name: usergem_past_account_type
@@ -511,31 +511,31 @@ models:
           - unique
           - not_null
       - name: bizible_mql_touchpoint_id
-        description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_touchpoint_date
-        description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_form_url
-        description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_sfdc_campaign_id
-        description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_ad_campaign_name
-        description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_marketing_channel
-        description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_mql_marketing_channel_path
-        description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date.
       - name: bizible_most_recent_touchpoint_id
-        description: The bizible touchpoint id, of the most recent touchpoint.  
+        description: The bizible touchpoint id, of the most recent touchpoint.
       - name: bizible_most_recent_touchpoint_date
-        description: The bizible touchpoint date, of the most recent touchpoint.  
+        description: The bizible touchpoint date, of the most recent touchpoint.
       - name: bizible_most_recent_form_url
-        description: The bizible touchpoint form url,of the most recent touchpoint. 
+        description: The bizible touchpoint form url,of the most recent touchpoint.
       - name: bizible_most_recent_sfdc_campaign_id
-        description: The sfdc campaign id, of the most recent touchpoint. 
+        description: The sfdc campaign id, of the most recent touchpoint.
       - name: bizible_most_recent_ad_campaign_name
         description: The bizible touchpoint ad campaign name, of the most recent touchpoint.
       - name: bizible_most_recent_marketing_channel
-        description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
+        description: The bizible touchpoint marketing channel, of the most recent touchpoint.
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
 
@@ -566,7 +566,7 @@ models:
           - not_null
           - unique
       - name: dim_crm_buyer_touchpoint_id
-        description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
+        description: The dim_crm_touchpoint_id of the related buyer TP from SFDC.
 
   - name: prep_crm_user_hierarchy
     description: '{{ doc("prep_crm_user_hierarchy") }}'
@@ -889,8 +889,10 @@ models:
         description: '{{ doc("plan_id_modified") }}'
       - name: plan_name_modified
         description: '{{ doc("plan_name_modified") }}'
-
+  
   - name: prep_product_detail
+    description: '{{ doc("prep_product_detail") }}'
+    latest_version: 1
     columns:
       - name: dim_product_detail_id
         description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
@@ -939,6 +941,12 @@ models:
       - name: is_licensed_user_add_on
         description: '{{ doc("is_licensed_user_add_on") }}'
 
+    versions:
+      - v: 1
+      - v: 2
+        columns:
+          - include: all
+  
   - name: prep_ptp_scores_by_user
     description: '{{ doc("prep_ptp_scores_by_user") }}'
     columns:
@@ -946,7 +954,7 @@ models:
         description: Unique identifier for the marketing contact.
         data_tests:
           - not_null
-          
+
   - name: prep_ptp_scores_by_user_historical
     description: '{{ doc("prep_ptp_scores_by_user_historical") }}'
     columns:
@@ -1211,7 +1219,7 @@ models:
         tags: ["tdf", "gainsight"]
       - name: license_sha256
         description: The license_sha256 is a secure hash created off the license file to be compliant with FIPS. This field can be used to join to the Service ping data.
-        data_tests: 
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "gainsight"]
@@ -1231,6 +1239,10 @@ models:
         description: Boolean flag noting if the license was generated as part of a trial.
       - name: is_internal
         description: Derived boolean flag noting if the email recipient and company associated with the license is part of GitLab.
+      - name: email_domain
+        description: Email domain associated with the license
+      - name: email_domain_classification
+        description: Classification of the email address domain associated with the license
       - name: company
         description: The company the license was generated for.
       - name: license_start_date
@@ -1643,7 +1655,7 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: ci_pipeline_source 
+      - name: ci_pipeline_source
         description: Defines failure reasions based on the [pipeline.rb](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/enums/ci/pipeline.rb#L8-21) file
 
   - name: prep_action
@@ -1679,7 +1691,7 @@ models:
         description: Date of last User Activity
       - name: last_sign_in_date
         description: Last time the User signed in
-      - name: setup_for_company  
+      - name: setup_for_company
         description: Is the Product setup for Company use selected during registration
       - name: jobs_to_be_done
         description:  What the product is used for
@@ -1690,7 +1702,7 @@ models:
       - name: country
         description: User Country selected during registration
       - name: state
-        description: A state that is part of the given country selected during registration 
+        description: A state that is part of the given country selected during registration
       - name: user_type_id
         description: '{{ doc("user_type_id") }}'
       - name: user_type
@@ -1698,9 +1710,9 @@ models:
       - name: is_bot
         description: '{{ doc("is_bot") }}'
       - name: it_job_title_hierarchy
-        description: > 
-          Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers, 
-          managers, or individual contributors within IT, information systems, or engineering. Titles 
+        description: >
+          Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers,
+          managers, or individual contributors within IT, information systems, or engineering. Titles
           outside these areas are assigned NULL.
 
   - name: prep_ci_build
@@ -1758,6 +1770,10 @@ models:
         description: '{{ doc("cost_factor") }}'
       - name: executor_type
         description: '{{ doc("executor_type") }}'
+      - name: ci_runner_machine_labels
+      - name: ci_runner_machine_labels_env
+      - name: ci_runner_machine_labels_shard
+      - name: ci_runner_machine_labels_worker
 
   - name: prep_ci_stage
     description: '{{ doc("dim_ci_stage") }}'
@@ -1826,7 +1842,7 @@ models:
           - not_null:
               config:
                 where: "created_at < CURRENT_TIMESTAMP() - INTERVAL '24 hours'"
-          
+
 
   - name: prep_epic
     description: '{{ doc("prep_epic") }}'
@@ -2661,7 +2677,7 @@ models:
         - name: last_month_of_fiscal_year
           description: '{{ doc("date_last_month_of_fiscal_year") }}'
         - name: is_first_day_of_last_month_of_fiscal_year
-          description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_year") }}' 
+          description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_year") }}'
         - name: snapshot_date_fpa
           description: '{{ doc("date_snapshot_date_fpa") }}'
         - name: snapshot_date_billings
@@ -2791,7 +2807,7 @@ models:
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
-    
+
   - name: prep_team_member
     description: '{{ doc("prep_team_member") }}'
     data_tests:
@@ -2801,7 +2817,7 @@ models:
               - valid_from
     columns:
       - name: employee_id
-        description: Workday Employee Identification 
+        description: Workday Employee Identification
         data_tests:
           - not_null
       - name: valid_from
@@ -2812,17 +2828,17 @@ models:
       - name: work_email
         description: Team member work email
       - name: gitlab_username
-        description: Team member gitlab username 
+        description: Team member gitlab username
       - name: region
         description: Current/latest region the team member resides in
-      - name: age_calculated 
+      - name: age_calculated
         description: Masked. Team member's age
         meta:
-          masking_policy: analyst_people_sensitive    
-      - name: age_cohort 
+          masking_policy: analyst_people_sensitive
+      - name: age_cohort
         description: Masked. Team member's age bucket
         meta:
-          masking_policy: analyst_people_sensitive      
+          masking_policy: analyst_people_sensitive
       - name: team_id
         description: Identification number of the team to which the particular team member belongs
       - name: hire_date
@@ -2843,35 +2859,35 @@ models:
         description: Masked. Team member nationality.
         meta:
           masking_policy: analyst_people_sensitive
-      - name: ethnicity 
+      - name: ethnicity
         description: Masked. Team member ethnicity.
         meta:
           masking_policy: analyst_people_sensitive
-      - name: gender 
+      - name: gender
         description: Masked. Team member gender
         meta:
           masking_policy: analyst_people_sensitive
-      - name: date_of_birth 
+      - name: date_of_birth
         description: Masked. Team member date of birth
         meta:
           masking_policy: analyst_people_sensitive
-      - name: age_calculated 
+      - name: age_calculated
         description: Masked. Team member's age
         meta:
-          masking_policy: analyst_people_sensitive    
-      - name: age_cohort 
+          masking_policy: analyst_people_sensitive
+      - name: age_cohort
         description: Masked. Team member's age bucket
         meta:
           masking_policy: analyst_people_sensitive
-      - name: key_talent_status 
+      - name: key_talent_status
         description: Masked. Team member Key Talent status
         meta:
           masking_policy: analyst_people_sensitive
-      - name: growth_potential_rating 
+      - name: growth_potential_rating
         description: Masked. Team member growth potential rating
         meta:
           masking_policy: analyst_people_sensitive
-      - name: performance_rating 
+      - name: performance_rating
         description: Masked. Team member performance rating
         meta:
           masking_policy: analyst_people_sensitive
@@ -2897,7 +2913,7 @@ models:
         description: Masked. Team member's URG region
         meta:
           masking_policy: analyst_people_sensitive
-  
+
 
 
   - name: prep_billing_account
@@ -2917,7 +2933,7 @@ models:
       - name: account_status
         description: The status of the account in the system. Can be draft, active, cancelled.
       - name: parent_id
-        description: The identifier of the parent customer account      
+        description: The identifier of the parent customer account
       - name: sfdc_account_code
         description: The code for the account
       - name: sfdc_entity
@@ -2933,7 +2949,7 @@ models:
       - name: batch
       - name: record_data_source
         description: An indicator flag to identify if the record exists in Zuora or CDot or in both the sources. This column can be used to identify any missing records or data sync issues in both the sources.
-  
+
   - name: prep_user_trial
     description: '{{ doc("prep_user_trial") }}'
     columns:
@@ -2950,7 +2966,7 @@ models:
         description: Masked. The last name of the User as entered by the user during registration
       - name: user_email
         description: Masked. The email address of the user, usually a business email address
-      - name: user_created_at  
+      - name: user_created_at
       - name: user_updated_at
       - name: sign_in_count
         description: Tracks the number of times a user logged in.
@@ -2965,7 +2981,7 @@ models:
       - name: country
         description: User Country selected during registration
       - name: state
-        description: A state that is part of the given country selected during registration 
+        description: A state that is part of the given country selected during registration
       - name: city
         description: The city the user provided during the registration
       - name: vat_code
@@ -2981,7 +2997,7 @@ models:
       - name: confirmed_at
         description: Date when customer confirmed their account.
       - name: confirmation_sent_at
-        description: Date used to expire the confirmation links  
+        description: Date used to expire the confirmation links
 
   - name: prep_team_member_position
     description: '{{ doc("prep_team_member_position") }}'
@@ -3011,7 +3027,7 @@ models:
       - name: division
         description: The team member's division
       - name: job_code
-        description: The code of the team member's job. Each level of seniority in a role has a different code. 
+        description: The code of the team member's job. Each level of seniority in a role has a different code.
       - name: job_specialty_single
         description: The team member's job specialty.
       - name: job_specialty_multi
@@ -3035,10 +3051,10 @@ models:
       - name: is_current
         description: Whether the team member's job position is the most current as of the date the query is run
       - name: valid_from
-        data_tests: 
+        data_tests:
           - not_null
       - name: valid_to
-        data_tests: 
+        data_tests:
           - not_null
   - name: prep_team_status
     description: '{{ doc("prep_team_status") }}'
@@ -3083,7 +3099,7 @@ models:
       - name: is_position_active
         description: Whether the team member's job position is active.
       - name: employment_status
-        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave)
         data_tests:
           - not_null
       - name: termination_reason
@@ -3101,12 +3117,12 @@ models:
       - name: is_current
         description: Whether the team status is the most current as of the date the query is run.
       - name: valid_from
-        data_tests: 
+        data_tests:
           - not_null
       - name: valid_to
-        data_tests: 
+        data_tests:
           - not_null
- 
+
   - name: prep_namespace_order_trial
     description: '{{ doc("prep_namespace_order_trial") }}'
     columns:
@@ -3160,7 +3176,7 @@ models:
         description: The Zuora Billing Account Id associated with the Order
       - name: zuora_account_id
         description: The Zuora account ID of the customer.
-      - name: product_rate_plan_id  
+      - name: product_rate_plan_id
         description: The Zuora Product Rate Plan Id of the product that was purchased
       - name: dim_subscription_id
         description: The unique Id of a Subscription from Zuora
@@ -3179,7 +3195,7 @@ models:
       - name: order_quantity
         description: Number of purchased units
       - name: order_created_at
-        description: The date when the order was created 
+        description: The date when the order was created
       - name: order_updated_at
         description: The date when the order was last updated
       - name: amendment_type
@@ -3196,7 +3212,7 @@ models:
 
 
   - name: prep_cloud_activation
-    description: '{{ doc("prep_cloud_activation") }}'  
+    description: '{{ doc("prep_cloud_activation") }}'
     columns:
       - name: dim_cloud_activation_sk
         description: '{{ doc("dim_cloud_activation_sk") }}'
@@ -3213,7 +3229,7 @@ models:
       - name: subscription_name
         description: The Subscription name associated with a Subscription
       - name: is_super_sonics_aware_subscription
-        description: Indiactor field to identify Super Sonics subscriptions. 
+        description: Indiactor field to identify Super Sonics subscriptions.
       - name: seat_utilization_reminder_sent_at
         description: Timestamp when reminder email to submit seat utilization data was sent.
       - name: cloud_activation_created_at
@@ -3293,9 +3309,9 @@ models:
       - name: latest_subscription_id
         description: '{{ doc("latest_subscription_id") }}'
 
-  
+
   - name: prep_marketo_person
-    description: The core prep table of Marketo's person data.  
+    description: The core prep table of Marketo's person data.
     columns:
       - name: dim_marketo_person_id
         description: The Unique person ID from Marketo
@@ -3343,11 +3359,11 @@ models:
       - name: original_source_type
         description: The Marketo person's original source type in Marketo.
       - name: registration_source_type
-        description: The Marketo person's registration source type. 
+        description: The Marketo person's registration source type.
       - name: tech_stack
         description: The Marketo person's tech stack.
       - name: original_source_info
-        description: The Marketo person's original source information. 
+        description: The Marketo person's original source information.
       - name: marketo_person_type
         description: The Marketo person's record type in Marketo.
       - name: email_bounced_reason
@@ -3371,9 +3387,9 @@ models:
       - name: account_demographics_upa_country_name
         description: The Marketo person's account's UPA country name.
       - name: product_category
-        description: Aggregated label for product purchased. e.g. 1-Ultimate, 2-Premium. 
+        description: Aggregated label for product purchased. e.g. 1-Ultimate, 2-Premium.
       - name: marketo_priority
-        description: Numeric label setting the Marketo person's score in relative context of the rest of our database. Shows as Stars in Marketo UI. 
+        description: Numeric label setting the Marketo person's score in relative context of the rest of our database. Shows as Stars in Marketo UI.
       - name: marketo_urgency
         description: A measure of recency to add context to the Marketo person's behaviour score.
       - name: marketo_relative_urgency
@@ -3476,7 +3492,7 @@ models:
         description: The Marketo person's data quality score.
       - name: marketo_lead_score_2
         description: The Marketo person's Lead Score.
-  
+
   - name: prep_snowplow_sessions_all
     description: '{{ doc("prep_snowplow_sessions_all") }}'
 
@@ -3551,13 +3567,13 @@ models:
           - not_null
       - name: start_date
         description: The team member's absence start date
-        data_tests: 
+        data_tests:
           - not_null
       - name: end_date
         description: The team member's absence end date
-      - name: pto_date  
-        description: The team member's day of absence   
-        data_tests: 
+      - name: pto_date
+        description: The team member's day of absence
+        data_tests:
           - not_null
       - name: is_pto
         description: If this absence day overlaps with a PTO.
@@ -3617,13 +3633,13 @@ models:
       - name: dim_team_member_sk
         description: A unique ID for each team member.
       - name: employee_id
-        description: Workday Employee Identification 
+        description: Workday Employee Identification
       - name: hire_rank_asc
         description: Hire event of a team member ranked earliest by date
       - name: hire_date
         description: Date of hire
       - name: term_date
-        description: Date of termination of employment  
+        description: Date of termination of employment
       - name: term_rank_asc
         description: Termination event of a team member ranked earliest by date
       - name: last_date
@@ -3644,9 +3660,9 @@ models:
     - name: internal_trial_id
       description: The original trial ID from the trials table. NULL for historical trials from orders table.
     - name: dim_namespace_id
-      description: The id of the namespace related to the trial.  
+      description: The id of the namespace related to the trial.
     - name: product_rate_plan_id
-      description: The unique ID of a product rate plan    
+      description: The unique ID of a product rate plan
     - name: internal_customer_id
       description: The unique ID of a CDot customer. It can be used as a Join key to join to CDot Customers only. It cannot be used to join to Gitlab.com Users as this is a system specific key generated by CDot.
     - name: user_id
@@ -3657,7 +3673,7 @@ models:
       description: The date when the user was created at gitlab.com portal
     - name: namespace_created_at
       description: '{{ doc("namespace_created_at") }}'
-    - name: namespace_type 
+    - name: namespace_type
       description: '{{ doc("namespace_type") }}'
     - name: country
       description: The country selected by the User during registration
@@ -3694,13 +3710,13 @@ models:
         data_tests:
           - not_null
       - name: employee_id
-        description: Workday Employee Identification 
+        description: Workday Employee Identification
       - name: job_profile_workday_id
         description: A unique ID for workday job profiles
       - name: hire_rank
         description: Hire event of a team member ranked earliest by date
       - name: job_combination_id
-        description: A unique ID for each team member and their job position information 
+        description: A unique ID for each team member and their job position information
       - name: job_code
         description: The code of the team member's job position
       - name: job_family
@@ -3732,7 +3748,7 @@ models:
         description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
       - name: valid_to
         description: The last date the record was valid
-  
+
   - name: prep_ci_build_artifact_ratio_daily
     description: '{{ doc("prep_ci_build_artifact_ratio_daily") }}'
     columns:
@@ -4157,7 +4173,7 @@ models:
     description: This model creates a comprehensive hierarchical view of the organizational structure from Workday HCM data.
       It builds a 10-level deep hierarchy of supervisory organizations, mapping each team to its superior teams
       and capturing team details and manager information at each level.
-    
+
     columns:
       - name: team_id
         description: Unique identifier for the team/supervisory organization
@@ -4370,7 +4386,7 @@ models:
       - name: valid_from
         description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
       - name: valid_to
-        description: The last date the record was valid  
+        description: The last date the record was valid
       - name: org_combination_id
         description: A unique ID for each team member and their organization information
       - name: department_id
@@ -4597,9 +4613,9 @@ models:
       - name: created_at
         description: '{{ doc("created_at") }}'
 
-            
+
   - name: prep_contact_email_activity
-    description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 
+    description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun).
                 Grain is at the individual email activity level, where each record represents a unique email event (identified by 'source_system', 'email_activity_type', 'activity_date', 'contact_email_address','email_activity_id').
     tests:
       - dbt_utils.unique_combination_of_columns:
@@ -4640,15 +4656,15 @@ models:
 
   - name: prep_contact_email
     description: >
-      Consolidated contact email data from multiple source systems including Marketo, SFDC, 
-      Iterable, CommonRoom, GitLab.com, Zuora, CustomersDot, Zendesk, Qualtrics, Gainsight, 
-      LevelUp, Rally, and Mailgun. This model creates a unified view of contact information 
+      Consolidated contact email data from multiple source systems including Marketo, SFDC,
+      Iterable, CommonRoom, GitLab.com, Zuora, CustomersDot, Zendesk, Qualtrics, Gainsight,
+      LevelUp, Rally, and Mailgun. This model creates a unified view of contact information
       with source system prioritization and data coalescing logic.
-    
+
     config:
       materialized: table
       tags: ["mnpi_exception"]
-    
+
     columns:
       - name: email
         description: Primary email address (natural key)
@@ -4657,7 +4673,7 @@ models:
         tests:
           - not_null
           - unique
-      
+
       - name: domain_name
         description: Email domain extracted from email address
         meta:
@@ -4748,7 +4764,7 @@ models:
       - name: is_gldc_opted_in
         description: GitLab.com initial email opt-in value
         data_type: boolean
-      
+
       # SFDC Enrichment Fields
       - name: is_zoominfo_enriched_sfdc
         description: Whether contact is enriched with ZoomInfo data in SFDC
@@ -4775,7 +4791,7 @@ models:
       # Source System Presence Flags
       - name: is_in_marketo
         description: Whether contact exists in Marketo
-        data_type: boolean 
+        data_type: boolean
       - name: is_in_iterable
         description: Whether contact exists in Iterable
         data_type: boolean
@@ -4928,3 +4944,29 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: prep_cost_center
+    description: '{{ doc("prep_cost_center") }}' 
+    columns:
+      - name: department_id
+        description: Unique identifier for departments
+        data_tests:
+          - not_null
+          - unique
+      - name: department_id_type
+        description: Categorization of department id. "legacy" indicates a department_id prior to what is available in Workday
+      - name: department
+        description: Lowest level of the cost center hierarchy
+      - name: division
+        description: Grouping of departments
+      - name: cost_center
+        description: Highest level of the cost center hierarchy. Grouping of divisions
+      - name: is_department_active
+        description: Flag if department is currently listed as active in Workday
+      - name: modified_department
+        description: Maps renamed/consolidated departments to current structure
+      - name: modified_division
+        description: Maps renamed/consolidated divisions to current structure
+      - name: is_quota_carrying
+        description: Flag if department contains quota-carrying account executives
+

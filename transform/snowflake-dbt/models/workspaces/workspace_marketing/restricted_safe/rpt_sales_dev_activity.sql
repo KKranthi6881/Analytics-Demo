@@ -13,8 +13,7 @@
     ('bdg_crm_opportunity_contact_role','bdg_crm_opportunity_contact_role'),
     ('dim_date', 'dim_date'),
     ('dim_sales_dev_user_hierarchy', 'dim_sales_dev_user_hierarchy'),
-    ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score'),
-    ('map_person_territory', 'map_person_territory')
+    ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score')
   ]) 
 }},
 
@@ -100,6 +99,11 @@ sales_dev_opps AS (
     rpt_crm_opportunity_pipeline_snapshot.parent_crm_account_geo,
     rpt_crm_opportunity_pipeline_snapshot.parent_crm_account_region,
     rpt_crm_opportunity_pipeline_snapshot.parent_crm_account_area,
+    rpt_crm_opportunity_pipeline_snapshot.opportunity_owner,
+    rpt_crm_opportunity_pipeline_snapshot.opportunity_owner_manager,
+    rpt_crm_opportunity_pipeline_snapshot.opportunity_owner_role,
+    rpt_crm_opportunity_pipeline_snapshot.opportunity_owner_title,
+    rpt_crm_opportunity_pipeline_snapshot.opportunity_owner_user_segment,
     rpt_crm_opportunity_pipeline_snapshot.deal_path_name,
     rpt_crm_opportunity_pipeline_snapshot.created_date                AS opp_created_date,
     rpt_crm_opportunity_pipeline_snapshot.close_date,
@@ -401,10 +405,12 @@ final AS (
     mart_crm_person.account_demographics_sales_segment                                                     AS person_sales_segment,
     mart_crm_person.account_demographics_sales_segment_grouped                                             AS person_sales_segment_grouped,
     mart_crm_person.account_demographics_geo                                                               AS person_first_geo,
-    map_person_territory.report_geo                                                                        AS report_person_geo, 
-    map_person_territory.report_region                                                                     AS report_person_region,
-    map_person_territory.report_area                                                                       AS report_person_area,
-    map_person_territory.report_sales_segment                                                              AS report_person_sales_segment,
+    mart_crm_person.report_person_geo,
+    mart_crm_person.report_person_region,
+    mart_crm_person.report_person_area,
+    mart_crm_person.report_person_country,
+    mart_crm_person.report_person_sales_segment,
+    mart_crm_person.report_person_order_type,
     mart_crm_person.is_mql,
     mart_crm_person.is_first_order_person,
     mart_crm_person.person_first_country,
@@ -427,12 +433,14 @@ final AS (
     mart_crm_person.sfdc_record_type,
     mart_crm_person.mql_worked_by_user_id,
     mart_crm_person.mql_worked_by_user_manager_id,
+    mart_crm_person.is_sales_dev_worked_mql,
+    mart_crm_person.is_sales_dev_worked_inquiry,
     mart_crm_person.last_worked_by_date,
     mart_crm_person.last_worked_by_datetime,
     mart_crm_person.last_worked_by_user_manager_id,
     mart_crm_person.last_worked_by_user_id,
-    COALESCE(mart_crm_person.propensity_to_purchase_score_group, 'No PTP Score')                          AS propensity_to_purchase_score_group,
-    COALESCE(propensity_to_purchase_score_group = '4' OR propensity_to_purchase_score_group = '5', FALSE) AS is_high_ptp_lead,
+    COALESCE(mart_crm_person.propensity_to_purchase_score_group, 'No PTP Score')                           AS propensity_to_purchase_score_group,
+    COALESCE(propensity_to_purchase_score_group = '4' OR propensity_to_purchase_score_group = '5', FALSE)  AS is_high_ptp_lead,
     mart_crm_person.marketo_last_interesting_moment,
     mart_crm_person.marketo_last_interesting_moment_date,
     COALESCE(sixsense_6qa_lead_flag_base.dim_crm_person_id IS NOT NULL, FALSE)                             AS is_6qa_scored_lead,
@@ -457,10 +465,10 @@ final AS (
     activity_final.activity_day_of_fiscal_quarter,
     activity_final.activity_fiscal_quarter_name,
     NULL                                                                                                   AS tasks_completed,
-    IFNULL(activity_final.worked_after_mql_flag, FALSE)                                                    AS worked_after_mql_flag,
-    IFNULL(activity_final.worked_after_inquiry_flag, FALSE)                                                AS worked_after_inquiry_flag,
-    IFF(activity_final.worked_after_mql_flag = TRUE, mart_crm_person.dim_crm_person_id, NULL)              AS worked_mql_person_id,
-    IFF(activity_final.worked_after_inquiry_flag = TRUE, mart_crm_person.dim_crm_person_id, NULL)          AS worked_inquiry_person_id,
+    mart_crm_person.is_sales_dev_worked_mql                                                                AS worked_after_mql_flag,
+    mart_crm_person.is_sales_dev_worked_inquiry                                                            AS worked_after_inquiry_flag,
+    IFF(mart_crm_person.is_sales_dev_worked_mql = TRUE, mart_crm_person.dim_crm_person_id, NULL)           AS worked_mql_person_id,
+    IFF(mart_crm_person.is_sales_dev_worked_inquiry = TRUE, mart_crm_person.dim_crm_person_id, NULL)       AS worked_inquiry_person_id,
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,
@@ -505,7 +513,7 @@ final AS (
     opp_to_lead.first_order_booked_opportunity_id,
     CASE
       WHEN 
-        activity_final.worked_after_mql_flag = TRUE AND 
+        mart_crm_person.is_sales_dev_worked_mql = TRUE AND 
         DATEDIFF(DAY,mart_crm_person.mql_date_first_pt,opp_to_lead.stage_1_discovery_date) <= 45 AND 
         opp_to_lead.stage_1_discovery_date >= mart_crm_person.mql_date_first_pt
       THEN sales_accepted_opportunity_id
@@ -529,7 +537,7 @@ final AS (
     opp_to_lead.pipeline_day_of_fiscal_year,
     opp_to_lead.pipeline_fiscal_quarters_ago,
     --If an MQL has been created in a quarter before pipeline creation or in the same quarter, then it is inbound;  otherwise, it is outbound (generated by SDR).
-    MIN(IFF(activity_final.worked_after_mql_flag = TRUE, mql_date_first.fiscal_quarters_ago, NULL)) 
+    MIN(IFF(mart_crm_person.is_sales_dev_worked_mql = TRUE, mql_date_first.fiscal_quarters_ago, NULL)) 
         OVER (PARTITION BY opp_to_lead.dim_crm_opportunity_id) AS min_mql_fiscal_quarters_ago,
     CASE 
         WHEN (min_mql_fiscal_quarters_ago-opp_to_lead.pipeline_fiscal_quarters_ago BETWEEN 0 AND 1)
@@ -590,6 +598,11 @@ final AS (
     opp_to_lead.sales_dev_bdr_or_sdr,
     opp_to_lead.opportunity_sales_development_representative,
     opp_to_lead.opportunity_business_development_representative,
+    opp_to_lead.opportunity_owner,
+    opp_to_lead.opportunity_owner_manager,
+    opp_to_lead.opportunity_owner_role,
+    opp_to_lead.opportunity_owner_title,
+    opp_to_lead.opportunity_owner_user_segment,
     opp_to_lead.is_sao,
     opp_to_lead.is_sales_dev_qualified_opportunity,
     opp_to_lead.is_sdr_first_order_booked_deal,
@@ -631,14 +644,13 @@ final AS (
     activity_snapshot_hierarchy.sales_dev_rep_email                                                        AS activity_sales_dev_rep_email,
     activity_snapshot_hierarchy.sales_dev_rep_user_full_name                                               AS activity_sales_dev_rep_full_name,
     activity_snapshot_hierarchy.sales_dev_rep_manager_full_name                                            AS activity_sales_dev_manager_full_name,
+    activity_snapshot_hierarchy.sales_dev_manager_email                                                    AS activity_sales_dev_manager_email,
     activity_snapshot_hierarchy.sales_dev_rep_leader_full_name                                             AS activity_sales_dev_leader_full_name,
     activity_snapshot_hierarchy.sales_dev_rep_user_role_level_1                                            AS activity_sales_dev_rep_user_role_level_1,
     activity_snapshot_hierarchy.sales_dev_rep_user_role_level_2                                            AS activity_sales_dev_rep_user_role_level_2,
     activity_snapshot_hierarchy.sales_dev_rep_user_role_level_3                                            AS activity_sales_dev_rep_user_role_level_3
 
   FROM mart_crm_person
-  LEFT JOIN map_person_territory
-    ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
   LEFT JOIN dim_date AS mql_date_first
     ON mart_crm_person.mql_date_first_pt = mql_date_first.date_day
   LEFT JOIN dim_date AS dim_inquiry_date
@@ -692,7 +704,9 @@ final AS (
     NULL                                                           AS report_person_geo,
     NULL                                                           AS report_person_region,
     NULL                                                           AS report_person_area,
+    NULL                                                           AS report_person_country,
     NULL                                                           AS report_person_sales_segment,
+    NULL                                                           AS report_person_order_type,
     NULL                                                           AS is_mql,
     NULL                                                           AS is_first_order_person,
     NULL                                                           AS person_first_country,
@@ -715,6 +729,8 @@ final AS (
     NULL                                                           AS sfdc_record_type,
     NULL                                                           AS mql_worked_by_user_id,
     NULL                                                           AS mql_worked_by_user_manager_id,
+    NULL                                                           AS is_sales_dev_worked_mql,
+    NULL                                                           AS is_sales_dev_worked_inquiry,
     NULL                                                           AS last_worked_by_date,
     NULL                                                           AS last_worked_by_datetime,
     NULL                                                           AS last_worked_by_user_manager_id,
@@ -859,6 +875,11 @@ final AS (
     opps_missing_link.sales_dev_bdr_or_sdr,
     opps_missing_link.opportunity_sales_development_representative,
     opps_missing_link.opportunity_business_development_representative,
+    opps_missing_link.opportunity_owner,
+    opps_missing_link.opportunity_owner_manager,
+    opps_missing_link.opportunity_owner_role,
+    opps_missing_link.opportunity_owner_title,
+    opps_missing_link.opportunity_owner_user_segment,
     opps_missing_link.is_sao,
     opps_missing_link.is_sales_dev_qualified_opportunity,
     opps_missing_link.is_sdr_first_order_booked_deal,
@@ -900,6 +921,7 @@ final AS (
     NULL                                                           AS activity_sales_dev_rep_email,
     NULL                                                           AS activity_sales_dev_rep_full_name,
     NULL                                                           AS activity_sales_dev_manager_full_name,
+    NULL                                                           AS activity_sales_dev_manager_email,
     NULL                                                           AS activity_sales_dev_leader_full_name,
     NULL                                                           AS activity_sales_dev_rep_user_role_level_1,
     NULL                                                           AS activity_sales_dev_rep_user_role_level_2,

@@ -56,7 +56,6 @@ models:
 - name: sheetload_data_certifications
   description: Identifies individuals who have taken the level 2 data certifications and have passed.
 - name: sheetload_data_team_capacity
-- name: sheetload_days_sales_outstanding
 - name: sheetload_days_to_close
 - name: sheetload_engineering_speciality_prior_to_capture
 - name: sheetload_engineering_infra_prod_console_access
@@ -77,7 +76,6 @@ models:
 - name: sheetload_linkedin_recruiter
 - name: sheetload_location_factor_targets
 - name: sheetload_manual_arr_true_up_allocation
-- name: sheetload_manual_public_company_metrics
 - name: sheetload_manual_downgrade_dotcom_tracking
 - name: sheetload_map_ramp_deals
   description:  In Salesforce opportunity there is a field SSP ID which maps out-year ramp opportunities to its first year opportunity. However this field was introduced end of 2021 and is blank for historical. It's used by revenue accounting team, so we can't modify/backfill this field. To accurately produce financial report, we are mapping historical ramp deals manually in GSheet which will be used for different analysis and planning work.
@@ -147,10 +145,7 @@ models:
       data_tests:
         - not_null
         - unique
-- name: sheetload_sales_analytics_tableau_rls_users
-  description: Users for SS&A Tableau row-level-security
-- name: sheetload_sales_analytics_tableau_rls_roles
-  description: User roles for SS&A Tableau row-level-security
+
 - name: sheetload_ga360_custom_dimensions
   description: Custom Dimension Name field from Google Analytics (GA360). Custom dimensions are subject to change or new dimensions may be added. This Google Sheet will automatically update at the 1st of every month powered by a Google Apps Script function.
   columns: 

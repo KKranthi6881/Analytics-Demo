@@ -298,6 +298,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - workflow_id
+            - deployment_type
     columns:
       - name: workflow_id
         description: Unique identifier for the Duo workflow, created by concatenating event_value (session ID from instance) with dim_instance_id to ensure global uniqueness across instances.

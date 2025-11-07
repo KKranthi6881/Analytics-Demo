@@ -328,6 +328,12 @@ Creates a base view with generated keys for the subscription shared dimension an
 
 {% enddocs %}
 
+{% docs prep_product_detail %}
+
+to be updated
+
+{% enddocs %}
+
 {% docs prep_product_tier %}
 
  This table creates keys for the common product tier dimension that is used across gitlab.com and Zuora data sources.
@@ -1304,5 +1310,11 @@ This model looks at both team member position and employment status data with hi
 {% docs prep_team_member_job_history %}
 
 This model shows all job-related changes in BambooHR and Workday through the current date. Each row represents a team member’s position information during a specific period of time.
+
+{% enddocs %}
+
+{% docs prep_cost_center %}
+
+Dimensional table that maps historical department identifiers to current Workday organizational structure, enabling consistent analysis of organizational data over time. Combines legacy and current cost center information, applies department renaming/consolidation logic, and generates standardized division and department names while preserving historical department_id relationships for tracking purposes.
 
 {% enddocs %}

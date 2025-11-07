@@ -203,6 +203,9 @@ models:
       clickhouse_billing:
         +schema: clickhouse_billing
 
+      clickhouse_staging:
+        +schema: clickhouse_staging
+
       commonroom:
         +schema: commonroom
         +tags: ["commonroom"]
@@ -418,6 +421,9 @@ models:
         +schema: saas_usage_ping
         +tags: ["product", "service_ping"]
 
+      sixsense:
+        +schema: sixsense
+
       sfdc:
         +schema: sfdc
         sensitive:
@@ -450,6 +456,9 @@ models:
       stack_adapt:
         +schema: stack_adapt
 
+      stack_adapt_api:
+        +schema: stack_adapt_api
+
       tableau_cloud:
         +schema: tableau_cloud
 
@@ -473,9 +482,6 @@ models:
       workday:
         +schema: workday
         +materialized: table
-
-      zendesk:
-        +schema: zendesk
 
       zendesk_fivetran:
         +schema: zendesk_fivetran
@@ -518,6 +524,10 @@ models:
           +schema: gong_sensitive
         +materialized: view
         +tags: ["gong"]
+        gong_salesforce:
+          +schema: gong_salesforce
+          +materialized: view
+          +tags: ["gong", "gong_salesforce"]
 
     # ------------------
     # Common

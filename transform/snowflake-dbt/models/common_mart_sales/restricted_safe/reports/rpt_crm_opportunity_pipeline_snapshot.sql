@@ -148,6 +148,11 @@ historical_opportunities AS (
     mart_crm_opportunity.parent_crm_account_geo,
     mart_crm_opportunity.parent_crm_account_region,
     mart_crm_opportunity.parent_crm_account_area,
+    mart_crm_opportunity.opportunity_owner,
+    mart_crm_opportunity.opportunity_owner_manager,
+    mart_crm_opportunity.opportunity_owner_role,
+    mart_crm_opportunity.opportunity_owner_title,
+    mart_crm_opportunity.opportunity_owner_user_segment,
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.created_date,
     mart_crm_opportunity_daily_snapshot.close_date                                                                                       AS close_date_snapshot,
@@ -260,6 +265,11 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.parent_crm_account_geo,
     mart_crm_opportunity.parent_crm_account_region,
     mart_crm_opportunity.parent_crm_account_area,
+    mart_crm_opportunity.opportunity_owner,
+    mart_crm_opportunity.opportunity_owner_manager,
+    mart_crm_opportunity.opportunity_owner_role,
+    mart_crm_opportunity.opportunity_owner_title,
+    mart_crm_opportunity.opportunity_owner_user_segment,
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.created_date,
     mart_crm_opportunity.close_date                                                                                                      AS close_date_snapshot, 
@@ -364,6 +374,11 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.parent_crm_account_geo,
     mart_crm_opportunity.parent_crm_account_region,
     mart_crm_opportunity.parent_crm_account_area,
+    mart_crm_opportunity.opportunity_owner,
+    mart_crm_opportunity.opportunity_owner_manager,
+    mart_crm_opportunity.opportunity_owner_role,
+    mart_crm_opportunity.opportunity_owner_title,
+    mart_crm_opportunity.opportunity_owner_user_segment,
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.created_date,
     mart_crm_opportunity.close_date                                                                                                      AS close_date_snapshot,
@@ -477,7 +492,7 @@ SELECT
   combined_opportunities.days_since_last_activity,
   combined_opportunities.sales_qualified_source_name,
   combined_opportunities.sales_qualified_source_name_simplified,
-  IFF(combined_opportunities.sales_qualified_source_name = 'SDR Generated','SDR Generated', 'Non-SDR Generated')                           AS sdr_sqs_or_not,                                                                                                                     
+  IFF(combined_opportunities.sales_qualified_source_name = 'SDR Generated','SDR Generated', 'Non-SDR Generated')                          AS sdr_sqs_or_not,                                                                                                                     
   combined_opportunities.report_segment,
   combined_opportunities.order_type,
   combined_opportunities.order_type_live,
@@ -498,6 +513,11 @@ SELECT
   combined_opportunities.parent_crm_account_geo,
   combined_opportunities.parent_crm_account_region,
   combined_opportunities.parent_crm_account_area,
+  combined_opportunities.opportunity_owner,
+  combined_opportunities.opportunity_owner_manager,
+  combined_opportunities.opportunity_owner_role,
+  combined_opportunities.opportunity_owner_title,
+  combined_opportunities.opportunity_owner_user_segment,
   combined_opportunities.deal_path_name,
   combined_opportunities.created_date,
   combined_opportunities.close_date,
@@ -605,16 +625,6 @@ SELECT
       THEN combined_opportunities.xdr_net_arr_stage_3
   END                                                                                                                                     AS bdr_stage_3_net_arr,
 
-  CASE
-    WHEN combined_opportunities.data_source = 'Non - Pipeline' 
-        THEN FALSE
-    WHEN combined_opportunities.subscription_type = 'Renewal' 
-      AND combined_opportunities.pipeline_created_date = combined_opportunities.created_date 
-      AND combined_opportunities.close_date_snapshot > DATEADD('day', 180, combined_opportunities.created_date) 
-      AND combined_opportunities.pipeline_created_fiscal_quarter_date >= '2025-05-01' 
-        THEN FALSE 
-    ELSE TRUE
-  END                                                                                                                                    AS renewal_pipeline_correction_flag,
   CASE 
     WHEN combined_opportunities.data_source = 'Non - Pipeline'
       THEN 'Non - Pipeline'
@@ -645,14 +655,12 @@ SELECT
   END                                                                                                                                     AS piped_stage_bucket,
 
   CASE
-    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE
-      AND renewal_pipeline_correction_flag = TRUE    
+    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE    
       THEN combined_opportunities.net_arr
     ELSE 0
   END                                                                                                                                     AS pipeline_net_arr,
   CASE
-    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE
-      AND renewal_pipeline_correction_flag = TRUE    
+    WHEN combined_opportunities.is_net_arr_pipeline_created = TRUE    
       THEN combined_opportunities.calculated_deal_count_snapshot
     ELSE 0
   END                                                                                                                                     AS pipeline_calculated_deal_count,

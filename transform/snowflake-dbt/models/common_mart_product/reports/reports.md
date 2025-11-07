@@ -566,3 +566,60 @@ Daily aggregation of CI/CD runner activity for internal GitLab namespaces using 
 Provides metrics on pipeline execution, build activity, and compute resource consumption.
 
 {% enddocs %}
+
+{% docs rpt_plg_unioned_metrics %}
+
+**Description:** Table used for reporting PLG metrics anchored on different dates. These metrics have different date anchors, and so the model uses a union to centralize the report around one report date to make this table easy to use, especially in Tableau.
+
+**Data Grain:** One record per reporting date per deployment type per valuable signup status per team activation status
+
+* reporting_date
+* deployment_type
+* product_entity_contains_valuable_signup
+* has_team_activation
+
+**Filters Applied to Model:**
+
+* `Inherited` - See `rpt_plg_funnel`
+* For GitLab.com, Group namespaces only (User namespaces are excluded)
+* Last 24 complete months
+  * Going further back would lead to incomplete activation data since we only surface product usage data from the last 24 months
+
+**Date Anchors:**
+
+* "Basic"/non-maturity metrics (ex: `trial_starts`, `free_signups`, etc) are anchored on trial start or creation date
+* `activation_maturity` metrics are anchored on creation date + 14 days
+* `conversion_maturity` metrics are anchored on trial start or creation date + 45 days
+
+**Other Comments:**
+
+* GitLab.com metrics are available daily
+* `rpt_plg_funnel` groups Self-Managed metrics by week, so Self-Managed metrics are not available every day. They will appear twice per week, one day with the "basic"/non-maturity and `activation_maturity` metrics (Mondays), the other with `conversion_maturity` metrics (Thursdays). This is due to the metrics being anchored on different dates and necessitates a UNION in the code to successfully populate all records (see more details below)
+* The `product_entity_contains_valuable_signup` and `has_team_activation` fields are included for use in Tableau. It is recommended to SUM across these dimensions and use the pre-built calculated metrics/fields/columns in querying and ad hoc reporting
+
+**Why a UNION is required:**
+ 
+The Problem: Self-Managed data is surfaced on different days:
+* Mondays: Basic metrics (trial_starts, free_signups) + activation metrics (14-day measurements)
+* Thursdays: Conversion metrics (45-day measurements)
+
+Why different days? Each metric type is anchored to a different date:
+* Basic metrics → anchored to trial start/creation date
+* Activation metrics → anchored to creation date + 14 days  
+* Conversion metrics → anchored to trial start/creation date + 45 days
+
+Why UNION is Needed: When you JOIN tables on multiple columns (date + deployment_type + valuable_signup + team_activation), you need **all** those values to match.
+
+Without UNION:
+* Monday's data has basic + activation metrics at one set of dates
+* Thursday's data has conversion metrics at different dates (+45 days offset)
+* A JOIN would miss Thursday's conversion records because the dates do not align
+
+With UNION:
+* First query: Joins basic + activation + conversion (anchored on basic_metrics dates)
+* Second query: Joins conversion + basic + activation (anchored on conversion_metrics dates)
+* Together they capture all records regardless of which date they are anchored to
+
+The UNION ensures you get complete Self-Managed data even though it arrives on different days with different date anchors.
+
+{% enddocs %}

@@ -1697,14 +1697,6 @@ The name of the associated sales funnel KPI.
 
 {% enddocs %}
 
-{% docs order_type_current %}
-
-Originally based on the [Order Type (Live) field in SFDC](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib8Ok/view), this field has been updated to be sourced from Stamped Order Type, which makes the field identical to `order_type_stamped`.
-
-We are in the process of deprecating `order_type_current` in SFDC.
-
-{% enddocs %}
-
 {% docs country_name_ping_model %}
 
 The name of the country associated with the IP address of the ping (ex. Australia, France, etc)

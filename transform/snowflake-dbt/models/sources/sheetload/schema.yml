@@ -6,51 +6,6 @@ models:
   description: Trust and Safety currently tracks top ci usage and report on the volume implicated in abuse.
 - name: sheetload_abuse_top_download_data_source
   description: Trust and Safety currently tracks top downloaded content and report on the volume implicated in abuse.
-- name: sheetload_adaptive_headcount_reporting_source
-  description: Employee headcount data from Adaptive Planning including start/end dates, job titles, sales territories, and hiring status. Contains sensitive employee information stored in restricted workspace for GTM reporting automation.
-  columns:
-    - name: include_in_sales_strat_report
-      data_tests:
-        - not_null
-    - name: bhr_id
-      description: workday id
-    - name: fpa_position_id
-      description: unique id maintained by FP and A team for cost tracking
-    - name: ghp_id
-      description: unique id maintained by recruiting team in our greenhouse recruitment system
-    - name: level
-      description: Level
-    - name: country
-      description: Country
-    - name: start_date
-      description: Start date
-      data_tests:
-        - not_null
-    - name: end_date
-      description: End date
-    - name: hire_status
-      description: Hire status
-    - name: employee_name
-      description: Employee name
-      data_tests:
-        - not_null
-    - name: bhr_job_title
-    - name: hc_type
-      description: Headcount type
-    - name: hiring_manager
-      description: Hiring manager
-    - name: sales_geo
-      description: Sales geography, for instance AMER, APJ, EMEA, PubSec, WW
-    - name: sales_region
-      description: Sales region
-    - name: sales_area
-      description: Sales area, for instance EMEA, EAST, WEST, NORTH, PNW
-    - name: sales_segment
-      description: Sales segment
-    - name: sales_role_type
-      description: Sales role type, for instance Global Partners_PAM, Global Partners_Help Desk, PS Opex_Partner Enablement
-    - name: sales_territory
-      description: Sales territory, for example AMER Large West, CSM_EAST_1
 - name: sheetload_abuse_top_storage_data_source
   description: Trust and Safety currently tracks largest namespaces and report on the volume implicated in abuse.
 - name: sheetload_abm_account_baselines_source
@@ -112,13 +67,6 @@ models:
 - name: sheetload_cert_sales_funnel_dashboard_developer_source
 - name: sheetload_cocreate_status_pipeline_source
   description: co-create status and pipleline from the community strategy team
-- name: sheetload_days_sales_outstanding_source
-  description: Days sales outstanding = Total Ending AR / Total Credit Sales (billing) x Number of Days in the Period
-  columns:
-    - name: period
-      data_tests:
-      - not_null
-      - unique
 - name: sheetload_days_to_close_source
   description: Days for accounting to close the books in Netsuite.
   columns:
@@ -325,18 +273,6 @@ models:
     data_tests:
     - not_null
   - name: effective_end_date
-    data_tests:
-    - not_null
-- name: sheetload_manual_public_company_metrics_source
-  description: Manual metrics related to being a public company
-  columns:
-  - name: quarter
-    data_tests:
-    - not_null
-  - name: year
-    data_tests:
-    - not_null
-  - name: metric_name
     data_tests:
     - not_null
 - name: sheetload_map_ramp_deals_source
@@ -656,27 +592,7 @@ models:
     - name: is_current
 - name: sheetload_xactly_credit_source
   description: Sheetload of Xactly credits loaded manually as a workaround while we finalize Xactly Sales Attainment modeling
-- name: sheetload_sales_analytics_tableau_rls_users_source
-  description: Users for SS&A Tableau row-level-security
-  columns:
-    - name: email
-      data_tests:
-        - not_null
-    - name: username
-      data_tests:
-        - not_null
-    - name: role
-      data_tests:
-        - not_null
-- name: sheetload_sales_analytics_tableau_rls_roles_source
-  description: User roles for SS&A Tableau row-level-security
-  columns:
-    - name: role
-      data_tests:
-        - not_null
-    - name: key_segment_geo
-      data_tests:
-        - not_null
+
 - name: sheetload_ga360_custom_dimensions_source
   description: Custom Dimension Name field from Google Analytics (GA360). Custom dimensions are subject to change or new dimensions may be added. This Google Sheet will automatically update at the 1st of every month powered by a Google Apps Script function.
   columns: 
@@ -801,3 +717,7 @@ models:
   description: SMB New Logo Targets for New Logo reporting outside of the main MM+ target.
 - name: sheetload_cpmo_weekly_marketing_metrics_source
   description: Provides metrics that don't exist as separately computed metrics in our data warehouse. These include Share of Voice, Buyer Engagements and Partner Integrations Added. Support CPMO weekly review reporting. 
+- name: sheetload_child_account_exceptions_fy27_planning
+  description: CRM Account IDs that require special handling in the rpt_fy27_planning_account_data table with exception carving segment, geo etc.
+- name: sheetload_parent_account_exceptions_fy27_planning
+  description: Parent Account IDs exceptions for the rpt_fy27_planning_parent_account_data table with exception carving segment, geo etc.

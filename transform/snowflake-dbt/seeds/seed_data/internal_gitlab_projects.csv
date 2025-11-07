@@ -94,6 +94,8 @@ gitlab-org/manage/general-discussion,7750063
 gitlab-org/architecture/tasks,22351703
 gitlab-org/plan-stage/plan-engineering,50261472
 gitlab-org/govern/general,26076251
+gitlab-org/govern/secrets-management/openbao-internal,61225779
+gitlab-org/govern/secrets-management/gitlab-secrets-manager-container,61151336
 gitlab-org/cloud-native/gitlab-operator,18899486
 gitlab-org/incubation-engineering/backlog,42902479
 gitlab-com/ops-sub-department/section-ops-request-for-help,36785816

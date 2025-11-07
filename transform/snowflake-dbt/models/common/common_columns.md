@@ -11895,3 +11895,15 @@ Input tokens used within a 5-minute ephemeral window for the request
 Input tokens used within a 1-hour ephemeral window for the request
 
 {% enddocs %}
+
+{% docs is_usage_overage_terms_accepted %}
+
+Boolean flag indicating whether the customer has accepted the terms and conditions for usage overage billing. Must be true (along with is_usage_overage_billing_allowed not being false) for overage billing to occur.
+
+{% enddocs %}
+
+{% docs is_usage_overage_billing_allowed %}
+
+Boolean flag that controls whether a subscription can be billed for usage overages. When false, prevents all overage billing regardless of other settings. When null or true, allows overage billing if terms are accepted. Issue: https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/14116
+
+{% enddocs %}

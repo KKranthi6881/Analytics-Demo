@@ -329,7 +329,6 @@ base_with_sorted_columns AS (
     events_with_flattened_context.suffix_length,
     events_with_flattened_context.language,
     events_with_flattened_context.user_agent,
-    events_with_flattened_context.delivery_type,
     events_with_flattened_context.deployment_type,
     events_with_flattened_context.realm,
     events_with_flattened_context.api_status_code,

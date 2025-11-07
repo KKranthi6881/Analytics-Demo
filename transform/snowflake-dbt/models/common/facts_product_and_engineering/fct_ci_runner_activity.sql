@@ -33,6 +33,8 @@
       prep_ci_build.dim_plan_id,
 
       -- ci_build metrics
+      prep_ci_build.created_at                                AS ci_build_created_at,
+      prep_ci_build.updated_at                                AS ci_build_updated_at,
       prep_ci_build.started_at                                AS ci_build_started_at,
       prep_ci_build.finished_at                               AS ci_build_finished_at,
       DATEDIFF('seconds',

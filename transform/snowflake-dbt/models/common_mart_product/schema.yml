@@ -699,8 +699,6 @@ models:
         description: ' {{ doc("dim_user_id") }} '
       - name: ci_build_created_at
       - name: ci_build_updated_at
-      - name: ci_build_created_date
-        description: ' {{ doc("ci_build_created_date") }} '
       - name: ci_build_start_date
         description: ' {{ doc("ci_build_start_date") }} '
       - name: ci_build_created_date_id

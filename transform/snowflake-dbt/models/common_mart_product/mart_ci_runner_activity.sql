@@ -44,7 +44,6 @@ joined AS (
     -- DATES
     ci_runner_activity.ci_build_created_at,
     ci_runner_activity.ci_build_updated_at,
-    ci_runner_activity.ci_build_created_date,
     dim_date.date_day                     AS ci_build_start_date,
     ci_runner_activity.ci_build_created_date_id,
     ci_runner_activity.ci_build_started_at,

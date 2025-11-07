@@ -420,6 +420,17 @@ final AS (
     mart_crm_person.is_management                                                                          AS persona_is_management,
     mart_crm_person.lead_source,
     mart_crm_person.status                                                                                 AS lead_status,
+    mart_crm_person.recycle_reason,
+    mart_crm_person.bad_data_reason,
+    mart_crm_person.disqualified_reason,
+    mart_crm_person.ineligible_reason,
+    CASE 
+      WHEN dim_crm_opportunity_id IS NOT NULL 
+        THEN 'Converted to Opportunity'
+      WHEN dim_crm_opportunity_id IS NULL 
+        THEN COALESCE(disqualified_reason,ineligible_reason,bad_data_reason,recycle_reason)
+      ELSE 'Unknown'
+    END                                                                                                    AS reason_for_not_converting, 
     mart_crm_person.bizible_mql_form_url,
     mart_crm_person.bizible_mql_ad_campaign_name,
     mart_crm_person.bizible_mql_marketing_channel,
@@ -716,6 +727,11 @@ final AS (
     NULL                                                           AS persona_is_management,
     NULL                                                           AS lead_source,
     NULL                                                           AS lead_status,
+    NULL                                                           AS recycle_reason,
+    NULL                                                           AS bad_data_reason,
+    NULL                                                           AS disqualified_reason,
+    NULL                                                           AS ineligible_reason,
+    NULL                                                           AS reason_for_not_converting,
     NULL                                                           AS bizible_mql_form_url,
     NULL                                                           AS bizible_mql_ad_campaign_name,
     NULL                                                           AS bizible_mql_marketing_channel,

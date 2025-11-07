@@ -15,7 +15,7 @@
 
 ci_runner_activity AS (
 
-  SELECT fct_ci_runner_activity.*
+  SELECT *
   FROM {{ ref('fct_ci_runner_activity') }}
   {% if is_incremental() %}
     WHERE ci_build_updated_at > (SELECT MAX(ci_build_updated_at) FROM {{ this }})

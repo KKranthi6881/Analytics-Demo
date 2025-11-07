@@ -54,6 +54,13 @@ renamed AS (
     zi_company_state__c AS zoominfo_company_state,
     zi_contact_state__c AS zoominfo_contact_state,
 
+    --reasons
+    nurture_reasons__c	AS recycle_reason,
+    bad_data_reasons__c AS bad_data_reason,
+    unqualified_reasons__c AS disqualified_reason,
+    ineligible_reason__c	AS ineligible_reason,
+    signup_reason__c  AS signup_reason,
+
     -- info
     requested_contact__c AS requested_contact,
     company AS company,

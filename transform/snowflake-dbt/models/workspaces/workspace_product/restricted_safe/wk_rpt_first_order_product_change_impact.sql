@@ -65,11 +65,11 @@ Step 3: Look for product entities that engaged with product changes
 About 1 CTE per product change
 */
 
-pricing_info_on_user_billing_page_prep AS (
+add_pricing_info_on_user_billing_page_prep AS (
   
   --engagement criteria defined in https://gitlab.com/gitlab-data/product-analytics/-/issues/3099
   SELECT DISTINCT
-    'Pricing Info on User-Level Billing Page' AS change_name,
+    'Add Pricing Info on User-Level Billing Page' AS change_name,
     flattened.value AS namespace_id,
     MIN(behavior_date) AS first_event_date
   FROM mart_behavior_structured_event events,
@@ -81,13 +81,13 @@ pricing_info_on_user_billing_page_prep AS (
                          'click_button_manage_billing')
   GROUP BY 1,2
 
-), pricing_info_on_user_billing_page AS (
+), add_pricing_info_on_user_billing_page AS (
 
   SELECT
     prep.change_name,
     dim_namespace.ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
     MIN(prep.first_event_date) AS first_event_date
-  FROM pricing_info_on_user_billing_page_prep prep
+  FROM add_pricing_info_on_user_billing_page_prep prep
   LEFT JOIN dim_namespace
     ON prep.namespace_id = dim_namespace.namespace_id
   GROUP BY 1,2
@@ -115,12 +115,12 @@ entities_with_product_changes AS (
 
   SELECT
     fo_product_entities.*,
-    IFF(pricing_info_on_user_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS pricing_info_on_user_billing_page,
+    IFF(add_pricing_info_on_user_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS add_pricing_info_on_user_billing_page,
     IFF(route_help_compare_plans_to_group_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS route_help_compare_plans_to_group_billing_page
   FROM fo_product_entities
-  LEFT JOIN pricing_info_on_user_billing_page
-    ON fo_product_entities.product_entity_id = pricing_info_on_user_billing_page.product_entity_id
-    AND fo_product_entities.close_date >= pricing_info_on_user_billing_page.first_event_date --close on/after product interaction date
+  LEFT JOIN add_pricing_info_on_user_billing_page
+    ON fo_product_entities.product_entity_id = add_pricing_info_on_user_billing_page.product_entity_id
+    AND fo_product_entities.close_date >= add_pricing_info_on_user_billing_page.first_event_date --close on/after product interaction date
   LEFT JOIN route_help_compare_plans_to_group_billing_page
     ON fo_product_entities.product_entity_id = route_help_compare_plans_to_group_billing_page.product_entity_id
     AND fo_product_entities.close_date >= route_help_compare_plans_to_group_billing_page.first_event_date --close on/after product interaction date
@@ -143,7 +143,7 @@ opp_level AS (
     IFNULL(MAX(entities.product_deployment_type), 'Unknown') AS product_deployment_type,
     IFNULL(MAX(entities.product_entity_contains_valuable_signup)::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,
     IFNULL(MAX(entities.has_team_activation)::VARCHAR, 'Unknown') AS has_team_activation,
-    IFNULL(MAX(entities.pricing_info_on_user_billing_page)::VARCHAR, 'Unknown') AS pricing_info_on_user_billing_page,
+    IFNULL(MAX(entities.add_pricing_info_on_user_billing_page)::VARCHAR, 'Unknown') AS add_pricing_info_on_user_billing_page,
     IFNULL(MAX(entities.route_help_compare_plans_to_group_billing_page)::VARCHAR, 'Unknown') AS route_help_compare_plans_to_group_billing_page
   FROM fo_opps
   LEFT JOIN entities_with_product_changes entities

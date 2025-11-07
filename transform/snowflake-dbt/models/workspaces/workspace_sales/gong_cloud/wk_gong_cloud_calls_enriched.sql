@@ -52,11 +52,11 @@ enriched_calls AS (
     
     -- Media information (reconstructed from recordings)
     OBJECT_CONSTRUCT(
-      'audio_url', recordings.conversation_key,
-      'video_url', recordings.conversation_key,
-      'duration_seconds', recordings.duration_seconds,
-      'media_type', recordings.media_type,
-      'language', recordings.language
+      'audio_url', call_recordings.conversation_key,
+      'video_url', call_recordings.conversation_key,
+      'duration_seconds', call_recordings.duration_seconds,
+      'media_type', call_recordings.media_type,
+      'language', call_recordings.language
     ) AS media,
     
     -- Custom data placeholder (would need specific business logic)
@@ -69,11 +69,11 @@ enriched_calls AS (
     calls.direction,
     
     -- Languages (from recordings)
-    ARRAY_CONSTRUCT(recordings.language) AS languages,
+    ARRAY_CONSTRUCT(call_recordings.language) AS languages,
     calls.scope,
     
     -- Duration from recordings (convert to seconds if needed)
-    COALESCE(recordings.duration_seconds, 0) AS duration_seconds,
+    COALESCE(call_recordings.duration_seconds, 0) AS duration_seconds,
     calls.title,
     
     -- Meeting URL from meetings table
@@ -98,7 +98,7 @@ enriched_calls AS (
     calls.question_non_company_count AS non_company_question_count,
     
     -- Effective start time
-    COALESCE(calls.effective_start_at, recordings.started_at) AS started_at,
+    COALESCE(calls.effective_start_at, call_recordings.started_at) AS started_at,
     
     -- Additional enriched fields from Gong Cloud
     calls.call_spotlight,
@@ -109,19 +109,19 @@ enriched_calls AS (
     calls.call_spotlight_automatic_disposition,
     
     -- Interaction statistics
-    stats.talk_ratio,
-    stats.longest_monologue,
-    stats.longest_customer_story,
-    stats.interactivity,
-    stats.patience,
-    stats.question_rate,
+    interaction_stats.talk_ratio,
+    interaction_stats.longest_monologue,
+    interaction_stats.longest_customer_story,
+    interaction_stats.interactivity,
+    interaction_stats.patience,
+    interaction_stats.question_rate,
     
     -- Participant information
-    participants.total_participants,
-    participants.internal_participants,
-    participants.external_participants,
-    participants.participant_user_ids,
-    participants.participant_emails,
+    call_participants.total_participants,
+    call_participants.internal_participants,
+    call_participants.external_participants,
+    call_participants.participant_user_ids,
+    call_participants.participant_emails,
     
     -- Meeting details
     meetings.is_internal AS is_internal_meeting,
@@ -145,12 +145,12 @@ enriched_calls AS (
   FROM calls
   LEFT JOIN conversations 
     ON calls.conversation_key = conversations.conversation_key
-  LEFT JOIN call_recordings recordings 
-    ON calls.conversation_key = recordings.conversation_key
-  LEFT JOIN interaction_stats stats 
-    ON calls.conversation_key = stats.conversation_key
-  LEFT JOIN call_participants participants 
-    ON calls.conversation_key = participants.conversation_key
+  LEFT JOIN call_recordings 
+    ON calls.conversation_key = call_recordings.conversation_key
+  LEFT JOIN interaction_stats 
+    ON calls.conversation_key = interaction_stats.conversation_key
+  LEFT JOIN call_participants 
+    ON calls.conversation_key = call_participants.conversation_key
   LEFT JOIN meetings 
     ON calls.conversation_key = meetings.conversation_key
 )

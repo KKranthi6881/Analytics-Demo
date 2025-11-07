@@ -88,45 +88,45 @@ users AS (
 enriched_action_items AS (
   SELECT
     -- Core identifiers (mapping to original gong_call_content_action_item_source structure)
-    ai.call_id,
-    ai.snippet,
+    call_action_items.call_id,
+    call_action_items.snippet,
     
     -- Additional enriched fields from Gong Data Cloud
-    ai.conversation_key,
-    ai.action_item_source,
-    ai.user_id AS assigned_user_id,
-    ai.created_at AS action_created_at,
+    call_action_items.conversation_key,
+    call_action_items.action_item_source,
+    call_action_items.user_id AS assigned_user_id,
+    call_action_items.created_at AS action_created_at,
     
     -- User information for assigned user
-    u.first_name AS assigned_user_first_name,
-    u.last_name AS assigned_user_last_name,
-    u.email_address AS assigned_user_email,
+    users.first_name AS assigned_user_first_name,
+    users.last_name AS assigned_user_last_name,
+    users.email_address AS assigned_user_email,
     
     -- Action item categorization (basic keyword-based)
     CASE 
-      WHEN ai.snippet ILIKE '%follow up%' THEN 'Follow Up'
-      WHEN ai.snippet ILIKE '%send%' THEN 'Send'
-      WHEN ai.snippet ILIKE '%schedule%' THEN 'Schedule'
-      WHEN ai.snippet ILIKE '%review%' THEN 'Review'
-      WHEN ai.snippet ILIKE '%prepare%' THEN 'Prepare'
+      WHEN call_action_items.snippet ILIKE '%follow up%' THEN 'Follow Up'
+      WHEN call_action_items.snippet ILIKE '%send%' THEN 'Send'
+      WHEN call_action_items.snippet ILIKE '%schedule%' THEN 'Schedule'
+      WHEN call_action_items.snippet ILIKE '%review%' THEN 'Review'
+      WHEN call_action_items.snippet ILIKE '%prepare%' THEN 'Prepare'
       ELSE 'General'
     END AS action_category,
     
     -- Priority estimation (basic keyword-based)
     CASE 
-      WHEN ai.snippet ILIKE '%urgent%' OR ai.snippet ILIKE '%asap%' THEN 'High'
-      WHEN ai.snippet ILIKE '%soon%' OR ai.snippet ILIKE '%priority%' THEN 'Medium'
+      WHEN call_action_items.snippet ILIKE '%urgent%' OR call_action_items.snippet ILIKE '%asap%' THEN 'High'
+      WHEN call_action_items.snippet ILIKE '%soon%' OR call_action_items.snippet ILIKE '%priority%' THEN 'Medium'
       ELSE 'Normal'
     END AS estimated_priority,
     
     -- Metadata
-    COALESCE(ai.created_at, CURRENT_TIMESTAMP) AS _fivetran_synced,
+    COALESCE(call_action_items.created_at, CURRENT_TIMESTAMP) AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
-  FROM call_action_items ai
-  LEFT JOIN users u 
-    ON ai.user_id = u.user_id
-  WHERE ai.snippet IS NOT NULL
+  FROM call_action_items
+  LEFT JOIN users 
+    ON call_action_items.user_id = users.user_id
+  WHERE call_action_items.snippet IS NOT NULL
 )
 
 SELECT * FROM enriched_action_items

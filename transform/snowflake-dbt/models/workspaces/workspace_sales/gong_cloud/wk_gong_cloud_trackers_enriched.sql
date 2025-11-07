@@ -28,7 +28,7 @@ workspaces AS (
 enriched_trackers AS (
   SELECT
     -- Core identifiers (mapping to original gong_tracker_source structure)
-    trackers.tracker_id AS tracker_id,
+    trackers.tracker_id,
     
     -- Tracker details
     trackers.name AS tracker_name,
@@ -39,12 +39,12 @@ enriched_trackers AS (
     -- Fields that would need to be derived or have default values
     -- (these were in original gong_tracker_source but not directly available in gong_cloud)
     'both' AS affiliation,  -- Default value, would need business logic to determine
-    CURRENT_TIMESTAMP AS created_at,  -- Placeholder, actual creation date not available
+    '1900-01-01'::TIMESTAMP_TZ AS created_at,  -- Placeholder, actual creation date not available
     FALSE AS part_of_question,  -- Default value, would need analysis to determine
     NULL AS said_at_interval,  -- Not available in gong_data_cloud
     NULL AS creator_user_id,  -- Not available in gong_cloud
     NULL AS said_at,  -- Not available in gong_cloud
-    CURRENT_TIMESTAMP AS updated_at,  -- Placeholder
+    '1900-01-01'::TIMESTAMP_TZ AS updated_at,  -- Placeholder
     trackers.keywords AS filter_query,  -- Using keywords as filter query
     NULL AS updater_user_id,  -- Not available in gong_cloud
     

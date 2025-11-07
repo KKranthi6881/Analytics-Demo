@@ -42,15 +42,15 @@ participants AS (
 enriched_call_trackers AS (
   SELECT
     -- Core identifiers (mapping to original gong_call_tracker_source structure)
-    ct.tracker_id AS tracker_id,
+    conversation_trackers.tracker_id,
     calls.conversation_id::NUMBER AS call_id,
     
     -- Tracker details from trackers table
-    t.name AS tracker_name,
-    t.tracker_type AS type,
+    trackers.name AS tracker_name,
+    trackers.tracker_type AS type,
     
     -- Extract phrase from tracker keywords (simplified - would need more complex logic for actual phrases)
-    t.keywords AS phrase,
+    trackers.keywords AS phrase,
     
     -- Timing information (placeholder - would need transcript parsing for actual timing)
     0 AS start_time,  -- Would need to parse transcript JSON to get actual timing
@@ -62,12 +62,12 @@ enriched_call_trackers AS (
     ) AS speaker_id,
     
     -- Count as value (from conversation_trackers)
-    ct.count AS value,
+    conversation_trackers.count AS value,
     
     -- Additional enriched fields from Gong Cloud
-    t.workspace_id,
-    t.keywords,
-    ct.conversation_key,
+    trackers.workspace_id,
+    trackers.keywords,
+    conversation_trackers.conversation_key,
     
     -- Participant context
     participants.user_id AS speaker_user_id,
@@ -76,16 +76,16 @@ enriched_call_trackers AS (
     participants.affiliation AS speaker_affiliation,
     
     -- Metadata
-    ct.etl_modified_at AS _fivetran_synced,
+    conversation_trackers.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
-  FROM conversation_trackers ct
-  INNER JOIN trackers t 
-    ON ct.tracker_id = t.tracker_id
+  FROM conversation_trackers
+  INNER JOIN trackers 
+    ON conversation_trackers.tracker_id = trackers.tracker_id
   INNER JOIN calls 
-    ON ct.conversation_key = calls.conversation_key
+    ON conversation_trackers.conversation_key = calls.conversation_key
   LEFT JOIN participants 
-    ON ct.conversation_key = participants.conversation_key
+    ON conversation_trackers.conversation_key = participants.conversation_key
     -- Note: This join might create multiple rows per tracker if multiple participants
     -- In production, you'd want to handle this based on business requirements
 )

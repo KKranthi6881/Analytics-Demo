@@ -48,85 +48,85 @@ call_interactions AS (
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'talk_ratio' AS name,
-    stats.talk_ratio AS value,
+    interaction_stats.talk_ratio AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
-    stats.user_id AS speaker_id,
+    interaction_stats.user_id AS speaker_id,
     'Talk ratio during the call' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_at
+    interaction_stats.etl_modified_at
   FROM calls
-  INNER JOIN interaction_stats stats 
-    ON calls.conversation_key = stats.conversation_key
-  WHERE stats.talk_ratio IS NOT NULL
+  INNER JOIN interaction_stats 
+    ON calls.conversation_key = interaction_stats.conversation_key
+  WHERE interaction_stats.talk_ratio IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'longest_monologue' AS name,
-    stats.longest_monologue AS value,
+    interaction_stats.longest_monologue AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
-    stats.user_id AS speaker_id,
+    interaction_stats.user_id AS speaker_id,
     'Longest monologue duration' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_at
+    interaction_stats.etl_modified_at
   FROM calls
-  INNER JOIN interaction_stats stats 
-    ON calls.conversation_key = stats.conversation_key
-  WHERE stats.longest_monologue IS NOT NULL
+  INNER JOIN interaction_stats 
+    ON calls.conversation_key = interaction_stats.conversation_key
+  WHERE interaction_stats.longest_monologue IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'interactivity' AS name,
-    stats.interactivity AS value,
+    interaction_stats.interactivity AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
-    stats.user_id AS speaker_id,
+    interaction_stats.user_id AS speaker_id,
     'Interactivity score' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_at
+    interaction_stats.etl_modified_at
   FROM calls
-  INNER JOIN interaction_stats stats 
-    ON calls.conversation_key = stats.conversation_key
-  WHERE stats.interactivity IS NOT NULL
+  INNER JOIN interaction_stats 
+    ON calls.conversation_key = interaction_stats.conversation_key
+  WHERE interaction_stats.interactivity IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'patience' AS name,
-    stats.patience AS value,
+    interaction_stats.patience AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
-    stats.user_id AS speaker_id,
+    interaction_stats.user_id AS speaker_id,
     'Patience score' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_at
+    interaction_stats.etl_modified_at
   FROM calls
-  INNER JOIN interaction_stats stats 
-    ON calls.conversation_key = stats.conversation_key
-  WHERE stats.patience IS NOT NULL
+  INNER JOIN interaction_stats 
+    ON calls.conversation_key = interaction_stats.conversation_key
+  WHERE interaction_stats.patience IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'question_rate' AS name,
-    stats.question_rate AS value,
+    interaction_stats.question_rate AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
-    stats.user_id AS speaker_id,
+    interaction_stats.user_id AS speaker_id,
     'Question rate during call' AS snippet,
     calls.conversation_key,
-    stats.etl_modified_at
+    interaction_stats.etl_modified_at
   FROM calls
-  INNER JOIN interaction_stats stats 
-    ON calls.conversation_key = stats.conversation_key
-  WHERE stats.question_rate IS NOT NULL
+  INNER JOIN interaction_stats 
+    ON calls.conversation_key = interaction_stats.conversation_key
+  WHERE interaction_stats.question_rate IS NOT NULL
   
   UNION ALL
   
@@ -149,30 +149,30 @@ call_interactions AS (
 enriched_interactions AS (
   SELECT
     -- Core identifiers (mapping to original gong_call_interaction_source structure)
-    ci.call_id,
-    ci.name,
-    ci.value,
-    ci.snippet_start_time,
-    ci.value_end_time,
-    ci.speaker_id,
-    ci.snippet,
+    call_interactions.call_id,
+    call_interactions.name,
+    call_interactions.value,
+    call_interactions.snippet_start_time,
+    call_interactions.value_end_time,
+    call_interactions.speaker_id,
+    call_interactions.snippet,
     
     -- Additional context from participants
-    p.name AS speaker_name,
-    p.email_address AS speaker_email,
-    p.affiliation AS speaker_affiliation,
+    participants.name AS speaker_name,
+    participants.email_address AS speaker_email,
+    participants.affiliation AS speaker_affiliation,
     
     -- Additional enriched fields
-    ci.conversation_key,
+    call_interactions.conversation_key,
     
     -- Metadata
-    ci.etl_modified_at AS _fivetran_synced,
+    call_interactions.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     
-  FROM call_interactions ci
-  LEFT JOIN participants p 
-    ON ci.conversation_key = p.conversation_key 
-    AND ci.speaker_id = p.user_id
+  FROM call_interactions
+  LEFT JOIN participants 
+    ON call_interactions.conversation_key = participants.conversation_key 
+    AND call_interactions.speaker_id = participants.user_id
 )
 
 SELECT * FROM enriched_interactions

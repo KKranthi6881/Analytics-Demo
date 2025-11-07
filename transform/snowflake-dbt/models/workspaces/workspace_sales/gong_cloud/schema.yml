@@ -9,9 +9,6 @@ models:
     columns:
       - name: call_id
         description: Unique call identifier (mapped from conversation_id)
-        #data_tests:
-        #  - unique
-        #  - not_null
       - name: url
         description: URL to access the call
       - name: media
@@ -111,9 +108,6 @@ models:
         description: Manager user identifier
       - name: crm_user_id
         description: CRM system user identifier
-        #data_tests:
-        #  - unique
-        #  - not_null
       - name: total_recorded_calls
         description: Total number of calls recorded by user
       - name: total_conversations

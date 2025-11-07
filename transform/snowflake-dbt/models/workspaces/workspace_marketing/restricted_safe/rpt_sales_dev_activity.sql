@@ -428,8 +428,7 @@ final AS (
       WHEN dim_crm_opportunity_id IS NOT NULL 
         THEN 'Converted to Opportunity'
       WHEN dim_crm_opportunity_id IS NULL 
-        THEN COALESCE(disqualified_reason,ineligible_reason,bad_data_reason,recycle_reason)
-      ELSE 'Unknown'
+        THEN COALESCE(disqualified_reason,ineligible_reason,bad_data_reason,recycle_reason, 'Unknown')
     END                                                                                                    AS reason_for_not_converting, 
     mart_crm_person.bizible_mql_form_url,
     mart_crm_person.bizible_mql_ad_campaign_name,

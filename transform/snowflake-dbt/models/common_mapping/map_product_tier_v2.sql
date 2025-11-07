@@ -132,7 +132,8 @@ legacy_plans AS (
         WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE ANY ('%quick start with ha%', '%proserv training per-seat add-on%', 'dedicated engineer%')
           THEN 'Support'
         WHEN TRIM(zuora_product_rate_plan.product_rate_plan_name) IN (
-                                                                        'Custom Service Package - Fixed Fee (Ecosystem)'
+                                                                        'GitLab Service Package'
+                                                                      , 'Custom Service Package - Fixed Fee (Ecosystem)'
                                                                       , 'Custom Service Package - Fixed Fee'
                                                                       , 'Custom Service Package - Fixed Fee ($330 per hour)'
                                                                       , 'Custom Service Package - Fixed Fee ($330 per hour) (Ecosystem)'

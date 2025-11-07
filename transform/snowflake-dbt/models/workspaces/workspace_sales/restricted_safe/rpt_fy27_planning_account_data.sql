@@ -1103,7 +1103,6 @@ SELECT
     ELSE 'Prospect'
   END                                                                                                                     AS account_type,
   
-  base_with_area.parent_revenue,
   CASE
     WHEN (base_with_area.f500 = 1 OR base_with_area.target_industry = 1) AND (base_with_area.global_max_emp_count > 250 OR base_with_area.parent_revenue > 40000000) THEN 'ICP Tier 1'
     WHEN base_with_area.expanded_industry_only = 1 AND (base_with_area.global_max_emp_count > 250 OR base_with_area.parent_revenue > 40000000) THEN 'ICP Tier 2'

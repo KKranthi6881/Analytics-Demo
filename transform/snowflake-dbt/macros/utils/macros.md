@@ -358,6 +358,8 @@ This macro generates incremental backfill filtering logic for dbt incremental mo
 - `filter_date` (required): The column name to filter on in the source data (e.g., 'behavior_at', 'created_at')
 - `this_filter_date` (required): The column name to use for MAX calculation from the current table (e.g., 'behavior_at', 'created_at')
 - `date_part` (optional): The date part to add for the end condition (default: 'month')
+- `buffer_duration` (optional): The duration of the buffer to subtract from filter dates for overlap (default: 0)
+- `buffer_date_part` (optional): The date part for the buffer duration (default: 'day')
 
 **Variables (in order of precedence):**
 - `incremental_backfill_start_date`: Explicit override for backfill start date, inclusive (highest precedence)
@@ -371,10 +373,12 @@ This macro generates incremental backfill filtering logic for dbt incremental mo
 - **With explicit start/end overrides**: Uses provided dates exactly as specified
 - **With base date**: Uses `incremental_backfill_date` as start and calculates end as one month later
 - **With only start override**: Uses provided start date through one date_part beyond the latest existing date in the model (both inclusive)
+- **With buffer**: When `buffer_duration` > 0, subtracts the buffer from the lower bound while adding it to the upper bound.
 
 *Full refresh:*
 - **Without override**: Filters data to be greater than -1 date_part
 - **With any date override**: Uses the provided or derived start date
+- **Buffer not applied**: Buffer parameters are ignored during full refresh to avoid affecting initial data loads
 
 **Usage Examples:**
 
@@ -391,6 +395,22 @@ With daily backfill window:
 ```sql
 {% raw %}
 WHERE {{ incremental_backfill_filter('created_at', 'created_at', 'day') }}
+{% endraw %}
+```
+
+With buffer for data overlap (3-day buffer):
+
+```sql
+{% raw %}
+WHERE {{ incremental_backfill_filter('behavior_at', 'behavior_at', buffer_duration=3, buffer_date_part='day') }}
+{% endraw %}
+```
+
+With buffer using hours:
+
+```sql
+{% raw %}
+WHERE {{ incremental_backfill_filter('created_at', 'created_at', buffer_duration=6, buffer_date_part='hour') }}
 {% endraw %}
 ```
 
@@ -431,6 +451,18 @@ AND behavior_at < '2024-03-01'
 For full refresh without overrides:
 ```sql
 behavior_at > DATEADD('month', -1, CURRENT_DATE())
+```
+
+For incremental run with 3-day buffer:
+```sql
+behavior_at > (SELECT DATEADD('day', -3, MAX(behavior_at)) FROM my_table)
+AND behavior_at <= (SELECT DATEADD('day', 3, DATEADD('month', 1, MAX(behavior_at))) FROM my_table)
+```
+
+For incremental run with explicit start date and 1-day buffer:
+```sql
+behavior_at >= DATEADD('day', -1, '2024-01-01')
+AND behavior_at <= (SELECT DATEADD('day', 1, DATEADD('month', 1, MAX(behavior_at))) FROM my_table)
 ```
 
 This macro is particularly useful for large fact tables that need controlled incremental updates with the ability to backfill specific date ranges when needed. The base date option provides a convenient way to specify monthly backfill windows without having to calculate end dates manually.

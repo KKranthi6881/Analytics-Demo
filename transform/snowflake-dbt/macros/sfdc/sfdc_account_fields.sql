@@ -61,10 +61,11 @@ WITH map_merged_crm_account AS (
 {%- endif %}
 
 ), deleted_sfdc_account AS ( -- capture accounts that were deleted (max dbt_valid_to is not null)
+
      SELECT 
-       account_id, 
+       account_id                                           AS deleted_account_id, 
        MAX(COALESCE(dbt_valid_to, '9999-12-31'::TIMESTAMP)) AS dbt_valid_to_inf, 
-       '9999-12-31'::TIMESTAMP                               AS dbt_valid_to
+       '9999-12-31'::TIMESTAMP                              AS dbt_valid_to
      FROM {{ ref('sfdc_account_snapshots_source') }}
      GROUP BY 1
      HAVING dbt_valid_to_inf != '9999-12-31'
@@ -87,13 +88,13 @@ WITH map_merged_crm_account AS (
     {%- elif model_type == 'snapshot' %}
         {{ ref('sfdc_account_snapshots_source') }}
          LEFT JOIN deleted_sfdc_account -- include those deleted accounts to avoid them dropping out of snapshot
-           ON sfdc_account_snapshots_source.account_id = deleted_sfdc_account.account_id
+           ON sfdc_account_snapshots_source.account_id = deleted_sfdc_account.deleted_account_id
            AND sfdc_account_snapshots_source.dbt_valid_to = deleted_sfdc_account.dbt_valid_to_inf
          INNER JOIN snapshot_dates
            ON snapshot_dates.date_actual >= sfdc_account_snapshots_source.dbt_valid_from
            AND snapshot_dates.date_actual < COALESCE(deleted_sfdc_account.dbt_valid_to, sfdc_account_snapshots_source.dbt_valid_to, '9999-12-31'::TIMESTAMP)
     {%- endif %}
-    WHERE sfdc_account_snapshots_source.account_id IS NOT NULL
+    WHERE account_id IS NOT NULL
     {%- if model_type == 'snapshot' %}
       {% if is_incremental() %}
 

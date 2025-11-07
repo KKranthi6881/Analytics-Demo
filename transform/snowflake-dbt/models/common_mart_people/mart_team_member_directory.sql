@@ -114,7 +114,7 @@ unioned_dates AS (
     employee_id,
     term_date
   FROM team_member_history  
-  WHERE term_date is not null
+  WHERE term_date IS NOT NULL
 
 ),
 
@@ -186,25 +186,25 @@ final AS (
     ON date_range.employee_id = team_member_history.employee_id
       AND date_range.valid_from >= team_member_history.hire_date
       AND date_range.valid_from <= team_member_history.last_date
-LEFT JOIN team_member
+  LEFT JOIN team_member
     ON date_range.employee_id = team_member.employee_id
         AND NOT (
             team_member.valid_to <= date_range.valid_from
               OR team_member.valid_from >= date_range.valid_to
               )
-LEFT JOIN org_history
+  LEFT JOIN org_history
     ON date_range.employee_id = org_history.employee_id
     AND NOT(
         date_range.valid_from >= DATEADD('day', 1, org_history.valid_to)
         OR date_range.valid_to <= org_history.valid_from
         )        
-LEFT JOIN job_history
+  LEFT JOIN job_history
     ON date_range.employee_id = job_history.employee_id
     AND NOT(
         date_range.valid_from >= DATEADD('day', 1, job_history.valid_to)
         OR date_range.valid_to <= job_history.valid_from
         )      
-LEFT JOIN team_member_position
+  LEFT JOIN team_member_position
     ON date_range.employee_id = team_member_position.employee_id
       AND NOT (
         date_range.valid_from >= team_member_position.valid_to

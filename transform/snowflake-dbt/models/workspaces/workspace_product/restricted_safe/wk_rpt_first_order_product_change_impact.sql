@@ -105,7 +105,21 @@ add_pricing_info_on_user_billing_page_prep AS (
     AND event_label = 'compare_gitlab_plans' 
   GROUP BY 1,2
 
-), 
+), add_upgrade_cta_to_profile_menu_free_trial_users AS (
+
+  --engagement criteria defined in https://gitlab.com/gitlab-data/product-analytics/-/issues/3099
+  SELECT
+    'Add Upgrade CTA to Profile Menu for Free and Trial Users' AS change_name,
+    ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
+    MIN(behavior_date) AS first_event_date
+  FROM mart_behavior_structured_event
+  WHERE behavior_at >= '2025-10-01' --need date defined
+    AND event_action = 'click_link'
+    AND event_label = 'upgrade_subscription'
+    AND event_property = 'nav_user_menu'
+  GROUP BY 1,2
+
+),
 
 /*
 Step 4: Join the product change data back to the FO product entities
@@ -116,7 +130,8 @@ entities_with_product_changes AS (
   SELECT
     fo_product_entities.*,
     IFF(add_pricing_info_on_user_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS add_pricing_info_on_user_billing_page,
-    IFF(route_help_compare_plans_to_group_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS route_help_compare_plans_to_group_billing_page
+    IFF(route_help_compare_plans_to_group_billing_page.product_entity_id IS NOT NULL, TRUE, FALSE) AS route_help_compare_plans_to_group_billing_page,
+    IFF(add_upgrade_cta_to_profile_menu_free_trial_users.product_entity_id IS NOT NULL, TRUE, FALSE) AS add_upgrade_cta_to_profile_menu_free_trial_users
   FROM fo_product_entities
   LEFT JOIN add_pricing_info_on_user_billing_page
     ON fo_product_entities.product_entity_id = add_pricing_info_on_user_billing_page.product_entity_id
@@ -124,6 +139,9 @@ entities_with_product_changes AS (
   LEFT JOIN route_help_compare_plans_to_group_billing_page
     ON fo_product_entities.product_entity_id = route_help_compare_plans_to_group_billing_page.product_entity_id
     AND fo_product_entities.close_date >= route_help_compare_plans_to_group_billing_page.first_event_date --close on/after product interaction date
+  LEFT JOIN add_upgrade_cta_to_profile_menu_free_trial_users
+    ON fo_product_entities.product_entity_id = add_upgrade_cta_to_profile_menu_free_trial_users.product_entity_id
+    AND fo_product_entities.close_date >= add_upgrade_cta_to_profile_menu_free_trial_users.first_event_date --close on/after product interaction date
 
 ), 
 
@@ -144,7 +162,8 @@ opp_level AS (
     IFNULL(MAX(entities.product_entity_contains_valuable_signup)::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,
     IFNULL(MAX(entities.has_team_activation)::VARCHAR, 'Unknown') AS has_team_activation,
     IFNULL(MAX(entities.add_pricing_info_on_user_billing_page)::VARCHAR, 'Unknown') AS add_pricing_info_on_user_billing_page,
-    IFNULL(MAX(entities.route_help_compare_plans_to_group_billing_page)::VARCHAR, 'Unknown') AS route_help_compare_plans_to_group_billing_page
+    IFNULL(MAX(entities.route_help_compare_plans_to_group_billing_page)::VARCHAR, 'Unknown') AS route_help_compare_plans_to_group_billing_page,
+    IFNULL(MAX(entities.add_upgrade_cta_to_profile_menu_free_trial_users)::VARCHAR, 'Unknown') AS add_upgrade_cta_to_profile_menu_free_trial_users
   FROM fo_opps
   LEFT JOIN entities_with_product_changes entities
     ON fo_opps.dim_crm_opportunity_id = entities.dim_crm_opportunity_id

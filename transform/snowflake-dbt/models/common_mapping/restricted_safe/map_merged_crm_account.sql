@@ -66,7 +66,7 @@ WITH last_account_snapshot AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@michellecooper",
+    updated_by="@chrissharp",
     created_date="2020-11-23",
-    updated_date="2023-04-13",
+    updated_date="2025-11-07",
 ) }}

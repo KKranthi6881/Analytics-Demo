@@ -63,7 +63,7 @@ WITH map_merged_crm_account AS (
 ), deleted_sfdc_account AS (
      SELECT 
        account_id, 
-       MAX(COALESCE( dbt_valid_to, '9999-12-31'::TIMESTAMP)) AS dbt_valid_to_inf, 
+       MAX(COALESCE(dbt_valid_to, '9999-12-31'::TIMESTAMP)) AS dbt_valid_to_inf, 
        '9999-12-31'::TIMESTAMP                               AS dbt_valid_to
      FROM {{ ref('sfdc_account_snapshots_source') }}
      GROUP BY 1

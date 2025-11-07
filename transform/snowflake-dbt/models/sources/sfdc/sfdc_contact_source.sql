@@ -52,11 +52,11 @@ renamed AS (
     mailingpostalcode AS mailing_zip_code,
 
     --reasons
-    nurture_reasons__c	AS recycle_reason,
-    bad_data_reasons__c AS bad_data_reason,
+    nurture_reasons__c	   AS recycle_reason,
+    bad_data_reasons__c    AS bad_data_reason,
     unqualified_reasons__c AS disqualified_reason,
-    ineligible_reason__c	AS ineligible_reason,
-    signup_reason__c  AS signup_reason,
+    ineligible_reason__c	 AS ineligible_reason,
+    signup_reason__c       AS signup_reason,
 
     -- info
     dozisf__zoominfo_company_id__c AS zoominfo_company_id,

@@ -167,6 +167,7 @@ final AS (
     IFF(team_member_history.hire_rank_asc = 1,FALSE,TRUE)                                           AS is_rehire,
     team_member.team_id,
     team_member_position.manager                                                                    AS team_manager_name,
+    org_history.department_id,
     org_history.department,
     org_history.division,
     team_member_position.suporg,

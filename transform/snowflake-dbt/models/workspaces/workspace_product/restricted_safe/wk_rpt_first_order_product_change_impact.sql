@@ -113,7 +113,7 @@ add_pricing_info_on_user_billing_page_prep AS (
     ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
     MIN(behavior_date) AS first_event_date
   FROM mart_behavior_structured_event
-  WHERE behavior_at >= '2025-10-01' --need date defined
+  WHERE behavior_at >= '2025-10-29'
     AND event_action = 'click_link'
     AND event_label = 'upgrade_subscription'
     AND event_property = 'nav_user_menu'
@@ -127,7 +127,7 @@ add_pricing_info_on_user_billing_page_prep AS (
     ultimate_parent_namespace_id::VARCHAR AS product_entity_id,
     MIN(behavior_date) AS first_event_date
   FROM mart_behavior_structured_event
-  WHERE behavior_at >= '2025-10-01' --need date defined
+  WHERE behavior_at >= '2025-11-05'
     AND event_action = 'click_trial_start_button'
     AND event_label = 'tier_badge_upgrade'
   GROUP BY 1,2

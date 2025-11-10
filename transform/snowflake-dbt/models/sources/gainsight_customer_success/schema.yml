@@ -369,6 +369,7 @@ models:
         - name: stage_name_gc
         - name: rule_action_id
         - name: cta_group_id
+        - name: git_lab_objective_id_gc
         - name: template_display_order
         - name: objective_category_id
         - name: days_allocated
@@ -1219,6 +1220,7 @@ models:
         - name: closed_task_count
         - name: days_due
         - name: competitive_landscape_gc
+        - name: git_labcom_group_id_gc
         - name: strategic_partnerships_gc
         - name: percent_complete
         - name: current_entitled_solutions_gc

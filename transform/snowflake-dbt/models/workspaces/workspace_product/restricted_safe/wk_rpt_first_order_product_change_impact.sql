@@ -176,6 +176,7 @@ opp_level AS (
     fo_opps.growth_motion,
     fo_opps.product_tier,
     fo_opps.new_logo_count,
+    IFNULL(MAX(IFF(entities.dim_crm_opportunity_id IS NOT NULL, TRUE, FALSE)), FALSE) AS is_mapped_to_product_entity,
     IFNULL(MAX(entities.product_deployment_type), 'Unknown') AS product_deployment_type,
     IFNULL(MAX(entities.is_mapped_to_growth_metrics), FALSE) AS is_mapped_to_growth_metrics,
     IFNULL(MAX(entities.product_entity_contains_valuable_signup)::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,

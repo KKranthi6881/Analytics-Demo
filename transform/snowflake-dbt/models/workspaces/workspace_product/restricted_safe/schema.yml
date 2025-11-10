@@ -87,6 +87,8 @@ models:
         description: Product tier of the FO opportunity, dervied from the product_category attached to the opportunity. `Unknown` means that the product_category did not contain `Premium` or `Ultimate`
       - name: new_logo_count
         description: '{{ doc("new_logo_count") }}'
+      - name: is_mapped_to_product_entity
+        description: Boolean flag denoting whether we can map the opportunity to at least 1 product entity
       - name: product_deployment_type
         description: Product deployment type (ex. `GitLab.com`, `Self-Managed`) associated with the product entity mapped to the opportunity. This will be `Unknown` if we cannot map the opportunity to a product entity
       - name: is_mapped_to_growth_metrics

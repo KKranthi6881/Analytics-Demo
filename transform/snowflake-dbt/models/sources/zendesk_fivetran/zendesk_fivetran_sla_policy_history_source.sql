@@ -2,7 +2,7 @@ WITH source AS (
 
     SELECT *
     FROM {{ source('zendesk_fivetran', 'sla_policy_history') }}
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1
 
 ),
 

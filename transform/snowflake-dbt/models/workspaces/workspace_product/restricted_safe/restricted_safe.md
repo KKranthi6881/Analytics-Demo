@@ -22,6 +22,7 @@ Model to look at the _directional_ impact of product changes on first orders
 
 * It is possible for a product entity to appear in `map_product_entity_first_order_opportunity` and not `rpt_plg_funnel`. This will occur if the entity exists but does not meet the business logic/filtering criteria in `rpt_plg_funnel`. For example, the namespace may have been created after the first subscription start date, the installation might have never sent us Service Ping (only Seat Link), etc.
   * In these cases, columns like `product_deployment_type` will be populated, but `product_entity_contains_valuable_signup` and `has_team_activation` will be `Unknown`.
+  * Use the `is_mapped_to_growth_metrics` column to determine whether or not a product entity associated with the opportunity is present in `rpt_plg_funnel`
 * A single opportunity may have interacted with multiple product changes prior to closing. In this case, multiple product change-related columns/flags will return TRUE
 
 {% enddocs %}

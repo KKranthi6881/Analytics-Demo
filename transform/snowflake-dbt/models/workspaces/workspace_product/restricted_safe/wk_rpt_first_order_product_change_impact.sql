@@ -50,6 +50,7 @@ fo_product_entities AS (
     fo_opps.close_date,
     mapping.product_entity_id,
     mapping.product_deployment_type,
+    IFF(rpt_plg_funnel.product_entity_id IS NOT NULL, TRUE, FALSE) AS is_mapped_to_growth_metrics,
     rpt_plg_funnel.product_entity_contains_valuable_signup,
     rpt_plg_funnel.has_team_activation
   FROM fo_opps
@@ -176,6 +177,7 @@ opp_level AS (
     fo_opps.product_tier,
     fo_opps.new_logo_count,
     IFNULL(MAX(entities.product_deployment_type), 'Unknown') AS product_deployment_type,
+    IFNULL(MAX(entities.is_mapped_to_growth_metrics), FALSE) AS is_mapped_to_growth_metrics,
     IFNULL(MAX(entities.product_entity_contains_valuable_signup)::VARCHAR, 'Unknown') AS product_entity_contains_valuable_signup,
     IFNULL(MAX(entities.has_team_activation)::VARCHAR, 'Unknown') AS has_team_activation,
     IFNULL(MAX(entities.add_pricing_info_on_user_billing_page)::VARCHAR, 'Unknown') AS add_pricing_info_on_user_billing_page,

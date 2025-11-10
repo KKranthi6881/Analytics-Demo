@@ -936,9 +936,8 @@ base_with_area AS (
           CASE
             WHEN base_with_segment.final_state IN ('CT', 'MA', 'ME', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT') THEN 'NE'
             WHEN base_with_segment.final_state IN ('DC', 'DE', 'GU', 'MD', 'MH', 'PR', 'U.S.V.I.', 'UM', 'VA', 'WV', 'AS', 'AL', 'AR', 'FL', 'GA', 'KY', 'LA', 'MO', 'MS', 'NC', 'OH', 'SC', 'TN', 'KS', 'NE', 'OK') THEN 'SE'
-            WHEN base_with_segment.final_state IN ('IA', 'IL', 'IN', 'MI', 'MN', 'MT', 'ND', 'TX', 'WI') THEN 'CTL'
-            WHEN base_with_segment.final_state IN ('AK', 'HI', 'ID', 'SD', 'WA', 'WY', 'OR') THEN 'NW'
-            WHEN base_with_segment.final_state IN ('AZ', 'CO', 'NM', 'NV', 'UT') THEN 'SW'
+            WHEN base_with_segment.final_state IN ('OR', 'AK', 'HI', 'ID', 'SD', 'WA', 'WY', 'MT', 'IA', 'IL', 'IN', 'MI', 'MN', 'ND', 'WI') THEN 'North'
+            WHEN base_with_segment.final_state IN ('AZ', 'CO', 'NM', 'NV', 'UT', 'TX') THEN 'SW'
             WHEN base_with_segment.final_state = 'CA' THEN 'BAY'
             ELSE 'UNKNOWN'
           END
@@ -985,7 +984,7 @@ base_with_area AS (
       WHEN vertical = 'PUBSEC' THEN 'PUBSEC'
       WHEN vertical = 'FINS' THEN 'FINS'
       WHEN carving_area IN ('EGC', 'MED', 'META') THEN 'EMRG'
-      WHEN carving_area IN ('SW', 'NW', 'CTL', 'BAY') THEN 'WEST'
+      WHEN carving_area IN ('SW', 'North', 'BAY') THEN 'WEST'
       WHEN carving_area IN ('SE', 'NE') THEN 'EAST'
       WHEN carving_area IN ('NORNET_COMM', 'ALPS_COMM', 'DE_COMM', 'UKI_COMM', 'SEUR_COMM') THEN 'COMM'
       ELSE prep_region

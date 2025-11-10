@@ -44,14 +44,14 @@ common_product_tier_mapping AS (
 
 joined AS (
     SELECT
-      -- ids
+      -- Ids
       zuora_product_rate_plan_charge.product_rate_plan_charge_id                        AS dim_product_detail_id,
       zuora_product.product_id                                                          AS product_id,
       common_product_tier.dim_product_tier_id                                           AS dim_product_tier_id,
       zuora_product_rate_plan.product_rate_plan_id                                      AS product_rate_plan_id,
       zuora_product_rate_plan_charge.product_rate_plan_charge_id                        AS product_rate_plan_charge_id,
 
-      -- fields
+      -- Fields
       zuora_product_rate_plan.product_rate_plan_name                                    AS product_rate_plan_name,
       zuora_product_rate_plan_charge.product_rate_plan_charge_name                      AS product_rate_plan_charge_name,
       zuora_product.product_name                                                        AS product_name,
@@ -220,5 +220,5 @@ final AS (
     created_by="@ischweickartDD",
     updated_by="@apiaseczna",
     created_date="2020-12-16",
-    updated_date="2025-10-22"
+    updated_date="2025-11-10"
 ) }}

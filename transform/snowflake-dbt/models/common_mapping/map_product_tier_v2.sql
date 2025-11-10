@@ -95,7 +95,7 @@ legacy_plans AS (
       zuora_product_rate_plan.product_rate_plan_id,
       zuora_product_rate_plan.product_rate_plan_name,
       
-      -- Product Tier Historical Logic (the big CASE statement)
+      -- Product Tier Historical Logic
       CASE
         WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE '%saas - ultimate%'
           THEN 'SaaS - Ultimate'
@@ -193,8 +193,8 @@ legacy_plans AS (
         ELSE 'Not Applicable'
       END AS product_tier_historical,
       
-      -- Three-tier priority for active tier values (ONLY for tier, delivery, deployment)
-      -- Priority 1: Seed file, Priority 2: Charge data, Priority 3: Product data
+      -- Two-tier priority for poduct values (ONLY for tier, delivery, deployment)
+      -- Priority 1: Seed file, Priority 2: Charge data
       COALESCE(
         product_tier_seed.product_delivery_type,
         NULLIF(rate_plan_tier_from_charges.charge_delivery_type, 'None')
@@ -368,5 +368,5 @@ final AS (
     created_by="@ischweickartDD",
     updated_by="@apiaseczna",
     created_date="2020-12-14",
-    updated_date="2025-10-22"
+    updated_date="2025-11-10"
 ) }}

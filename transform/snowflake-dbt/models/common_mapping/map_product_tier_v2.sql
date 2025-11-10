@@ -197,22 +197,18 @@ legacy_plans AS (
       -- Priority 1: Seed file, Priority 2: Charge data, Priority 3: Product data
       COALESCE(
         product_tier_seed.product_delivery_type,
-        NULLIF(rate_plan_tier_from_charges.charge_delivery_type, 'None'),
-        NULLIF(zuora_product.product_delivery_type, 'None')
+        NULLIF(rate_plan_tier_from_charges.charge_delivery_type, 'None')
       ) AS product_delivery_type_active,
       
       COALESCE(
         product_tier_seed.product_deployment_type,
-        NULLIF(rate_plan_tier_from_charges.charge_deployment_type, 'None'),
-        NULLIF(zuora_product.product_deployment_type, 'None')
+        NULLIF(rate_plan_tier_from_charges.charge_deployment_type, 'None')
       ) AS product_deployment_type_active,
       
       COALESCE(
         product_tier_seed.product_tier,
         NULLIF(rate_plan_tier_from_charges.charge_tier, 'None'),
-        NULLIF(rate_plan_tier_from_charges.charge_tier, 'Not Applicable'),
-        NULLIF(zuora_product.product_tier, 'None'),
-        NULLIF(zuora_product.product_tier, 'Legacy')
+        NULLIF(rate_plan_tier_from_charges.charge_tier, 'Not Applicable')
       ) AS product_tier_active,
       
       zuora_product.category AS product_category,

@@ -14,7 +14,8 @@
     ('source', 'sfdc_opportunity_snapshots_source'),
     ('order_type_of_decommissioned_opportunity', 'prep_crm_opportunity_order_type_decommissioned_opportunity_ids'),
     ('inflated_pipeline_override', 'inflated_pipeline_opportunity_override_fy26'),
-    ('fpa_bookings_flag_override', 'fpa_master_bookings_flag_override_fy26')
+    ('fpa_bookings_flag_override', 'fpa_master_bookings_flag_override_fy26'),
+    ('new_logo_count_override', 'new_logo_count_override_fy26')
 ]) }},
 
 source_with_inflated_pipeline_opportunity_fix AS (
@@ -54,6 +55,23 @@ source_with_fpa_master_bookings_flag_fix AS (
 
 ),
 
+source_with_new_logo_count_fix AS (
+
+  SELECT
+    source_bookings_flag_fix.* EXCLUDE (new_logo_count),
+
+    -- Override new_logo_count for EDU/OSS opportunities that are mapped with incorrect new_logo_count
+    COALESCE(
+      new_logo_count_override.override_new_logo_count, 
+      source_bookings_flag_fix.new_logo_count)                                                                     AS new_logo_count
+  FROM source_with_fpa_master_bookings_flag_fix AS source_bookings_flag_fix
+  LEFT JOIN new_logo_count_override
+    ON source_bookings_flag_fix.opportunity_id = new_logo_count_override.dim_crm_opportunity_id
+    AND source_bookings_flag_fix.dbt_valid_from::DATE >= new_logo_count_override.override_valid_from::DATE
+    AND source_bookings_flag_fix.dbt_valid_from::DATE < new_logo_count_override.override_valid_to::DATE
+
+),
+
 updated_source_with_net_arr_logic AS (
 
   SELECT
@@ -70,7 +88,7 @@ updated_source_with_net_arr_logic AS (
         THEN NULL
       ELSE net_arr
     END                                                                                                             AS net_arr_updated
-  FROM source_with_fpa_master_bookings_flag_fix
+  FROM source_with_new_logo_count_fix
 
 ),
 

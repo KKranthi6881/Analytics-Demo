@@ -15,16 +15,10 @@
 
 ci_runner_activity AS (
 
-  SELECT
-    fct_ci_runner_activity.*,
-    dim_date.date_day AS ci_build_created_date
+  SELECT *
   FROM {{ ref('fct_ci_runner_activity') }}
-  LEFT JOIN dim_date
-    ON fct_ci_runner_activity.ci_build_created_date_id = dim_date.date_id
   {% if is_incremental() %}
-    -- Some records for imported ci_builds have future created dates which was blocking incremental updates: https://gitlab.com/gitlab-data/analytics/-/issues/25197
-    -- We still want those records in our data so this should enable other records to come through
-    WHERE ci_build_created_date >= (SELECT MAX(ci_build_created_date) FROM {{ this }} WHERE ci_build_created_date <= CURRENT_DATE)
+    WHERE ci_build_updated_at > (SELECT MAX(ci_build_updated_at) FROM {{ this }})
 
   {% endif %}
 
@@ -48,7 +42,8 @@ joined AS (
     ci_runner_activity.dim_user_id,
 
     -- DATES
-    ci_runner_activity.ci_build_created_date,
+    ci_runner_activity.ci_build_created_at,
+    ci_runner_activity.ci_build_updated_at,
     dim_date.date_day                     AS ci_build_start_date,
     ci_runner_activity.ci_build_created_date_id,
     ci_runner_activity.ci_build_started_at,

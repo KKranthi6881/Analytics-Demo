@@ -165,13 +165,11 @@ parent_lam_calc AS (
     MAX(c.global_max_emp_count) AS parent_total_emp_count,
     SUM(c.cur_arr) AS parent_total_arr,
     
+    -- Use carving_segment from children with PubSec override rule
     CASE
       WHEN SUM(CASE WHEN c.segment = 'PubSec' THEN 1 ELSE 0 END) >= COUNT(*) * 0.75 
         THEN 'PubSec'
-      WHEN MAX(c.global_max_emp_count) IS NULL THEN NULL
-      WHEN MAX(c.global_max_emp_count) > 4000 THEN 'Large'
-      WHEN MAX(c.global_max_emp_count) > 250 THEN 'Mid-Market'
-      ELSE 'SMB'
+      ELSE MAX(CASE WHEN c.segment != 'PubSec' THEN c.segment END)
     END AS calculated_segment
     
   FROM child_accounts AS c

@@ -22,7 +22,7 @@ renamed AS (
     question_modified_datetime::TIMESTAMP_TZ AS question_modified_at,
     source::VARCHAR,
     question_id::VARCHAR,
-    row_id::VARCHAR,
+    row_id::VARCHAR as row_id,
     scorecard_id::VARCHAR,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at

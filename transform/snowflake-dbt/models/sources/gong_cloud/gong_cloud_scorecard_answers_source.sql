@@ -25,7 +25,7 @@ renamed AS (
     answer_not_applicable::BOOLEAN AS is_answer_not_applicable,
     conversation_key::VARCHAR,
     answer_id::VARCHAR,
-    row_id::VARCHAR,
+    row_id::VARCHAR as row_id,
     scorecard_id::VARCHAR,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at

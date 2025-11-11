@@ -21,7 +21,7 @@ renamed AS (
     is_internal::BOOLEAN,
     is_all_day::BOOLEAN,
     conversation_key::VARCHAR,
-    row_id::VARCHAR,
+    row_id::VARCHAR as row_id,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source

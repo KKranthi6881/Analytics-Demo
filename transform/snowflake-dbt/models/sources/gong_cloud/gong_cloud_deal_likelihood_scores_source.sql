@@ -9,7 +9,7 @@ renamed AS (
     last_updated::TIMESTAMP_TZ AS last_updated_at,
     score::NUMBER,
     score_category::VARCHAR,
-    row_id::VARCHAR,
+    row_id::VARCHAR as row_id,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source

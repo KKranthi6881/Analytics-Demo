@@ -11,7 +11,7 @@ renamed AS (
     media_type::VARCHAR,
     language::VARCHAR,
     conversation_key::VARCHAR,
-    row_id::VARCHAR,
+    row_id::VARCHAR AS row_id,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source

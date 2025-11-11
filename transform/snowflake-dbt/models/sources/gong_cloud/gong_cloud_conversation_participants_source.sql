@@ -27,7 +27,7 @@ WITH source AS (
     invitee_status::VARCHAR,
     user_id::VARCHAR,
     associated_object_id::VARCHAR,
-    row_id::VARCHAR,
+    row_id::VARCHAR as row_id,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source

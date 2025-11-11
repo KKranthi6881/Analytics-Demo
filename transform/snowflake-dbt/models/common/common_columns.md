@@ -11930,3 +11930,15 @@ Flag indicating if the record represents a Duo Pro trial
 Flag indicating if the record represents a Duo Enterprise trial
 
 {% enddocs %}
+
+{% docs is_usage_overage_terms_accepted %}
+
+Boolean flag indicating whether the customer has accepted the terms and conditions for usage overage billing. Must be true (along with is_usage_overage_billing_allowed not being false) for overage billing to occur.
+
+{% enddocs %}
+
+{% docs is_usage_overage_billing_allowed %}
+
+Boolean flag that controls whether a subscription can be billed for usage overages. When false, prevents all overage billing regardless of other settings. When null or true, allows overage billing if terms are accepted. Issue: https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/14116
+
+{% enddocs %}

@@ -1120,6 +1120,10 @@ models:
         description: '{{ doc("next_subscription_created_datetime") }}'
       - name: is_trial_subscription
         description: '{{ doc("is_trial_subscription") }}'
+      - name: is_usage_overage_billing_allowed
+        description: '{{ doc("is_usage_overage_billing_allowed") }}'
+      - name: is_usage_overage_terms_accepted
+        description: '{{ doc("is_usage_overage_terms_accepted") }}'
 
   - name: prep_subscription_lineage
     description:  '{{doc("prep_subscription_lineage")}}'

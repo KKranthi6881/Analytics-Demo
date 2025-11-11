@@ -50,6 +50,6 @@ models:
         description: '{{ doc("zuora_subscription_id") }}'
       - name: zuora_subscription_name
         description: '{{ doc("zuora_subscription_name") }}'
-      - name: date_part
-        description: '{{ doc("date_part") }}'
+      - name: partition_date
+        description: '{{ doc("partition_date") }}'
         data_type: date

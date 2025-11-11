@@ -6,13 +6,13 @@ Usage billing data from ClickHouse Staging, enriched with Zuora subscription inf
 
 {% docs consumer_ids %}
 
-Array of consumer identifiers associated with the usage event Currently, each event is linked to only one consumer_id, but this array structure supports future scenarios where multiple consumer_ids may be associated with a single event
+Array of consumer identifiers associated with the usage event. Currently, each event is linked to only one consumer_id, but this array structure supports future scenarios where multiple consumer_ids may be associated with a single event
 
 {% enddocs %}
 
 {% docs consumer_ids_key %}
 
-Unique identifier for a consumer entity A consumer represents a user's entitlement within a specific namespace/subscription Each consumer has a 1:1 relationship with both a user and a subscription, meaning a single user can have multiple consumer_ids if they belong to multiple namespaces Each consumer receives their own monthly credit allocation
+Unique identifier for a consumer entity A consumer represents a user's entitlement within a specific namespace/subscription. Each consumer has a 1:1 relationship with both a user and a subscription, meaning a single user can have multiple consumer_ids if they belong to multiple namespaces Each consumer receives their own monthly credit allocation
 
 {% enddocs %}
 
@@ -30,7 +30,7 @@ Version of the enrichment process used to process this data
 
 {% docs gitlab_units %}
 
-The standardized consumption currency used across GitLab's usage-based products (as of September 26, 2025) GitLab Credits represent a shared pool of resources that customers can allocate across various usage-based features and services
+The standardized consumption currency used across GitLab's usage-based products (as of September 26, 2025). GitLab Credits represent a shared pool of resources that customers can allocate across various usage-based features and services
 
 {% enddocs %}
 

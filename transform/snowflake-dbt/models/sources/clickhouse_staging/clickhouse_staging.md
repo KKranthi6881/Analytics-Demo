@@ -82,7 +82,7 @@ Consumer entitlements data
 
 {% enddocs %}
 
-{% docs date_part %}
+{% docs partition_date %}
 
 Date partition for the data
 

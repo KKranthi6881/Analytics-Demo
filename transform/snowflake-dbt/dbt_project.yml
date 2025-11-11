@@ -789,6 +789,7 @@ models:
           +tags: ["safe"]
           secure: true
         gong_cloud:
+          +materialized: view
           restricted_safe:
             +schema: restricted_safe_workspace_sales
             +tags: [ "safe" ]

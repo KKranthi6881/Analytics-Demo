@@ -24,7 +24,8 @@ WITH clean_events as (
     SELECT *
     FROM {{ ref('snowplow_event_counts') }}
     WHERE event_count = 1
-
+    -- filters added to trigger pruning during table scan, buffer added because unloaded_at does not align with behavior_at
+    AND {{ incremental_backfill_filter('last_uploaded_at','uploaded_at', buffer_duration=1) }}
 ),
 
 
@@ -32,14 +33,14 @@ filtered_source as (
 
     SELECT
       -- behavior_at defined here for valid incremental filtering
-      snowplow_gitlab_good_events_sample_source.* EXCLUDE(contexts),
+      snowplow_gitlab_good_events_source.* EXCLUDE(contexts),
       IFF(
         DATE_PART('year', TRY_CAST(derived_tstamp AS TIMESTAMP)) > 1970,
         derived_tstamp,
         collector_tstamp
         )::TIMESTAMP  AS behavior_at,
       TRY_PARSE_JSON(contexts)                                          AS contexts
-    FROM {{ ref('snowplow_gitlab_good_events_sample_source') }}
+    FROM {{ ref('snowplow_gitlab_good_events_source') }}
     INNER JOIN clean_events
       ON event_id = clean_events.clean_event_id
       AND uploaded_at = clean_events.last_uploaded_at

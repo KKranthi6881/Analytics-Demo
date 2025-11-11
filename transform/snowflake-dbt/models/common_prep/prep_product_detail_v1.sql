@@ -136,7 +136,7 @@ WITH zuora_product AS (
     WHERE zuora_product.is_deleted = FALSE
       AND zuora_product_rate_plan_charge_tier.currency = 'USD'
       AND zuora_product_rate_plan_charge_tier.active = TRUE
-    GROUP BY ALL
+    {{ dbt_utils.group_by(n=29) }}
     ORDER BY 1, 3
 
 ), final AS (--add annualized billing list price
@@ -167,13 +167,18 @@ WITH zuora_product AS (
         ELSE billing_list_price
       END                                                                               AS annual_billing_list_price,
       CASE
-        WHEN product_rate_plan_category ILIKE '%Enterprise Agile Planning%'
+        WHEN product_rate_plan_category ILIKE '%Enterprise Agile Planning%' 
+            AND product_category = 'Add On Services'
           THEN 'Enterprise Agile Planning'
         WHEN product_rate_plan_category ILIKE '%Duo Pro%'
+            AND product_category = 'Add On Services'
           THEN 'Duo Pro'
         WHEN product_rate_plan_category ILIKE '%Duo Enterprise%'
+            AND product_category = 'Add On Services'
           THEN 'Duo Enterprise'
         WHEN product_rate_plan_category ILIKE '%Duo with Amazon Q%'
+            -- Duo with Amazon Q is an integration that is sold with base-tier subscruiption so we only need to include the Bundled offering that includes GitLab Ultimate & GitLab Duo with Amazon Q
+            AND is_licensed_user_add_on = TRUE
           THEN 'Duo with Amazon Q'
         WHEN product_rate_plan_category ILIKE ANY (
           '%Basic%',
@@ -186,6 +191,7 @@ WITH zuora_product AS (
           '%Standard%',
           '%GitLab Enterprise Edition%'
           )
+          AND product_category = 'Base Products'
           THEN 'GitLab'
         ELSE NULL
       END                                                                             AS assignable_feature_set

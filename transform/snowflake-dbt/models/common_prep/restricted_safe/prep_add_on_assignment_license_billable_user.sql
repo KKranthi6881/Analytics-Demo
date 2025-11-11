@@ -47,18 +47,9 @@ dotcom_add_on_purchases AS (
         THEN 'Duo Pro'
       WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 1000035
         THEN 'Duo Enterprise'
-      WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 2000068
-        THEN 'Duo Core'
     END                                                               AS assignable_feature_set,
     'GitLab.com'                                                      AS product_deployment_type
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base
-  -- get the most recent record for each namespace/subscription combination.
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY
-      gitlab_dotcom_subscription_add_on_purchases_snapshots_base.namespace_id,
-      gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id
-    ORDER BY gitlab_dotcom_subscription_add_on_purchases_snapshots_base.valid_from DESC
-  ) = 1
 
 ),
 
@@ -147,7 +138,7 @@ dotcom_add_on_daily_purchases_assignments AS (
     -- Main date range: from purchase date to expiration date (or current date if no expiration)
     dim_date.date_actual BETWEEN DATE(dotcom_add_on_purchases.corrected_valid_from_date::DATE) 
                              AND COALESCE(dotcom_add_on_purchases.corrected_valid_to_date::DATE, CURRENT_DATE())
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=6) }}
 
 ),
 
@@ -158,7 +149,6 @@ dotcom_assignment_base AS (
     dotcom_add_on_daily_purchases_assignments.date_day::DATE                                                    AS report_date,
     dotcom_add_on_daily_purchases_assignments.namespace_id::INT                                                 AS dim_namespace_id,
     namespace_subscription_mapping.dim_subscription_id,
-    prep_trial.trial_pk,
     namespace_subscription_mapping.dim_product_tier_id,
     dotcom_add_on_daily_purchases_assignments.product_deployment_type,
     dotcom_add_on_daily_purchases_assignments.assignable_feature_set,
@@ -172,11 +162,9 @@ dotcom_assignment_base AS (
     ON dotcom_add_on_daily_purchases_assignments.purchase_xid = namespace_subscription_mapping.subscription_name
       AND dotcom_add_on_daily_purchases_assignments.date_day = namespace_subscription_mapping.date_actual
         AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set = namespace_subscription_mapping.assignable_feature_set
-  LEFT JOIN prep_trial
-    ON SPLIT_PART(dotcom_add_on_daily_purchases_assignments.purchase_xid, '-', -1)::VARCHAR = prep_trial.internal_order_id::VARCHAR
-      AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set = prep_trial.trial_type_name
-  WHERE subscription_add_on_id IS NOT NULL
-  GROUP BY ALL
+  WHERE dotcom_add_on_daily_purchases_assignments.subscription_add_on_id IS NOT NULL
+  AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set IS NOT NULL
+  {{ dbt_utils.group_by(n=6) }}
 
 )
 

@@ -1780,6 +1780,8 @@ models:
           - unique
       - name: is_auto_resolved
         description: Boolean indicating whether a vulnerability has been marked as resolved as a result of an auto-resolve policy
+      - name: severity
+        description: Numeric severity level of the vulnerability. Values map to enum (info - 1, unknown - 2, low - 4, medium - 5, high - 6, critical - 7)
       - name: created_at
       - name: updated_at
 
@@ -2019,3 +2021,14 @@ models:
       - name: labels_env
       - name: labels_shard
       - name: labels_worker
+
+  - name: gitlab_dotcom_customer_success_labels_source
+    description: Extracted Labels for Customer Success Planning from Epics 
+    columns: 
+      - name: customer_success_epic_id
+      - name: due_date
+      - name: use_case
+      - name: sp_objective
+      - name: status
+      - name: verifiable_outcome
+      - name: is_deleted

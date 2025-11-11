@@ -170,5 +170,6 @@ sources:
       - name: parent_account_exceptions_fy27_planning
         description: >
           Parent Account IDs exceptions for the rpt_fy27_planning_parent_account_data table with exception carving segment, geo etc.
-
-
+      - name: sales_hierarchy
+        description: >
+          Sales Hierarchy including user role names, role levels and geo, region, segment etc. The gsheet uses the sales hierarchy file from the Sales Strategy team and the connection via importrange needs to be updated once a year (There is a new file in the beginning of new fiscal year). 

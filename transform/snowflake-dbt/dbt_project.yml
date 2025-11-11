@@ -794,6 +794,7 @@ models:
             +schema: restricted_safe_workspace_sales
             +tags: [ "safe" ]
             secure: true
+            +materialized: view
 
       workspace_security:
         +schema: workspace_security

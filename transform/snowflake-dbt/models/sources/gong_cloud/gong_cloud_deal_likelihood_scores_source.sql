@@ -5,12 +5,12 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    crm_deal_id::VARCHAR AS crm_deal_id,
+    crm_deal_id::VARCHAR,
     last_updated::TIMESTAMP_TZ AS last_updated_at,
-    score::NUMBER AS score,
-    score_category::VARCHAR AS score_category,
-    row_id::VARCHAR AS row_id,
-    is_deleted::BOOLEAN AS is_deleted,
+    score::NUMBER,
+    score_category::VARCHAR,
+    row_id::VARCHAR,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE last_updated_at >= DATEADD('YEAR', -1, GETDATE())

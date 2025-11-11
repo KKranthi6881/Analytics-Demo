@@ -5,10 +5,10 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    crm_user_id::VARCHAR AS crm_user_id,
-    user_id::VARCHAR AS user_id,
-    row_id::VARCHAR AS row_id,
-    is_deleted::BOOLEAN AS is_deleted,
+    crm_user_id::VARCHAR,
+    user_id::VARCHAR,
+    row_id::VARCHAR,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
 )

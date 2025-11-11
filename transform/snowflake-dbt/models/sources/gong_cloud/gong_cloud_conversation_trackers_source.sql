@@ -14,12 +14,12 @@ WITH source AS (
 ), renamed AS (
 
   SELECT
-    workspace_id::VARCHAR AS workspace_id,
-    count::NUMBER AS count,
+    workspace_id::VARCHAR,
+    count::NUMBER,
     source.conversation_key::VARCHAR AS conversation_key,
-    tracker_id::VARCHAR AS tracker_id,
-    row_id::VARCHAR AS row_id,
-    is_deleted::BOOLEAN AS is_deleted,
+    tracker_id::VARCHAR,
+    row_id::VARCHAR,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   INNER JOIN call_dates ON call_dates.conversation_key = source.conversation_key

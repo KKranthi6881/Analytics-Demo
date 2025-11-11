@@ -6,13 +6,13 @@ WITH source AS (
 renamed AS (
 
   SELECT
-    workspace_id::VARCHAR AS workspace_id,
-    tracker_type::VARCHAR AS tracker_type,
-    name::VARCHAR AS name,
-    keywords::VARCHAR AS keywords,
-    tracker_id::VARCHAR AS tracker_id,
-    row_id::VARCHAR AS row_id,
-    is_deleted::BOOLEAN AS is_deleted,
+    workspace_id::VARCHAR,
+    tracker_type::VARCHAR,
+    name::VARCHAR,
+    keywords::VARCHAR,
+    tracker_id::VARCHAR,
+    row_id::VARCHAR,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   

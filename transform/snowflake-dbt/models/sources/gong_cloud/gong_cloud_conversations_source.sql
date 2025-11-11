@@ -5,13 +5,13 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    workspace_ids::ARRAY AS workspace_ids,
-    conversation_type::VARCHAR AS conversation_type,
+    workspace_ids::ARRAY,
+    conversation_type::VARCHAR,
     conversation_datetime::TIMESTAMP_TZ AS conversation_at,
-    conversation_key::VARCHAR AS conversation_key,
-    row_id::VARCHAR AS row_id,
-    conversation_id::VARCHAR AS conversation_id,
-    is_deleted::BOOLEAN AS is_deleted,
+    conversation_key::VARCHAR,
+    row_id::VARCHAR,
+    conversation_id::VARCHAR,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE conversation_datetime >= DATEADD('YEAR', -1, GETDATE())

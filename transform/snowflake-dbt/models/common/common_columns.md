@@ -11896,6 +11896,41 @@ Input tokens used within a 1-hour ephemeral window for the request
 
 {% enddocs %}
 
+{% docs is_duo_core_features_enabled %}
+
+Boolean flag indicating whether GitLab Duo Core features are enabled for the namespace. This is determined from either service ping data or namespace settings.
+
+{% enddocs %}
+
+{% docs duo_core_status %}
+
+Indicates the status of Duo Core features for eligible subscriptions (Premium/Ultimate tiers or those with Duo add-ons).
+Possible values:
+- 'Duo Core Features Enabled': User has explicitly enabled Duo Core features
+- 'Duo Core Features Disabled': User has explicitly disabled Duo Core features
+- 'No Action Taken': User has not taken any action to enable or disable Duo Core features (NULL value for is_duo_core_features_enabled in v18.1+)
+- 'Did Not Report': For v18.0 instances only - the optional metric was not reported in Service Ping
+- NULL: Subscription is not eligible for Duo Core features (not Premium/Ultimate or doesn't have Duo add-ons, or version < 18.0)
+
+For Self-Managed instances, this status is derived from the 'is_duo_core_features_enabled' Service Ping metric and version number.
+For GitLab.com namespaces, this status is derived from namespace settings.
+
+This field is used to track adoption and usage of Duo Core features across both deployment types.
+
+{% enddocs %}
+
+{% docs is_duo_pro_trial %}
+
+Flag indicating if the record represents a Duo Pro trial
+
+{% enddocs %}
+
+{% docs is_duo_enterprise_trial %}
+
+Flag indicating if the record represents a Duo Enterprise trial
+
+{% enddocs %}
+
 {% docs is_usage_overage_terms_accepted %}
 
 Boolean flag indicating whether the customer has accepted the terms and conditions for usage overage billing. Must be true (along with is_usage_overage_billing_allowed not being false) for overage billing to occur.

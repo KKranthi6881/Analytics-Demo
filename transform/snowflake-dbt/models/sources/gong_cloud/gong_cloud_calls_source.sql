@@ -28,7 +28,7 @@ renamed AS (
     conversation_key::VARCHAR,
     call_url::VARCHAR,
     row_id::VARCHAR as row_id,
-    conversation_id::VARCHAR,
+    conversation_id::VARCHAR as conversation_id,
     direction::VARCHAR,
     effective_start_datetime::TIMESTAMP_TZ AS effective_start_at,
     owner_id::VARCHAR,

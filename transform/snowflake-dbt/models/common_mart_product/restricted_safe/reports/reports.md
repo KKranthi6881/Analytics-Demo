@@ -74,5 +74,6 @@ This model provides a comprehensive view of license and billable users for GitLa
 - Some installations or namespaces may have NULL values, which are excluded from the final output.
 - The model is intended for analyzing license and billable user counts at the installation or namespace level for GitLab Duo Pro, GitLab Duo Enterprise and Enterprise Agile Planning add-ons. It can be used to track license utilization, identify renewal risks, and identify upsell opportunities for these products.
 - Currently, Enterprise Agile Planning does not have any assigned seats metrics instrumented. As the data for those starts flowing, they will be added to this table.
+- Duo Core metrics are only calculated for eligible subscriptions (Premium/Ultimate tiers or those with Duo add-ons) where the Duo Core feature flag is enabled.
 
 {% enddocs %}

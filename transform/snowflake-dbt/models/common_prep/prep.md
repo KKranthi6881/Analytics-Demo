@@ -960,7 +960,23 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% docs prep_seat_link_installation_daily %}
 
-Contains a Seat Link record for every installation and day from the source Seat Link model. We exclude records that have no add_on_type, host_id and instance_id information.
+Contains Seat Link records for every installation and day from the source Seat Link model, with separate records for base-tier subscriptions and each add-on type.
+
+**Grain**: One record per installation per day per assignable feature set (base tier + add-on type)
+
+**Key Design**: 
+- For subscriptions with add-ons, multiple records are created per installation per day:
+  - One record with `assignable_feature_set = 'GitLab'` for the base tier
+  - One record per add-on type (e.g., 'Duo Pro', 'Duo Enterprise', 'Duo with Amazon Q', 'Duo Core')
+- This intentional design allows separate tracking of base-tier usage and add-on usage
+- Records are deduplicated within each `assignable_feature_set` using the `QUALIFY` clause
+
+**Data Processing**:
+- `add_on_records` CTE: Flattens the `add_on_metrics_user_count` JSON to create records for each add-on type
+- `base_tier_records` CTE: Creates records for the base GitLab tier
+- Both CTEs are unioned and deduplicated by `(report_date, dim_installation_id, assignable_feature_set)`
+
+**Exclusions**: Records without host_id and instance_id information are excluded.
 
 {% enddocs %}
 

@@ -25,7 +25,7 @@ renamed AS (
     call_spotlight::VARIANT,
     call_spotlight_key_points::ARRAY,
     provider_unique_id::VARCHAR,
-    conversation_key::VARCHAR,
+    conversation_key::VARCHAR as conversation_key,
     call_url::VARCHAR,
     row_id::VARCHAR as row_id,
     conversation_id::VARCHAR as conversation_id,

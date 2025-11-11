@@ -38,7 +38,13 @@ transformed AS (
       clean_event_label,
       event_property,
       event_value::VARCHAR AS event_value,
-      is_staging_event,
+      CASE
+        WHEN COALESCE(env_source, '') = 'staging' THEN TRUE
+        WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
+        WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
+        WHEN app_id ILIKE '%staging%' THEN TRUE
+        ELSE FALSE
+      END AS is_staging_event,
       env_source,   
       platform,
       gitlab_standard_user_id                                                                                           AS gsc_pseudonymized_user_id,

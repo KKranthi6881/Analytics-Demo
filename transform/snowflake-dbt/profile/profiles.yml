@@ -24,6 +24,18 @@ gitlab-snowflake:
       warehouse: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
       schema: "{{ env_var('SNOWFLAKE_PREPARATION_SCHEMA') }}"
       client_session_keep_alive: True
+    prod_keypair:
+      type: snowflake
+      threads: "{{ env_var('GITLAB_DBT_THREADS', 32) }}"
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: /tmp/snowflake_key.p8
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PASSPHRASE') }}"
+      database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}"
+      role: "{{ env_var('SNOWFLAKE_TRANSFORM_ROLE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
+      schema: "{{ env_var('SNOWFLAKE_PREPARATION_SCHEMA') }}"
+      client_session_keep_alive: True
     ci:
       type: snowflake
       threads: "{{ env_var('GITLAB_DBT_THREADS', 16) }}"

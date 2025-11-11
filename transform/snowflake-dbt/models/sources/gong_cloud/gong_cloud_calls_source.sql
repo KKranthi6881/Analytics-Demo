@@ -22,7 +22,7 @@ renamed AS (
     call_spotlight_automatic_disposition::VARCHAR,
     call_spotlight_outcome::VARCHAR,
     call_spotlight_next_steps::VARCHAR,
-    call_spotlight::VARIANT,
+    call_spotlight::VARIANT as call_spotlight,
     call_spotlight_key_points::ARRAY,
     provider_unique_id::VARCHAR,
     conversation_key::VARCHAR as conversation_key,

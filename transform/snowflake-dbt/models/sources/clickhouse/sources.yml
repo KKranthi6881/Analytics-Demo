@@ -16,7 +16,7 @@ sources:
       - name: usage_billing_enriched
         description: "ClickHouse production usage billing enriched data from S3"
         external:
-          location: "@RAW.CLICKHOUSE.S3_CLICKHOUSE/usage_billing_enriched/"
+          location: "@RAW.CLICKHOUSE.S3_CLICKHOUSE/clickhouse_export/usage_billing_enriched/"
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:

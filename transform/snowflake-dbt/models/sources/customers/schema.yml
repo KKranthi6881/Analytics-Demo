@@ -439,15 +439,15 @@ models:
     description: '{{ doc("customers_db_consumer_wallets_source") }}'
     columns:
       - name: consumer_wallet_id
-        description: '{{ doc("consumer_wallet_id") }}'
+        description: '{{ doc("wallet_id") }}'
         data_tests:
           - not_null
           - unique
       - name: consumer_id
         description: '{{ doc("consumer_id") }}'
-      - name: category
+      - name: wallet_category
         description: '{{ doc("wallet_category") }}'
-      - name: balance
+      - name: wallet_balance
         description: '{{ doc("wallet_balance") }}'
       - name: created_at
       - name: updated_at
@@ -457,13 +457,13 @@ models:
     description: '{{ doc("customers_db_subscription_wallets_source") }}'
     columns:
       - name: subscription_wallet_id
-        description: '{{ doc("subscription_wallet_id") }}'
+        description: '{{ doc("wallet_id") }}'
         data_tests:
           - not_null
           - unique
-      - name: category
+      - name: wallet_category
         description: '{{ doc("wallet_category") }}'
-      - name: balance
+      - name: wallet_balance
         description: '{{ doc("wallet_balance") }}'
       - name: created_at
       - name: updated_at
@@ -480,10 +480,10 @@ models:
           - not_null
           - unique
       - name: wallet_id
-        description: '{{ doc("wallet_id_reference") }}'
+        description: '{{ doc("wallet_id") }}'
       - name: amount
         description: '{{ doc("transaction_amount") }}'
-      - name: category
+      - name: transaction_category
         description: '{{ doc("transaction_category") }}'
       - name: consumer_id
         description: '{{ doc("consumer_id") }}'
@@ -512,7 +512,7 @@ models:
       - name: created_at
       - name: updated_at
       - name: wallet_id
-        description: '{{ doc("wallet_id_reference") }}'
+        description: '{{ doc("wallet_id") }}'
       - name: wallet_type
         description: '{{ doc("wallet_type") }}'
 

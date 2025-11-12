@@ -7,8 +7,8 @@ WITH source AS (
 
     SELECT
       id::NUMBER                       AS subscription_wallet_id,
-      category::VARCHAR                AS category,
-      balance::NUMBER                  AS balance,
+      category::VARCHAR                AS wallet_category,
+      balance::NUMBER                  AS wallet_balance,
       created_at::TIMESTAMP            AS created_at,
       updated_at::TIMESTAMP            AS updated_at,
       subscription_name::VARCHAR       AS subscription_name,

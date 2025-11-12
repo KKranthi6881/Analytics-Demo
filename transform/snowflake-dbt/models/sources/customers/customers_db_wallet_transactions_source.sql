@@ -9,7 +9,7 @@ WITH source AS (
       id::NUMBER                        AS wallet_transaction_id,
       wallet_id::NUMBER                 AS wallet_id,
       amount::NUMBER                    AS amount,
-      category::VARCHAR                 AS category,
+      category::VARCHAR                 AS transaction_category,
       consumed_for_seat_id::NUMBER      AS consumer_id,
       expires_at::TIMESTAMP             AS expires_at,
       metadata::VARIANT                 AS metadata,

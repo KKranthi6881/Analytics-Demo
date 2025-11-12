@@ -112,9 +112,9 @@ Source table for Zuora overage submissions from customers database
 
 {% enddocs %}
 
-{% docs consumer_wallet_id %}
+{% docs wallet_id %}
 
-Unique identifier for consumer wallet
+Unique identifier for wallet
 
 {% enddocs %}
 
@@ -136,21 +136,9 @@ Current wallet balance
 
 {% enddocs %}
 
-{% docs subscription_wallet_id %}
-
-Unique identifier for subscription wallet
-
-{% enddocs %}
-
 {% docs wallet_transaction_id %}
 
 Unique identifier for wallet transaction
-
-{% enddocs %}
-
-{% docs wallet_id_reference %}
-
-Reference to wallet
 
 {% enddocs %}
 

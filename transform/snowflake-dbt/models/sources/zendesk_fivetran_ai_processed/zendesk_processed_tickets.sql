@@ -112,8 +112,7 @@ analyzed AS (
         filtered.ticket_description, ' ',
         filtered.comments
       ),
-      is_prod => {% if target.name == 'prod' %}'TRUE'{% else %}'FALSE'{% endif %}
-    ) AS ai_processed_results,
+      is_prod => {% if target.name == 'prod' %} 'TRUE' {% else %} 'FALSE' {% endif %} ) AS ai_processed_results,
     -- this parameter is set to TRUE, only if it in production to reduce the AI processing costs
     -- for testing on purpose, set this param to TRUE
     filtered.synced_at

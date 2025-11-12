@@ -14,11 +14,11 @@ WITH source AS (
 ), renamed AS (
 
   SELECT
-    transcript::VARIANT,
-    source.conversation_key::VARCHAR,
-    workspace_id::VARCHAR,
+    transcript::VARIANT AS transcript,
+    source.conversation_key::VARCHAR AS conversation_key,
+    workspace_id::VARCHAR AS workspace_id,
     row_id::VARCHAR AS row_id,
-    is_deleted::BOOLEAN,
+    is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   INNER JOIN call_dates ON call_dates.conversation_key = source.conversation_key 

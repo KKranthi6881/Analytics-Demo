@@ -9,7 +9,7 @@ renamed AS (
     conversation_type::VARCHAR,
     conversation_datetime::TIMESTAMP_TZ AS conversation_at,
     conversation_key::VARCHAR,
-    row_id::VARCHAR as row_id,
+    row_id::VARCHAR,
     conversation_id::VARCHAR,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at

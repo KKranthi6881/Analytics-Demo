@@ -11,7 +11,7 @@ renamed AS (
     name::VARCHAR,
     keywords::VARCHAR,
     tracker_id::VARCHAR,
-    row_id::VARCHAR as row_id,
+    row_id::VARCHAR,
     is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source

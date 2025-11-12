@@ -10,7 +10,7 @@ WITH source AS (
    user_id::VARCHAR,
    gong_activity_datetime::TIMESTAMP_TZ,
    gong_activity_type::VARCHAR,
-   row_id::VARCHAR as row_id,
+   row_id::VARCHAR,
    is_deleted::BOOLEAN,
    etl_modified_datetime::TIMESTAMP_TZ
  FROM source

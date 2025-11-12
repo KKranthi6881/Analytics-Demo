@@ -95,12 +95,3 @@ WITH product_tier_mapping AS (
     -1                                                              AS product_ranking
 
 )
-
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@snalamaru",
-    updated_by="@utkarsh060",
-    created_date="2020-12-29",
-    updated_date="2024-05-10"
-) }}

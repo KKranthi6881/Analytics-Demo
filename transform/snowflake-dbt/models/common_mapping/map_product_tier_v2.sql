@@ -362,11 +362,3 @@ final AS (
       
    FROM legacy_plans_with_derived
 )
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@ischweickartDD",
-    updated_by="@apiaseczna",
-    created_date="2020-12-14",
-    updated_date="2025-11-10"
-) }}

@@ -128,7 +128,7 @@ WITH base AS (
          ticket_description,
          TRY_PARSE_JSON(REPLACE(TRY_PARSE_JSON(ai_processed_results):"choices"[0]:"messages",'\n',''))[0]
                                                                                AS ai_processed_results,
-         DATEADD('sec', ai_processed_results:created, '1970-01-01')::TIMESTAMP AS created,
+         DATEADD('sec', ai_processed_results:created, '1970-01-01')::TIMESTAMP AS created_at,
          ai_processed_results:model::VARCHAR                                   AS model,
          ai_processed_results:usage:completion_tokens                          AS completion_tokens,
          ai_processed_results:usage:prompt_tokens::NUMBER                      AS prompt_tokens,

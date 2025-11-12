@@ -1669,6 +1669,62 @@ models:
     - name: feature_enablement_type
       description: ' {{ doc("feature_enablement_type") }}'
       
+- name: rpt_team_member_duo_adoption
+  description: Daily grain report tracking GitLab team member Duo adoption and activity metrics. Focuses on individual contributor engineers in the Engineering division to measure engagement with Duo workflows and AI features.
+  columns:
+    - name: employee_id
+      description: Unique identifier for the team member employee
+    - name: hire_date
+      description: Date when the team member was hired
+    - name: date_actual
+      description: The specific date for which the team member data is recorded
+    - name: department_id
+      description: Unique identifier for the department
+    - name: division
+      description: Modified division name from the cost center dimension
+    - name: department
+      description: Modified department name from the cost center dimension
+    - name: job_role
+      description: The role of the team member (e.g., Individual Contributor, Manager)
+    - name: job_title
+      description: The official job title of the team member
+    - name: job_family
+      description: The job family classification (e.g., Engineering, Machine Learning)
+    - name: job_specialty_single
+      description: The specific job specialty within the job family
+    - name: team_id
+      description: Current team identifier
+    - name: team_workday_id
+      description: Workday system identifier for the team
+    - name: country_current
+      description: Current country location of the team member
+    - name: lvl_3_team_manager_name
+      description: Name of the level 3 manager in the team hierarchy
+    - name: lvl_4_team_manager_name
+      description: Name of the level 4 manager in the team hierarchy
+    - name: lvl_5_team_manager_name
+      description: Name of the level 5 manager in the team hierarchy
+    - name: lvl_6_team_manager_name
+      description: Name of the level 6 manager in the team hierarchy
+    - name: lvl_7_team_manager_name
+      description: Name of the level 7 manager in the team hierarchy
+    - name: lvl_8_team_manager_name
+      description: Name of the level 8 manager in the team hierarchy
+    - name: is_time_off_date
+      description: Boolean flag indicating if the date is a time off date for the team member
+    - name: is_engineer
+      description: Boolean flag identifying individual contributor engineers in the Engineering division (job family contains 'Engineering' or 'Machine Learning', reports to Sabrina Farmer, and has Individual Contributor role)
+    - name: is_work_council
+      description: Boolean flag indicating if the team member is in a work council country (Netherlands or Germany)
+    - name: has_gitlab_activity
+      description: Boolean flag indicating if the team member had any GitLab activity on this date
+    - name: has_workflow_activity
+      description: Boolean flag indicating if the team member had Duo workflow activity on this date
+    - name: has_ai_activity
+      description: Boolean flag indicating if the team member had AI usage events on this date (limited to specific event types 3, 4, 8, 9, 22)
+    - name: has_team_member_activity
+      description: Boolean flag indicating if the team member had event activity tracked in mart_event_user_daily on this date
+
 - name: mart_behavior_structured_event_ai_gateway_flattened
   description: '{{ doc("mart_behavior_structured_event_ai_gateway_flattened") }}' 
   data_tests:

@@ -1,3 +1,7 @@
+{{ config(
+    tags=["mnpi_exception"]
+) }}
+
 {{ simple_cte([
     ('dim_date_data', 'dim_date'),
     ('fct_team_member_history_data', 'fct_team_member_history'),
@@ -16,12 +20,14 @@
 
 }},
 
+{% set duo_start_date = '2025-05-01' %}
+
 dates AS (
 
   SELECT 
     date_actual
   FROM dim_date_data
-  WHERE date_actual BETWEEN '2025-05-01' AND CURRENT_DATE
+  WHERE date_actual BETWEEN '{{ duo_start_date }}' AND CURRENT_DATE
 
 ),
 
@@ -33,7 +39,7 @@ team_member_history AS (
     hire_date,
     last_date
   FROM fct_team_member_history_data
-  WHERE last_date >= '2025-05-01'
+  WHERE last_date >= '{{ duo_start_date }}'
 
 ),
 
@@ -41,7 +47,7 @@ org_history AS (
 
   SELECT *
   FROM fct_team_member_org_history_data
-  WHERE valid_to >= '2025-05-01'
+  WHERE valid_to >= '{{ duo_start_date }}'
 
 ),
 
@@ -49,7 +55,7 @@ job_history AS (
 
   SELECT *
   FROM fct_team_member_job_history_data
-  WHERE valid_to >= '2025-05-01'
+  WHERE valid_to >= '{{ duo_start_date }}'
 
 ),
 
@@ -57,7 +63,8 @@ staff_history AS (
 
   SELECT
     *,
-    LAG(effective_date, 1, TO_DATE('2099-01-01', 'YYYY-MM-DD')) OVER (PARTITION BY employee_id ORDER BY effective_date DESC, date_time_initiated DESC) AS next_effective_date
+    LAG(effective_date, 1, TO_DATE('2099-01-01', 'YYYY-MM-DD')) 
+      OVER (PARTITION BY employee_id ORDER BY effective_date DESC, date_time_initiated DESC) AS next_effective_date
   FROM staffing_history_approved_source_data
 
 ),
@@ -119,7 +126,7 @@ workflow_activity AS (
 
 ),
 
-code_suggestions_activity AS (
+ai_activity AS (
 
   SELECT
     gitlab_dotcom_ai_usage_events_source_data.user_id,
@@ -131,8 +138,8 @@ code_suggestions_activity AS (
   FROM gitlab_dotcom_ai_usage_events_source_data
   INNER JOIN user_team_member_map
     ON gitlab_dotcom_ai_usage_events_source_data.user_id = user_team_member_map.user_id
-  WHERE TRUE
-    AND gitlab_dotcom_ai_usage_events_source_data.ai_usage_event IN (3, 4, 8, 9, 22)
+  -- Event ids provided by Darva Satcher and interpreted from https://gitlab.com/gitlab-org/gitlab/-/blob/017388152b1df331571603724b4839fdf55dd235/ee/lib/gitlab/tracking/ai_tracking.rb 
+  WHERE gitlab_dotcom_ai_usage_events_source_data.ai_usage_event IN (3, 4, 8, 9, 22)
   GROUP BY 1, 2, 3
 
 ),
@@ -149,7 +156,9 @@ team_member_activity AS (
 
 ),
 
-final AS (
+-- The team member consolidated fct creates a day grain team member table that lets us know if the team member was 
+-- at work for a given day and what part of the org they were a part of on a given day
+consolidated_fct_team_member AS (
 
   SELECT
     team_member_history.employee_id,
@@ -164,24 +173,14 @@ final AS (
     job_history.job_specialty_single,
     staff_history.team_id_current                                                                                        AS team_id,
     staff_history.team_workday_id_current                                                                                AS team_workday_id,
+    staff_history.country_current,
     COALESCE(sup_hierarchy.lvl_3_team_manager_name, '--')                                                                AS lvl_3_team_manager_name,
     COALESCE(sup_hierarchy.lvl_4_team_manager_name, '--')                                                                AS lvl_4_team_manager_name,
     COALESCE(sup_hierarchy.lvl_5_team_manager_name, '--')                                                                AS lvl_5_team_manager_name,
     COALESCE(sup_hierarchy.lvl_6_team_manager_name, '--')                                                                AS lvl_6_team_manager_name,
     COALESCE(sup_hierarchy.lvl_7_team_manager_name, '--')                                                                AS lvl_7_team_manager_name,
     COALESCE(sup_hierarchy.lvl_8_team_manager_name, '--')                                                                AS lvl_8_team_manager_name,
-    COALESCE(absence.is_time_off_date, FALSE)                                                                            AS is_time_off_date,
-    IFF(
-      (CONTAINS(job_history.job_family,'Engineering') OR CONTAINS(job_history.job_family, 'Machine Learning'))
-      AND sup_hierarchy.lvl_3_team_manager_name = 'Sabrina Farmer'
-      AND job_history.job_role = 'Individual Contributor'
-      , TRUE, FALSE
-    )                                                                                                                    AS is_engineer,
-    IFF(staff_history.country_current IN ('Netherlands', 'Germany'), TRUE, FALSE)                                        AS is_work_council,
-    IFF(user_team_member.employee_id IS NOT NULL, TRUE, FALSE)                                                           AS has_gitlab_activity,
-    IFF(workflow_activity.user_id IS NOT NULL, TRUE, FALSE)                                                              AS has_workflow_activity,
-    IFF(code_suggestions_activity.user_id IS NOT NULL, TRUE, FALSE)                                                      AS has_code_suggestions_activity,
-    IFF(team_member_activity.dim_user_id IS NOT NULL, TRUE, FALSE)                                                       AS has_team_member_activity
+    COALESCE(absence.is_time_off_date, FALSE)                                                                            AS is_time_off_date 
   FROM dates
   LEFT JOIN team_member_history
     ON dates.date_actual >= team_member_history.hire_date
@@ -206,19 +205,39 @@ final AS (
       AND dates.date_actual = absence.time_off_date
   LEFT JOIN sup_hierarchy
     ON staff_history.team_workday_id_current = sup_hierarchy.team_dim_id
-  LEFT JOIN user_team_member
-    ON team_member_history.employee_id = user_team_member.employee_id
-      AND dates.date_actual = user_team_member.last_activity_date
-  LEFT JOIN workflow_activity
-    ON team_member_history.employee_id = workflow_activity.employee_id
-      AND dates.date_actual = workflow_activity.event_date
-  LEFT JOIN code_suggestions_activity
-    ON team_member_history.employee_id = code_suggestions_activity.employee_id
-      AND dates.date_actual = code_suggestions_activity.event_date
-  LEFT JOIN team_member_activity
-    ON team_member_history.employee_id = team_member_activity.employee_id
-      AND dates.date_actual = team_member_activity.event_date
+  
 
+),
+
+final AS (
+
+  SELECT
+    consolidated_fct_team_member.*,
+    -- engineer definition provided by Darva Satcher, ment to target individual contributor engineers in the Engineering division
+    IFF(
+      (CONTAINS(consolidated_fct_team_member.job_family,'Engineering') OR CONTAINS(consolidated_fct_team_member.job_family, 'Machine Learning'))
+      AND consolidated_fct_team_member.lvl_3_team_manager_name = 'Sabrina Farmer'
+      AND consolidated_fct_team_member.job_role = 'Individual Contributor'
+      , TRUE, FALSE
+    )                                                                                                                    AS is_engineer,
+    IFF(consolidated_fct_team_member.country_current IN ('Netherlands', 'Germany'), TRUE, FALSE)                         AS is_work_council,
+    IFF(user_team_member.employee_id IS NOT NULL, TRUE, FALSE)                                                           AS has_gitlab_activity,
+    IFF(workflow_activity.user_id IS NOT NULL, TRUE, FALSE)                                                              AS has_workflow_activity,
+    IFF(ai_activity.user_id IS NOT NULL, TRUE, FALSE)                                                                    AS has_ai_activity,
+    IFF(team_member_activity.dim_user_id IS NOT NULL, TRUE, FALSE)                                                       AS has_team_member_activity
+  FROM consolidated_fct_team_member
+  LEFT JOIN user_team_member
+    ON consolidated_fct_team_member.employee_id = user_team_member.employee_id
+      AND consolidated_fct_team_member.date_actual = user_team_member.last_activity_date
+  LEFT JOIN workflow_activity
+    ON consolidated_fct_team_member.employee_id = workflow_activity.employee_id
+      AND consolidated_fct_team_member.date_actual = workflow_activity.event_date
+  LEFT JOIN ai_activity
+    ON consolidated_fct_team_member.employee_id = ai_activity.employee_id
+      AND consolidated_fct_team_member.date_actual = ai_activity.event_date
+  LEFT JOIN team_member_activity
+    ON consolidated_fct_team_member.employee_id = team_member_activity.employee_id
+      AND consolidated_fct_team_member.date_actual = team_member_activity.event_date
 )
 
 SELECT *

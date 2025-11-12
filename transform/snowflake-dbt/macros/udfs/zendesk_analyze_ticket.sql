@@ -2,12 +2,13 @@
 
 {%- set production_targets = production_targets() -%}
 {%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
-{%- set production_databases = [db_prod] -%}
+{%- set production_databases = [db_prep,db_prod] -%}
 {%- set target_schema_name = "COMMON_PREP" -%}
 {%- set function_name = "ZENDESK_ANALYZE_TICKET" -%}
 {%- set is_production = target.name in production_targets -%}
 
 {% for db in production_databases %}
+
     {%- set db_name = get_database_name(db, is_production) -%}
 
     CREATE OR REPLACE FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(

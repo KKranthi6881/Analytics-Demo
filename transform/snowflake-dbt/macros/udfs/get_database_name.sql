@@ -1,7 +1,7 @@
 {%- macro get_database_name(db, is_production) -%}
     {%- if is_production -%}
-        {{ db | trim }}
+        PROD
     {%- else -%}
-        {{ target.database | trim }}_{{ db | trim }}
+        {{ target.database | trim }}_PROD
     {%- endif -%}
 {%- endmacro -%}

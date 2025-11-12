@@ -1,15 +1,18 @@
 {% macro zendesk_clean_content() %}
 
 {%- set production_targets = production_targets() -%}
-{%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
-{%- set production_databases = [db_prod] -%}
+{%- set production_databases = ["PROD"] -%}
 {%- set target_schema_name = "COMMON_PREP" -%}
 {%- set function_name = "ZENDESK_CLEAN_CONTENT" -%}
 {%- set is_production = target.name in production_targets -%}
-
+{{ log("production_targets: " ~ production_targets | trim, info=True) }}
 {% for db in production_databases %}
-    {%- set db_name = get_database_name(db, is_production) -%}
 
+    {%- set db_name = get_database_name(db, is_production) -%}
+    {{ log("db: " ~ db | trim, info=True) }}
+    {{ log("target.name: " ~ target | trim, info=True) }}
+    {{ log("is_production: " ~ is_production, info=True) }}
+    {{ log("db_name: " ~ db_name, info=True) }}
     CREATE OR REPLACE FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(content_text STRING)
     RETURNS STRING
     LANGUAGE SQL

@@ -445,13 +445,15 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: customer_id
-        description: Reference to customer
+      - name: consumer_id
+        description: Reference to consumer
         tags:
           - tdf
           - customers_db
         data_tests:
           - not_null
+      - name: category
+        description: Wallet category
       - name: balance
         description: Current wallet balance
       - name: created_at
@@ -466,6 +468,8 @@ models:
           - customers_db
         data_tests:
           - not_null
+      - name: metadata
+        description: Additional metadata in JSON format
 
   - name: customers_db_subscription_wallets_source
     description: Source table for subscription wallets from customers database
@@ -477,13 +481,8 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: subscription_name
-        description: Zuora subscription name
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
+      - name: category
+        description: Wallet category
       - name: balance
         description: Current wallet balance
       - name: created_at
@@ -498,6 +497,15 @@ models:
           - customers_db
         data_tests:
           - not_null
+      - name: subscription_name
+        description: Zuora subscription name
+        tags:
+          - tdf
+          - customers_db
+        data_tests:
+          - not_null
+      - name: metadata
+        description: Additional metadata in JSON format
 
   - name: customers_db_wallet_transactions_source
     description: Source table for wallet transactions from customers database
@@ -516,15 +524,18 @@ models:
           - customers_db
         data_tests:
           - not_null
-      - name: wallet_type
-        description: Type of wallet (consumer or subscription)
-        tags:
-          - tdf
-          - customers_db
       - name: amount
         description: Transaction amount
-      - name: transaction_type
-        description: Type of transaction
+      - name: category
+        description: Transaction category
+      - name: consumed_for_base_seat_id
+        description: Base seat ID for consumption
+      - name: consumed_for_seat_id
+        description: Seat ID for consumption
+      - name: expires_at
+        description: Expiration timestamp
+      - name: metadata
+        description: Additional metadata in JSON format
       - name: created_at
         tags:
           - tdf
@@ -537,6 +548,11 @@ models:
           - customers_db
         data_tests:
           - not_null
+      - name: wallet_type
+        description: Type of wallet (consumer or subscription)
+        tags:
+          - tdf
+          - customers_db
 
   - name: customers_db_wallet_allocations_source
     description: Source table for wallet allocations from customers database
@@ -548,13 +564,13 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: consumer_wallet_id
-        description: Reference to consumer wallet
+      - name: transaction_id
+        description: Reference to transaction
         tags:
           - tdf
           - customers_db
-      - name: subscription_wallet_id
-        description: Reference to subscription wallet
+      - name: source_transaction_id
+        description: Reference to source transaction
         tags:
           - tdf
           - customers_db
@@ -572,6 +588,16 @@ models:
           - customers_db
         data_tests:
           - not_null
+      - name: wallet_id
+        description: Reference to wallet
+        tags:
+          - tdf
+          - customers_db
+      - name: wallet_type
+        description: Type of wallet
+        tags:
+          - tdf
+          - customers_db
 
   - name: customers_db_zuora_overage_records_source
     description: Source table for Zuora overage records from customers database
@@ -583,17 +609,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: subscription_name
-        description: Zuora subscription name
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
-      - name: overage_amount
-        description: Amount of overage
-      - name: overage_date
-        description: Date of overage
       - name: created_at
         tags:
           - tdf
@@ -606,6 +621,36 @@ models:
           - customers_db
         data_tests:
           - not_null
+      - name: zuora_overage_submission_id
+        description: Reference to zuora overage submission
+        tags:
+          - tdf
+          - customers_db
+      - name: quantity
+        description: Overage quantity
+      - name: committed_quantity
+        description: Committed quantity
+      - name: billing_month
+        description: Billing month
+      - name: start_date
+        description: Start date of overage period
+      - name: end_date
+        description: End date of overage period
+      - name: zuora_subscription_id
+        description: Zuora subscription ID
+      - name: subscription_name
+        description: Zuora subscription name
+        tags:
+          - tdf
+          - customers_db
+      - name: zuora_account_number
+        description: Zuora account number
+      - name: charge_number
+        description: Charge number
+      - name: uom
+        description: Unit of measure
+      - name: unique_key
+        description: Unique key for the record
 
   - name: customers_db_zuora_overage_submissions_source
     description: Source table for Zuora overage submissions from customers database
@@ -617,17 +662,10 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: zuora_overage_record_id
-        description: Reference to zuora overage record
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
-      - name: submission_status
-        description: Status of the submission
       - name: submitted_at
         description: Timestamp when submitted
+      - name: completed_at
+        description: Timestamp when completed
       - name: created_at
         tags:
           - tdf
@@ -640,3 +678,21 @@ models:
           - customers_db
         data_tests:
           - not_null
+      - name: record_count
+        description: Number of records in submission
+      - name: file_size
+        description: Size of submission file
+      - name: billing_month
+        description: Billing month
+      - name: status
+        description: Status of the submission
+      - name: retry_count
+        description: Number of retry attempts
+      - name: check_import_status_url
+        description: URL to check import status
+      - name: import_status
+        description: Import status
+      - name: error_message
+        description: Error message if any
+      - name: zuora_response
+        description: Response from Zuora API

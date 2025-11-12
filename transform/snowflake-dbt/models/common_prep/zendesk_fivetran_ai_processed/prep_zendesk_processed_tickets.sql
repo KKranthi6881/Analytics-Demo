@@ -161,7 +161,7 @@ SELECT
   ai_processed_results['sentiment_reason']::VARCHAR  AS sentiment_reason,
   ai_processed_results['severity']::VARCHAR          AS severity,
   ai_processed_results['severity_reason']::VARCHAR   AS severity_reason,
-  ai_processed_results['status']::VARCHAR            AS status_value,
+  ai_processed_results['status']::VARCHAR            AS status,
   ai_processed_results['status_reason']::VARCHAR     AS status_reason,
   ai_processed_results['trends']::VARCHAR            AS trends,
   ai_processed_results['issue_type']::VARCHAR        AS issue_type,

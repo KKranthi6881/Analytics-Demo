@@ -203,6 +203,9 @@ models:
       clickhouse_billing:
         +schema: clickhouse_billing
 
+      clickhouse:
+        +schema: clickhouse
+
       clickhouse_staging:
         +schema: clickhouse_staging
 

@@ -33,7 +33,7 @@ renamed AS (
    completed_to_dos::NUMBER,
    user_id::VARCHAR,
    row_id::VARCHAR as row_id,
-    is_deleted::BOOLEAN as is_deleted,
+   is_deleted::BOOLEAN,
    etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
  FROM source
  WHERE usage_date >= DATEADD('YEAR', -1, GETDATE())

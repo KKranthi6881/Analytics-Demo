@@ -15,7 +15,7 @@ renamed AS (
     conversation_key::VARCHAR,
     row_id::VARCHAR AS row_id,
     comment_id::VARCHAR,
-    is_deleted::BOOLEAN as is_deleted,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE created_datetime >= DATEADD('YEAR', -1, GETDATE())

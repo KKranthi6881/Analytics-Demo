@@ -18,7 +18,7 @@ renamed AS (
     target_amount_unit::VARCHAR,
     line_of_business_id::VARCHAR,
     row_id::VARCHAR as row_id,
-    is_deleted::BOOLEAN as is_deleted,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE submitted_at >= DATEADD('YEAR', -1, GETDATE())

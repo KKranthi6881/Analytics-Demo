@@ -30,7 +30,7 @@ renamed AS (
     valid_to_datetime::TIMESTAMP_NTZ AS valid_to_at,
     valid_from_datetime::TIMESTAMP_NTZ AS valid_from_at,
     row_id::VARCHAR AS row_id,
-    is_deleted::BOOLEAN as is_deleted,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source s 
   INNER JOIN max_dates md 

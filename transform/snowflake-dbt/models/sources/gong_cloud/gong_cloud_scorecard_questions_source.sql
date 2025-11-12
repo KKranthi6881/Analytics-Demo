@@ -24,7 +24,7 @@ renamed AS (
     question_id::VARCHAR,
     row_id::VARCHAR as row_id,
     scorecard_id::VARCHAR,
-    is_deleted::BOOLEAN as is_deleted,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE scorecard_created_datetime >= DATEADD('YEAR', -1, GETDATE())

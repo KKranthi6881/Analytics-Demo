@@ -12,7 +12,7 @@ renamed AS (
     language::VARCHAR,
     conversation_key::VARCHAR,
     row_id::VARCHAR AS row_id,
-    is_deleted::BOOLEAN as is_deleted,
+    is_deleted::BOOLEAN,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE started_at >= DATEADD('YEAR', -1, GETDATE())

@@ -14,14 +14,14 @@ WITH source AS (
 ), renamed AS (
 
   SELECT
-    fields_snapshot::VARIANT,
-    mapped_fields_snapshot::VARIANT,
-    real_run_time::TIMESTAMP_TZ,
+    fields_snapshot::VARIANT AS fields_snapshot,
+    mapped_fields_snapshot::VARIANT AS mapped_fields_snapshot,
+    real_run_time::TIMESTAMP_TZ AS real_run_time,
     source.conversation_key::VARCHAR AS conversation_key,
-    object_id::VARCHAR,
-    object_type::VARCHAR,
-    row_id::VARCHAR,
-    is_deleted::BOOLEAN,
+    object_id::VARCHAR AS object_id,
+    object_type::VARCHAR AS object_type,
+    row_id::VARCHAR AS row_id,
+    is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   INNER JOIN call_dates ON call_dates.conversation_key = source.conversation_key

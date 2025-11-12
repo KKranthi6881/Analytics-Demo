@@ -5,10 +5,10 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    name::VARCHAR,
-    workspace_id::VARCHAR,
-    row_id::VARCHAR,
-    is_deleted::BOOLEAN,
+    name::VARCHAR AS name,
+    workspace_id::VARCHAR AS workspace_id,
+    row_id::VARCHAR AS row_id,
+    is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
 )

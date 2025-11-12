@@ -6,13 +6,13 @@ WITH source AS (
 ), renamed AS (
  
  SELECT
-   conversation_key::VARCHAR,
-   user_id::VARCHAR,
-   gong_activity_datetime::TIMESTAMP_TZ,
-   gong_activity_type::VARCHAR,
-   row_id::VARCHAR,
-   is_deleted::BOOLEAN,
-   etl_modified_datetime::TIMESTAMP_TZ
+   conversation_key::VARCHAR AS conversation_key,
+   user_id::VARCHAR AS user_id,
+   gong_activity_datetime::TIMESTAMP_TZ AS gong_activity_datetime,
+   gong_activity_type::VARCHAR AS gong_activity_type,
+   row_id::VARCHAR AS row_id,
+   is_deleted::BOOLEAN AS is_deleted,
+   etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_datetime
  FROM source
  WHERE gong_activity_datetime >= DATEADD('YEAR', -1, GETDATE())
 

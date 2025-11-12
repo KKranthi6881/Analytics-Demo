@@ -8,11 +8,11 @@ renamed AS (
     duration::NUMBER AS duration_seconds,
     start_datetime::TIMESTAMP_TZ AS started_at,
     end_timetime::TIMESTAMP_TZ AS ended_at,
-    media_type::VARCHAR,
-    language::VARCHAR,
-    conversation_key::VARCHAR,
-    row_id::VARCHAR,
-    is_deleted::BOOLEAN,
+    media_type::VARCHAR AS media_type,
+    language::VARCHAR AS language,
+    conversation_key::VARCHAR AS conversation_key,
+    row_id::VARCHAR AS row_id,
+    is_deleted::BOOLEAN AS is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE started_at >= DATEADD('YEAR', -1, GETDATE())

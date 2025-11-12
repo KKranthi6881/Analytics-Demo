@@ -8,7 +8,7 @@ renamed AS (
     crm_user_id::VARCHAR,
     user_id::VARCHAR,
     row_id::VARCHAR as row_id,
-    is_deleted::BOOLEAN,
+    is_deleted::BOOLEAN as is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
 )

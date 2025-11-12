@@ -22,7 +22,7 @@ renamed AS (
     is_all_day::BOOLEAN,
     conversation_key::VARCHAR,
     row_id::VARCHAR as row_id,
-    is_deleted::BOOLEAN,
+    is_deleted::BOOLEAN as is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   WHERE created_at >= DATEADD('YEAR', -1, GETDATE())

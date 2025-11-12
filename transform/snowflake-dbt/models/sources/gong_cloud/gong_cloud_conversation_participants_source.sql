@@ -28,7 +28,7 @@ WITH source AS (
     user_id::VARCHAR,
     associated_object_id::VARCHAR,
     row_id::VARCHAR as row_id,
-    is_deleted::BOOLEAN,
+    is_deleted::BOOLEAN as is_deleted,
     etl_modified_datetime::TIMESTAMP_TZ AS etl_modified_at
   FROM source
   INNER JOIN call_dates ON call_dates.conversation_key = source.conversation_key

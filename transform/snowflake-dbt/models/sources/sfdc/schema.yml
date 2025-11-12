@@ -911,6 +911,15 @@ models:
           - not_null
           - unique
 
+  - name: sfdc_zqu_product_rate_plan_charge_source
+    description: '{{ doc("sfdc_zqu_product_rate_plan_charge_source") }}'
+    columns:
+      - name: zqu_product_rate_plan_charge_id
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+          - unique
+
   - name: sfdc_zqu_zproduct_source
     description: '{{ doc("sfdc_zqu_zproduct_source") }}'
     columns:

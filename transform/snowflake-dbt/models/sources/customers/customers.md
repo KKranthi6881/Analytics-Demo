@@ -78,37 +78,37 @@ This model is the data from tap-postgres for the customer billing account contac
 
 {% docs customers_db_consumer_wallets_source %}
 
-Source table for consumer wallets from customers database
+Base category wallets for individual consumers
 
 {% enddocs %}
 
 {% docs customers_db_subscription_wallets_source %}
 
-Source table for subscription wallets from customers database
+Subscription-level wallets that handle three types of credits (monthly commitment, one-time credits, and overage)
 
 {% enddocs %}
 
 {% docs customers_db_wallet_transactions_source %}
 
-Source table for wallet transactions from customers database
+Records all credits and debits of GitLab Credits for each wallet, providing an audit trail of credit consumption
 
 {% enddocs %}
 
 {% docs customers_db_wallet_allocations_source %}
 
-Source table for wallet allocations from customers database
+Detailed attribution showing how GitLab Credits are deducted from wallets against specific credits, enabling precise cost tracking
 
 {% enddocs %}
 
 {% docs customers_db_zuora_overage_records_source %}
 
-Source table for Zuora overage records from customers database
+Tracks overage records per subscription
 
 {% enddocs %}
 
 {% docs customers_db_zuora_overage_submissions_source %}
 
-Source table for Zuora overage submissions from customers database
+Tracks overage submissions sent to Zuora for billing processing. One `zuora_overage_submission` can contain multiple `zuora_overage_records` for different subscriptions
 
 {% enddocs %}
 

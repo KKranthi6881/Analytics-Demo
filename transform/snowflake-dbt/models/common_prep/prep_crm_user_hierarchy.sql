@@ -312,7 +312,7 @@ user_role_hierarchy_stamped_opportunity AS (
         )
     END                                                                     AS user_business_unit,
 
-    prep_crm_opportunity.opp_owner_stamped_hierarchy_sk_for_prep_hierarchy  AS dim_crm_user_hierarchy_sk,
+    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk             AS dim_crm_user_hierarchy_sk,
     prep_crm_opportunity.crm_opp_owner_role_stamped                         AS user_role_name,
 
     CASE 

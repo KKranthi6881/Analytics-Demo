@@ -6,7 +6,7 @@ WITH source AS (
 
 ), renamed AS (
 
-    SELECT DISTINCT
+    SELECT
       id::NUMBER                       AS zuora_overage_submission_id,
       submitted_at::TIMESTAMP          AS submitted_at,
       completed_at::TIMESTAMP          AS completed_at,
@@ -15,7 +15,7 @@ WITH source AS (
       record_count::NUMBER             AS record_count,
       file_size::NUMBER                AS file_size,
       billing_month::VARCHAR           AS billing_month,
-      status::VARCHAR                  AS status,
+      status::NUMBER                   AS zuora_submission_status,
       retry_count::NUMBER              AS retry_count,
       check_import_status_url::VARCHAR AS check_import_status_url,
       import_status::VARCHAR           AS import_status,

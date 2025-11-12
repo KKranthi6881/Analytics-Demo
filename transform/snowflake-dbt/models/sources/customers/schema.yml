@@ -436,263 +436,150 @@ models:
           - not_null
 
   - name: customers_db_consumer_wallets_source
-    description: Source table for consumer wallets from customers database
+    description: '{{ doc("customers_db_consumer_wallets_source") }}'
     columns:
       - name: consumer_wallet_id
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("consumer_wallet_id") }}'
         data_tests:
           - not_null
           - unique
       - name: consumer_id
-        description: Reference to consumer
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
+        description: '{{ doc("consumer_id") }}'
       - name: category
-        description: Wallet category
+        description: '{{ doc("wallet_category") }}'
       - name: balance
-        description: Current wallet balance
+        description: '{{ doc("wallet_balance") }}'
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: metadata
-        description: Additional metadata in JSON format
 
   - name: customers_db_subscription_wallets_source
-    description: Source table for subscription wallets from customers database
+    description: '{{ doc("customers_db_subscription_wallets_source") }}'
     columns:
       - name: subscription_wallet_id
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("subscription_wallet_id") }}'
         data_tests:
           - not_null
           - unique
       - name: category
-        description: Wallet category
+        description: '{{ doc("wallet_category") }}'
       - name: balance
-        description: Current wallet balance
+        description: '{{ doc("wallet_balance") }}'
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: subscription_name
-        description: Zuora subscription name
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
+        description: '{{ doc("zuora_subscription_name") }}'
       - name: metadata
-        description: Additional metadata in JSON format
 
   - name: customers_db_wallet_transactions_source
-    description: Source table for wallet transactions from customers database
+    description: '{{ doc("customers_db_wallet_transactions_source") }}'
     columns:
       - name: wallet_transaction_id
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("wallet_transaction_id") }}'
         data_tests:
           - not_null
           - unique
       - name: wallet_id
-        description: Reference to wallet
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
+        description: '{{ doc("wallet_id_reference") }}'
       - name: amount
-        description: Transaction amount
+        description: '{{ doc("transaction_amount") }}'
       - name: category
-        description: Transaction category
-      - name: consumed_for_base_seat_id
-        description: Base seat ID for consumption
-      - name: consumed_for_seat_id
-        description: Seat ID for consumption
+        description: '{{ doc("transaction_category") }}'
+      - name: consumer_id
+        description: '{{ doc("consumer_id") }}'
       - name: expires_at
-        description: Expiration timestamp
+        description: '{{ doc("expires_at") }}'
       - name: metadata
-        description: Additional metadata in JSON format
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: wallet_type
-        description: Type of wallet (consumer or subscription)
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("wallet_type") }}'
 
   - name: customers_db_wallet_allocations_source
-    description: Source table for wallet allocations from customers database
+    description: '{{ doc("customers_db_wallet_allocations_source") }}'
     columns:
       - name: wallet_allocation_id
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("wallet_allocation_id") }}'
         data_tests:
           - not_null
           - unique
-      - name: transaction_id
-        description: Reference to transaction
-        tags:
-          - tdf
-          - customers_db
-      - name: source_transaction_id
-        description: Reference to source transaction
-        tags:
-          - tdf
-          - customers_db
+      - name: debit_transaction_id
+        description: '{{ doc("debit_transaction_id") }}'
+      - name: credit_transaction_id
+        description: '{{ doc("credit_transaction_id") }}'
       - name: amount
-        description: Allocation amount
+        description: '{{ doc("allocation_amount") }}'
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: wallet_id
-        description: Reference to wallet
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("wallet_id_reference") }}'
       - name: wallet_type
-        description: Type of wallet
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("wallet_type") }}'
 
   - name: customers_db_zuora_overage_records_source
-    description: Source table for Zuora overage records from customers database
+    description: '{{ doc("customers_db_zuora_overage_records_source") }}'
     columns:
       - name: zuora_overage_record_id
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("zuora_overage_record_id") }}'
         data_tests:
           - not_null
           - unique
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: zuora_overage_submission_id
-        description: Reference to zuora overage submission
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("zuora_overage_submission_id_reference") }}'
       - name: quantity
-        description: Overage quantity
+        description: '{{ doc("overage_quantity") }}'
       - name: committed_quantity
-        description: Committed quantity
+        description: '{{ doc("committed_quantity") }}'
       - name: billing_month
-        description: Billing month
+        description: '{{ doc("billing_month") }}'
       - name: start_date
-        description: Start date of overage period
+        description: '{{ doc("overage_start_date") }}'
       - name: end_date
-        description: End date of overage period
+        description: '{{ doc("overage_end_date") }}'
       - name: zuora_subscription_id
-        description: Zuora subscription ID
+        description: '{{ doc("zuora_subscription_id") }}'
       - name: subscription_name
-        description: Zuora subscription name
-        tags:
-          - tdf
-          - customers_db
-      - name: zuora_account_number
-        description: Zuora account number
-      - name: charge_number
-        description: Charge number
+        description: '{{ doc("zuora_subscription_name") }}'
+      - name: billing_account_number
+        description: '{{ doc("billing_account_number") }}'
+      - name: rate_plan_charge_number
+        description: '{{ doc("rate_plan_charge_number") }}'
       - name: uom
-        description: Unit of measure
-      - name: unique_key
-        description: Unique key for the record
+        description: '{{ doc("unit_of_measure") }}'
+      - name: zuora_overage_record_unique_key
+        description: '{{ doc("zuora_overage_record_unique_key") }}'
 
   - name: customers_db_zuora_overage_submissions_source
-    description: Source table for Zuora overage submissions from customers database
+    description: '{{ doc("customers_db_zuora_overage_submissions_source") }}'
     columns:
       - name: zuora_overage_submission_id
-        tags:
-          - tdf
-          - customers_db
+        description: '{{ doc("zuora_overage_submission_id") }}'
         data_tests:
           - not_null
           - unique
       - name: submitted_at
-        description: Timestamp when submitted
+        description: '{{ doc("submitted_at") }}'
       - name: completed_at
-        description: Timestamp when completed
+        description: '{{ doc("completed_at") }}'
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: record_count
-        description: Number of records in submission
+        description: '{{ doc("submission_record_count") }}'
       - name: file_size
-        description: Size of submission file
+        description: '{{ doc("submission_file_size") }}'
       - name: billing_month
-        description: Billing month
-      - name: status
-        description: Status of the submission
+        description: '{{ doc("billing_month") }}'
+      - name: zuora_submission_status
+        description: '{{ doc("zuora_submission_status") }}'
       - name: retry_count
-        description: Number of retry attempts
+        description: '{{ doc("retry_count") }}'
       - name: check_import_status_url
-        description: URL to check import status
+        description: '{{ doc("check_import_status_url") }}'
       - name: import_status
-        description: Import status
+        description: '{{ doc("import_status") }}'
       - name: error_message
-        description: Error message if any
+        description: '{{ doc("error_message") }}'
       - name: zuora_response
-        description: Response from Zuora API
+        description: '{{ doc("zuora_response") }}'

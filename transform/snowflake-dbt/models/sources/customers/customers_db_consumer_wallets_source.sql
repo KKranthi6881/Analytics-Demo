@@ -6,7 +6,7 @@ WITH source AS (
 
 ), renamed AS (
 
-    SELECT DISTINCT
+    SELECT
       id::NUMBER                       AS consumer_wallet_id,
       consumer_id::NUMBER              AS consumer_id,
       category::VARCHAR                AS category,

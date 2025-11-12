@@ -6,10 +6,10 @@ WITH source AS (
 
 ), renamed AS (
 
-    SELECT DISTINCT
+    SELECT
       id::NUMBER                       AS wallet_allocation_id,
-      transaction_id::NUMBER           AS transaction_id,
-      source_transaction_id::NUMBER    AS source_transaction_id,
+      transaction_id::NUMBER           AS debit_transaction_id,
+      source_transaction_id::NUMBER    AS credit_transaction_id,
       amount::NUMBER                   AS amount,
       created_at::TIMESTAMP            AS created_at,
       updated_at::TIMESTAMP            AS updated_at,

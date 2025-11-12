@@ -6,22 +6,22 @@ WITH source AS (
 
 ), renamed AS (
 
-    SELECT DISTINCT
-      id::NUMBER                       AS zuora_overage_record_id,
-      created_at::TIMESTAMP            AS created_at,
-      updated_at::TIMESTAMP            AS updated_at,
+    SELECT
+      id::NUMBER                          AS zuora_overage_record_id,
+      created_at::TIMESTAMP               AS created_at,
+      updated_at::TIMESTAMP               AS updated_at,
       zuora_overage_submission_id::NUMBER AS zuora_overage_submission_id,
-      quantity::NUMBER                 AS quantity,
-      committed_quantity::NUMBER       AS committed_quantity,
-      billing_month::VARCHAR           AS billing_month,
-      start_date::DATE                 AS start_date,
-      end_date::DATE                   AS end_date,
-      zuora_subscription_id::VARCHAR   AS zuora_subscription_id,
-      subscription_name::VARCHAR       AS subscription_name,
-      zuora_account_number::VARCHAR    AS zuora_account_number,
-      charge_number::VARCHAR           AS charge_number,
-      uom::VARCHAR                     AS uom,
-      unique_key::VARCHAR              AS unique_key
+      quantity::NUMBER                    AS quantity,
+      committed_quantity::NUMBER          AS committed_quantity,
+      billing_month::VARCHAR              AS billing_month,
+      start_date::DATE                    AS start_date,
+      end_date::DATE                      AS end_date,
+      zuora_subscription_id::VARCHAR      AS zuora_subscription_id,
+      subscription_name::VARCHAR          AS subscription_name,
+      zuora_account_number::VARCHAR       AS billing_account_number,
+      charge_number::VARCHAR              AS rate_plan_charge_number,
+      uom::VARCHAR                        AS uom,
+      unique_key::VARCHAR                 AS zuora_overage_record_unique_key
     FROM source
 
 )

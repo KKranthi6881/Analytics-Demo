@@ -1,7 +1,9 @@
 {% macro zendesk_analyze_ticket() %}
 
 {%- set production_targets = production_targets() -%}
-{%- set production_databases = ["PROD"] -%}
+{%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
+{%- set db_prod = env_var("SNOWFLAKE_PROD_DATABASE") -%}
+{%- set production_databases = [db_prod] -%}
 {%- set target_schema_name = "COMMON_PREP" -%}
 {%- set function_name = "ZENDESK_ANALYZE_TICKET" -%}
 {%- set is_production = target.name in production_targets -%}

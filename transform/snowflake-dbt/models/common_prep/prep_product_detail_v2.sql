@@ -214,3 +214,6 @@ final AS (
       ) }}
     FROM joined
 )
+
+SELECT * 
+FROM final

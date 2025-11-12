@@ -362,3 +362,6 @@ final AS (
       
    FROM legacy_plans_with_derived
 )
+
+SELECT * 
+FROM final

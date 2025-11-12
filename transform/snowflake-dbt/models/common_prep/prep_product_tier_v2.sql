@@ -95,3 +95,6 @@ WITH product_tier_mapping AS (
     -1                                                              AS product_ranking
 
 )
+
+SELECT * 
+FROM mapping

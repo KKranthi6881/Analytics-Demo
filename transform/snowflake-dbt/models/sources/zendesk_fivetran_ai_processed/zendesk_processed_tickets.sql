@@ -1,6 +1,7 @@
 {{ config(
 
     materialized = "incremental",
+    incremental_strategy="append",
     unique_key = "ticket_id",
     full_refresh = only_force_full_refresh(),
     on_schema_change = "sync_all_columns",
@@ -99,7 +100,7 @@ WITH base AS (
                                            filtered.ticket_subject , ' ',
                                            filtered.ticket_description, ' ',
                                            filtered.comments),
-                        is_prod      => {% if target.name == 'prod' %} 'TRUE' {% else %} 'FALSE' {% endif %} ) AS ai_processed_results,
+                        is_prod {% if target.name == 'prod' %} 'TRUE' {% else %} 'FALSE' {% endif %} ) AS ai_processed_results,
                         -- this parameter is set to TRUE, only if it in production to reduce the AI processing costs
                         -- for testing on purpose, set this param to TRUE
          filtered.synced_at
@@ -126,14 +127,14 @@ WITH base AS (
   SELECT ticket_id,
          ticket_subject,
          ticket_description,
-         TRY_PARSE_JSON(REPLACE(TRY_PARSE_JSON(ai_processed_results):"choices"[0]:"messages",'\n',''))[0]
-                                                                                  AS ai_processed_results,
-         DATEADD('sec', ai_processed_results['created'], '1970-01-01')::TIMESTAMP AS created,
-         ai_processed_results['model']::VARCHAR                                   AS model,
-         ai_processed_results['usage']:['completion_tokens']::NUMBER              AS completion_tokens,
-         ai_processed_results['usage']:['prompt_tokens']::NUMBER                  AS prompt_tokens,
-         ai_processed_results['usage']:['total_tokens']::NUMBER                   AS total_tokens,
-         synced_at                                                                AS synced_at
+         TRY_PARSE_JSON(REPLACE(TRY_PARSE_JSON(ai_processed_results)['choices'][0]['messages'],'\n',''))[0]
+                                                                     AS ai_processed_results,
+         ai_processed_results['created']::TIMESTAMP                  AS created_at,
+         ai_processed_results['model']::VARCHAR                      AS model,
+         ai_processed_results['usage']['completion_tokens']::NUMBER AS completion_tokens,
+         ai_processed_results['usage']['prompt_tokens']::NUMBER     AS prompt_tokens,
+         ai_processed_results['usage']['total_tokens']::NUMBER      AS total_tokens,
+         synced_at                                                   AS synced_at
     FROM formatted
 
 )
@@ -160,6 +161,6 @@ WITH base AS (
          completion_tokens::NUMBER                          AS completion_tokens,
          prompt_tokens ::NUMBER                             AS prompt_tokens,
          total_tokens::NUMBER                               AS total_tokens,
-         created::TIMESTAMP                                 AS created,
+         created_at::TIMESTAMP                              AS created_at,
          synced_at::TIMESTAMP                               AS synced_at
   FROM final

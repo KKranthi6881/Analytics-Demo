@@ -37,7 +37,6 @@
         )
     $$;
 
-    GRANT USAGE ON FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(STRING) TO ROLE TRANSFORMER;
 
     {% endfor %}
 {% endmacro %}

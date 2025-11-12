@@ -55,8 +55,8 @@ models:
         description: '{{ doc("zendesk_processed_tickets_prompt_tokens") }}'
       - name: total_tokens
         description: '{{ doc("zendesk_processed_tickets_total_tokens") }}'
-      - name: created
-        description: '{{ doc("zendesk_processed_tickets_created") }}'
+      - name: created_at
+        description: '{{ doc("zendesk_processed_tickets_created_at") }}'
         data_tests:
           - not_null
       - name: synced_at

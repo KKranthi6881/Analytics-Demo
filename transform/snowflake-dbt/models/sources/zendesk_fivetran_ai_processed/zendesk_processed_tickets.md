@@ -112,7 +112,7 @@ Number of tokens used in the prompt sent to the AI model for this ticket analysi
 Total number of tokens (prompt + completion) used for this ticket's AI analysis.
 {% enddocs %}
 
-{% docs zendesk_processed_tickets_created %}
+{% docs zendesk_processed_tickets_created_at %}
 Timestamp when the AI analysis was created/processed, converted from Unix timestamp.
 {% enddocs %}
 

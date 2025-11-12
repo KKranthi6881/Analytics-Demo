@@ -79,7 +79,6 @@ Process all tickets in this batch:',
         )
     $$;
 
-    GRANT USAGE ON FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(VARCHAR, BOOLEAN, VARCHAR) TO ROLE TRANSFORMER;
 
     {% endfor %}
 {% endmacro %}

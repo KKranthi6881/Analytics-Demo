@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: zendesk_processed_tickets
+  - name: prep_zendesk_processed_tickets
     description: '{{ doc("zendesk_processed_tickets") }}'
     config:
       materialized: incremental

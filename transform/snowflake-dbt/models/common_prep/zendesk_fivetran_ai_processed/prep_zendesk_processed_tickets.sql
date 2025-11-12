@@ -145,7 +145,7 @@ final AS (
     ai_processed_results['usage']['completion_tokens']::NUMBER  AS completion_tokens,
     ai_processed_results['usage']['prompt_tokens']::NUMBER      AS prompt_tokens,
     ai_processed_results['usage']['total_tokens']::NUMBER       AS total_tokens,
-    synced_at                                                    AS synced_at
+    synced_at                                                   AS synced_at
   FROM formatted
 )
 

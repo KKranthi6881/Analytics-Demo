@@ -4,6 +4,7 @@
 {%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
 {%- set db_prod = env_var("SNOWFLAKE_PROD_DATABASE") -%}
 {%- set production_databases = [db_prep, db_prod] -%}
+{{ log("production_targets: " ~ db, production_targets=True) }}
 
 {%- if target.name in production_targets -%}
 

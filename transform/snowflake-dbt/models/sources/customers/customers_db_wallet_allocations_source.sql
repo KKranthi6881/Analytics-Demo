@@ -8,11 +8,13 @@ WITH source AS (
 
     SELECT DISTINCT
       id::NUMBER                       AS wallet_allocation_id,
-      consumer_wallet_id::NUMBER       AS consumer_wallet_id,
-      subscription_wallet_id::NUMBER   AS subscription_wallet_id,
+      transaction_id::NUMBER           AS transaction_id,
+      source_transaction_id::NUMBER    AS source_transaction_id,
       amount::NUMBER                   AS amount,
       created_at::TIMESTAMP            AS created_at,
-      updated_at::TIMESTAMP            AS updated_at
+      updated_at::TIMESTAMP            AS updated_at,
+      wallet_id::NUMBER                AS wallet_id,
+      wallet_type::VARCHAR             AS wallet_type
     FROM source
 
 )

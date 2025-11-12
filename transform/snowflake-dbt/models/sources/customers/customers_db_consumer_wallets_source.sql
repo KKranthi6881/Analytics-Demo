@@ -8,10 +8,12 @@ WITH source AS (
 
     SELECT DISTINCT
       id::NUMBER                       AS consumer_wallet_id,
-      customer_id::NUMBER              AS customer_id,
+      consumer_id::NUMBER              AS consumer_id,
+      category::VARCHAR                AS category,
       balance::NUMBER                  AS balance,
       created_at::TIMESTAMP            AS created_at,
-      updated_at::TIMESTAMP            AS updated_at
+      updated_at::TIMESTAMP            AS updated_at,
+      metadata::VARIANT                AS metadata
     FROM source
 
 )

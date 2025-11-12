@@ -8,11 +8,20 @@ WITH source AS (
 
     SELECT DISTINCT
       id::NUMBER                       AS zuora_overage_record_id,
-      subscription_name::VARCHAR       AS subscription_name,
-      overage_amount::NUMBER           AS overage_amount,
-      overage_date::DATE               AS overage_date,
       created_at::TIMESTAMP            AS created_at,
-      updated_at::TIMESTAMP            AS updated_at
+      updated_at::TIMESTAMP            AS updated_at,
+      zuora_overage_submission_id::NUMBER AS zuora_overage_submission_id,
+      quantity::NUMBER                 AS quantity,
+      committed_quantity::NUMBER       AS committed_quantity,
+      billing_month::VARCHAR           AS billing_month,
+      start_date::DATE                 AS start_date,
+      end_date::DATE                   AS end_date,
+      zuora_subscription_id::VARCHAR   AS zuora_subscription_id,
+      subscription_name::VARCHAR       AS subscription_name,
+      zuora_account_number::VARCHAR    AS zuora_account_number,
+      charge_number::VARCHAR           AS charge_number,
+      uom::VARCHAR                     AS uom,
+      unique_key::VARCHAR              AS unique_key
     FROM source
 
 )

@@ -8,11 +8,19 @@ WITH source AS (
 
     SELECT DISTINCT
       id::NUMBER                       AS zuora_overage_submission_id,
-      zuora_overage_record_id::NUMBER  AS zuora_overage_record_id,
-      submission_status::VARCHAR       AS submission_status,
       submitted_at::TIMESTAMP          AS submitted_at,
+      completed_at::TIMESTAMP          AS completed_at,
       created_at::TIMESTAMP            AS created_at,
-      updated_at::TIMESTAMP            AS updated_at
+      updated_at::TIMESTAMP            AS updated_at,
+      record_count::NUMBER             AS record_count,
+      file_size::NUMBER                AS file_size,
+      billing_month::VARCHAR           AS billing_month,
+      status::VARCHAR                  AS status,
+      retry_count::NUMBER              AS retry_count,
+      check_import_status_url::VARCHAR AS check_import_status_url,
+      import_status::VARCHAR           AS import_status,
+      error_message::VARCHAR           AS error_message,
+      zuora_response::VARIANT          AS zuora_response
     FROM source
 
 )

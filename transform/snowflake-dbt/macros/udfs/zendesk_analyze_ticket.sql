@@ -1,43 +1,36 @@
 {% macro zendesk_analyze_ticket() %}
 
-{%- set production_targets = production_targets() -%}
-{%- set db_prep = env_var("SNOWFLAKE_PREP_DATABASE") -%}
-{%- set production_databases = [db_prep,db_prod] -%}
 {%- set target_schema_name = "COMMON_PREP" -%}
 {%- set function_name = "ZENDESK_ANALYZE_TICKET" -%}
-{%- set is_production = target.name in production_targets -%}
+{%- set is_production = target.name in production_targets() -%}
+{%- set db_name = get_database_name(is_production) -%}
 
-{% for db in production_databases %}
+{{ log("target.name: " ~ target | trim, info=True) }}
+{{ log("is_production: " ~ is_production, info=True) }}
+{{ log("db_name: " ~ db_name, info=True) }}
 
-    {%- set db_name = get_database_name(db, is_production) -%}
-    {{ log("production_databases: " ~ production_databases, info=True) }}
-    {{ log("db: " ~ db, info=True) }}
-    {{ log("target.name: " ~ target.name | trim, info=True) }}
-    {{ log("is_production: " ~ is_production, info=True) }}
-    {{ log("db_name: " ~ db_name, info=True) }}
-
-    CREATE OR REPLACE FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(
-    comments   VARCHAR,
-    is_prod    BOOLEAN DEFAULT FALSE,
-    model_name VARCHAR DEFAULT 'claude-4-sonnet')
-    RETURNS VARIANT
-    LANGUAGE SQL
-    COMMENT = 'Analyzes support tickets using Cortex Complete with prompt rules and returns a JSON object'
-    AS
-    $$
-        IFF(
-            is_prod = TRUE,
-            ----------------------------------------------
-            -- PRODUCTION MODE: Call Snowflake Cortex
-            ----------------------------------------------
-            TO_VARIANT(
-                SNOWFLAKE.CORTEX.COMPLETE(
-                    model_name, --'claude-4-sonnet',
-                    ARRAY_CONSTRUCT(
-                        OBJECT_CONSTRUCT(
-                            'role', 'user',
-                            'content', CONCAT(
-                                'Analyze these support tickets. PRIVACY CRITICAL: Remove ALL personal info. Remove any names, emails, IP addresses or personal identifiable data in the text. When necessary replace it with a generic term such as customer / support agent / support manager / account team / etc..
+CREATE OR REPLACE FUNCTION "{{ db_name }}".{{target_schema_name}}.{{ function_name }}(
+comments   VARCHAR,
+is_prod    BOOLEAN DEFAULT FALSE,
+model_name VARCHAR DEFAULT 'claude-4-sonnet')
+RETURNS VARIANT
+LANGUAGE SQL
+COMMENT = 'Analyzes support tickets using Cortex Complete with prompt rules and returns a JSON object'
+AS
+$$
+    IFF(
+        is_prod = TRUE,
+        ----------------------------------------------
+        -- PRODUCTION MODE: Call Snowflake Cortex
+        ----------------------------------------------
+        TO_VARIANT(
+            SNOWFLAKE.CORTEX.COMPLETE(
+                model_name, --'claude-4-sonnet',
+                ARRAY_CONSTRUCT(
+                    OBJECT_CONSTRUCT(
+                        'role', 'user',
+                        'content', CONCAT(
+                            'Analyze these support tickets. PRIVACY CRITICAL: Remove ALL personal info. Remove any names, emails, IP addresses or personal identifiable data in the text. When necessary replace it with a generic term such as customer / support agent / support manager / account team / etc..
 Return ONLY a JSON array with one object for each ticket. Do not include any text before or after the JSON array. Each JSON object must follow this structure:
 
 ticket_id: [from TICKET_ID field]
@@ -86,6 +79,6 @@ Process all tickets in this batch:',
     $$;
 
 
-    {% endfor %}
+
 {% endmacro %}
 

@@ -49,4 +49,6 @@ This macro replaces any combination of whitespace and 2 pipes with a single pipe
 The custom test `zuora_slugify_cardinality` tests the uniqueness of the `zuora_subscription_slugify` (eg. 2 different subscription names will result to 2 different `zuora_subscription_name_slugify`)
 {% enddocs %}
 
-
+{% docs product_name_mapped %}
+This macro maps product names using 3 different sources into consistent product categories. More information in: https://gitlab.com/gitlab-data/analytics/-/issues/23393
+{% enddocs %}

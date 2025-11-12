@@ -266,7 +266,7 @@ user_role_hierarchy_stamped_opportunity AS (
 */
 
   SELECT DISTINCT
-    prep_crm_opportunity.close_fiscal_year                                   AS fiscal_year,
+    prep_crm_opportunity.close_fiscal_year                       AS fiscal_year,
 
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_segment
@@ -275,7 +275,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.crm_user_sales_segment,
           role_account_owner.crm_user_sales_segment
         )
-    END                                                                      AS user_segment,
+    END                                                          AS user_segment,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_geo
         ELSE COALESCE(
@@ -284,7 +284,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.crm_user_geo,
           role_account_owner.crm_user_geo
         )
-    END                                                                     AS user_geo,
+    END                                                          AS user_geo,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_region
         ELSE COALESCE(
@@ -293,7 +293,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.crm_user_region,
           role_account_owner.crm_user_region
         )
-    END                                                                     AS user_region,
+    END                                                          AS user_region,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_area
         ELSE COALESCE(
@@ -302,7 +302,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.crm_user_area,
           role_account_owner.crm_user_area
         )
-    END                                                                     AS user_area,
+    END                                                          AS user_area,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_business_unit
         ELSE COALESCE(
@@ -310,10 +310,10 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.crm_user_business_unit,
           role_account_owner.crm_user_business_unit
         )
-    END                                                                     AS user_business_unit,
+    END                                                          AS user_business_unit,
 
-    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk             AS dim_crm_user_hierarchy_sk,
-    prep_crm_opportunity.crm_opp_owner_role_stamped                         AS user_role_name,
+    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk  AS dim_crm_user_hierarchy_sk,
+    prep_crm_opportunity.crm_opp_owner_role_stamped              AS user_role_name,
 
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_1
@@ -323,7 +323,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.user_role_level_1,
           role_account_owner.user_role_level_1
         )
-    END                                                                     AS user_role_level_1,
+    END                                                          AS user_role_level_1,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_2
         ELSE COALESCE(
@@ -332,7 +332,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.user_role_level_2,
           role_account_owner.user_role_level_2
         )
-    END                                                                     AS user_role_level_2,
+    END                                                          AS user_role_level_2,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_3
         ELSE COALESCE(
@@ -341,7 +341,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.user_role_level_3,
           role_account_owner.user_role_level_3
         )
-    END                                                                     AS user_role_level_3,
+    END                                                          AS user_role_level_3,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_4
         ELSE COALESCE(
@@ -349,7 +349,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.user_role_level_4,
           role_account_owner.user_role_level_4
         )
-    END                                                                     AS user_role_level_4,
+    END                                                          AS user_role_level_4,
     CASE 
       WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_5
         ELSE COALESCE(
@@ -357,7 +357,7 @@ user_role_hierarchy_stamped_opportunity AS (
           role_owner.user_role_level_5,
           role_account_owner.user_role_level_5
         )
-    END                                                                     AS user_role_level_5
+    END                                                          AS user_role_level_5
 
   FROM prep_crm_opportunity
   LEFT JOIN sheetload_sales_hierarchy

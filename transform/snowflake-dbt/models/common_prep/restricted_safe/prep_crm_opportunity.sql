@@ -852,15 +852,6 @@ final AS (
           )
     END                                                                                               AS dim_crm_opp_owner_stamped_hierarchy_sk,
 
-    /*
-    We create an additional key using only the Stamped Opp Owner Role for the downstream prep_crm_user_hierarchy.
-    Since not every opportunity has crm_opp_owner_role_stamped populated, we concatenate stamped and live roles to create dim_crm_opp_owner_stamped_hierarchy_sk.
-    However, prep_crm_user_hierarchy requires a hierarchy key containing only Stamped Opp Owner Role to prevent mixing user role names with their corresponding report key fields.
-    */
-    CONCAT(
-      UPPER(base.crm_opp_owner_role_stamped), '-', close_fiscal_year_live
-          )                                                                                           AS opp_owner_stamped_hierarchy_sk_for_prep_hierarchy,
-
     -- The following calculation involving COALESCE() is intended to temporarily reconcile BASE Opportunities that have incorrect hierarchy SKs 
     -- until we update the logic of dim_crm_opp_owner_stamped_hierarchy_sk to use stamped values instead of live ones.
     COALESCE(

@@ -17,20 +17,6 @@ sources:
       error_after: {count: 48, period: hour}
 
     tables:
-      - name: conversational_development_indices
-        columns:
-          - name: id
-            data_tests:
-              - not_null
-          - name: created_at
-            data_tests:
-              - not_null
-          - name: updated_at
-            data_tests:
-              - not_null
-          - name: usage_data_id
-            data_tests:
-              - not_null
       - name: fortune_companies
         freshness: null
       - name: hosts

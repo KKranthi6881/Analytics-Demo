@@ -721,3 +721,10 @@ models:
   description: CRM Account IDs that require special handling in the rpt_fy27_planning_account_data table with exception carving segment, geo etc.
 - name: sheetload_parent_account_exceptions_fy27_planning
   description: Parent Account IDs exceptions for the rpt_fy27_planning_parent_account_data table with exception carving segment, geo etc.
+- name: sheetload_sales_hierarchy_source
+  description: Sales Hierarchy including user role names, role levels and geo, region, segment etc. (except user name)
+  columns:
+    - name: user_role_name
+      data_tests:
+        - not_null
+        - unique

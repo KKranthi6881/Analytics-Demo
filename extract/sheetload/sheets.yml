@@ -437,3 +437,7 @@ sheets:
     tabs:
       - child_account_exceptions_fy27_planning
       - parent_account_exceptions_fy27_planning
+  - name: sales_hierarchy
+    owner: '@j_kim'
+    tabs:
+      - sales_hierarchy

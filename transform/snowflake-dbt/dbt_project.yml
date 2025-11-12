@@ -203,6 +203,9 @@ models:
       clickhouse_billing:
         +schema: clickhouse_billing
 
+      clickhouse:
+        +schema: clickhouse
+
       clickhouse_staging:
         +schema: clickhouse_staging
 
@@ -742,6 +745,10 @@ models:
 
       workspace_customer_success:
         +schema: workspace_customer_success
+        restricted_safe:
+          +schema: restricted_safe_workspace_customer_success
+          +tags: [ "safe" ]
+          secure: true
 
       workspace_data:
         +schema: workspace_data

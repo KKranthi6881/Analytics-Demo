@@ -46,3 +46,8 @@ seeds:
       description: ''
     - name: description
       description: ''
+  - name: product_level_deployment_delivery_tier
+    description: '{{ doc("product_level_deployment_delivery_tier_doc") }}'
+    columns:
+    - name: product_rate_plan_id
+      description: ''

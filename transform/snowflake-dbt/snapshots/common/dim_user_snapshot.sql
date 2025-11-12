@@ -36,7 +36,8 @@
                       'for_business_use',
                       'employee_count',
                       'country',
-                      'state'
+                      'state',
+                      'project_studio_enabled'
                      ],
           invalidate_hard_deletes=True
          )

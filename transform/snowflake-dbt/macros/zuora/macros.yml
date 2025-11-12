@@ -21,3 +21,5 @@ macros:
     description: '{{ doc("zuora_excluded_accounts") }}'
   - name: zuora_slugify
     description: '{{ doc("zuora_slugify") }}'
+  - name: product_name_mapped
+    description: '{{ doc("product_name_mapped") }}'

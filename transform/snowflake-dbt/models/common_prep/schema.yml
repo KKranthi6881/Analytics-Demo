@@ -1120,6 +1120,10 @@ models:
         description: '{{ doc("next_subscription_created_datetime") }}'
       - name: is_trial_subscription
         description: '{{ doc("is_trial_subscription") }}'
+      - name: is_usage_overage_billing_allowed
+        description: '{{ doc("is_usage_overage_billing_allowed") }}'
+      - name: is_usage_overage_terms_accepted
+        description: '{{ doc("is_usage_overage_terms_accepted") }}'
 
   - name: prep_subscription_lineage
     description:  '{{doc("prep_subscription_lineage")}}'
@@ -1360,6 +1364,7 @@ models:
     description: '{{ doc("prep_seat_link_installation_daily") }}'
     columns:
       - name: daily_seat_link_installation_product_sk
+        description: Surrogate key generated from report_date, dim_installation_id, and assignable_feature_set (add_on_type)
         data_tests:
           - not_null
           - unique:
@@ -1369,6 +1374,8 @@ models:
         description: '{{ doc("dim_installation_id") }}'
       - name: dim_subscription_id
         description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
       - name: subscription_name
         description: '{{ doc("subscription_name") }}'
       - name: host_name
@@ -1377,39 +1384,33 @@ models:
         description: '{{ doc("dim_host_id") }}'
       - name: dim_instance_id
         description: '{{ doc("dim_instance_id") }}'
+      - name: dim_product_tier_id
+        description: '{{ doc("dim_product_tier_id") }}'
       - name: product_delivery_type
         description: '{{ doc("product_delivery_type") }}'
       - name: product_deployment_type
         description: '{{ doc("product_deployment_type") }}'
-      - name: add_on_metrics_user_count
-        description: '{{ doc("add_on_metrics_user_count") }}'
+      - name: report_date
+        description: The date when the seat link data was reported
+        data_tests:
+          - not_null
+      - name: created_at
+        description: Timestamp when the seat link record was created
+      - name: updated_at
+        description: Timestamp when the seat link record was last updated
       - name: add_on_type_original
         description: '{{ doc("add_on_type_original") }}'
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q', 'duo_core', 'duo_nano']
-      - name: license_user_count
-        description: '{{ doc("license_user_count") }}'
+              values: ['GitLab_base', 'code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q', 'duo_core', 'duo_nano']
+      - name: assignable_feature_set
+        description: '{{ doc("assignable_feature_set") }}'
       - name: active_user_count
         description: '{{ doc("active_user_count") }}'
+      - name: license_user_count
+        description: '{{ doc("license_user_count") }}'
       - name: max_historical_user_count
         description: '{{ doc("max_historical_user_count") }}'
-      - name: addon_purchased_seats
-        description: '{{ doc("purchased_seats") }}'
-      - name: addon_assigned_seats
-        description: '{{ doc("assigned_seats") }}'
-      - name: duo_pro_license_users
-        description: '{{ doc("duo_pro_purchased_seats") }}'
-      - name: duo_pro_billable_users
-        description: '{{ doc("duo_pro_assigned_seats") }}'
-      - name: duo_enterprise_license_users
-        description: '{{ doc("duo_enterprise_purchased_seats") }}'
-      - name: duo_enterprise_billable_users
-        description: '{{ doc("duo_enterprise_assigned_seats") }}'
-      - name: duo_amazon_q_license_users
-        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
-      - name: duo_amazon_q_billable_users
-        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'

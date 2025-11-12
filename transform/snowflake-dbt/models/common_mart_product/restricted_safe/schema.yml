@@ -131,11 +131,15 @@ models:
       - name: product_tier_name
         description: '{{ doc("product_tier_name") }}'
       - name: is_duo_pro_trial
-        description: Flag indicating if the record represents a Duo Pro trial
+        description: '{{ doc("is_duo_pro_trial") }}'
       - name: is_duo_enterprise_trial
-        description: Flag indicating if the record represents a Duo Enterprise trial
+        description: '{{ doc("is_duo_enterprise_trial") }}'
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
+      - name: is_duo_core_features_enabled
+        description: '{{ doc("is_duo_core_features_enabled") }}'
+      - name: duo_core_status
+        description: '{{ doc("duo_core_status") }}'
       - name: is_max_billable_instance_for_subscription
         description: Flag indicating if this is the instance with the maximum billable users for the subscription
       - name: instance_type

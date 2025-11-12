@@ -142,3 +142,9 @@ macros:
       - name: date_part
         type: string
         description: The date part to add for the end condition (default 'month')
+      - name: buffer_duration
+        type: int
+        description: The duration of the buffer to subtract from filter dates for overlap (default 0)
+      - name: buffer_date_part
+        type: string
+        description: The date part for the buffer duration (default 'day')

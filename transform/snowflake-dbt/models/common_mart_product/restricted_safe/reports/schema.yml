@@ -805,13 +805,13 @@ models:
       - name: duo_amazon_q_billable_users_coalesced
         description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
       - name: is_duo_pro_trial
-        description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
+        description: '{{ doc("is_duo_pro_trial") }}'
       - name: is_duo_enterprise_trial
-        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
+        description: '{{ doc("is_duo_enterprise_trial") }}'
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
       - name: is_duo_core_features_enabled
-        description: Boolean flag indicating whether GitLab Duo Core features are enabled for the namespace. This is determined from either service ping data or namespace settings.
+        description: '{{ doc("is_duo_core_features_enabled") }}'
 
   - name: rpt_duo_license_utilization_monthly
     description: This model provides reporting on monthly Duo seat utilization. Metric nuances described in column descriptions.
@@ -1002,108 +1002,38 @@ models:
             - dim_installation_id
     columns:
       - name: reporting_date
-        description: Date of reported license/billable user count associated with Duo Pro and Duo Enterprise and EAP.
-      - name: dim_installation_id
-        description: Unique identifier for Self-Managed/Dedicated installations.
-      - name: dim_namespace_id
-        description: Unique identifier for GitLab.com namespaces.
-      - name: duo_pro_license_users_coalesced
-        description: '{{ doc("duo_pro_license_users_coalesced") }}'
-      - name: duo_pro_billable_users
-        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
-      - name: duo_enterprise_license_users
-        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
-      - name: duo_enterprise_billable_users
-        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
-      - name: duo_amazon_q_license_users
-        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
-      - name: duo_amazon_q_billable_users
-        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
-      - name: is_duo_pro_trial
-        description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
-      - name: is_duo_enterprise_trial
-        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
-      - name: namespace_is_internal
-        description: '{{ doc("namespace_is_internal") }}'
-        
-  - name: rpt_ping_instance_anomalous_users
-    description: '{{ doc("rpt_ping_instance_anomalous_users") }}'
-    columns:
-      - name: ping_created_date_month
-        description: '{{ doc("ping_created_date_month") }}'
-      - name: dim_instance_id
-        description: '{{ doc("dim_instance_id") }}'
-        data_tests:
-          - not_null
-      - name: dim_ping_instance_id
-        description: '{{ doc("dim_ping_instance_id") }}'
+        description: Date of reported license/billable user count associated with a particular add-on.
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
-        data_tests:
-          - not_null
-      - name: host_name
-        description: Host name of the GitLab instance.
-      - name: major_minor_version
-        description: GitLab version in major.minor format.
-      - name: corrected_user_count
-        description: Adjusted user count using the higher of instance_user_count or umau_value to address data quality issues.
-      - name: original_umau_value
-        description: Original UMAU (Unique Monthly Active Users) value from the ping data for reference.
-      - name: umau
-        description: Unique Monthly Active Users (UMAU) value with negative values floored to 0.
-      - name: prev_umau
-        description: Previous month's UMAU value for growth analysis.
-      - name: prev_user_count
-        description: Previous month's corrected user count for growth analysis.
-      - name: umau_growth_pct
-        description: Month-over-month percentage growth in UMAU.
-      - name: user_count_growth_pct
-        description: Month-over-month percentage growth in user count.
-      - name: umau_ratio
-        description: Ratio of UMAU to corrected user count.
-      - name: log_umau_ratio
-        description: Natural logarithm of UMAU ratio plus small constant for statistical analysis.
-      - name: z_score_raw
-        description: Z-score for raw UMAU ratio compared to monthly population.
-      - name: z_score_log
-        description: Z-score for log-transformed UMAU ratio compared to monthly population.
-      - name: umau_growth_zscore_raw
-        description: Z-score for raw UMAU growth percentage compared to monthly population.
-      - name: umau_growth_zscore_log
-        description: Z-score for log-transformed UMAU growth compared to monthly population.
-      - name: user_count_growth_zscore_raw
-        description: Z-score for raw user count growth percentage compared to monthly population.
-      - name: user_count_growth_zscore_log
-        description: Z-score for log-transformed user count growth compared to monthly population.
-      - name: had_zero_umau
-        description: Boolean flag indicating if the original UMAU value was zero (before flooring).
-      - name: is_improbable_zscore_umau_ratio_log
-        description: Boolean flag for instances with log UMAU ratio Z-score < -5, indicating improbable ratios.
-      - name: is_anomalous_umau_growth_zscore
-        description: Boolean flag for instances with absolute UMAU growth Z-score > 5.
-      - name: is_anomalous_user_count_growth_zscore
-        description: Boolean flag for instances with absolute user count growth Z-score > 5.
-      - name: is_impossible_scale_mismatch
-        description: Boolean flag for large instances (≥20K users) with zero UMAU, indicating impossible scale mismatch.
-      - name: is_high_confidence_anomaly
-        description: Boolean flag for instances flagged for both improbable UMAU ratio and anomalous user count growth.
-      - name: is_likely_duplicate_same_large_user_count
-        description: Boolean flag for instances with identical large user counts in the same month, indicating potential duplicates.
-      - name: is_likely_duplicate_multiple_installs
-        description: Boolean flag for instances with multiple installations reporting in the same month.
-      - name: monthly_population_avg_umau_growth
-        description: Average UMAU growth percentage for the monthly population, used for Z-score context.
-      - name: monthly_population_stddev_umau_growth
-        description: Standard deviation of UMAU growth percentage for the monthly population.
-      - name: monthly_population_avg_user_count_growth
-        description: Average user count growth percentage for the monthly population, used for Z-score context.
-      - name: monthly_population_stddev_user_count_growth
-        description: Standard deviation of user count growth percentage for the monthly population.
-      - name: monthly_population_avg_ratio
-        description: Average UMAU ratio for the monthly population, used for Z-score context.
-      - name: monthly_population_stddev_ratio
-        description: Standard deviation of UMAU ratio for the monthly population.
-      - name: monthly_population_avg_log_ratio
-        description: Average log-transformed UMAU ratio for the monthly population.
-      - name: monthly_population_stddev_log_ratio
-        description: Standard deviation of log-transformed UMAU ratio for the monthly population.
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: is_duo_pro_trial
+        description: '{{ doc("is_duo_pro_trial") }}'
+      - name: is_duo_enterprise_trial
+        description: '{{ doc("is_duo_enterprise_trial") }}'
+      - name: namespace_is_internal
+        description: '{{ doc("namespace_is_internal") }}'
+      - name: is_duo_core_features_enabled
+        description: '{{ doc("is_duo_core_features_enabled") }}'
+      - name: duo_core_status
+        description: '{{ doc("duo_core_status") }}'
+      - name: duo_core_license_users_coalesced
+        description: Number of users eligible for Duo Core features (calculated as base license users minus add-on billable users) when Duo Core is enabled.
+      - name: duo_core_billable_users_coalesced
+        description: Number of users with access to Duo Core features (calculated as base billable users minus add-on billable users) when Duo Core is enabled.
+      - name: duo_pro_license_users_coalesced
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_users_coalesced
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_users_coalesced
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_users_coalesced
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_users_coalesced
+        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+      - name: duo_amazon_q_billable_users_coalesced
+        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+      - name: gitlab_license_users_coalesced
+        description: Number of licensed users for the GitLab base product.
+      - name: gitlab_billable_users_coalesced
+        description: Number of billable users for the GitLab base product.

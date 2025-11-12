@@ -1,37 +1,24 @@
 {{config(
-
-    materialized='incremental',
-    unique_key='event_id',
-    tags=['product'],
-    full_refresh= only_force_full_refresh(),
-    on_schema_change='sync_all_columns',
-    post_hook=["{{ rolling_window_delete('behavior_at','day',30) }}"],
-    cluster_by=['behavior_at::DATE'],
-    snowflake_warehouse=generate_warehouse_name('XL')
+    materialized='view',
+    tags=['product']
   )
-
 }}
 
--- depends_on: {{ ref('snowplow_unnested_events') }}
 
-WITH unioned_view AS (
+WITH source AS (
 
-{{ schema_union_limit('snowplow_', 'snowplow_unnested_events', 'derived_tstamp', 30, database_name=env_var('SNOWFLAKE_PREP_DATABASE'), excluded_col=['is_staging_event']) }}
+  SELECT *
+  FROM {{ ref('prep_snowplow_unnested_events_all') }}
 
 ),
 
 final AS (
 
-  {{ macro_prep_snowplow_unnested_events_all(unioned_view) }}
-  {% if is_incremental() %}
-    WHERE behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
-  {% endif %}
+  SELECT *
+  FROM source
+  WHERE behavior_at > DATEADD('day', -30, CURRENT_DATE())
+
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@utkarsh060",
-    updated_by="@utkarsh060",
-    created_date="2024-06-11",
-    updated_date="2024-06-11"
-) }}
+SELECT *
+FROM final

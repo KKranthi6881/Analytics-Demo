@@ -82,17 +82,17 @@ filtered AS (
     ON base.ticket_id = ticket_comments.ticket_id
   LEFT JOIN ticket_tags
     ON base.ticket_id = ticket_tags.ticket_id
-    AND (
-      base.ticket_description IS NOT NULL
-      OR LENGTH(COALESCE(ticket_comments.ticket_comment_body_text, '')) > 0
-    )
-    AND NOT UPPER(
-      TRIM(ticket_comments.ticket_comment_body_text)
-    ) LIKE ANY (
-      '## ORGANIZATION NOTES%',
-      '--- ## ORGANIZATION NOTES%',
-      '## THIS ORGANIZATION HAS THE FOLLOWING ACTIVE SUBSCRIPTION TYPES%'
-    )
+     AND (
+       base.ticket_description IS NOT NULL
+       OR LENGTH(COALESCE(ticket_comments.ticket_comment_body_text, '')) > 0
+     )
+     AND NOT UPPER(
+       TRIM(ticket_comments.ticket_comment_body_text)
+     ) LIKE ANY (
+       '## ORGANIZATION NOTES%',
+       '--- ## ORGANIZATION NOTES%',
+       '## THIS ORGANIZATION HAS THE FOLLOWING ACTIVE SUBSCRIPTION TYPES%'
+     )
   GROUP BY
     base.ticket_id,
     base.ticket_subject,

@@ -10,6 +10,7 @@
 {% for db in production_databases %}
 
     {%- set db_name = get_database_name(db, is_production) -%}
+    {{ log("production_databases: " ~ production_databases, info=True) }}
     {{ log("db: " ~ db, info=True) }}
     {{ log("is_production: " ~ is_production, info=True) }}
     {{ log("db_name: " ~ db_name, info=True) }}

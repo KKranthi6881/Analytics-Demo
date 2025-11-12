@@ -1671,6 +1671,11 @@ models:
       
 - name: rpt_team_member_duo_adoption
   description: Daily grain report tracking GitLab team member Duo adoption and activity metrics. Focuses on individual contributor engineers in the Engineering division to measure engagement with Duo workflows and AI features.
+  data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        combination_of_columns:
+          - employee_id
+          - date_actual
   columns:
     - name: employee_id
       description: Unique identifier for the team member employee

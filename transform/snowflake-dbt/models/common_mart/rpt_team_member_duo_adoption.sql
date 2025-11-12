@@ -94,7 +94,6 @@ user_activity AS (
     dim_user_id,
     last_activity_date
   FROM users
-  ORDER BY 1, 2
 
 ),
 
@@ -138,8 +137,8 @@ ai_activity AS (
   FROM gitlab_dotcom_ai_usage_events_source_data
   INNER JOIN user_team_member_map
     ON gitlab_dotcom_ai_usage_events_source_data.user_id = user_team_member_map.user_id
-  -- Event ids provided by Darva Satcher and interpreted from https://gitlab.com/gitlab-org/gitlab/-/blob/017388152b1df331571603724b4839fdf55dd235/ee/lib/gitlab/tracking/ai_tracking.rb 
-  WHERE gitlab_dotcom_ai_usage_events_source_data.ai_usage_event IN (3, 4, 8, 9, 22)
+  -- code_suggestion_accepted_in_ide, code_suggestion_rejected_in_ide, agent_platform_session_created, agent_platform_session_started, agent_platform_session_resumed 
+  WHERE gitlab_dotcom_ai_usage_events_source_data.ai_usage_event IN (3, 4, 8, 9, 22) 
   GROUP BY 1, 2, 3
 
 ),

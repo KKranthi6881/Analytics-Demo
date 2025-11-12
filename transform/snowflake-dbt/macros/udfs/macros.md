@@ -1,13 +1,13 @@
-{% docs analyze_ticket %}
+{% docs zendesk_analyze_ticket %}
 
-# ANALYZE_TICKET
+# ZENDESK_ANALYZE_TICKET
 
 Analyzes support tickets using Snowflake Cortex Complete (Claude) to extract structured insights and classify ticket attributes.
 
 ## Function Signature
 
 ```sql
-ANALYZE_TICKET(
+ZENDESK_ANALYZE_TICKET(
     comments   STRING,
     is_prod    BOOLEAN DEFAULT FALSE,
     model_name STRING  DEFAULT 'claude-4-sonnet'
@@ -49,27 +49,27 @@ Automatically masks all personally identifiable information (PII) including name
 
 ```sql
 -- Production mode
-SELECT ANALYZE_TICKET(ticket_comments, TRUE, 'claude-4-sonnet') 
+SELECT ZENDESK_ANALYZE_TICKET(ticket_comments, TRUE, 'claude-4-sonnet') 
 FROM support_tickets;
 
 -- Test mode
-SELECT ANALYZE_TICKET(ticket_comments) 
+SELECT ZENDESK_ANALYZE_TICKET(ticket_comments) 
 FROM support_tickets 
 LIMIT 1;
 ```
 
 {% enddocs %}
 
-{% docs clean_content %}
+{% docs zendesk_clean_content %}
 
-# CLEAN_CONTENT
+# ZENDESK_CLEAN_CONTENT
 
 Sanitizes support ticket text by removing personally identifiable information (PII), system paths, and noise patterns to prepare content for analysis.
 
 ## Function Signature
 
 ```sql
-CLEAN_CONTENT(content_text STRING)
+ZENDESK_CLEAN_CONTENT(content_text STRING)
 RETURNS STRING
 ```
 
@@ -110,13 +110,13 @@ The function performs the following transformations:
 
 ```sql
 -- Clean individual ticket content
-SELECT CLEAN_CONTENT(ticket_description) AS cleaned_text
+SELECT ZENDESK_CLEAN_CONTENT(ticket_description) AS cleaned_text
 FROM support_tickets;
 
 -- Use in data pipeline
 SELECT 
     ticket_id,
-    CLEAN_CONTENT(comments) AS sanitized_comments
+    ZENDESK_CLEAN_CONTENT(comments) AS sanitized_comments
 FROM raw_tickets;
 ```
 

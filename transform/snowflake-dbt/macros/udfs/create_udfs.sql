@@ -14,8 +14,8 @@
     {{regexp_substr_to_array()}}
     {{crc32()}}
     {{parse_bigquery_object_array()}}
-    {{clean_content()}}
-    {{analyze_ticket()}}
+    {{zendesk_clean_content()}}
+    {{zendesk_analyze_ticket()}}
 
 
 
@@ -29,8 +29,8 @@
     {{regexp_substr_to_array()}}
     {{crc32()}}
     {{parse_bigquery_object_array()}}
-    {{clean_content()}}
-    {{analyze_ticket()}}
+    {{zendesk_clean_content()}}
+    {{zendesk_analyze_ticket()}}
 
 {%- endif -%}
 

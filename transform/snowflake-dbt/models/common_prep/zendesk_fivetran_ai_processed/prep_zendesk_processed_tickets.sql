@@ -73,7 +73,7 @@ filtered AS (
     ) AS remove_tags,
     -- Enhanced comment processing with text reduction
     LISTAGG(
-      DISTINCT "{{ this.database }}".{{ this.schema }}.clean_content(content_text => ticket_comments.ticket_comment_body_text),
+      DISTINCT "{{ this.database }}".{{ this.schema }}.zendesk_clean_content(content_text => ticket_comments.ticket_comment_body_text),
       '\n\n'
     ) AS comments,
     MAX(base.synced_at) AS synced_at
@@ -105,7 +105,7 @@ analyzed AS (
     filtered.ticket_id,
     filtered.ticket_subject,
     filtered.ticket_description,
-    "{{ this.database }}".{{ this.schema }}.analyze_ticket(
+    "{{ this.database }}".{{ this.schema }}.zendesk_analyze_ticket(
       comments => CONCAT(
         filtered.ticket_id, ' ',
         filtered.ticket_subject, ' ',

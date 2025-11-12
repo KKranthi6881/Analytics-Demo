@@ -1,10 +1,10 @@
 version: 2
 
 macros:
-  - name: analyze_ticket
-    description: '{{ doc("analyze_ticket") }}'
-  - name: clean_content
-    description: '{{ doc("clean_content") }}'
+  - name: zendesk_analyze_ticket
+    description: '{{ doc("zendesk_analyze_ticket") }}'
+  - name: zendesk_clean_content
+    description: '{{ doc("zendesk_clean_content") }}'
   - name: crc32
     description: '{{ doc("crc32") }}'
   - name: create_udfs

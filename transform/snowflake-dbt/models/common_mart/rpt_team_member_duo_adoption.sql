@@ -138,6 +138,7 @@ ai_activity AS (
   INNER JOIN user_team_member_map
     ON gitlab_dotcom_ai_usage_events_source_data.user_id = user_team_member_map.user_id
   -- code_suggestion_accepted_in_ide, code_suggestion_rejected_in_ide, agent_platform_session_created, agent_platform_session_started, agent_platform_session_resumed 
+  -- event enum at https://gitlab.com/gitlab-org/gitlab/-/blob/017388152b1df331571603724b4839fdf55dd235/ee/lib/gitlab/tracking/ai_tracking.rb
   WHERE gitlab_dotcom_ai_usage_events_source_data.ai_usage_event IN (3, 4, 8, 9, 22) 
   GROUP BY 1, 2, 3
 

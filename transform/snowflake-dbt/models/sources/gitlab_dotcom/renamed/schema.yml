@@ -17,8 +17,6 @@ models:
         description: Timestamp when the AI usage event occurred
       - name: ai_usage_event
         description: Numeric identifier for the type of AI event
-      - name: ai_usage_event_name
-        description: Label for the type of AI event
       - name: user_id
 
   - name: gitlab_dotcom_alert_management_alert_assignees_source

@@ -14,6 +14,22 @@
   ])
 }},
 
+child_exceptions AS (
+
+  SELECT *
+  FROM {{ ref('sheetload_child_account_exceptions_fy27_planning') }}
+  WHERE dim_crm_account_id IS NOT NULL
+
+),
+
+parent_exceptions AS (
+
+  SELECT *
+  FROM {{ ref('sheetload_parent_account_exceptions_fy27_planning') }}
+  WHERE global_ultimate_parent_account_id IS NOT NULL
+
+),
+
 -- Raw Salesforce account data - required for various fields
 account AS (
   SELECT *
@@ -1093,7 +1109,15 @@ SELECT
   --add error handling for null global_ultimate_parent_account_ids
   COALESCE(base_with_area.global_ultimate_parent_account_id, base_with_area.dim_crm_account_id)                           AS global_ultimate_parent_account_id,
   COALESCE(base_with_area.global_ultimate_parent_account_name, base_with_area.crm_account_name)                           AS global_ultimate_parent_account_name,
-  base_with_area.* EXCLUDE (global_ultimate_parent_account_id, global_ultimate_parent_account_name),
+  base_with_area.* EXCLUDE (global_ultimate_parent_account_id, global_ultimate_parent_account_name, carving_segment, carving_geo, carving_region, carving_area),
+
+  -- Apply exceptions with priority: child exception > parent exception > calculated value
+  COALESCE(ce.carving_segment, pe.carving_segment, base_with_area.carving_segment) AS carving_segment,
+  COALESCE(ce.carving_geo, pe.carving_geo, base_with_area.carving_geo) AS carving_geo,
+  COALESCE(ce.carving_region, pe.carving_region, base_with_area.carving_region) AS carving_region,
+  COALESCE(ce.carving_area, pe.carving_area, base_with_area.carving_area) AS carving_area,
+  ce.exceptions_comment AS child_exception_comment,
+
   COALESCE(ci.ci_utilization, 0)                                                                                          AS ci_utilization,
   COALESCE(duo.duo_arr, 0)                                                                                                AS duo_arr,
   COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+", 0)                                                          AS "Total Ultimate Seats on Gitlab 17.2+",
@@ -1196,3 +1220,8 @@ LEFT JOIN valid_domestic_parents AS vdp
     AND base_with_area.final_geo = vdp.final_geo
 LEFT JOIN domestic_parent_totals AS dpt
   ON base_with_area.global_ultimate_parent_account_id = dpt.parent_id
+LEFT JOIN child_exceptions AS ce
+  ON base_with_area.dim_crm_account_id = ce.dim_crm_account_id
+LEFT JOIN parent_exceptions AS pe
+  ON base_with_area.global_ultimate_parent_account_id = pe.global_ultimate_parent_account_id
+    AND base_with_area.du_region = pe.du_region

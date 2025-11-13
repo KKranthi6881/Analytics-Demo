@@ -1,12 +1,12 @@
 {{ config(
     materialized='incremental',
     incremental_strategy='delete+insert',
-    unique_key='behavior_structured_event_pk',
+    unique_key=['behavior_structured_event_pk', 'behavior_at'],
     tags=['product', 'mnpi_exception'],
     full_refresh=only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     cluster_by=['behavior_at::DATE','event_action'],
-    automatic_clustering='true',  
+    automatic_clustering='true',
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
@@ -129,22 +129,22 @@ report AS (
     structured_behavior.unique_instance_id,
     structured_behavior.host_name,
     structured_behavior.gsc_instance_version,
-    CASE 
-      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
+    CASE
+      WHEN structured_behavior.gsc_instance_version IS NOT NULL
         AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) != ''
         AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) != ''
           THEN SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) || '.' || SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2)
-      ELSE NULL 
+      ELSE NULL
     END AS major_minor_version,
-    CASE 
-      WHEN structured_behavior.gsc_instance_version IS NOT NULL 
+    CASE
+      WHEN structured_behavior.gsc_instance_version IS NOT NULL
         AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) != ''
         AND SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) != ''
         AND TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) IS NOT NULL
         AND TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER) IS NOT NULL
-          THEN TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) * 100 + 
+          THEN TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 1) AS NUMBER) * 100 +
         TRY_CAST(SPLIT_PART(structured_behavior.gsc_instance_version, '.', 2) AS NUMBER)
-      ELSE NULL 
+      ELSE NULL
     END AS major_minor_version_num,
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,

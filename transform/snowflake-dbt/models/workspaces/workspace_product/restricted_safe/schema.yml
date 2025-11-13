@@ -94,7 +94,7 @@ models:
       - name: is_mapped_to_growth_metrics
         description: Boolean flag denoting whether we can map at least one product entity to the opportunity AND the product entity appears in our Growth metrics (as defined as being present in `rpt_plg_funnel`)
       - name: product_entity_contains_valuable_signup
-        description: Flag denoting whether one of the product entities associated with the opportunity contains a valuable signup. This will be `Unknown` if we cannot map the oppotunity to a product entity _OR_ if we cannot map the product entity to an email address (ex. Self-Managed)
+        description: Flag denoting whether one of the product entities associated with the opportunity contains a valuable signup. This will be `Unknown` if we cannot map the opportunity to a product entity _OR_ if we cannot map the product entity to an email address (ex. Self-Managed)
       - name: has_team_activation
         description: Flag denoting whether one of the product entities associated with the opportunity reached team activation. This will be `Unknown` if we cannot map the opportunity to a product entity
       - name: add_pricing_info_on_user_billing_page

@@ -94,6 +94,7 @@ high_value_case AS (
   SELECT *
   FROM high_value_case_prep
   WHERE created_date = last_high_value_date
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id ORDER BY created_date DESC, case_id DESC) = 1
 ),
 
 -- start_values AS ( -- This is a large slow to query table

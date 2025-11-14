@@ -80,7 +80,7 @@ Error, Setup Problem, Environment Issue, Migration Issue, Account-Billing, Gener
 Problem, Other.
 {% enddocs %}
 
-{% docs prep_zendesk_processed_ai_inspected_tickets_category %}
+{% docs prep_zendesk_processed_tickets_ai_inspected_category %}
 AI-classified primary GitLab product stage affected. Possible values: Plan, Create, Verify, Package, Deploy, Monitor,
 Secure, Govern, Analytics, AI-powered, ModelOps, Infrastructure, Data Access, Production Engineering, Other.
 {% enddocs %}

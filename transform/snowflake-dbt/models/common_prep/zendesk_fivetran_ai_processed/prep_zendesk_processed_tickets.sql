@@ -16,9 +16,9 @@ WITH base AS (
   FROM {{ ref('zendesk_fivetran_ticket_source') }}
   WHERE created_at >= DATEADD('year', -3, CURRENT_DATE())
     AND (
-      ticket_form_id = '426148'         -- self-managed
-      OR ticket_form_id = '334447'      -- saas
-      OR ticket_form_id = '360001264259'   -- emergencies
+      ticket_form_id = '426148'           -- self-managed
+      OR ticket_form_id = '334447'        -- saas
+      OR ticket_form_id = '360001264259'  -- emergencies
       OR ticket_form_id = '4414917877650' -- dedicated
     )
     AND (ticket_status = 'closed')

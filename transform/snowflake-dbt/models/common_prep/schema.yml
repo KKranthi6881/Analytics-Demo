@@ -4612,6 +4612,7 @@ models:
         description: '{{ doc("comment_submission_channel") }}'
       - name: ticket_comment_body_text
         description: Note this is RED data. This is the text contained in a given comment and may contain sensitive data.
+        tags: ["red_data"]
         meta:
           sensitive: true
       - name: created_at

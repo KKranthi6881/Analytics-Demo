@@ -35,6 +35,7 @@ opportunity_snapshots, For CRM opportunity snapshots
 people, Related to the People team data.
 product,For large product analytics data
 purchase_channel, Related to identifying types of purchase channel data
+red_data,Used to track which fields are considered RED data
 retention, Related to retention of customers
 retention_snapshots, Related to snapshotted retention data
 safe, for models that need to be compliant with the SAFE framework

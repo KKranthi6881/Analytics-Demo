@@ -6,7 +6,7 @@
 {%- set target_schema_name = "COMMON_PREP" -%}
 {%- set function_name = "ZENDESK_ANALYZE_TICKET" -%}
 {%- set is_production = target.name in production_targets -%}
-{{ log("production_targets: " ~ production_targets | trim, info=True) }}
+
 {% for db in production_databases %}
 
     {%- set db_name = get_database_name(db, is_production) -%}

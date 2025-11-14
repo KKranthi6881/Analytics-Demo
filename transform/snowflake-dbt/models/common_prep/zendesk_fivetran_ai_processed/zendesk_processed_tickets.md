@@ -85,7 +85,7 @@ AI-classified primary GitLab product stage affected. Possible values: Plan, Crea
 Secure, Govern, Analytics, AI-powered, ModelOps, Infrastructure, Data Access, Production Engineering, Other.
 {% enddocs %}
 
-{% docs prep_zendesk_processed_ai_inspected_tickets_product_group %}
+{% docs prep_zendesk_processed_tickets_ai_inspected_product_group %}
 AI-identified specific GitLab product group responsible for the feature or component mentioned in the ticket (e.g.,
 pipeline execution, code review, runner, duo chat). Returns "not applicable" if no specific product group can be
 determined.

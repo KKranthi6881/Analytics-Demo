@@ -155,9 +155,15 @@ sales_dev_opps AS (
     rpt_crm_opportunity_pipeline_snapshot.pipeline_net_arr,
     NULL                                                               AS pipeline_net_arr_qtd, -- Nullified as per requirement
     rpt_crm_opportunity_pipeline_snapshot.first_order_booked_net_arr,
-    rpt_crm_opportunity_pipeline_snapshot.net_arr_live                AS net_arr,
+    rpt_crm_opportunity_pipeline_snapshot.net_arr_live                 AS net_arr,
     rpt_crm_opportunity_pipeline_snapshot.net_arr_stage_1,
     rpt_crm_opportunity_pipeline_snapshot.xdr_net_arr_stage_1,
+    CASE 
+      WHEN rpt_crm_opportunity_pipeline_snapshot.crm_account_focus_account = TRUE 
+        AND rpt_crm_opportunity_pipeline_snapshot.order_type IN ('1. New - First Order', '2. New - Connected')
+      THEN rpt_crm_opportunity_pipeline_snapshot.xdr_net_arr_stage_1 * 2
+      ELSE rpt_crm_opportunity_pipeline_snapshot.xdr_net_arr_stage_1 
+    END                                                                 AS xdr_net_arr_stage_1_quota,
     rpt_crm_opportunity_pipeline_snapshot.xdr_net_arr_stage_3
   FROM rpt_crm_opportunity_pipeline_snapshot
   WHERE (rpt_crm_opportunity_pipeline_snapshot.sdr_bdr_user_id IS NOT NULL 
@@ -537,6 +543,7 @@ final AS (
     opp_to_lead.bdr_stage_3_net_arr,
     opp_to_lead.net_arr_stage_1,
     opp_to_lead.xdr_net_arr_stage_1,
+    opp_to_lead.xdr_net_arr_stage_1_quota,
     opp_to_lead.xdr_net_arr_stage_3,
     opp_to_lead.sales_accepted_date,
     opp_to_lead.sales_accepted_fiscal_quarter_name,
@@ -826,6 +833,7 @@ final AS (
     opps_missing_link.bdr_stage_3_net_arr,
     opps_missing_link.net_arr_stage_1,
     opps_missing_link.xdr_net_arr_stage_1,
+    opps_missing_link.xdr_net_arr_stage_1_quota,
     opps_missing_link.xdr_net_arr_stage_3,
     opps_missing_link.sales_accepted_date,
     opps_missing_link.sales_accepted_fiscal_quarter_name,

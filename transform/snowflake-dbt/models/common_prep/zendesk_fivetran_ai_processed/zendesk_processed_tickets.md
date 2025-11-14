@@ -91,7 +91,7 @@ pipeline execution, code review, runner, duo chat). Returns "not applicable" if 
 determined.
 {% enddocs %}
 
-{% docs prep_zendesk_processed_ai_inspected_tickets_product_area %}
+{% docs prep_zendesk_processed_tickets_ai_inspected_product_area %}
 AI-classified product area, categorized only if the customer issue clearly relates to one of these areas: Monetization,
 Security, AI, Platforms & Infrastructure, Core DevOps. Otherwise, returns "not applicable".
 {% enddocs %}

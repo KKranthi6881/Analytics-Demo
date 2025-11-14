@@ -3,16 +3,16 @@ version: 2
 models:
     - name: snowplow_fishtown_good_events_source
       description: This is the source table for snowplow events captured by Fishtown's infrastructure.
-    
+
     - name: snowplow_fishtown_good_events_sample_source
       description: This is the source table for a subset of snowplow events captured by Fishtown's infrastructure.
-    
+
     - name: snowplow_fishtown_bad_events_source
       description: This is the source table for bad event data sent to Fishtown's infrastructure.
 
     - name: snowplow_gitlab_good_events_source
       description: This is the source table for snowplow events captured by GitLab's infrastructure.
-    
+
     - name: snowplow_gitlab_good_events_sample_source
       description: This is the source table for a subset of snowplow events captured by GitLab's infrastructure.
 
@@ -110,6 +110,9 @@ models:
         description: ' {{ doc("event_format") }} '
       - name: event_id
         description: ' {{ doc("event_id") }} '
+        tests:
+          - unique:
+              where: "behavior_at >= DATEADD(day, -3, CURRENT_DATE())"
       - name: event_name
         description: ' {{ doc("event_name") }} '
       - name: event_vendor
@@ -497,7 +500,7 @@ models:
         - gitlab_standard, gitlab_service_ping, gitlab_experiment
         - code_suggestions, ide_extension_version
         - PerformanceTiming, web_page
-      
+
       columns:
       - name: discovery_event_id
         description: "{{ doc('snowplow_context_discovery_event_id') }}"
@@ -514,7 +517,7 @@ models:
         description: "{{ doc('snowplow_context_schema_name') }}"
         tests:
           - accepted_values:
-              values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment', 
+              values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment',
                       'code_suggestions', 'ide_extension_version', 'performance_timing', 'web_page']
 
       - name: discovery_schema_version

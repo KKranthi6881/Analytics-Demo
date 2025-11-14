@@ -19,7 +19,7 @@ models:
     - name: snowplow_gitlab_bad_events_source
       description: This is the source table for bad event data sent to GitLab's infrastructure.
 
-    - name: snowplow_event_counts
+    - name: snowplow_events_count
       description: This model counts the number of occurrences for each unique event ID in the Snowplow GitLab good events source. It is materialized incrementally and uses a merge strategy to update event counts.
       columns:
         - name: clean_event_id

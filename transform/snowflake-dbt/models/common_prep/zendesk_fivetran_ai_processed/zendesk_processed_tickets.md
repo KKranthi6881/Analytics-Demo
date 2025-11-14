@@ -96,7 +96,7 @@ AI-classified product area, categorized only if the customer issue clearly relat
 Security, AI, Platforms & Infrastructure, Core DevOps. Otherwise, returns "not applicable".
 {% enddocs %}
 
-{% docs prep_zendesk_processed_tickets_model %}
+{% docs prep_zendesk_processed_tickets_model_name %}
 The AI model used for processing the ticket content (e.g., GPT model version).
 {% enddocs %}
 

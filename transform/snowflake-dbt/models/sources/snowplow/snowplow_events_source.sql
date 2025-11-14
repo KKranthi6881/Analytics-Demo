@@ -1,6 +1,6 @@
 {{ config(
     materialized = 'incremental',
-    unique_key = ["event_id", "behavior_at"],
+    incremental_strategy='append',
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     post_hook =["{{ rolling_window_delete('behavior_at','month', 25) }}"],

@@ -43,7 +43,7 @@ models:
       description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_product_group") }}'
     - name: ai_inspected_product_area
       description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_product_area") }}'
-    - name: model
+    - name: model_name
       description: '{{ doc("prep_zendesk_processed_tickets_model") }}'
     - name: completion_tokens
       description: '{{ doc("prep_zendesk_processed_tickets_completion_tokens") }}'

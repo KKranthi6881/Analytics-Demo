@@ -36,8 +36,8 @@ def test_query_table():
     """
     Test query_table function
     """
-    full_table_path = "raw:tap_zendesk.tickets"
-    expected_mcon = "MCON++07a010bd-4365-442a-9bec-c06ac57c28dc++557c5de5-160a-4026-99fb-9ec2985c510b++table++raw:tap_zendesk.tickets"
+    full_table_path = "raw:tap_postgres.gitlab_db_notes"
+    expected_mcon = "MCON++07a010bd-4365-442a-9bec-c06ac57c28dc++557c5de5-160a-4026-99fb-9ec2985c510b++table++raw:tap_postgres.gitlab_db_notes"
 
     actual_mcon = query_table(full_table_path)
 

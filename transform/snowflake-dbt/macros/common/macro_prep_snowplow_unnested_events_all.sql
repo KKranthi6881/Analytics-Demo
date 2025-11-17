@@ -36,25 +36,19 @@ SELECT
   gsc_pseudonymized_user_id,
   page_urlhost                                                                                                 AS page_url_host,
   app_id,
-  -- More information about this: https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-guides/duo-analysis/#mapping-usage-to-installations
+  /* Deployment type:
+
+    - Dedicated: Check app_id suffix first as it's the most specific identifier
+    - SM: Check app_id suffix or Self-Managed delivery type
+    - GitLab.com: Default for remaining SaaS instances or specific instance ID
+
+    This order helps avoid misclassifying Dedicated instances as GitLab.com
+  */
   CASE
-    WHEN unioned_view.deployment_type = 'gitlab.com'
-      OR unioned_view.realm = 'saas'
-        THEN 'GitLab.com'
-    WHEN unioned_view.deployment_type = 'dedicated' OR unioned_view.app_id LIKE '%_dedicated'
-      THEN 'Dedicated'
-    WHEN unioned_view.deployment_type = 'self-managed' OR unioned_view.app_id LIKE '%_sm'
-      THEN 'Self-Managed'
+    WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
+    WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed'
+    WHEN delivery_type = 'SaaS' OR instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com'
   END                                                                                                          AS deployment_type,
-  CASE 
-    WHEN unioned_view.deployment_type IN ('dedicated', '.com')
-      OR unioned_view.app_id LIKE '%_dedicated'
-        OR unioned_view.realm IN ('saas')
-      THEN 'SaaS'
-    WHEN unioned_view.deployment_type = 'self-managed'
-      OR unioned_view.app_id LIKE '%_sm'
-        THEN 'Self-Managed'
-  END                                                                                                          AS delivery_type,
   domain_sessionid                                                                                             AS session_id,
   lc_targeturl                                                                                                 AS link_click_target_url,
   NULLIF(lc_elementid, '')                                                                                     AS link_click_element_id,

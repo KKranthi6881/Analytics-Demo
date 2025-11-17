@@ -19,7 +19,7 @@
 WITH clean_events AS (
 
   SELECT *
-  FROM {{ ref('snowplow_event_counts') }}
+  FROM {{ ref('snowplow_events_count') }}
   WHERE event_count = 1
 
 ),

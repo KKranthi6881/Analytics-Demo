@@ -914,6 +914,29 @@ models:
         description: added for filters
       - name: DIM_NAMESPACE_ID
         description: added for filters
+  - name: wk_gitlab_dotcom_keys
+    description: Workspace model for GitLab.com keys (SSH and deploy keys)
+    columns:
+      - name: key_id
+        description: Unique identifier for the key
+      - name: user_id
+        description: The user_id associated with the key
+      - name: created_at
+        description: When the key was created
+      - name: updated_at
+        description: When the key was last updated
+      - name: key_type
+        description: The type of key (e.g., SSH, deploy key)
+      - name: is_public
+        description: Boolean indicating if the key is public
+      - name: last_used_at
+        description: When the key was last used
+      - name: uploaded_at
+        description: When the key data was uploaded
+      - name: is_deleted
+        description: Boolean indicating if the record has been deleted
+      - name: deleted_updated_at
+        description: When the deletion status was last updated
   - name: wk_say_do
     description: ""
     columns:

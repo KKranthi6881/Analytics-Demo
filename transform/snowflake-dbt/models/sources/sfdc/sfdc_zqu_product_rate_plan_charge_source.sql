@@ -110,13 +110,13 @@ renamed AS (
     createddate::TIMESTAMP                               AS created_at,
     isdeleted::BOOLEAN                                   AS is_deleted,
     lastmodifiedbyid::VARCHAR                            AS last_modified_by_id,
-    lastmodifieddate::TIMESTAMP_TZ                       AS last_modified_date,
-    _sdc_received_at::TIMESTAMP_TZ                       AS sdc_received_at,
-    _sdc_extracted_at::TIMESTAMP_TZ                      AS sdc_extracted_at,
+    lastmodifieddate::TIMESTAMP                          AS last_modified_at,
+    _sdc_received_at::TIMESTAMP                          AS sdc_received_at,
+    _sdc_extracted_at::TIMESTAMP                         AS sdc_extracted_at,
     _sdc_table_version::NUMBER                           AS sdc_table_version,
-    _sdc_batched_at::TIMESTAMP_TZ                        AS sdc_batched_at,
+    _sdc_batched_at::TIMESTAMP                           AS sdc_batched_at,
     _sdc_sequence::NUMBER                                AS sdc_sequence,
-    systemmodstamp::TIMESTAMP_TZ                         AS system_mod_stamp
+    systemmodstamp::TIMESTAMP                            AS system_mod_stamp
 
   FROM source
 )

@@ -16,7 +16,7 @@ renamed AS (
     -- ids
     id::VARCHAR                                          AS zqu_product_rate_plan_charge_id,
     zqu__productrateplan__c::VARCHAR                     AS zqu_product_rate_plan_id,
-    zqu__zuoraid__c::VARCHAR                             AS zqu_zuora_id,
+    zqu__zuoraid__c::VARCHAR                             AS product_detail_id,
     product_rate_plan_id__c::VARCHAR                     AS product_rate_plan_id,
     ownerid::VARCHAR                                     AS owner_id,
     zqu__entityid__c::VARCHAR                            AS zqu_entity_id,

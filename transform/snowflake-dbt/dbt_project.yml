@@ -738,10 +738,9 @@ models:
     workspaces:
       +tags: ["workspace"]
 
-      workspace_product_security: 
+      workspace_product_security:
         +schema: workspace_product_security
-        dbt:
-          +tags: ["vulnmapper"]
+        +tags: ["vulnmapper"]
 
       workspace_customer_success:
         +schema: workspace_customer_success

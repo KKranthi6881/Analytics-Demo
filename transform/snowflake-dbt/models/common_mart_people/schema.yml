@@ -96,6 +96,8 @@ models:
         description: A unique ID for each team from Workday
       - name: team_manager_name
         description: Team member's manager name
+      - name: department_id
+        description: A unique ID for department that can be joined to dim_cost_center for current department mapping
       - name: department
         description: Team member's department
       - name: division

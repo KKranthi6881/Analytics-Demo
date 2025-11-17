@@ -18,7 +18,7 @@ sources:
         external:
           location: "@RAW.CLICKHOUSE.S3_CLICKHOUSE/clickhouse_export/usage_billing_enriched/"
           file_format: "( type = parquet )"
-          auto_refresh: false
+          auto_refresh: true
           partitions:
             - name: date_part
               data_type: date

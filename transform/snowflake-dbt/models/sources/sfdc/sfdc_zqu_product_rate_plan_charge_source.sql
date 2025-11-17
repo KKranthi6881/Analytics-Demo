@@ -107,7 +107,7 @@ renamed AS (
 
     -- metadata
     createdbyid::VARCHAR                                 AS created_by_id,
-    createddate::TIMESTAMP_TZ                            AS created_date,
+    createddate::TIMESTAMP                               AS created_at,
     isdeleted::BOOLEAN                                   AS is_deleted,
     lastmodifiedbyid::VARCHAR                            AS last_modified_by_id,
     lastmodifieddate::TIMESTAMP_TZ                       AS last_modified_date,

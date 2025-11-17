@@ -226,8 +226,8 @@ derived_fields_base AS (
             ELSE os_timezone
           END,
         '%2F', '/'
-        )                                                                                                                                                   AS os_timezone,
-      IFF(device_type = 'Tablet' AND is_device_mobile::BOOLEAN = TRUE, FALSE, is_device_mobile::BOOLEAN)::BOOLEAN                                           AS is_device_mobile
+        )                                                                                                               AS os_timezone,
+      IFF(device_type = 'Tablet' AND is_device_mobile::BOOLEAN = TRUE, FALSE, is_device_mobile::BOOLEAN)::BOOLEAN       AS is_device_mobile
     FROM context_flattening
 ),
 
@@ -243,7 +243,7 @@ derived_fields_calcs AS (
           THEN 'Dedicated'
         WHEN deployment_type = 'self-managed' OR app_id LIKE '%_sm'
           THEN 'Self-Managed'
-      END                                                                                                          AS product_deployment_type,
+      END                                                                                                               AS product_deployment_type,
       CASE 
         WHEN deployment_type IN ('dedicated', '.com')
           OR app_id LIKE '%_dedicated'
@@ -252,14 +252,14 @@ derived_fields_calcs AS (
         WHEN deployment_type = 'self-managed'
           OR app_id LIKE '%_sm'
             THEN 'Self-Managed'
-      END                                                                                                          AS product_delivery_type,
+      END                                                                                                               AS product_delivery_type,
       CASE
         WHEN LENGTH(unstructured_event) > 0 AND TRY_PARSE_JSON(unstructured_event) IS NULL
           THEN TRUE
         ELSE FALSE
-      END                                                                                                                                                            AS is_bad_unstructed_event,
-      REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                       AS page_url_host_path,
-      REGEXP_REPLACE(referrer_url, '^https?:\/\/')                                                                                                                  AS referrer_url_host_path,
+      END                                                                                                               AS is_bad_unstructed_event,
+      REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                          AS page_url_host_path,
+      REGEXP_REPLACE(referrer_url, '^https?:\/\/')                                                                      AS referrer_url_host_path,
      IFF(app_id IS NOT NULL
          AND derived_at IS NOT NULL
          AND (
@@ -289,14 +289,14 @@ derived_fields_calcs AS (
             , TRUE)
         , TRUE
         , FALSE
-        )                                                                                                                                                       AS is_good_snowplow_record,
+        )                                                                                                                AS is_good_snowplow_record,
       CASE
         WHEN app_id = 'gitlab-staging' THEN TRUE
         WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
         WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
         ELSE FALSE
-      END                                                                                                                                                       AS is_staging_event,
-      {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                                                       AS glm_source,
+      END                                                                                                                AS is_staging_event,
+      {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                AS glm_source,
 
       --web bot flag
       IFF((browser_name = 'Robot/Spider')
@@ -333,7 +333,22 @@ derived_fields_calcs AS (
       OR browser_type IN ('Bot/Crawler', 'Robot')
       , TRUE
       , FALSE
-      )                                                                                                                                                       AS is_web_bot
+      )                                                                                                                  AS is_web_bot,
+      CASE
+      WHEN instance_version IS NOT NULL
+        AND SPLIT_PART(instance_version, '.', 1) != ''
+        AND SPLIT_PART(instance_version, '.', 2) != ''
+        THEN SPLIT_PART(instance_version, '.', 1) || '.' || SPLIT_PART(instance_version, '.', 2)
+    END                                                                                                                  AS major_minor_version,
+    CASE
+      WHEN instance_version IS NOT NULL
+        AND SPLIT_PART(instance_version, '.', 1) != ''
+        AND SPLIT_PART(instance_version, '.', 2) != ''
+        AND TRY_CAST(SPLIT_PART(instance_version, '.', 1) AS NUMBER) IS NOT NULL
+        AND TRY_CAST(SPLIT_PART(instance_version, '.', 2) AS NUMBER) IS NOT NULL
+        THEN TRY_CAST(SPLIT_PART(instance_version, '.', 1) AS NUMBER) * 100
+          + TRY_CAST(SPLIT_PART(instance_version, '.', 2) AS NUMBER)
+    END                                                                                                                  AS major_minor_version_num
     FROM derived_fields_base
 
 )

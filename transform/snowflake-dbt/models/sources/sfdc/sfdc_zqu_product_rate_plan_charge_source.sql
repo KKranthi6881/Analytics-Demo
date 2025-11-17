@@ -40,7 +40,7 @@ renamed AS (
 
     -- billing configuration
     zqu__billcycletype__c::VARCHAR                       AS zqu_bill_cycle_type,
-    zqu__billcycleday__c::NUMBER                         AS zqu_bill_cycle_day,
+    zqu__billcycleday__c::VARCHAR                        AS zqu_bill_cycle_day,
     zqu__billingperiodalignment__c::VARCHAR              AS zqu_billing_period_alignment,
     zqu__billingtiming__c::VARCHAR                       AS zqu_billing_timing,
     zqu__recurringperiod__c::VARCHAR                     AS zqu_recurring_period,

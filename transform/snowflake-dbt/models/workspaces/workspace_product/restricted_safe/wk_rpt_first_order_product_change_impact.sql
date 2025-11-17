@@ -54,7 +54,7 @@ fo_product_entities AS (
     rpt_plg_funnel.product_entity_contains_valuable_signup,
     rpt_plg_funnel.has_team_activation
   FROM fo_opps
-  JOIN map_product_entity_first_order_opportunity mapping
+  INNER JOIN map_product_entity_first_order_opportunity mapping
     ON fo_opps.dim_crm_opportunity_id = mapping.dim_crm_opportunity_id
   LEFT JOIN rpt_plg_funnel
     ON mapping.product_entity_id = rpt_plg_funnel.product_entity_id

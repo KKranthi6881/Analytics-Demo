@@ -23,8 +23,6 @@ renamed AS (
 
     -- info
     name::VARCHAR                                        AS zqu_product_rate_plan_charge_name,
-    zqu__productrateplanchargename__c::VARCHAR           AS zqu_product_rate_plan_charge_name_alt,
-    zqu__productrateplanchargefullname__c::VARCHAR       AS zqu_product_rate_plan_charge_full_name,
     zqu__description__c::VARCHAR                         AS zqu_product_rate_plan_charge_description,
     category__c::VARCHAR                                 AS category,
     zqu__type__c::VARCHAR                                AS zqu_charge_type,

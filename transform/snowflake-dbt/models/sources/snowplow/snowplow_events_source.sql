@@ -333,42 +333,7 @@ derived_fields_calcs AS (
       OR browser_type IN ('Bot/Crawler', 'Robot')
       , TRUE
       , FALSE
-      )                                                                                                                  AS is_web_bot,
-      CASE
-      WHEN instance_version IS NOT NULL
-        AND SPLIT_PART(instance_version, '.', 1) != ''
-        AND SPLIT_PART(instance_version, '.', 2) != ''
-        THEN SPLIT_PART(instance_version, '.', 1) || '.' || SPLIT_PART(instance_version, '.', 2)
-    END                                                                                                                  AS major_minor_version,
-    CASE
-      WHEN instance_version IS NOT NULL
-        AND SPLIT_PART(instance_version, '.', 1) != ''
-        AND SPLIT_PART(instance_version, '.', 2) != ''
-        AND TRY_CAST(SPLIT_PART(instance_version, '.', 1) AS NUMBER) IS NOT NULL
-        AND TRY_CAST(SPLIT_PART(instance_version, '.', 2) AS NUMBER) IS NOT NULL
-        THEN TRY_CAST(SPLIT_PART(instance_version, '.', 1) AS NUMBER) * 100
-          + TRY_CAST(SPLIT_PART(instance_version, '.', 2) AS NUMBER)
-    END                                                                                                                  AS major_minor_version_num,
-
-    -- More information about this: https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-guides/duo-analysis/#mapping-usage-to-installations
-    CASE
-      WHEN deployment_type = 'gitlab.com'
-        OR realm = 'saas'
-          THEN 'GitLab.com'
-      WHEN deployment_type = 'dedicated' OR app_id LIKE '%_dedicated'
-        THEN 'Dedicated'
-      WHEN deployment_type = 'self-managed' OR app_id LIKE '%_sm'
-        THEN 'Self-Managed'
-    END                                                                                                                  AS deployment_type,
-    CASE 
-      WHEN deployment_type IN ('dedicated', '.com')
-        OR app_id LIKE '%_dedicated'
-          OR realm IN ('saas')
-        THEN 'SaaS'
-      WHEN deployment_type = 'self-managed'
-        OR app_id LIKE '%_sm'
-          THEN 'Self-Managed'
-    END                                                                                                                 AS delivery_type,
+      )                                                                                                                  AS is_web_bot
     FROM derived_fields_base
 
 )

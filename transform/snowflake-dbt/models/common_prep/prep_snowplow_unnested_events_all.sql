@@ -264,9 +264,8 @@ transformed AS (
       gitlab_standard_extra_extra_ephemeral_5m_input_tokens                                                             AS ephemeral_5m_input_tokens,
       gitlab_standard_extra_extra_ephemeral_1h_input_tokens                                                             AS ephemeral_1h_input_tokens,
       gitlab_standard_extra_extra_cache_read                                                                            AS cache_read,
-      gitlab_standard_extra_request_id                                                                                  AS request_id,
-      major_minor_version,
-      major_minor_version_num
+      gitlab_standard_extra_request_id                                                                                  AS request_id
+
   FROM source_events
   WHERE is_good_snowplow_record = TRUE
 

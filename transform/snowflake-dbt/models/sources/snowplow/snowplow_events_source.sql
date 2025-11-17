@@ -1,6 +1,11 @@
+{% set is_backfill = var('incremental_backfill_start_date', '') != '' %}
+
+{{ log("is_backfill: " ~ is_backfill, info=true) }}
+
 {{ config(
     materialized = 'incremental',
-    incremental_strategy='append',
+    incremental_strategy='merge' if is_backfill else 'append',
+    unique_key=['event_id', 'behavior_at'] if is_backfill else none,
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     post_hook =["{{ rolling_window_delete('behavior_at','month', 25) }}"],

@@ -434,3 +434,152 @@ models:
           - customers_db
         data_tests:
           - not_null
+
+  - name: customers_db_consumer_wallets_source
+    description: '{{ doc("customers_db_consumer_wallets_source") }}'
+    columns:
+      - name: consumer_wallet_id
+        description: '{{ doc("wallet_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: consumer_id
+        description: '{{ doc("consumer_id") }}'
+      - name: wallet_category
+        description: '{{ doc("wallet_category") }}'
+      - name: wallet_balance
+        description: '{{ doc("wallet_balance") }}'
+      - name: created_at
+      - name: updated_at
+      - name: metadata
+
+  - name: customers_db_subscription_wallets_source
+    description: '{{ doc("customers_db_subscription_wallets_source") }}'
+    columns:
+      - name: subscription_wallet_id
+        description: '{{ doc("wallet_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: wallet_category
+        description: '{{ doc("wallet_category") }}'
+      - name: wallet_balance
+        description: '{{ doc("wallet_balance") }}'
+      - name: created_at
+      - name: updated_at
+      - name: subscription_name
+        description: '{{ doc("zuora_subscription_name") }}'
+      - name: metadata
+
+  - name: customers_db_wallet_transactions_source
+    description: '{{ doc("customers_db_wallet_transactions_source") }}'
+    columns:
+      - name: wallet_transaction_id
+        description: '{{ doc("wallet_transaction_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: wallet_id
+        description: '{{ doc("wallet_id") }}'
+      - name: amount
+        description: '{{ doc("transaction_amount") }}'
+      - name: transaction_category
+        description: '{{ doc("transaction_category") }}'
+      - name: consumer_id
+        description: '{{ doc("consumer_id") }}'
+      - name: expires_at
+        description: '{{ doc("expires_at") }}'
+      - name: metadata
+      - name: created_at
+      - name: updated_at
+      - name: wallet_type
+        description: '{{ doc("wallet_type") }}'
+
+  - name: customers_db_wallet_allocations_source
+    description: '{{ doc("customers_db_wallet_allocations_source") }}'
+    columns:
+      - name: wallet_allocation_id
+        description: '{{ doc("wallet_allocation_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: debit_transaction_id
+        description: '{{ doc("debit_transaction_id") }}'
+      - name: credit_transaction_id
+        description: '{{ doc("credit_transaction_id") }}'
+      - name: amount
+        description: '{{ doc("allocation_amount") }}'
+      - name: created_at
+      - name: updated_at
+      - name: wallet_id
+        description: '{{ doc("wallet_id") }}'
+      - name: wallet_type
+        description: '{{ doc("wallet_type") }}'
+
+  - name: customers_db_zuora_overage_records_source
+    description: '{{ doc("customers_db_zuora_overage_records_source") }}'
+    columns:
+      - name: zuora_overage_record_id
+        description: '{{ doc("zuora_overage_record_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: created_at
+      - name: updated_at
+      - name: zuora_overage_submission_id
+        description: '{{ doc("zuora_overage_submission_id_reference") }}'
+      - name: quantity
+        description: '{{ doc("overage_quantity") }}'
+      - name: committed_quantity
+        description: '{{ doc("committed_quantity") }}'
+      - name: billing_month
+        description: '{{ doc("billing_month") }}'
+      - name: start_date
+        description: '{{ doc("overage_start_date") }}'
+      - name: end_date
+        description: '{{ doc("overage_end_date") }}'
+      - name: zuora_subscription_id
+        description: '{{ doc("zuora_subscription_id") }}'
+      - name: subscription_name
+        description: '{{ doc("zuora_subscription_name") }}'
+      - name: billing_account_number
+        description: '{{ doc("billing_account_number") }}'
+      - name: rate_plan_charge_number
+        description: '{{ doc("rate_plan_charge_number") }}'
+      - name: uom
+        description: '{{ doc("unit_of_measure") }}'
+      - name: zuora_overage_record_unique_key
+        description: '{{ doc("zuora_overage_record_unique_key") }}'
+
+  - name: customers_db_zuora_overage_submissions_source
+    description: '{{ doc("customers_db_zuora_overage_submissions_source") }}'
+    columns:
+      - name: zuora_overage_submission_id
+        description: '{{ doc("zuora_overage_submission_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: submitted_at
+        description: '{{ doc("submitted_at") }}'
+      - name: completed_at
+        description: '{{ doc("completed_at") }}'
+      - name: created_at
+      - name: updated_at
+      - name: record_count
+        description: '{{ doc("submission_record_count") }}'
+      - name: file_size
+        description: '{{ doc("submission_file_size") }}'
+      - name: billing_month
+        description: '{{ doc("billing_month") }}'
+      - name: zuora_submission_status
+        description: '{{ doc("zuora_submission_status") }}'
+      - name: retry_count
+        description: '{{ doc("retry_count") }}'
+      - name: check_import_status_url
+        description: '{{ doc("check_import_status_url") }}'
+      - name: import_status
+        description: '{{ doc("import_status") }}'
+      - name: error_message
+        description: '{{ doc("error_message") }}'
+      - name: zuora_response
+        description: '{{ doc("zuora_response") }}'

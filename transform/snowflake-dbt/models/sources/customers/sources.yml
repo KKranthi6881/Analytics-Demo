@@ -166,3 +166,75 @@ sources:
           - name: updated_at
             data_tests:
               - not_null
+
+      - name: customers_db_consumer_wallets
+        columns:
+          - name: id
+            data_tests:
+              - not_null
+          - name: created_at
+            data_tests:
+              - not_null
+          - name: updated_at
+            data_tests:
+              - not_null
+
+      - name: customers_db_subscription_wallets
+        columns:
+          - name: id
+            data_tests:
+              - not_null
+          - name: created_at
+            data_tests:
+              - not_null
+          - name: updated_at
+            data_tests:
+              - not_null
+
+      - name: customers_db_wallet_transactions
+        columns:
+          - name: id
+            data_tests:
+              - not_null
+          - name: created_at
+            data_tests:
+              - not_null
+          - name: updated_at
+            data_tests:
+              - not_null
+
+      - name: customers_db_wallet_allocations
+        columns:
+          - name: id
+            data_tests:
+              - not_null
+          - name: created_at
+            data_tests:
+              - not_null
+          - name: updated_at
+            data_tests:
+              - not_null
+
+      - name: customers_db_zuora_overage_records
+        columns:
+          - name: id
+            data_tests:
+              - not_null
+          - name: created_at
+            data_tests:
+              - not_null
+          - name: updated_at
+            data_tests:
+              - not_null
+
+      - name: customers_db_zuora_overage_submissions
+        columns:
+          - name: id
+            data_tests:
+              - not_null
+          - name: created_at
+            data_tests:
+              - not_null
+          - name: updated_at
+            data_tests:
+              - not_null

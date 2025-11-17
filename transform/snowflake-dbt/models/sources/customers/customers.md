@@ -76,3 +76,230 @@ This model is the data from tap-postgres for the customer billing account contac
 
 {% enddocs %}
 
+{% docs customers_db_consumer_wallets_source %}
+
+Base category wallets for individual consumers
+
+{% enddocs %}
+
+{% docs customers_db_subscription_wallets_source %}
+
+Subscription-level wallets that handle three types of credits (monthly commitment, one-time credits, and overage)
+
+{% enddocs %}
+
+{% docs customers_db_wallet_transactions_source %}
+
+Records all credits and debits of GitLab Credits for each wallet, providing an audit trail of credit consumption
+
+{% enddocs %}
+
+{% docs customers_db_wallet_allocations_source %}
+
+Detailed attribution showing how GitLab Credits are deducted from wallets against specific credits, enabling precise cost tracking
+
+{% enddocs %}
+
+{% docs customers_db_zuora_overage_records_source %}
+
+Tracks overage records per subscription
+
+{% enddocs %}
+
+{% docs customers_db_zuora_overage_submissions_source %}
+
+Tracks overage submissions sent to Zuora for billing processing. One `zuora_overage_submission` can contain multiple `zuora_overage_records` for different subscriptions
+
+{% enddocs %}
+
+{% docs wallet_id %}
+
+Unique identifier for wallet
+
+{% enddocs %}
+
+{% docs consumer_id %}
+
+Reference to consumer
+
+{% enddocs %}
+
+{% docs wallet_category %}
+
+Wallet category
+
+{% enddocs %}
+
+{% docs wallet_balance %}
+
+Current wallet balance
+
+{% enddocs %}
+
+{% docs wallet_transaction_id %}
+
+Unique identifier for wallet transaction
+
+{% enddocs %}
+
+{% docs transaction_amount %}
+
+Transaction amount
+
+{% enddocs %}
+
+{% docs transaction_category %}
+
+Transaction category
+
+{% enddocs %}
+
+{% docs expires_at %}
+
+Expiration timestamp
+
+{% enddocs %}
+
+{% docs wallet_type %}
+
+Type of wallet (consumer or subscription)
+
+{% enddocs %}
+
+{% docs wallet_allocation_id %}
+
+Unique identifier for wallet allocation
+
+{% enddocs %}
+
+{% docs debit_transaction_id %}
+
+Reference to transaction
+
+{% enddocs %}
+
+{% docs credit_transaction_id %}
+
+Reference to source transaction
+
+{% enddocs %}
+
+{% docs allocation_amount %}
+
+Allocation amount
+
+{% enddocs %}
+
+{% docs zuora_overage_record_id %}
+
+Unique identifier for Zuora overage record
+
+{% enddocs %}
+
+{% docs zuora_overage_submission_id_reference %}
+
+Reference to zuora overage submission
+
+{% enddocs %}
+
+{% docs overage_quantity %}
+
+Overage quantity
+
+{% enddocs %}
+
+{% docs committed_quantity %}
+
+Committed quantity
+
+{% enddocs %}
+
+{% docs billing_month %}
+
+Billing month
+
+{% enddocs %}
+
+{% docs overage_start_date %}
+
+Start date of overage period
+
+{% enddocs %}
+
+{% docs overage_end_date %}
+
+End date of overage period
+
+{% enddocs %}
+
+{% docs zuora_overage_record_unique_key %}
+
+Unique key for Zuora deduplication
+
+{% enddocs %}
+
+{% docs zuora_overage_submission_id %}
+
+Unique identifier for Zuora overage submission
+
+{% enddocs %}
+
+{% docs submitted_at %}
+
+Timestamp when submitted
+
+{% enddocs %}
+
+{% docs completed_at %}
+
+Timestamp when completed
+
+{% enddocs %}
+
+{% docs submission_record_count %}
+
+Number of records in submission
+
+{% enddocs %}
+
+{% docs submission_file_size %}
+
+Size of submission file
+
+{% enddocs %}
+
+{% docs zuora_submission_status %}
+
+Status of the submission
+
+{% enddocs %}
+
+{% docs retry_count %}
+
+Number of retry attempts
+
+{% enddocs %}
+
+{% docs check_import_status_url %}
+
+URL to check import status
+
+{% enddocs %}
+
+{% docs import_status %}
+
+Import status
+
+{% enddocs %}
+
+{% docs error_message %}
+
+Error message if any
+
+{% enddocs %}
+
+{% docs zuora_response %}
+
+Response from Zuora API
+
+{% enddocs %}

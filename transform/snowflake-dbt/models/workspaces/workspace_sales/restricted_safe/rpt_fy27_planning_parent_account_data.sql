@@ -491,6 +491,7 @@ domestic_parent_details AS (
     dpa.domestic_parent_state,
     dpa.domestic_parent_city,
     dpa.domestic_parent_zip,
+    plc.parent_industry,
     plc.parent_lam_2_0,
     dpt.sum_of_domestic_parent_max_emp_counts,
     dpt.number_of_domestic_parents,
@@ -514,6 +515,7 @@ domestic_parent_details AS (
 SELECT 
   parent_id,
   global_ultimate_parent_account_name AS parent_account_name,
+  parent_industry,
   current_global_account_owner_name AS current_global_owner,
   du_region,
 

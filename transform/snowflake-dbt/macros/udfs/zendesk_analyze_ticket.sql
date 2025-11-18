@@ -55,7 +55,7 @@ product_group: [identify the specific GitLab product group responsible for the f
 product_area: [Categorize ONLY if the customer issue clearly relates to one of these areas: Monetization/Security/AI/Platforms & Infrastructure/Core DevOps. Otherwise use: not applicable
 
 Process all tickets in this batch:',
-                                comments
+                                SUBSTR(comments,1, 200000)
                             )
                         )
                     ),

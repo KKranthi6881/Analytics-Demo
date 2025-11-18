@@ -302,6 +302,12 @@ Source model for SFDC custom object product rate plan source representing a prod
 
 {% enddocs %}
 
+{% docs sfdc_zqu_product_rate_plan_charge_source  %}
+
+Source model for SFDC custom object representing a product rate plan charge from Zuora. This table contains the specific charges associated with product rate plans, including pricing, billing, and configuration details.
+
+{% enddocs %}
+
 {% docs sfdc_zqu_zproduct_source  %}
 
 Source model for SFDC custom object product source representing a product from Zuora

@@ -137,7 +137,7 @@ no_split_parent_exceptions AS (
     'WEST' AS carving_region,
     'NW' AS carving_area,
     'Large' AS carving_segment,
-    'Example: Boeing should remain unified' AS exception_comment
+    'Should remain unified' AS exception_comment
 ),
 
 child_accounts AS (

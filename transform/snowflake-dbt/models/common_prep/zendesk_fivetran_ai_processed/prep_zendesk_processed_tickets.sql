@@ -2,7 +2,7 @@
     materialized = "incremental",
     incremental_strategy="append",
     unique_key = "ticket_id",
-    full_refresh = only_force_full_refresh(),
+    full_refresh = false,
     on_schema_change = "sync_all_columns",
     tags=["zendesk", "ai_processed"]
 ) }}

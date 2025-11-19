@@ -11736,9 +11736,6 @@ Timestamp when the ticket was last marked as solved. For tickets that were reope
 
 {% enddocs %}
 
-
-{% enddocs %}
-
 {% docs last_closed_at %}
 
 Timestamp when the ticket was last marked as closed. Closed status typically follows solved status and represents the final state of a completed ticket.

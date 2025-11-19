@@ -1,7 +1,7 @@
 {{config(
 
     materialized='incremental',
-    unique_key='behavior_structured_event_pk',
+    unique_key=['behavior_structured_event_pk', 'behavior_at'],
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',

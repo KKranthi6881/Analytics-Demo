@@ -12,7 +12,7 @@
 WITH clean_events as (
 
     SELECT *
-    FROM {{ ref('snowplow_event_counts') }}
+    FROM {{ ref('snowplow_events_count') }}
     WHERE event_count = 1
 
 ),
@@ -37,7 +37,7 @@ filtered_source as (
       AND uploaded_at = clean_events.last_uploaded_at
     WHERE true
       AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
-      AND derived_tstamp >= '{{ get_start_date() }}'  
+      AND derived_tstamp >= '{{ get_start_date() }}'
       AND derived_tstamp < '{{ get_end_date() }}'
     {% if is_incremental() %}
 
@@ -97,7 +97,7 @@ filtered_source as (
             {'field':'agent_name', 'formula':"gitlab_standard_context['extra']['agent_name']", 'data_type':'varchar'},
             {'field':'workflow_type', 'formula':"gitlab_standard_context['extra']['workflow_type']", 'data_type':'varchar'},
             {'field':'workflow_id', 'formula':"gitlab_standard_context['extra']['workflow_id']", 'data_type':'varchar'},
-            {'field':'prompt_input_tokens', 'formula':"gitlab_standard_context['extra']['input_tokens']", 'data_type':'int'}, 
+            {'field':'prompt_input_tokens', 'formula':"gitlab_standard_context['extra']['input_tokens']", 'data_type':'int'},
             {'field':'prompt_output_tokens', 'formula':"gitlab_standard_context['extra']['output_tokens']", 'data_type':'int'},
             {'field':'prompt_total_tokens', 'formula':"gitlab_standard_context['extra']['total_tokens']", 'data_type':'int'},
             {'field':'cache_read', 'formula':"gitlab_standard_context['extra']['cache_read']", 'data_type':'int'},
@@ -265,7 +265,7 @@ filtered_source as (
 
 )
 
-SELECT 
+SELECT
   * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type),
   COALESCE(instance_version, gitlab_instance_version)               AS instance_version,
   COALESCE(gsc_delivery_type, delivery_type)                        AS delivery_type,

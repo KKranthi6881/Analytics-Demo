@@ -1,6 +1,11 @@
+{% set is_incremental_backfill = var('incremental_backfill_start_date', '') != '' %}
+
+{{ log("is_incremental_backfill: " ~ is_incremental_backfill, info=true) }}
+
 {{ config(
     materialized = 'incremental',
-    unique_key = ["event_id", "behavior_at"],
+    incremental_strategy='merge' if is_incremental_backfill else 'append',
+    unique_key=['event_id', 'behavior_at'] if is_incremental_backfill else none,
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     post_hook =["{{ rolling_window_delete('behavior_at','month', 25) }}"],
@@ -22,7 +27,7 @@
 WITH clean_events as (
 
     SELECT *
-    FROM {{ ref('snowplow_event_counts') }}
+    FROM {{ ref('snowplow_events_count') }}
     WHERE event_count = 1
     -- filters added to trigger pruning during table scan, buffer added because unloaded_at does not align with behavior_at
     AND {{ incremental_backfill_filter('last_uploaded_at','uploaded_at', buffer_duration=1) }}

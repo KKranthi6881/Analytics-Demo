@@ -130,6 +130,16 @@ fy27_base AS (
     AND carving_segment NOT IN ('JIHU')
 ),
 
+no_split_parent_exceptions AS (
+  SELECT 
+    '00161000002xBZGAA2' AS parent_id,
+    'AMER' AS carving_geo,
+    'WEST' AS carving_region,
+    'NW' AS carving_area,
+    'Large' AS carving_segment,
+    'Should remain unified' AS exception_comment
+),
+
 child_accounts AS (
   SELECT 
     f.*,
@@ -197,6 +207,10 @@ domestic_parent_regions AS (
     parent_id,
     du_region,
     carving_geo,
+    NULL AS carving_region,     
+    NULL AS carving_area,      
+    NULL AS segment,           
+    NULL AS exception_comment, 
     MAX(CASE WHEN cur_arr > 0 THEN 1 ELSE 0 END) AS has_customer,
     COUNT(DISTINCT child_id) AS child_count,
     MAX(child_emp_count) AS domestic_parent_max_emp_count,
@@ -246,9 +260,69 @@ domestic_parent_regions AS (
       du_region = 'DACH' 
       AND cur_ultimate_seats IN (800000)
     )
+    AND parent_id NOT IN (SELECT parent_id FROM no_split_parent_exceptions)
   ) AS filtered_child_accounts
   WHERE du_region IS NOT NULL
   GROUP BY parent_id, du_region, carving_geo
+),
+
+no_split_parent_aggregation AS (
+  SELECT
+    c.parent_id,
+    nse.carving_geo AS du_region,  -- Use exception carving_geo as du_region
+    nse.carving_geo,
+    nse.carving_region,
+    nse.carving_area,
+    nse.carving_segment AS segment,
+    nse.exception_comment,
+    MAX(CASE WHEN c.cur_arr > 0 THEN 1 ELSE 0 END) AS has_customer,
+    COUNT(DISTINCT c.child_id) AS child_count,
+    MAX(c.global_max_emp_count) AS domestic_parent_max_emp_count,
+    MAX(CASE 
+      WHEN (COALESCE(c.successful_profile, 0) = 1 OR COALESCE(c.f500, 0) = 1 OR COALESCE(c.target_industry, 0) = 1) AND COALESCE(c.high_ptp, 0) = 1 THEN 1 
+      ELSE 0 
+    END) AS has_tier1_icp,
+    MAX(CASE 
+      WHEN (COALESCE(c.successful_profile, 0) = 1 OR COALESCE(c.f500, 0) = 1 OR COALESCE(c.target_industry, 0) = 1) OR COALESCE(c.high_ptp, 0) = 1 THEN 1 
+      ELSE 0 
+    END) AS has_tier2_icp,
+    MAX(CASE WHEN c.pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
+    MAX(CASE WHEN c.pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
+    SUM(c.cur_arr) AS dp_total_cur_arr,
+    SUM(c.py_cur_arr) AS dp_total_py_cur_arr,
+    SUM(c.py2_cur_arr) AS dp_total_py2_cur_arr,
+    SUM(c.cur_seats) AS dp_total_cur_seats,
+    SUM(c.fy22_arr) AS dp_total_fy22_arr,
+    SUM(c.fy23_arr) AS dp_total_fy23_arr,
+    SUM(c.fy24_arr) AS dp_total_fy24_arr,
+    SUM(c.fy25_arr) AS dp_total_fy25_arr,
+    SUM(c.fy26_arr) AS dp_total_fy26_arr,
+    SUM(c.fy25_seats) AS dp_total_fy25_seats,
+    SUM(c.fy26_seats) AS dp_total_fy26_seats,
+    SUM(c.cur_premium_seats) AS dp_total_cur_premium_seats,
+    SUM(c.cur_ultimate_seats) AS dp_total_cur_ultimate_seats,
+    SUM(c.cur_premium_arr) AS dp_total_cur_premium_arr,
+    SUM(c.cur_ultimate_arr) AS dp_total_cur_ultimate_arr,
+    SUM(c.fy23_net_arr) AS dp_total_fy23_net_arr,
+    SUM(c.fy24_net_arr) AS dp_total_fy24_net_arr,
+    SUM(c.fy25_net_arr) AS dp_total_fy25_net_arr,
+    SUM(c.fy26_net_arr) AS dp_total_fy26_net_arr,
+    SUM(c.fy25_churn_contraction_arr) AS dp_total_fy25_churn_contraction_arr,
+    SUM(c.fy26_churn_contraction_arr) AS dp_total_fy26_churn_contraction_arr,
+    SUM(c.fy26_open_pipe) AS dp_total_fy26_open_pipe,
+    SUM(c.fy27_open_pipe) AS dp_total_fy27_open_pipe,
+    SUM(c.fy25_pipe_gen) AS dp_total_fy25_pipe_gen,
+    SUM(c.fy26_pipe_gen) AS dp_total_fy26_pipe_gen,
+    SUM(c.fy26_atr) AS dp_total_fy26_atr,
+    SUM(c.fy27_atr) AS dp_total_fy27_atr,
+    SUM(c.fy27_sub_atr) AS dp_total_fy27_sub_atr,
+    SUM(c.ttm_net_arr) AS dp_total_ttm_net_arr,
+    SUM(c.duo_arr) AS dp_total_duo_arr
+  FROM child_accounts c
+  INNER JOIN no_split_parent_exceptions nse
+    ON c.parent_id = nse.parent_id
+  GROUP BY c.parent_id, nse.carving_geo, nse.carving_region, nse.carving_area, nse.carving_segment, nse.exception_comment
+
 ),
 
 valid_domestic_parents AS (
@@ -256,6 +330,9 @@ valid_domestic_parents AS (
     *
   FROM domestic_parent_regions
   WHERE has_customer = 1 OR (has_customer = 0 AND child_count >= 0)
+  
+  UNION ALL
+  SELECT * FROM no_split_parent_aggregation
 ),
 
 domestic_parent_totals AS (
@@ -301,6 +378,7 @@ domestic_parent_representative AS (
     ) AS rn
   FROM child_accounts AS c
   WHERE c.du_region IS NOT NULL
+    AND c.parent_id NOT IN (SELECT parent_id FROM no_split_parent_exceptions)
 ),
 
 domestic_parent_attributes AS (
@@ -331,12 +409,72 @@ domestic_parent_attributes AS (
   WHERE rn = 1  
 ),
 
+no_split_parent_highest_arr_child AS (
+  SELECT 
+    c.parent_id,
+    c.crm_account_owner_geo,
+    c.crm_account_owner_region,
+    c.crm_account_owner_area,
+    c.crm_account_owner_user_segment,
+    c.global_ultimate_parent_account_name,
+    c.current_global_account_owner_name,
+    c.global_ultimate_billingcountrycode,
+    c.global_ultimate_billingstatecode,
+    c.global_ultimate_billingcity,
+    c.global_ultimate_billingpostalcode,
+    c.lam_dev_count_parent,
+    ROW_NUMBER() OVER (
+      PARTITION BY c.parent_id 
+      ORDER BY c.cur_arr DESC, c.child_emp_count DESC, c.child_id
+    ) AS rn
+  FROM child_accounts c
+  INNER JOIN no_split_parent_exceptions nse
+    ON c.parent_id = nse.parent_id
+),
+
+no_split_parent_attributes AS (
+  SELECT 
+    nse.parent_id,
+    nse.carving_geo AS du_region,
+    nse.carving_geo,
+    nse.carving_region,
+    nse.carving_area AS carving_area,
+    nse.carving_segment AS segment,
+    h.crm_account_owner_geo,
+    h.crm_account_owner_region,
+    h.crm_account_owner_area,
+    h.crm_account_owner_user_segment,
+    h.global_ultimate_parent_account_name,
+    h.current_global_account_owner_name,
+    h.global_ultimate_billingcountrycode AS global_parent_country,
+    h.global_ultimate_billingstatecode AS global_parent_state,
+    h.global_ultimate_billingcity AS global_parent_city,
+    h.global_ultimate_billingpostalcode AS global_parent_zip,
+    h.lam_dev_count_parent AS global_lam_dev_count,
+    h.lam_dev_count_parent AS domestic_lam_dev_count,
+    h.global_ultimate_billingcountrycode AS domestic_parent_country,
+    h.global_ultimate_billingstatecode AS domestic_parent_state,
+    h.global_ultimate_billingcity AS domestic_parent_city,
+    h.global_ultimate_billingpostalcode AS domestic_parent_zip
+  FROM no_split_parent_exceptions nse
+  LEFT JOIN no_split_parent_highest_arr_child h
+    ON nse.parent_id = h.parent_id
+    AND h.rn = 1
+),
+
+all_domestic_parent_attributes AS (
+  SELECT * FROM domestic_parent_attributes
+
+  UNION ALL
+  SELECT * FROM no_split_parent_attributes
+),
+
 domestic_parent_details AS (
   SELECT 
-    vdp.*,
-    dpa.carving_area,
-    dpa.carving_region,
-    dpa.segment,
+    vdp.* EXCLUDE (carving_region, carving_area, segment, exception_comment),  
+    COALESCE(vdp.carving_region, dpa.carving_region) AS carving_region,  
+    COALESCE(vdp.carving_area, dpa.carving_area) AS carving_area,        
+    COALESCE(vdp.segment, dpa.segment) AS segment,  
     dpa.crm_account_owner_geo,           
     dpa.crm_account_owner_region,       
     dpa.crm_account_owner_area,          
@@ -353,6 +491,7 @@ domestic_parent_details AS (
     dpa.domestic_parent_state,
     dpa.domestic_parent_city,
     dpa.domestic_parent_zip,
+    plc.parent_industry,
     plc.parent_lam_2_0,
     dpt.sum_of_domestic_parent_max_emp_counts,
     dpt.number_of_domestic_parents,
@@ -363,7 +502,7 @@ domestic_parent_details AS (
     ROUND(GREATEST(0, plc.parent_lam_2_0 - dpt.upa_carr) * vdp.domestic_parent_max_emp_count / 
           NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS domestic_parent_remaining_lam
   FROM valid_domestic_parents AS vdp
-  LEFT JOIN domestic_parent_attributes AS dpa
+  LEFT JOIN all_domestic_parent_attributes AS dpa
     ON vdp.parent_id = dpa.parent_id
     AND vdp.du_region = dpa.du_region
     AND vdp.carving_geo = dpa.carving_geo
@@ -376,6 +515,7 @@ domestic_parent_details AS (
 SELECT 
   parent_id,
   global_ultimate_parent_account_name AS parent_account_name,
+  parent_industry,
   current_global_account_owner_name AS current_global_owner,
   du_region,
 
@@ -423,16 +563,60 @@ SELECT
   has_tier2_icp,
 
   CASE 
-    WHEN has_customer = 1 
-      AND (
-        (segment = 'Large' AND domestic_parent_remaining_lam >= 400000 AND (dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) < 0.35)
-        OR (segment = 'Mid-Market' AND domestic_parent_remaining_lam >= 100000 AND (dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) < 0.35)
-      )
-    THEN 'High LAM Customer'
-    WHEN has_customer = 1 
-    THEN 'Low LAM Customer'
-    ELSE NULL
-  END AS lam_classification,
+    WHEN dp_total_cur_arr >= 500000 THEN 'High ARR'
+    WHEN dp_total_cur_arr >= 100000 THEN 'Med ARR'
+    WHEN dp_total_cur_arr > 0 THEN 'Low ARR'
+    ELSE 'No ARR'
+  END AS arr_classification,
+
+CASE 
+  WHEN domestic_parent_remaining_lam >= 400000 THEN 'High LAM'
+  WHEN domestic_parent_remaining_lam >= 100000 
+    AND COALESCE((dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) * 100, 100) < 35 
+    THEN 'High LAM'
+  WHEN domestic_parent_remaining_lam > 0 THEN 'Low LAM'
+  ELSE 'No LAM'
+END AS lam_classification,
+
+CASE 
+  WHEN has_customer = 0 THEN NULL  -- Only for customers
+  WHEN dp_total_cur_arr >= 500000 THEN 'Gold'
+  WHEN dp_total_cur_arr >= 100000 AND domestic_parent_remaining_lam >= 400000 THEN 'Gold'
+  WHEN dp_total_cur_arr >= 100000 AND domestic_parent_remaining_lam >= 100000 
+    AND COALESCE((dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) * 100, 100) < 35 
+    THEN 'Gold'
+  WHEN dp_total_cur_arr >= 100000 THEN 'Silver'
+  WHEN dp_total_cur_arr > 0 AND (domestic_parent_remaining_lam >= 400000 
+    OR (domestic_parent_remaining_lam >= 100000 AND COALESCE((dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) * 100, 100) < 35))
+    THEN 'Silver'
+  WHEN dp_total_cur_arr = 0 AND (domestic_parent_remaining_lam >= 400000 
+    OR (domestic_parent_remaining_lam >= 100000 AND COALESCE((dp_total_cur_arr / NULLIF(dp_total_cur_arr + domestic_parent_remaining_lam, 0)) * 100, 100) < 35))
+    THEN 'Silver'
+  WHEN dp_total_cur_arr > 0 THEN 'Bronze'
+  WHEN dp_total_cur_arr = 0 THEN 'Bronze'
+  ELSE 'Unclassified'
+END AS account_profile,
+
+CASE 
+  WHEN segment = 'PubSec' THEN 'PubSec'
+  WHEN has_customer = 0 THEN NULL  -- Only recommend for customers
+  WHEN segment = 'Large' AND account_profile IN ('Gold', 'Silver') THEN 'Large'
+  WHEN segment = 'Large' AND account_profile = 'Bronze' THEN 'Mid-Market'
+  WHEN segment = 'Mid-Market' AND account_profile = 'Gold' THEN 'Large'
+  WHEN segment = 'Mid-Market' AND account_profile = 'Silver' THEN 'Mid-Market'
+  WHEN segment = 'Mid-Market' AND account_profile = 'Bronze' THEN 'SMB'
+  WHEN segment = 'SMB' THEN 'SMB'
+  ELSE segment  
+END AS recommended_segment,
+
+CASE 
+  WHEN segment = 'PubSec' THEN 0
+  WHEN has_customer = 0 THEN 0
+  WHEN segment = 'Large' AND account_profile = 'Bronze' THEN 1
+  WHEN segment = 'Mid-Market' AND account_profile = 'Gold' THEN 1
+  WHEN segment = 'Mid-Market' AND account_profile = 'Bronze' THEN 1
+  ELSE 0
+END AS segment_change_recommended,
 
   dp_total_cur_arr AS carr,
   dp_total_py_cur_arr AS py_carr,

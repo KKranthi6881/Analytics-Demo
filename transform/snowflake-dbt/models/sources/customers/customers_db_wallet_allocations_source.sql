@@ -1,0 +1,22 @@
+WITH source AS (
+
+    SELECT *
+    FROM {{ source('customers', 'customers_db_wallet_allocations') }}
+
+), renamed AS (
+
+    SELECT
+      id::NUMBER                       AS wallet_allocation_id,
+      transaction_id::NUMBER           AS debit_transaction_id,
+      source_transaction_id::NUMBER    AS credit_transaction_id,
+      amount::NUMBER                   AS amount,
+      created_at::TIMESTAMP            AS created_at,
+      updated_at::TIMESTAMP            AS updated_at,
+      wallet_id::NUMBER                AS wallet_id,
+      wallet_type::VARCHAR             AS wallet_type
+    FROM source
+
+)
+
+SELECT *
+FROM renamed

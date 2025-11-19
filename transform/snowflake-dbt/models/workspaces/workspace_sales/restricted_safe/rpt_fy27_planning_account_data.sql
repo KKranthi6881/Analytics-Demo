@@ -827,12 +827,6 @@ base_with_regions AS (
       WHEN child_account_billingcountrycode = 'US' THEN 'AMER'
     END                                                                                                                                                                AS du_region,
 
-    CASE
-      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
-      WHEN child_account_billingcountrycode = 'US' AND a.parent_crm_account_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
-      ELSE NULL
-     END                                                                                                                                                               AS vertical,
-
     COALESCE(raw.number_of_employees_manual_admin__c, raw.zi_employees__c, a.crm_account_employee_count)                                                               AS child_account_employee_count,
 
     MAX(COALESCE(icp.f500, 0))                                                                                                                                         AS f500,
@@ -860,7 +854,7 @@ base_with_regions AS (
     AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
     AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
     AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-  {{ dbt_utils.group_by(n=35) }}
+  {{ dbt_utils.group_by(n=34) }}
 
 ),
 
@@ -874,7 +868,14 @@ base AS (
     CASE WHEN (global_geo != du_geo) OR (global_region != du_region) THEN child_account_billingcity ELSE global_ultimate_billingcity END                               AS final_city,
     CASE WHEN (global_geo != du_geo) OR (global_region != du_region) THEN child_account_billingpostalcode ELSE global_ultimate_billingpostalcode END                   AS final_postalcode,
     CASE WHEN (global_geo != du_geo) OR (global_geo IS NULL) OR (global_region != du_region) THEN du_geo ELSE global_geo END                                           AS final_geo,
-    CASE WHEN (global_geo != du_geo) OR (global_region IS NULL) OR (global_region != du_region) THEN du_region ELSE global_region END                                  AS final_region
+    CASE WHEN (global_geo != du_geo) OR (global_region IS NULL) OR (global_region != du_region) THEN du_region ELSE global_region END                                  AS final_region,
+
+    CASE
+      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
+      WHEN child_account_billingcountrycode = 'US' AND parent_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
+      ELSE NULL
+    END                                                                                                                                                                AS vertical
+  
   FROM base_with_regions
 
 ),

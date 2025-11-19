@@ -194,7 +194,7 @@ opp_level AS (
   FROM fo_opps
   LEFT JOIN entities_with_product_changes entities
     ON fo_opps.dim_crm_opportunity_id = entities.dim_crm_opportunity_id
-  GROUP BY 1,2,3,4,5
+  GROUP BY 1,2,3,4,5,6,7
 
 )
 

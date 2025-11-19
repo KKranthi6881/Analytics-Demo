@@ -14,7 +14,7 @@ renamed AS (
     period_number::NUMBER AS period_number,
     user_id::VARCHAR AS user_id,
     is_team::BOOLEAN AS is_team,
-    value::NUMBER AS value,
+    value::NUMBER AS forecast_target_value,
     target_amount_unit::VARCHAR AS target_amount_unit,
     line_of_business_id::VARCHAR AS line_of_business_id,
     row_id::VARCHAR AS row_id,

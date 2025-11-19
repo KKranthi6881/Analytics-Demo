@@ -5,7 +5,7 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    type::VARCHAR AS type,
+    type::VARCHAR AS meeting_type,
     conversation_id::VARCHAR AS conversation_id,
     workspace_ids::ARRAY AS workspace_ids,
     call_id::VARCHAR AS call_id,
@@ -15,7 +15,7 @@ renamed AS (
     start_datetime::TIMESTAMP_TZ AS started_at,
     end_datetime::TIMESTAMP_TZ AS ended_at,
     organizer_user_id::NUMBER AS organizer_user_id,
-    title::VARCHAR AS title,
+    title::VARCHAR AS meeting_title,
     is_canceled::BOOLEAN AS is_canceled,
     is_recurring::BOOLEAN AS is_recurring,
     is_internal::BOOLEAN AS is_internal,

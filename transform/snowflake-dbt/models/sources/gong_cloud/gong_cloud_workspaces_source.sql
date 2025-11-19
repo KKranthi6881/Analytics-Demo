@@ -5,7 +5,7 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    name::VARCHAR AS name,
+    name::VARCHAR AS workspace_name,
     workspace_id::VARCHAR AS workspace_id,
     row_id::VARCHAR AS row_id,
     is_deleted::BOOLEAN AS is_deleted,

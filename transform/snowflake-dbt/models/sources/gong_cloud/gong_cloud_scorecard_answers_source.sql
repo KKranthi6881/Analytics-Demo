@@ -11,7 +11,7 @@ renamed AS (
     received_scorecard_user_id::VARCHAR AS received_scorecard_user_id,
     answer_created_datetime::TIMESTAMP_TZ AS answer_created_at,
     last_published_datetime::TIMESTAMP_TZ AS last_published_at,
-    accessible_to::VARCHAR AS accessible_to,
+    accessible_to::VARCHAR AS scorecard_answer_accessible_to,
     question_text::VARCHAR AS question_text,
     question_id::VARCHAR AS question_id,
     question_type::VARCHAR AS question_type,

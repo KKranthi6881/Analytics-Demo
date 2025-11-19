@@ -8,8 +8,8 @@ renamed AS (
   SELECT
     workspace_id::VARCHAR AS workspace_id,
     tracker_type::VARCHAR AS tracker_type,
-    name::VARCHAR AS name,
-    keywords::VARCHAR AS keywords,
+    name::VARCHAR AS tracker_name,
+    keywords::VARCHAR AS tracker_keywords,
     tracker_id::VARCHAR AS tracker_id,
     row_id::VARCHAR AS row_id,
     is_deleted::BOOLEAN AS is_deleted,

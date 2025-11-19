@@ -16,7 +16,7 @@ WITH source AS (
   SELECT
     fields_snapshot::VARIANT AS fields_snapshot,
     mapped_fields_snapshot::VARIANT AS mapped_fields_snapshot,
-    real_run_time::TIMESTAMP_TZ AS real_run_time,
+    real_run_time::TIMESTAMP_TZ AS conversation_context_real_run_at,
     source.conversation_key::VARCHAR AS conversation_key,
     object_id::VARCHAR AS object_id,
     object_type::VARCHAR AS object_type,

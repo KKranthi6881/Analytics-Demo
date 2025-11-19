@@ -20,7 +20,7 @@ renamed AS (
     question_modified_by_user_id::VARCHAR AS question_modified_by_user_id,
     question_created_datetime::TIMESTAMP_TZ AS question_created_at,
     question_modified_datetime::TIMESTAMP_TZ AS question_modified_at,
-    source::VARCHAR AS source,
+    source::VARCHAR AS scorecard_question_source,
     question_id::VARCHAR AS question_id,
     row_id::VARCHAR AS row_id,
     scorecard_id::VARCHAR AS scorecard_id,

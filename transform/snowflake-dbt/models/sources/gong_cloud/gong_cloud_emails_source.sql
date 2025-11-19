@@ -9,7 +9,7 @@ renamed AS (
     is_auto_submitted::BOOLEAN AS is_auto_submitted,
     auto_submitted_type::VARCHAR AS auto_submitted_type,
     is_meeting_invite::BOOLEAN AS is_meeting_invite,
-    direction::VARCHAR AS direction,
+    direction::VARCHAR AS email_direction,
     ooo_return_date::DATE AS ooo_return_date,
     sent_datetime::TIMESTAMP_TZ AS sent_at,
     workspace_ids::ARRAY AS workspace_ids,

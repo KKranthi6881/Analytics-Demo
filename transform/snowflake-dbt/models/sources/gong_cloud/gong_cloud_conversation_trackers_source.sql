@@ -15,7 +15,7 @@ WITH source AS (
 
   SELECT
     workspace_id::VARCHAR AS workspace_id,
-    count::NUMBER AS count,
+    count::NUMBER AS tracker_count,
     source.conversation_key::VARCHAR AS conversation_key,
     tracker_id::VARCHAR AS tracker_id,
     row_id::VARCHAR AS row_id,

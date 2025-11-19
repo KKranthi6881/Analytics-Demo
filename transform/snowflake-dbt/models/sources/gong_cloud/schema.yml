@@ -1,0 +1,714 @@
+version: 2
+
+models:
+  - name: gong_cloud_calls_source
+    description: Call data from Gong Data Cloud
+    columns:
+      - name: title
+        description: Call title
+      - name: planned_start_datetime
+        description: Planned start date and time of the call
+      - name: planned_end_datetime
+        description: Planned end date and time of the call
+      - name: is_private
+        description: Whether the call is private
+      - name: disposition
+        description: Call disposition
+      - name: phone_number
+        description: Phone number associated with the call
+      - name: browser_duration_sec
+        description: Duration of browser usage in seconds
+      - name: presentation_duration_sec
+        description: Duration of presentation in seconds
+      - name: webcam_owner_duration_sec
+        description: Duration of webcam usage by owner in seconds
+      - name: webcam_non_company_duration_sec
+        description: Duration of webcam usage by non-company participants in seconds
+      - name: question_company_count
+        description: Number of questions asked by company participants
+      - name: question_non_company_count
+        description: Number of questions asked by non-company participants
+      - name: call_spotlight_type
+        description: Type of call spotlight
+      - name: call_spotlight_brief
+        description: Brief description of call spotlight
+      - name: call_spotlight_automatic_disposition
+        description: Automatic disposition from call spotlight
+      - name: call_spotlight_outcome
+        description: Outcome from call spotlight
+      - name: call_spotlight_next_steps
+        description: Next steps from call spotlight
+      - name: call_spotlight
+        description: Call spotlight data (JSON)
+      - name: call_spotlight_key_points
+        description: Key points from call spotlight (array)
+      - name: provider_unique_id
+        description: Unique identifier from provider
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: call_url
+        description: URL to access the call
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: conversation_id
+        description: Conversation identifier
+      - name: direction
+        description: Call direction (inbound/outbound)
+      - name: effective_start_datetime
+        description: Effective start date and time of the call
+      - name: owner_id
+        description: Owner identifier
+      - name: scope
+        description: Call scope
+      - name: status
+        description: Call status
+      - name: workspace_id
+        description: Workspace identifier
+      - name: source_system
+        description: Source system identifier
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_call_recordings_source
+    description: Call recording data from Gong Data Cloud
+    columns:
+      - name: duration
+        description: Duration of the recording
+      - name: start_datetime
+        description: Start date and time of the recording
+      - name: end_datetime
+        description: End date and time of the recording
+      - name: media_type
+        description: Type of media (audio/video)
+      - name: language
+        description: Language of the recording
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+
+
+  - name: gong_cloud_conversation_contexts_source
+    description: Conversation context data from Gong Data Cloud
+    columns:
+      - name: fields_snapshot
+        description: Snapshot of fields (JSON)
+      - name: mapped_fields_snapshot
+        description: Snapshot of mapped fields (JSON)
+      - name: real_run_time
+        description: Real run time timestamp
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: object_id
+        description: Object identifier
+      - name: object_type
+        description: Type of object
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_conversation_participants_source
+    description: Conversation participant data from Gong Data Cloud
+    columns:
+      - name: name
+        description: Participant name
+      - name: email_address
+        description: Participant email address
+      - name: phone_number
+        description: Participant phone number
+      - name: associated_object_type
+        description: Type of associated object
+      - name: speaker_id
+        description: Speaker identifier
+      - name: mapped_fields_snapshot
+        description: Snapshot of mapped fields (JSON)
+      - name: fields_snapshot
+        description: Snapshot of fields (JSON)
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: affiliation
+        description: Participant affiliation
+      - name: type
+        description: Participant type
+      - name: invitee_status
+        description: Status of the invitee
+      - name: user_id
+        description: User identifier
+      - name: associated_object_id
+        description: Associated object identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_conversation_trackers_source
+    description: Conversation tracker data from Gong Data Cloud
+    columns:
+      - name: workspace_id
+        description: Workspace identifier
+      - name: count
+        description: Tracker count
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: tracker_id
+        description: Tracker identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_conversations_source
+    description: Conversation data from Gong Data Cloud
+    columns:
+      - name: workspace_ids
+        description: Array of workspace identifiers
+      - name: conversation_type
+        description: Type of conversation
+      - name: conversation_datetime
+        description: Conversation date and time
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: conversation_id
+        description: Conversation identifier
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_deal_likelihood_scores_source
+    description: Deal likelihood score data from Gong Data Cloud
+    columns:
+      - name: crm_deal_id
+        description: CRM deal identifier
+      - name: last_updated
+        description: Last updated timestamp
+      - name: score
+        description: Likelihood score
+      - name: score_category
+        description: Score category
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_emails_source
+    description: Email data from Gong Data Cloud
+    columns:
+      - name: conversation_id
+        description: Conversation identifier
+      - name: is_auto_submitted
+        description: Whether the email was auto-submitted
+      - name: auto_submitted_type
+        description: Type of auto-submission
+      - name: is_meeting_invite
+        description: Whether the email is a meeting invite
+      - name: direction
+        description: Email direction (inbound/outbound)
+      - name: ooo_return_date
+        description: Out of office return date
+      - name: sent_datetime
+        description: Email sent timestamp
+      - name: workspace_ids
+        description: Array of workspace identifiers
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_forecast_submissions_source
+    description: Forecast submission data from Gong Data Cloud
+    columns:
+      - name: line_of_business
+        description: Line of business
+      - name: submit_date
+        description: Submission date
+      - name: submit_by_user_id
+        description: User ID who submitted the forecast
+      - name: week
+        description: Week number
+      - name: period_type
+        description: Type of period
+      - name: period_year
+        description: Period year
+      - name: period_number
+        description: Period number
+      - name: user_id
+        description: User identifier
+      - name: is_team
+        description: Whether this is a team forecast
+      - name: value
+        description: Forecast value
+      - name: forecast_amount_unit
+        description: Unit of forecast amount
+      - name: forecast_category_name
+        description: Forecast category name
+      - name: notes
+        description: Forecast notes
+      - name: submission_type
+        description: Type of submission
+      - name: line_of_business_id
+        description: Line of business identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_forecast_submissions_history_source
+    description: Historical forecast submission data from Gong Data Cloud
+    columns:
+      - name: line_of_business
+        description: Line of business
+      - name: submit_date
+        description: Submission date
+      - name: submit_by_user_id
+        description: User ID who submitted the forecast
+      - name: week
+        description: Week number
+      - name: period_type
+        description: Type of period
+      - name: period_year
+        description: Period year
+      - name: period_number
+        description: Period number
+      - name: user_id
+        description: User identifier
+      - name: is_team
+        description: Whether this is a team forecast
+      - name: value
+        description: Forecast value
+      - name: forecast_amount_unit
+        description: Unit of forecast amount
+      - name: forecast_category_name
+        description: Forecast category name
+      - name: notes
+        description: Forecast notes
+      - name: submission_type
+        description: Type of submission
+      - name: line_of_business_id
+        description: Line of business identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_forecast_targets_source
+    description: Forecast target data from Gong Data Cloud
+    columns:
+      - name: line_of_business
+        description: Line of business
+      - name: submit_date
+        description: Submission date
+      - name: submit_by_user_id
+        description: User ID who submitted the target
+      - name: submission_type
+        description: Type of submission
+      - name: period_type
+        description: Type of period
+      - name: period_year
+        description: Period year
+      - name: period_number
+        description: Period number
+      - name: user_id
+        description: User identifier
+      - name: is_team
+        description: Whether this is a team target
+      - name: value
+        description: Target value
+      - name: target_amount_unit
+        description: Unit of target amount
+      - name: line_of_business_id
+        description: Line of business identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_gong_usage_source
+    description: Gong platform usage data from Gong Data Cloud
+    columns:
+      - name: user_name
+        description: Name of the user
+      - name: usage_date
+        description: Date of usage
+      - name: recorded_calls
+        description: Number of calls recorded
+      - name: calls_listened_to
+        description: Number of calls listened to
+      - name: minutes_listened_to_calls
+        description: Minutes spent listening to calls
+      - name: reviewed_calls
+        description: Number of calls reviewed
+      - name: shared_calls
+        description: Number of calls shared
+      - name: viewed_call_spotlight
+        description: Number of call spotlights viewed
+      - name: interacted_with_call_spotlight
+        description: Number of call spotlight interactions
+      - name: commented_on_calls
+        description: Number of calls commented on
+      - name: asked_anything_about_a_call
+        description: Number of queries about calls
+      - name: call_scorecards_given
+        description: Number of call scorecards given
+      - name: reviewed_pipeline
+        description: Number of pipeline reviews
+      - name: conducted_follow_up_steps
+        description: Number of follow-up steps conducted
+      - name: inspected_deals
+        description: Number of deals inspected
+      - name: reviewed_deal_analytics
+        description: Number of deal analytics reviews
+      - name: asked_anything_about_a_deal_or_account
+        description: Number of queries about deals or accounts
+      - name: viewed_analytic_reports
+        description: Number of analytic reports viewed
+      - name: viewed_initiative_boards
+        description: Number of initiative boards viewed
+      - name: reviewed_forecast
+        description: Number of forecast reviews
+      - name: submitted_forecasts
+        description: Number of forecasts submitted
+      - name: used_forecast_analytics
+        description: Number of forecast analytics uses
+      - name: sent_emails_via_gong
+        description: Number of emails sent via Gong
+      - name: called_with_gong_dialer
+        description: Number of calls made with Gong dialer
+      - name: added_people_to_flows
+        description: Number of people added to flows
+      - name: completed_to_dos
+        description: Number of to-dos completed
+      - name: user_id
+        description: User identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_interaction_stats_source
+    description: Call interaction statistics from Gong Data Cloud
+    columns:
+      - name: call_id
+        description: Call identifier
+      - name: talk_ratio
+        description: Talk ratio during the call
+      - name: longest_monologue
+        description: Duration of longest monologue
+      - name: longest_customer_story
+        description: Duration of longest customer story
+      - name: interactivity
+        description: Interactivity score
+      - name: patience
+        description: Patience score
+      - name: call_owner
+        description: Owner of the call
+      - name: question_rate
+        description: Rate of questions asked
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: user_id
+        description: User identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_meetings_source
+    description: Meeting data from Gong Data Cloud
+    columns:
+      - name: type
+        description: Type of meeting
+      - name: conversation_id
+        description: Conversation identifier
+      - name: workspace_ids
+        description: Array of workspace identifiers
+      - name: call_id
+        description: Call identifier
+      - name: call_conversation_key
+        description: Call conversation key
+      - name: created_datetime
+        description: Meeting creation timestamp
+      - name: modified_datetime
+        description: Meeting modification timestamp
+      - name: start_datetime
+        description: Meeting start timestamp
+      - name: end_datetime
+        description: Meeting end timestamp
+      - name: organizer_user_id
+        description: Meeting organizer user ID
+      - name: title
+        description: Meeting title
+      - name: is_canceled
+        description: Whether the meeting is canceled
+      - name: is_recurring
+        description: Whether the meeting is recurring
+      - name: is_internal
+        description: Whether the meeting is internal
+      - name: is_all_day
+        description: Whether the meeting is all day
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_scorecard_answers_source
+    description: Scorecard answer data from Gong Data Cloud
+    columns:
+      - name: workspace_id
+        description: Workspace identifier
+      - name: scorecard_name
+        description: Name of the scorecard
+      - name: gave_scorecard_user_id
+        description: User ID who gave the scorecard
+      - name: received_scorecard_user_id
+        description: User ID who received the scorecard
+      - name: answer_created_datetime
+        description: Answer creation timestamp
+      - name: last_published_datetime
+        description: Last published timestamp
+      - name: accessible_to
+        description: Who has access to the scorecard
+      - name: question_text
+        description: Text of the question
+      - name: question_id
+        description: Question identifier
+      - name: question_type
+        description: Type of question
+      - name: question_min_range
+        description: Minimum range for question
+      - name: question_max_range
+        description: Maximum range for question
+      - name: question_is_overall_score
+        description: Whether question is overall score
+      - name: answer_score
+        description: Numeric answer score
+      - name: answer_text
+        description: Text answer
+      - name: question_response_options
+        description: Response options for the question (JSON)
+      - name: answer_selected_options
+        description: Selected answer options (array)
+      - name: answer_not_applicable
+        description: Whether answer is not applicable
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: answer_id
+        description: Answer identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: scorecard_id
+        description: Scorecard identifier
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_scorecard_questions_source
+    description: Scorecard question data from Gong Data Cloud
+    columns:
+      - name: scorecard_name
+        description: Name of the scorecard
+      - name: workspace_id
+        description: Workspace identifier
+      - name: scorecard_is_enabled
+        description: Whether the scorecard is enabled
+      - name: scorecard_modified_by_user_id
+        description: User ID who modified the scorecard
+      - name: scorecard_created_datetime
+        description: Scorecard creation timestamp
+      - name: scorecard_modified_datetime
+        description: Scorecard modification timestamp
+      - name: question_text
+        description: Text of the question
+      - name: question_type
+        description: Type of question
+      - name: question_max_range
+        description: Maximum range for question
+      - name: question_min_range
+        description: Minimum range for question
+      - name: question_is_overall_score
+        description: Whether question is overall score
+      - name: question_response_options
+        description: Response options for the question (JSON)
+      - name: question_modified_by_user_id
+        description: User ID who modified the question
+      - name: question_created_datetime
+        description: Question creation timestamp
+      - name: question_modified_datetime
+        description: Question modification timestamp
+      - name: source
+        description: Source of the question
+      - name: question_id
+        description: Question identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: scorecard_id
+        description: Scorecard identifier
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_trackers_source
+    description: Tracker data from Gong Data Cloud
+    columns:
+      - name: workspace_id
+        description: Workspace identifier
+      - name: tracker_type
+        description: Type of tracker
+      - name: name
+        description: Tracker name
+      - name: keywords
+        description: Keywords associated with the tracker
+      - name: tracker_id
+        description: Tracker identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+
+
+  - name: gong_cloud_user_conversation_gong_activities_source
+    description: User conversation Gong activities from Gong Data Cloud
+    columns:
+      - name: conversation_key
+        description: Unique key for the conversation
+      - name: user_id
+        description: User identifier
+      - name: gong_activity_datetime
+        description: Timestamp of the Gong activity
+      - name: gong_activity_type
+        description: Type of Gong activity
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_user_crm_ids_source
+    description: User CRM ID mapping from Gong Data Cloud
+    columns:
+      - name: crm_user_id
+        description: CRM user identifier
+      - name: user_id
+        description: Gong user identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp
+
+  - name: gong_cloud_workspaces_source
+    description: Workspace data from Gong Data Cloud
+    columns:
+      - name: name
+        description: Workspace name
+      - name: workspace_id
+        description: Workspace identifier
+      - name: row_id
+        description: Unique row identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: is_deleted
+        description: Whether the record is deleted
+      - name: etl_modified_datetime
+        description: ETL modification timestamp

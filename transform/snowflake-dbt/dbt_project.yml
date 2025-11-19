@@ -532,6 +532,13 @@ models:
           +materialized: view
           +tags: ["gong", "gong_salesforce"]
 
+      gong_cloud:
+        +schema: gong_cloud
+        sensitive:
+          +schema: gong_cloud_sensitive
+        +materialized: view
+        +tags: ["gong_cloud"]
+
     # ------------------
     # Common
     # ------------------
@@ -797,6 +804,11 @@ models:
           +schema: restricted_safe_workspace_sales
           +tags: ["safe"]
           secure: true
+        gong_cloud:
+          restricted_safe:
+            +schema: restricted_safe_workspace_sales
+            +tags: [ "safe" ]
+            secure: true
 
       workspace_security:
         +schema: workspace_security

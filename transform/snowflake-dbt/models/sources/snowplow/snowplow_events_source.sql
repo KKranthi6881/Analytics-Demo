@@ -240,23 +240,27 @@ derived_fields_calcs AS (
 
   SELECT
     derived_fields_base.*,
-      CASE
+      CASE 
         WHEN deployment_type = 'gitlab.com'
-          OR realm = 'saas'
-            THEN 'GitLab.com'
-        WHEN deployment_type = 'dedicated' OR app_id LIKE '%_dedicated'
+            OR realm = 'saas'
+          THEN 'GitLab.com'
+        WHEN deployment_type = 'dedicated'
           THEN 'Dedicated'
-        WHEN deployment_type = 'self-managed' OR app_id LIKE '%_sm'
+        WHEN deployment_type = 'self-managed'
+          THEN 'Self-Managed'
+        WHEN app_id LIKE '%_dedicated' 
+          THEN 'Dedicated'
+        WHEN app_id LIKE '%_sm'
           THEN 'Self-Managed'
       END                                                                                                               AS product_deployment_type,
-      CASE 
+      CASE  
         WHEN deployment_type IN ('dedicated', '.com')
-          OR app_id LIKE '%_dedicated'
-            OR realm IN ('saas')
+          OR realm = 'saas' 
+          OR app_id LIKE '%_dedicated' 
           THEN 'SaaS'
         WHEN deployment_type = 'self-managed'
           OR app_id LIKE '%_sm'
-            THEN 'Self-Managed'
+          THEN 'Self-Managed'
       END                                                                                                               AS product_delivery_type,
       CASE
         WHEN LENGTH(unstructured_event) > 0 AND TRY_PARSE_JSON(unstructured_event) IS NULL

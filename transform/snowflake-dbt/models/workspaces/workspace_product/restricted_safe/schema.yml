@@ -81,6 +81,10 @@ models:
           - unique
       - name: close_date
         description: '{{ doc("close_date") }}'
+      - name: close_fiscal_quarter_date
+        description: '{{ doc("close_fiscal_quarter_date") }}'
+      - name: close_fiscal_quarter_name
+        description: '{{ doc("close_fiscal_quarter_name") }}'
       - name: growth_motion
         description: Either `Web Direct (X)` (meaning that the sales_qualified_source_name was `Web Direct Generated`) or `Sales Assist (Y+Z)` (which captures any other sales_qualified_source_name)
       - name: product_tier

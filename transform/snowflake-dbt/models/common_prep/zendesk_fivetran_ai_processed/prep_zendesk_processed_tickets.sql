@@ -24,7 +24,10 @@ WITH base AS (
     AND (ticket_status = 'closed')
     AND ticket_subject IS NOT NULL
     AND LENGTH(ticket_subject) > 10
-    AND ticket_id NOT IN (SELECT ticket_id FROM {{ this }})
+
+    {% if is_incremental() %}
+      AND ticket_id NOT IN (SELECT ticket_id FROM {{ this }})
+    {% endif %}
 
 ),
 

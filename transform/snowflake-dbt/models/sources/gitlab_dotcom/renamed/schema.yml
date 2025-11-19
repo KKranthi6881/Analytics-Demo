@@ -918,6 +918,15 @@ models:
       - name: issue_description
         description: '{{ doc("visibility_documentation") }}'
 
+  - name: gitlab_dotcom_keys_source
+    description: Base model for Gitlab.com keys (SSH and deploy keys)
+    columns:
+      - name: key_id
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+          - unique
+
   - name: gitlab_dotcom_label_priorities_source
     description: Base model for Gitlab.com label priorities
     columns:

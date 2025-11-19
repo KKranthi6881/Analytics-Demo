@@ -1,10 +1,16 @@
 version: 2
 
 macros:
+  - name: zendesk_analyze_ticket
+    description: '{{ doc("zendesk_analyze_ticket") }}'
+  - name: zendesk_clean_content
+    description: '{{ doc("zendesk_clean_content") }}'
   - name: crc32
     description: '{{ doc("crc32") }}'
   - name: create_udfs
     description: '{{ doc("create_udfs") }}'
+  - name: get_database_name
+    description: '{{ doc("get_database_name") }}'
   - name: regexp_substr_to_array
     description: '{{ doc("regexp_substr_to_array") }}'
   - name: sfdc_id_15_to_18

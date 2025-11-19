@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: prep_zendesk_processed_tickets
+    description: '{{ doc("prep_zendesk_processed_tickets") }}'
+    columns:
+    - name: ticket_id
+      description: '{{ doc("prep_zendesk_processed_tickets_ticket_id") }}'
+      data_tests:
+        - not_null
+        - unique
+    - name: ai_inspected_summary
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_summary") }}'
+    - name: ai_inspected_features
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_features") }}'
+    - name: ai_inspected_current_version
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_current_version") }}'
+    - name: ai_inspected_source_version
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_source_version") }}'
+    - name: ai_inspected_upgraded_versions
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_upgraded_versions") }}'
+    - name: ai_inspected_issues
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_issues") }}'
+    - name: ai_inspected_sentiment
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_sentiment") }}'
+    - name: ai_inspected_sentiment_reason
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_sentiment_reason") }}'
+    - name: ai_inspected_severity
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_severity") }}'
+    - name: ai_inspected_severity_reason
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_severity_reason") }}'
+    - name: ai_inspected_status
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_status") }}'
+    - name: ai_inspected_status_reason
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_status_reason") }}'
+    - name: ai_inspected_trends
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_trends") }}'
+    - name: ai_inspected_issue_type
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_issue_type") }}'
+    - name: ai_inspected_category
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_category") }}'
+    - name: ai_inspected_product_group
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_product_group") }}'
+    - name: ai_inspected_product_area
+      description: '{{ doc("prep_zendesk_processed_tickets_ai_inspected_product_area") }}'
+    - name: model_name
+      description: '{{ doc("prep_zendesk_processed_tickets_model_name") }}'
+    - name: completion_tokens
+      description: '{{ doc("prep_zendesk_processed_tickets_completion_tokens") }}'
+    - name: prompt_tokens
+      description: '{{ doc("prep_zendesk_processed_tickets_prompt_tokens") }}'
+    - name: total_tokens
+      description: '{{ doc("prep_zendesk_processed_tickets_total_tokens") }}'
+    - name: created_at
+      description: '{{ doc("prep_zendesk_processed_tickets_created_at") }}'
+      data_tests:
+        - not_null
+    - name: synced_at
+      description: '{{ doc("prep_zendesk_processed_tickets_synced_at") }}'
+      data_tests:
+        - not_null

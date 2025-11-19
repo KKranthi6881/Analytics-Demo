@@ -34,7 +34,7 @@ comments AS (
     conversation_key,
     user_id,
     time_in_call_seconds,
-    comment,
+    comment_text,
     created_at,
     comment_id,
     etl_modified_at
@@ -138,7 +138,7 @@ call_interactions AS (
     comments.time_in_call_seconds AS snippet_start_time,
     NULL AS value_end_time,
     comments.user_id AS speaker_id,
-    comments.comment AS snippet,
+    comments.comment_text AS snippet,
     calls.conversation_key,
     comments.etl_modified_at
   FROM calls

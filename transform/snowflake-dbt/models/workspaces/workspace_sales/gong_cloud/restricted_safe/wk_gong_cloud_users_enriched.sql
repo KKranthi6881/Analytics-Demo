@@ -27,8 +27,8 @@ user_conversations AS (
   SELECT 
     user_id,
     COUNT(DISTINCT conversation_key) AS total_conversations,
-    COUNT(CASE WHEN affiliation = 'Internal' THEN 1 END) AS internal_conversations,
-    COUNT(CASE WHEN affiliation = 'External' THEN 1 END) AS external_conversations
+    COUNT(CASE WHEN participant_affiliation = 'Internal' THEN 1 END) AS internal_conversations,
+    COUNT(CASE WHEN participant_affiliation = 'External' THEN 1 END) AS external_conversations
   FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted AND user_id IS NOT NULL
   GROUP BY user_id

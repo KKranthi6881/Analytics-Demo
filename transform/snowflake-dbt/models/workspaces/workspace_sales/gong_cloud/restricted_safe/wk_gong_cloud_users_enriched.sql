@@ -40,14 +40,14 @@ enriched_users AS (
     users.user_id::NUMBER AS user_id,
     
     -- User details
-    users.first_name,
-    users.last_name,
-    users.email_address,
-    users.title,
+    users.user_first_name,
+    users.user_last_name,
+    users.user_email_address,
+    users.user_title,
     users.is_active,
     users.is_licensed,
-    users.time_zone,
-    users.locale,
+    users.user_time_zone,
+    users.user_locale,
     users.manager_id::NUMBER AS manager_id,
     
     -- Recording and import settings

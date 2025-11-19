@@ -10,7 +10,7 @@ tracker_usage AS (
   SELECT 
     tracker_id,
     COUNT(*) AS usage_count,
-    SUM(count) AS total_mentions,
+    SUM(tracker_count) AS total_mentions,
     MIN(etl_modified_at) AS first_used,
     MAX(etl_modified_at) AS last_used
   FROM {{ ref('gong_cloud_conversation_trackers_source') }}
@@ -31,9 +31,9 @@ enriched_trackers AS (
     trackers.tracker_id,
     
     -- Tracker details
-    trackers.name AS tracker_name,
+    trackers.tracker_name,
     trackers.tracker_type,
-    trackers.keywords,
+    trackers.tracker_keywords,
     trackers.workspace_id,
     
     -- Fields that would need to be derived or have default values
@@ -45,11 +45,11 @@ enriched_trackers AS (
     NULL AS creator_user_id,  -- Not available in gong_cloud
     NULL AS said_at,  -- Not available in gong_cloud
     '1900-01-01'::TIMESTAMP_TZ AS updated_at,  -- Placeholder
-    trackers.keywords AS filter_query,  -- Using keywords as filter query
+    trackers.tracker_keywords AS filter_query,  -- Using keywords as filter query
     NULL AS updater_user_id,  -- Not available in gong_cloud
     
     -- Additional enriched fields from Gong Cloud
-    workspaces.name AS workspace_name,
+    workspaces.workspace_name,
     
     -- Usage statistics
     COALESCE(tracker_usage.usage_count, 0) AS conversation_count,

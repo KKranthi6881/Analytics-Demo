@@ -18,9 +18,9 @@ participants AS (
     conversation_key,
     speaker_id,
     user_id,
-    name,
-    email_address,
-    affiliation
+    participant_name,
+    participant_email_address,
+    participant_affiliation
   FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
 ),  
@@ -41,7 +41,7 @@ transcript_sentences AS (
   FROM transcripts
   INNER JOIN calls 
     ON transcripts.conversation_key = calls.conversation_key,
-  LATERAL FLATTEN(input => PARSE_JSON(transcripts.transcript)) speaker,
+  LATERAL FLATTEN(input => PARSE_JSON(transcripts.call_transcript)) speaker,
   LATERAL FLATTEN(input => speaker.value:sentences) AS sentence_value
   
 
@@ -62,9 +62,9 @@ transcript_sentences AS (
     
     -- Speaker details from participants
     participants.user_id AS speaker_user_id,
-    participants.name AS speaker_name,
-    participants.email_address AS speaker_email,
-    participants.affiliation AS speaker_affiliation,
+    participants.participant_name AS speaker_name,
+    participants.participant_email_address AS speaker_email,
+    participants.participant_affiliation AS speaker_affiliation,
     
     -- Additional context
     transcript_sentences.conversation_key,

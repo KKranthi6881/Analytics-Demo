@@ -12,11 +12,11 @@ WITH calls AS (
 comments AS (
   SELECT 
     conversation_key,
-    comment,
+    comment_text,
     user_id,
     created_at,
     comment_id,
-    tags
+    comment_tags
   FROM {{ ref('gong_cloud_comments_source') }}
   WHERE NOT is_deleted
 ),
@@ -56,7 +56,7 @@ call_action_items AS (
   -- Action items from comments with action-related tags
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
-    comments.comment AS snippet,
+    comments.comment_text AS snippet,
     'comment_action' AS action_item_source,
     calls.conversation_key,
     comments.user_id,
@@ -66,11 +66,11 @@ call_action_items AS (
   INNER JOIN comments 
     ON calls.conversation_key = comments.conversation_key
   WHERE (
-    comments.comment ILIKE '%action%' 
-    OR comments.comment ILIKE '%todo%' 
-    OR comments.comment ILIKE '%follow up%'
-    OR comments.comment ILIKE '%next step%'
-    OR ARRAY_SIZE(ARRAY_INTERSECTION(comments.tags, ARRAY_CONSTRUCT('action', 'todo', 'follow-up'))) > 0
+    comments.comment_text ILIKE '%action%' 
+    OR comments.comment_text ILIKE '%todo%' 
+    OR comments.comment_text ILIKE '%follow up%'
+    OR comments.comment_text ILIKE '%next step%'
+    OR ARRAY_SIZE(ARRAY_INTERSECTION(comments.comment_tags, ARRAY_CONSTRUCT('action', 'todo', 'follow-up'))) > 0
   )
 ),
 
@@ -78,9 +78,9 @@ call_action_items AS (
 users AS (
   SELECT 
     user_id,
-    first_name,
-    last_name,
-    email_address
+    user_first_name,
+    user_last_name,
+    user_email_address
   FROM {{ ref('gong_cloud_users_source') }}
   WHERE NOT is_deleted
 ),
@@ -98,9 +98,9 @@ enriched_action_items AS (
     call_action_items.created_at AS action_created_at,
     
     -- User information for assigned user
-    users.first_name AS assigned_user_first_name,
-    users.last_name AS assigned_user_last_name,
-    users.email_address AS assigned_user_email,
+    users.user_first_name AS assigned_user_first_name,
+    users.user_last_name AS assigned_user_last_name,
+    users.user_email_address AS assigned_user_email,
     
     -- Action item categorization (basic keyword-based)
     CASE 

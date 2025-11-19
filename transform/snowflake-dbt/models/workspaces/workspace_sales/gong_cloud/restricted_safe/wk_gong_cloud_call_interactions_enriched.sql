@@ -2,7 +2,7 @@ WITH calls AS (
   SELECT 
     conversation_id,
     conversation_key,
-    title,
+    call_title,
     effective_start_at
   FROM {{ ref('gong_cloud_calls_source') }}
   WHERE NOT is_deleted
@@ -21,9 +21,9 @@ participants AS (
     conversation_key,
     speaker_id,
     user_id,
-    name,
-    email_address,
-    affiliation
+    participant_name,
+    participant_email_address,
+    participant_affiliation
   FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
 ),
@@ -48,7 +48,7 @@ call_interactions AS (
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'talk_ratio' AS name,
-    interaction_stats.talk_ratio AS value,
+    interaction_stats.interaction_talk_ratio AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
     interaction_stats.user_id AS speaker_id,
@@ -58,14 +58,14 @@ call_interactions AS (
   FROM calls
   INNER JOIN interaction_stats 
     ON calls.conversation_key = interaction_stats.conversation_key
-  WHERE interaction_stats.talk_ratio IS NOT NULL
+  WHERE interaction_stats.interaction_talk_ratio IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'longest_monologue' AS name,
-    interaction_stats.longest_monologue AS value,
+    interaction_stats.interaction_longest_monologue AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
     interaction_stats.user_id AS speaker_id,
@@ -75,14 +75,14 @@ call_interactions AS (
   FROM calls
   INNER JOIN interaction_stats 
     ON calls.conversation_key = interaction_stats.conversation_key
-  WHERE interaction_stats.longest_monologue IS NOT NULL
+  WHERE interaction_stats.interaction_longest_monologue IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'interactivity' AS name,
-    interaction_stats.interactivity AS value,
+    interaction_stats.interaction_interactivity AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
     interaction_stats.user_id AS speaker_id,
@@ -92,14 +92,14 @@ call_interactions AS (
   FROM calls
   INNER JOIN interaction_stats 
     ON calls.conversation_key = interaction_stats.conversation_key
-  WHERE interaction_stats.interactivity IS NOT NULL
+  WHERE interaction_stats.interaction_interactivity IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'patience' AS name,
-    interaction_stats.patience AS value,
+    interaction_stats.interaction_patience AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
     interaction_stats.user_id AS speaker_id,
@@ -109,14 +109,14 @@ call_interactions AS (
   FROM calls
   INNER JOIN interaction_stats 
     ON calls.conversation_key = interaction_stats.conversation_key
-  WHERE interaction_stats.patience IS NOT NULL
+  WHERE interaction_stats.interaction_patience IS NOT NULL
   
   UNION ALL
   
   SELECT 
     calls.conversation_id::NUMBER AS call_id,
     'question_rate' AS name,
-    interaction_stats.question_rate AS value,
+    interaction_stats.interaction_question_rate AS value,
     NULL AS snippet_start_time,
     NULL AS value_end_time,
     interaction_stats.user_id AS speaker_id,
@@ -126,7 +126,7 @@ call_interactions AS (
   FROM calls
   INNER JOIN interaction_stats 
     ON calls.conversation_key = interaction_stats.conversation_key
-  WHERE interaction_stats.question_rate IS NOT NULL
+  WHERE interaction_stats.interaction_question_rate IS NOT NULL
   
   UNION ALL
   
@@ -158,9 +158,9 @@ enriched_interactions AS (
     call_interactions.snippet,
     
     -- Additional context from participants
-    participants.name AS speaker_name,
-    participants.email_address AS speaker_email,
-    participants.affiliation AS speaker_affiliation,
+    participants.participant_name AS speaker_name,
+    participants.participant_email_address AS speaker_email,
+    participants.participant_affiliation AS speaker_affiliation,
     
     -- Additional enriched fields
     call_interactions.conversation_key,

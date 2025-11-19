@@ -32,9 +32,9 @@ participants AS (
     conversation_key,
     speaker_id,
     user_id,
-    name,
-    email_address,
-    affiliation
+    participant_name,
+    participant_email_address,
+    participant_affiliation
   FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
 ),
@@ -46,11 +46,11 @@ enriched_call_trackers AS (
     calls.conversation_id::NUMBER AS call_id,
     
     -- Tracker details from trackers table
-    trackers.name AS tracker_name,
+    trackers.tracker_name,
     trackers.tracker_type AS type,
     
     -- Extract phrase from tracker keywords (simplified - would need more complex logic for actual phrases)
-    trackers.keywords AS phrase,
+    trackers.tracker_keywords AS phrase,
     
     -- Timing information (placeholder - would need transcript parsing for actual timing)
     0 AS start_time,  -- Would need to parse transcript JSON to get actual timing
@@ -62,18 +62,18 @@ enriched_call_trackers AS (
     ) AS speaker_id,
     
     -- Count as value (from conversation_trackers)
-    conversation_trackers.count AS value,
+    conversation_trackers.tracker_count AS value,
     
     -- Additional enriched fields from Gong Cloud
     trackers.workspace_id,
-    trackers.keywords,
+    trackers.tracker_keywords,
     conversation_trackers.conversation_key,
     
     -- Participant context
     participants.user_id AS speaker_user_id,
-    participants.name AS speaker_name,
-    participants.email_address AS speaker_email,
-    participants.affiliation AS speaker_affiliation,
+    participants.participant_name AS speaker_name,
+    participants.participant_email_address AS speaker_email,
+    participants.participant_affiliation AS speaker_affiliation,
     
     -- Metadata
     conversation_trackers.etl_modified_at AS _fivetran_synced,

@@ -14,7 +14,7 @@ WITH source AS (
 ), renamed AS (
 
   SELECT
-    transcript::VARIANT AS transcript,
+    transcript::VARIANT AS call_transcript,
     source.conversation_key::VARCHAR AS conversation_key,
     workspace_id::VARCHAR AS workspace_id,
     row_id::VARCHAR AS row_id,

@@ -28,10 +28,10 @@ call_participants AS (
   SELECT 
     conversation_key,
     COUNT(*) AS total_participants,
-    COUNT(CASE WHEN affiliation = 'Internal' THEN 1 END) AS internal_participants,
-    COUNT(CASE WHEN affiliation = 'External' THEN 1 END) AS external_participants,
+    COUNT(CASE WHEN participant_affiliation = 'Internal' THEN 1 END) AS internal_participants,
+    COUNT(CASE WHEN participant_affiliation = 'External' THEN 1 END) AS external_participants,
     ARRAY_AGG(DISTINCT CASE WHEN user_id IS NOT NULL THEN user_id END) AS participant_user_ids,
-    ARRAY_AGG(DISTINCT CASE WHEN email_address IS NOT NULL THEN email_address END) AS participant_emails
+    ARRAY_AGG(DISTINCT CASE WHEN participant_email_address IS NOT NULL THEN participant_email_address END) AS participant_emails
   FROM {{ ref('gong_cloud_conversation_participants_source') }}
   WHERE NOT is_deleted
   GROUP BY conversation_key
@@ -55,29 +55,29 @@ enriched_calls AS (
       'audio_url', call_recordings.conversation_key,
       'video_url', call_recordings.conversation_key,
       'duration_seconds', call_recordings.duration_seconds,
-      'media_type', call_recordings.media_type,
-      'language', call_recordings.language
+      'media_type', call_recordings.recording_media_type,
+      'language', call_recordings.recording_language
     ) AS media,
     
     -- Custom data placeholder (would need specific business logic)
     NULL AS custom_data,
     
     -- Call disposition and privacy
-    calls.disposition AS sdr_disposition,
+    calls.call_disposition AS sdr_disposition,
     calls.is_private,
     calls.provider_unique_id AS client_unique_id,
-    calls.direction,
+    calls.call_direction,
     
     -- Languages (from recordings)
-    ARRAY_CONSTRUCT(call_recordings.language) AS languages,
-    calls.scope,
+    ARRAY_CONSTRUCT(call_recordings.recording_language) AS languages,
+    calls.call_scope,
     
     -- Duration from recordings (convert to seconds if needed)
     COALESCE(call_recordings.duration_seconds, 0) AS duration_seconds,
-    calls.title,
+    calls.call_title,
     
     -- Meeting URL from meetings table
-    meetings.title AS meeting_url,
+    meetings.meeting_title AS meeting_url,
     
     -- Systems information (reconstructed)
     OBJECT_CONSTRUCT(
@@ -86,7 +86,7 @@ enriched_calls AS (
     ) AS systems,
     
     -- Purpose (derived from meeting type or call spotlight)
-    COALESCE(meetings.type, calls.call_spotlight_type) AS purpose,
+    COALESCE(meetings.meeting_type, calls.call_spotlight_type) AS purpose,
     
     -- Timestamps
     calls.planned_start_at AS scheduled_at,
@@ -109,12 +109,12 @@ enriched_calls AS (
     calls.call_spotlight_automatic_disposition,
     
     -- Interaction statistics
-    interaction_stats.talk_ratio,
-    interaction_stats.longest_monologue,
-    interaction_stats.longest_customer_story,
-    interaction_stats.interactivity,
-    interaction_stats.patience,
-    interaction_stats.question_rate,
+    interaction_stats.interaction_talk_ratio,
+    interaction_stats.interaction_longest_monologue,
+    interaction_stats.interaction_longest_customer_story,
+    interaction_stats.interaction_interactivity,
+    interaction_stats.interaction_patience,
+    interaction_stats.interaction_question_rate,
     
     -- Participant information
     call_participants.total_participants,
@@ -138,7 +138,7 @@ enriched_calls AS (
     calls.owner_id,
     calls.workspace_id,
     calls.conversation_key,
-    calls.status,
+    calls.call_status,
     calls.etl_modified_at AS _fivetran_synced,
     FALSE AS _fivetran_deleted  -- Since we filter out deleted records
     

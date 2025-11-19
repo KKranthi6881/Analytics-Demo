@@ -14,13 +14,13 @@ max_dates AS (
 
 renamed AS (
   SELECT
-    email_address::VARCHAR AS email_address,
-    first_name::VARCHAR AS first_name,
-    last_name::VARCHAR AS last_name,
-    time_zone::VARCHAR AS time_zone,
-    locale::VARCHAR AS locale,
+    email_address::VARCHAR AS user_email_address,
+    first_name::VARCHAR AS user_first_name,
+    last_name::VARCHAR AS user_last_name,
+    time_zone::VARCHAR AS user_time_zone,
+    locale::VARCHAR AS user_locale,
     manager_id::VARCHAR AS manager_id,
-    title::VARCHAR AS title,
+    title::VARCHAR AS user_title,
     active::BOOLEAN AS is_active,
     licensed::BOOLEAN AS is_licensed,
     should_record_web_conference_calls::BOOLEAN AS should_record_web_conference_calls,

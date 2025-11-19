@@ -32,7 +32,7 @@ enriched_context_integrations AS (
     calls.conversation_key,
     conversation_contexts.fields_snapshot,
     conversation_contexts.mapped_fields_snapshot,
-    conversation_contexts.real_run_time,
+    conversation_contexts.conversation_context_real_run_at,
     
     -- Integration system information
     CASE 
@@ -50,7 +50,7 @@ enriched_context_integrations AS (
     conversation_contexts.mapped_fields_snapshot:deal_amount::NUMBER AS deal_amount,
     
     -- Timing information
-    conversation_contexts.real_run_time AS timing,
+    conversation_contexts.conversation_context_real_run_at AS timing,
     
     -- Systems array (reconstructed)
     ARRAY_CONSTRUCT(conversation_contexts.object_type) AS systems,

@@ -10,7 +10,8 @@
     ('prep_crm_account_daily_snapshot', 'prep_crm_account_daily_snapshot'),
     ('prep_crm_opportunity', 'prep_crm_opportunity'),
     ('prep_sales_funnel_target', 'prep_sales_funnel_target'),
-    ('prep_crm_person', 'prep_crm_person')
+    ('prep_crm_person', 'prep_crm_person'),
+    ('sheetload_sales_hierarchy', 'sheetload_sales_hierarchy_source')
 ]) }},
 
 fiscal_months AS (
@@ -260,31 +261,134 @@ user_role_hierarchy_stamped_opportunity AS (
 /*
   To get a complete picture of the hierarchy and to ensure fidelity with the stamped opportunities, we will union in the distinct hierarchy values from the stamped opportunities.
   The hierarchy switched from geo to role after 2024 so only take role values after that fiscal_year.
-  */
+
+  We take the hierarchy fields from the Sales Strategy team's Sales Hierarchy Google Sheet file as the first priority, as shown in the CASE statement logic.
+*/
 
   SELECT DISTINCT
-    prep_crm_opportunity.close_fiscal_year                      AS fiscal_year,
-    prep_crm_user_roles.crm_user_sales_segment                  AS user_segment,
-    prep_crm_user_roles.crm_user_geo                            AS user_geo,
-    prep_crm_user_roles.crm_user_region                         AS user_region,
-    prep_crm_user_roles.crm_user_area                           AS user_area,
-    prep_crm_user_roles.crm_user_business_unit                  AS user_business_unit,
-    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk AS dim_crm_user_hierarchy_sk,
-    prep_crm_opportunity.opportunity_owner_role                 AS user_role_name,
-    prep_crm_user_roles.user_role_level_1,
-    prep_crm_user_roles.user_role_level_2,
-    prep_crm_user_roles.user_role_level_3,
-    prep_crm_user_roles.user_role_level_4,
-    prep_crm_user_roles.user_role_level_5
+    prep_crm_opportunity.close_fiscal_year                       AS fiscal_year,
+
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_segment
+        ELSE COALESCE(
+          role_stamped.crm_user_sales_segment,
+          role_owner.crm_user_sales_segment,
+          role_account_owner.crm_user_sales_segment
+        )
+    END                                                          AS user_segment,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_geo
+        ELSE COALESCE(
+          role_stamped.crm_user_geo,
+          prep_crm_opportunity.user_geo_stamped,
+          role_owner.crm_user_geo,
+          role_account_owner.crm_user_geo
+        )
+    END                                                          AS user_geo,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_region
+        ELSE COALESCE(
+          role_stamped.crm_user_region,
+          prep_crm_opportunity.user_region_stamped,
+          role_owner.crm_user_region,
+          role_account_owner.crm_user_region
+        )
+    END                                                          AS user_region,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_area
+        ELSE COALESCE(
+          role_stamped.crm_user_area,
+          prep_crm_opportunity.user_area_stamped,
+          role_owner.crm_user_area,
+          role_account_owner.crm_user_area
+        )
+    END                                                          AS user_area,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_business_unit
+        ELSE COALESCE(
+          role_stamped.crm_user_business_unit,
+          role_owner.crm_user_business_unit,
+          role_account_owner.crm_user_business_unit
+        )
+    END                                                          AS user_business_unit,
+
+    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk  AS dim_crm_user_hierarchy_sk,
+    prep_crm_opportunity.crm_opp_owner_role_stamped              AS user_role_name,
+
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_1
+        ELSE COALESCE(
+          role_stamped.user_role_level_1,
+          prep_crm_opportunity.crm_opp_owner_role_level_1_stamped,
+          role_owner.user_role_level_1,
+          role_account_owner.user_role_level_1
+        )
+    END                                                          AS user_role_level_1,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_2
+        ELSE COALESCE(
+          role_stamped.user_role_level_2,
+          prep_crm_opportunity.crm_opp_owner_role_level_2_stamped,
+          role_owner.user_role_level_2,
+          role_account_owner.user_role_level_2
+        )
+    END                                                          AS user_role_level_2,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_3
+        ELSE COALESCE(
+          role_stamped.user_role_level_3,
+          prep_crm_opportunity.crm_opp_owner_role_level_3_stamped,
+          role_owner.user_role_level_3,
+          role_account_owner.user_role_level_3
+        )
+    END                                                          AS user_role_level_3,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_4
+        ELSE COALESCE(
+          role_stamped.user_role_level_4,
+          role_owner.user_role_level_4,
+          role_account_owner.user_role_level_4
+        )
+    END                                                          AS user_role_level_4,
+    CASE 
+      WHEN sheetload_sales_hierarchy.user_role_name IS NOT NULL THEN sheetload_sales_hierarchy.user_role_level_5
+        ELSE COALESCE(
+          role_stamped.user_role_level_5,
+          role_owner.user_role_level_5,
+          role_account_owner.user_role_level_5
+        )
+    END                                                          AS user_role_level_5
+
   FROM prep_crm_opportunity
-  INNER JOIN prep_crm_user_roles
-    ON prep_crm_opportunity.opportunity_owner_role = prep_crm_user_roles.user_role_name
+  LEFT JOIN sheetload_sales_hierarchy
+    ON sheetload_sales_hierarchy.user_role_name = prep_crm_opportunity.crm_opp_owner_role_stamped
+  LEFT JOIN prep_crm_user_roles AS role_stamped
+    ON role_stamped.user_role_name = prep_crm_opportunity.crm_opp_owner_role_stamped
+  LEFT JOIN prep_crm_user_roles AS role_owner
+    ON role_owner.user_role_name = prep_crm_opportunity.opportunity_owner_role
+    AND role_stamped.user_role_name IS NULL  -- only use if stamped roles didn't match
+  LEFT JOIN prep_crm_user_roles AS role_account_owner
+    ON role_account_owner.user_role_name = prep_crm_opportunity.opportunity_account_owner_role
+    -- only use if stamped roles and live roles didn't match 
+    AND role_stamped.user_role_name IS NULL
+    AND role_owner.user_role_name IS NULL
   WHERE is_live = 1
-    AND (
-      prep_crm_user_roles.user_role_level_1 IS NOT NULL
-      OR LOWER(prep_crm_opportunity.opportunity_owner_role) IN ('executive', 'channel manager-programs')
-    ) -- temp workaround for roles that should have a level 1 mapping
     AND prep_crm_opportunity.close_fiscal_year >= 2025
+    AND (
+      -- only include records where role level 1 values are available except executive & channel manager-programs roles for GTM operating dashboard
+      COALESCE(
+        role_stamped.user_role_level_1,
+        prep_crm_opportunity.crm_opp_owner_role_level_1_stamped,
+        role_owner.user_role_level_1,
+        role_account_owner.user_role_level_1
+      ) IS NOT NULL
+      OR 
+      LOWER(COALESCE(
+        prep_crm_opportunity.crm_opp_owner_role_stamped,
+        prep_crm_opportunity.opportunity_owner_role,
+        prep_crm_opportunity.opportunity_account_owner_role
+      )) IN ('executive', 'channel manager-programs')
+    )
 
 ),
 

@@ -123,6 +123,7 @@ fy27_base AS (
     fy27_sub_atr,
     ttm_net_arr,
     duo_arr,
+    icp_tier,
     lam_dev_count_parent,
     lam_dev_count_child
   FROM rpt_fy27_planning_account_data
@@ -214,14 +215,10 @@ domestic_parent_regions AS (
     MAX(CASE WHEN cur_arr > 0 THEN 1 ELSE 0 END) AS has_customer,
     COUNT(DISTINCT child_id) AS child_count,
     MAX(child_emp_count) AS domestic_parent_max_emp_count,
-    MAX(CASE 
-      WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) AND COALESCE(high_ptp, 0) = 1 THEN 1 
-      ELSE 0 
-    END) AS has_tier1_icp,
-    MAX(CASE 
-      WHEN (COALESCE(successful_profile, 0) = 1 OR COALESCE(f500, 0) = 1 OR COALESCE(target_industry, 0) = 1) OR COALESCE(high_ptp, 0) = 1 THEN 1 
-      ELSE 0 
-    END) AS has_tier2_icp,
+    
+    MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS has_tier1_icp,
+    MAX(CASE WHEN icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) AS has_tier2_icp,
+
     MAX(CASE WHEN pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
     MAX(CASE WHEN pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
     SUM(cur_arr) AS dp_total_cur_arr,

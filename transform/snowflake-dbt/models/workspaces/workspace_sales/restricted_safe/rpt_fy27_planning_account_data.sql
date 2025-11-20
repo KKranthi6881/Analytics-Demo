@@ -827,7 +827,7 @@ base_with_regions AS (
       WHEN child_account_billingcountrycode = 'US' THEN 'AMER'
     END                                                                                                                                                                AS du_region,
 
-    COALESCE(raw.number_of_employees_manual_admin__c, raw.zi_employees__c, a.crm_account_employee_count)                                                               AS child_account_employee_count,
+    raw.Account_Demographics_Employee_Count__c                                                                                                                         AS child_account_employee_count,
 
     MAX(COALESCE(icp.f500, 0))                                                                                                                                         AS f500,
     MAX(COALESCE(icp.successful_profile, 0))                                                                                                                           AS successful_profile,

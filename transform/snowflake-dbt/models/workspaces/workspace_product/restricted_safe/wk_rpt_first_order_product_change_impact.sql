@@ -21,6 +21,8 @@ fo_opps AS (
   SELECT
     dim_crm_opportunity_id,
     close_date,
+    close_fiscal_quarter_date,
+    close_fiscal_quarter_name,
     sales_qualified_source_name,
     CASE
       WHEN sales_qualified_source_name IN ('Web Direct Generated') THEN 'Web Direct (X)' 
@@ -48,6 +50,8 @@ fo_product_entities AS (
   SELECT
     fo_opps.dim_crm_opportunity_id,
     fo_opps.close_date,
+    fo_opps.close_fiscal_quarter_date,
+    fo_opps.close_fiscal_quarter_name,
     mapping.product_entity_id,
     mapping.product_deployment_type,
     IFF(rpt_plg_funnel.product_entity_id IS NOT NULL, TRUE, FALSE) AS is_mapped_to_growth_metrics,
@@ -173,6 +177,8 @@ opp_level AS (
   SELECT
     fo_opps.dim_crm_opportunity_id,
     fo_opps.close_date,
+    fo_opps.close_fiscal_quarter_date,
+    fo_opps.close_fiscal_quarter_name,
     fo_opps.growth_motion,
     fo_opps.product_tier,
     fo_opps.new_logo_count,
@@ -188,7 +194,7 @@ opp_level AS (
   FROM fo_opps
   LEFT JOIN entities_with_product_changes entities
     ON fo_opps.dim_crm_opportunity_id = entities.dim_crm_opportunity_id
-  GROUP BY 1,2,3,4,5
+  GROUP BY 1,2,3,4,5,6,7
 
 )
 

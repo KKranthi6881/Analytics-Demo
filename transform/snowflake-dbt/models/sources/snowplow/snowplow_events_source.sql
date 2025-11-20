@@ -173,7 +173,7 @@ context_flattening AS (
 
 ),
 
-  derived_fields AS (
+derived_fields_base AS (
 
     SELECT
 
@@ -189,17 +189,10 @@ context_flattening AS (
       COALESCE(gitlab_standard_input_tokens, code_suggestions_context_input_tokens)                                                                                    AS input_tokens,
       COALESCE(gitlab_standard_output_tokens, code_suggestions_context_output_tokens)                                                                                  AS output_tokens,
       COALESCE(gitlab_standard_feature_enablement_type, code_suggestions_context_gitlab_feature_enablement_type)                                                       AS feature_enablement_type,
-      COALESCE(gitlab_standard_realm, code_suggestions_context_gitlab_realm)                                                                                           AS realm,
+      LOWER(COALESCE(gitlab_standard_realm, code_suggestions_context_gitlab_realm))                                                                                    AS realm,
+      -- need to coalesce with billing one once available 
+      LOWER(gitlab_standard_deployment_type)                                                                                                                           AS deployment_type,
       ARRAY_SIZE(code_suggestions_context_context_items)                                                                                                               AS context_items_count,
-      CASE
-        WHEN realm IN ('SaaS','saas')
-          THEN 'SaaS'
-        WHEN realm IN ('Self-Managed','self-managed')
-          THEN 'Self-Managed'
-        WHEN realm IS NULL
-          THEN NULL
-        ELSE realm
-      END                                                                                                                                                              AS product_delivery_type,
       IFF(gitlab_standard_google_analytics_id = '',
           NULL,
           SPLIT_PART(gitlab_standard_google_analytics_id, '.', 3) || '.' || SPLIT_PART(gitlab_standard_google_analytics_id, '.', 4)
@@ -238,28 +231,44 @@ context_flattening AS (
             ELSE os_timezone
           END,
         '%2F', '/'
-        )                                                                                                                                                   AS os_timezone,
-      IFF(device_type = 'Tablet' AND is_device_mobile::BOOLEAN = TRUE, FALSE, is_device_mobile::BOOLEAN)::BOOLEAN                                           AS is_device_mobile,
-      /* Deployment type:
+        )                                                                                                               AS os_timezone,
+      IFF(device_type = 'Tablet' AND is_device_mobile::BOOLEAN = TRUE, FALSE, is_device_mobile::BOOLEAN)::BOOLEAN       AS is_device_mobile
+    FROM context_flattening
+),
 
-      - Dedicated: Check app_id suffix first as it's the most specific identifier
-      - SM: Check app_id suffix or Self-Managed delivery type
-      - GitLab.com: Default for remaining SaaS instances or specific instance ID
+derived_fields_calcs AS (
 
-      This order helps avoid misclassifying Dedicated instances as GitLab.com
-      */
-      CASE
-        WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
-        WHEN app_id LIKE '%_sm' OR product_delivery_type = 'Self-Managed' THEN 'Self-Managed'
-        WHEN product_delivery_type = 'SaaS' OR dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com'
-      END                                                                                                                                                            AS product_deployment_type,
+  SELECT
+    derived_fields_base.*,
+      CASE 
+        WHEN deployment_type = 'gitlab.com'
+            OR realm = 'saas'
+          THEN 'GitLab.com'
+        WHEN deployment_type = 'dedicated'
+          THEN 'Dedicated'
+        WHEN deployment_type = 'self-managed'
+          THEN 'Self-Managed'
+        WHEN app_id LIKE '%_dedicated' 
+          THEN 'Dedicated'
+        WHEN app_id LIKE '%_sm'
+          THEN 'Self-Managed'
+      END                                                                                                               AS product_deployment_type,
+      CASE  
+        WHEN deployment_type IN ('dedicated', '.com')
+          OR realm = 'saas' 
+          OR app_id LIKE '%_dedicated' 
+          THEN 'SaaS'
+        WHEN deployment_type = 'self-managed'
+          OR app_id LIKE '%_sm'
+          THEN 'Self-Managed'
+      END                                                                                                               AS product_delivery_type,
       CASE
         WHEN LENGTH(unstructured_event) > 0 AND TRY_PARSE_JSON(unstructured_event) IS NULL
           THEN TRUE
         ELSE FALSE
-      END                                                                                                                                                            AS is_bad_unstructed_event,
-      REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                       AS page_url_host_path,
-      REGEXP_REPLACE(referrer_url, '^https?:\/\/')                                                                                                                  AS referrer_url_host_path,
+      END                                                                                                               AS is_bad_unstructed_event,
+      REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                          AS page_url_host_path,
+      REGEXP_REPLACE(referrer_url, '^https?:\/\/')                                                                      AS referrer_url_host_path,
      IFF(app_id IS NOT NULL
          AND derived_at IS NOT NULL
          AND (
@@ -289,14 +298,14 @@ context_flattening AS (
             , TRUE)
         , TRUE
         , FALSE
-        )                                                                                                                                                       AS is_good_snowplow_record,
+        )                                                                                                                AS is_good_snowplow_record,
       CASE
         WHEN app_id = 'gitlab-staging' THEN TRUE
         WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
         WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
         ELSE FALSE
-      END                                                                                                                                                       AS is_staging_event,
-      {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                                                       AS glm_source,
+      END                                                                                                                AS is_staging_event,
+      {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                AS glm_source,
 
       --web bot flag
       IFF((browser_name = 'Robot/Spider')
@@ -333,11 +342,11 @@ context_flattening AS (
       OR browser_type IN ('Bot/Crawler', 'Robot')
       , TRUE
       , FALSE
-      )                                                                                                                                                      AS is_web_bot
-    FROM context_flattening
+      )                                                                                                                  AS is_web_bot
+    FROM derived_fields_base
 
 )
 
 SELECT *
-FROM derived_fields
+FROM derived_fields_calcs
 ORDER BY {{ config.get('cluster_by') | join(",") }}

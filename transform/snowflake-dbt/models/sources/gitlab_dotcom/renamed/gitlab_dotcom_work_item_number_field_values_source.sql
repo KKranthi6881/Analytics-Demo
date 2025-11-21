@@ -17,7 +17,7 @@ WITH all_rows_source AS (
     custom_field_id::NUMBER           AS custom_field_id,
     created_at::TIMESTAMP             AS created_at,
     updated_at::TIMESTAMP             AS updated_at,
-    NULL.                             AS value,
+    NULL                              AS value,
     _uploaded_at::FLOAT               AS uploaded_at
 
   FROM all_rows_source

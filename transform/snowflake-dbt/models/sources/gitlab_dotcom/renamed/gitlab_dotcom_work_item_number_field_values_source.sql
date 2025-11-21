@@ -18,7 +18,7 @@ WITH all_rows_source AS (
     created_at::TIMESTAMP             AS created_at,
     updated_at::TIMESTAMP             AS updated_at,
     NULL                              AS value,
-    _uploaded_at::FLOAT               AS uploaded_at
+    _uploaded_at::::INT::TIMESTAMP    AS uploaded_at
 
   FROM all_rows_source
 
@@ -30,7 +30,7 @@ WITH all_rows_source AS (
     created_at::TIMESTAMP             AS internal_created_at,
     updated_at::TIMESTAMP             AS internal_updated_at,
     value::NUMBER                     AS internal_value,
-    _uploaded_at::FLOAT               AS internal_uploaded_at
+    _uploaded_at::INT::TIMESTAMP      AS internal_uploaded_at
 
   FROM internal_rows_source
 

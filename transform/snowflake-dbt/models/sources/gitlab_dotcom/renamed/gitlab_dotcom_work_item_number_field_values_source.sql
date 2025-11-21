@@ -18,7 +18,7 @@ WITH all_rows_source AS (
     created_at::TIMESTAMP             AS created_at,
     updated_at::TIMESTAMP             AS updated_at,
     NULL                              AS value,
-    _uploaded_at::::INT::TIMESTAMP    AS uploaded_at
+    _uploaded_at::INT::TIMESTAMP      AS uploaded_at
 
   FROM all_rows_source
 

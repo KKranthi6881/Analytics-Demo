@@ -374,6 +374,8 @@ user_role_hierarchy_stamped_opportunity AS (
     AND role_owner.user_role_name IS NULL
   WHERE is_live = 1
     AND prep_crm_opportunity.close_fiscal_year >= 2025
+    -- filter out null crm_opp_owner_role_stamped as they have non-null dim_crm_user_hierarchy_sk (with live opp owner) with potentially incorrect stamped field values
+    AND prep_crm_opportunity.crm_opp_owner_role_stamped IS NOT NULL
     AND (
       -- only include records where role level 1 values are available except executive & channel manager-programs roles for GTM operating dashboard
       COALESCE(

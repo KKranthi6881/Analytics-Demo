@@ -7,17 +7,13 @@ If you need data from a completely new system or new objects from existing syste
 
 ## Column Details
 
-**Source System:**  
-*Which existing data source/system contains this column? Example: SFDC, GitLab.com (the data must already be extracted into the warehouse)*
+**Source System:** *Which existing data source/system contains this column? Example: SFDC, GitLab.com (the data must already be extracted into the warehouse)*
 
-**Column Name in Source:**  
-*Exact name of the column/field in the source system*
+**Column Name in Source:** *Exact name of the column/field in the source system*
 
-**Target Model(s):**  
-*Which final data model(s) should include this column? Example: dim_user*
+**Target Model(s):** *Which final data model(s) should include this column? Example: dim_user*
 
-**Field Definition:**
-*Provide a clear, business-friendly definition of what this field represents. This will be used in our dbt documentation to help other users understand the data. Example: "Boolean flag indicating whether a user has admin privileges"*
+**Field Definition:** *Provide a clear, business-friendly definition of what this field represents. This will be used in our dbt documentation to help other users understand the data. Example: "Boolean flag indicating whether a user has admin privileges"*
 
 ## Business Context
 
@@ -32,13 +28,24 @@ If you need data from a completely new system or new objects from existing syste
 
 ## Data Classification
 
-**Does this field contain [Personal Data](https://handbook.gitlab.com/handbook/security/policies_and_standards/data-classification-standard/#orange)?** Yes / No
-* [ ] Legal Privacy (@emccrann) to review and approve to proceed. If if sensitive personal data is involved, loop in People Compliance team.  
-**Does this field contain [Customer Data](https://handbook.gitlab.com/handbook/security/policies_and_standards/data-classification-standard/#red)?** Yes / No  
+**Does this field contain [Personal Data](https://handbook.gitlab.com/handbook/security/policies_and_standards/data-classification-standard/#orange)?** 
+
+- [ ] Yes
+- [ ] No
+
+**Does this field contain [Customer Data](https://handbook.gitlab.com/handbook/security/policies_and_standards/data-classification-standard/#red)?** 
 *Note: Snowflake is not a subprocessor so we won't be able to store customer data*
+
+- [ ] Yes
+- [ ] No
 
 **Additional Context:**  
 *If either above is Yes, provide brief description of the data sensitivity*
+_______
+
+* [ ] Legal Privacy (@emccrann) to review and approve to proceed. If sensitive personal data is involved, loop in People Compliance team.  
+
+
 
 ## Technical Details
 
@@ -64,4 +71,4 @@ If you need data from a completely new system or new objects from existing syste
 
 <!-- Do not edit below this line -->
  
-/label ~"workflow::1 - triage & validation" ~"Team::Analytics Engineering" ~"Work Category::Business Operations" 
+/label ~"workflow::1 - triage & validation" ~"Team::Analytics Engineering" ~"Work Category::Business Operations"

@@ -11726,7 +11726,7 @@ Timestamp when the ticket was first marked as solved. For tickets that are reope
 
 {% docs last_solved_at %}
 
-Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the final resolution timestamp. This is the source field that gets aliased to `solved_at` in some fact models.
+Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the final resolution timestamp. This is the source field that gets aliased to `solved_at` in fct_support_ticket.
 
 {% enddocs %}
 

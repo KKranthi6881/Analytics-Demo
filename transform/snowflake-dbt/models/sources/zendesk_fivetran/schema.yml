@@ -207,10 +207,12 @@ models:
       description: '{{ doc("ticket_status") }}'
     - name: ticket_subject
       description: Note this is RED data. This is a high level topic for the support ticket, like the subject of an email support ticket.  
+      tags: ["red_data"]
       meta: 
         sensitive: true
     - name: ticket_description
       description: Note this is RED data. This is an end user-created description of what the support ticket is about. This gets populated via a free-form text field where users elaborate on their issue. 
+      tags: ["red_data"]
       meta: 
         sensitive: true
     - name: resolution_codes_other_description
@@ -447,6 +449,7 @@ models:
       description: '{{ doc("user_id") }}'
     - name: ticket_comment_body_text
       description: '{{ doc("ticket_comment_body_text") }}'
+      tags: ["red_data"]
       meta: 
         sensitive: true
     - name: is_public

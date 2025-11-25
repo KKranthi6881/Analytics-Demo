@@ -133,12 +133,27 @@ fy27_base AS (
 
 no_split_parent_exceptions AS (
   SELECT 
-    '00161000002xBZGAA2' AS parent_id,
-    'AMER' AS carving_geo,
-    'WEST' AS carving_region,
-    'NW' AS carving_area,
-    'Large' AS carving_segment,
-    'Should remain unified' AS exception_comment
+    '00161000002xBZGAA2' AS parent_id, 'AMER' AS carving_geo, 'WEST' AS carving_region, 'NORTH' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100001NHZXgAAP' AS parent_id, 'AMER' AS carving_geo, 'WEST' AS carving_region, 'BAY' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000004bZPDAA2' AS parent_id, 'AMER' AS carving_geo, 'WEST' AS carving_region, 'BAY' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000004yKzLAAU' AS parent_id, 'AMER' AS carving_geo, 'WEST' AS carving_region, 'BAY' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000W3B8NAAV' AS parent_id, 'AMER' AS carving_geo, 'COMM' AS carving_region, 'CAN' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000004zrG3AAI' AS parent_id, 'AMER' AS carving_geo, 'FINS' AS carving_region, 'EAST' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000003QEzIAAW' AS parent_id, 'AMER' AS carving_geo, 'FINS' AS carving_region, 'EAST' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100001HGPYwAAP' AS parent_id, 'AMER' AS carving_geo, 'EAST' AS carving_region, 'NE' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000008ptefAAA' AS parent_id, 'AMER' AS carving_geo, 'WEST' AS carving_region, 'NORTH' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100001QRxpHAAT' AS parent_id, 'AMER' AS carving_geo, 'EAST' AS carving_region, 'SE' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000NmTVx' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000NmTWT' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000fdsC1' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000004zqHU' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000015M5IF' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100001bNIKm' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'NORNET' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000AYw37' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000KvabX' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '001PL000005q46O' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '001PL00000MbI15' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    --UNION ALL SELECT '' AS parent_id, '' AS carving_geo, '' AS carving_region, '' AS carving_area, '' AS carving_segment, '' AS exception_comment
 ),
 
 child_accounts AS (

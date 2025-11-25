@@ -236,6 +236,18 @@ domestic_parent_regions AS (
     MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS has_tier1_icp,
     MAX(CASE WHEN icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) AS has_tier2_icp,
 
+    -- Mutually exclusive ICP flags
+    MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS is_tier1_icp,
+    CASE 
+      WHEN MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) = 0 
+       AND MAX(CASE WHEN icp_tier = 'ICP Tier 2' THEN 1 ELSE 0 END) = 1 
+      THEN 1 ELSE 0 
+    END AS is_tier2_icp,
+    CASE 
+      WHEN MAX(CASE WHEN icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) = 0 
+      THEN 1 ELSE 0 
+    END AS is_non_icp,
+
     MAX(CASE WHEN pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
     MAX(CASE WHEN pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
 
@@ -296,14 +308,20 @@ no_split_parent_aggregation AS (
     MAX(CASE WHEN c.cur_arr > 0 THEN 1 ELSE 0 END) AS has_customer,
     COUNT(DISTINCT c.child_id) AS child_count,
     MAX(c.global_max_emp_count) AS domestic_parent_max_emp_count,
-    MAX(CASE 
-      WHEN (COALESCE(c.successful_profile, 0) = 1 OR COALESCE(c.f500, 0) = 1 OR COALESCE(c.target_industry, 0) = 1) AND COALESCE(c.high_ptp, 0) = 1 THEN 1 
-      ELSE 0 
-    END) AS has_tier1_icp,
-    MAX(CASE 
-      WHEN (COALESCE(c.successful_profile, 0) = 1 OR COALESCE(c.f500, 0) = 1 OR COALESCE(c.target_industry, 0) = 1) OR COALESCE(c.high_ptp, 0) = 1 THEN 1 
-      ELSE 0 
-    END) AS has_tier2_icp,
+    MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS has_tier1_icp,
+    MAX(CASE WHEN c.icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) AS has_tier2_icp,
+  
+    -- Mutually exclusive ICP flags
+    MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS is_tier1_icp,
+    CASE 
+      WHEN MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) = 0 
+       AND MAX(CASE WHEN c.icp_tier = 'ICP Tier 2' THEN 1 ELSE 0 END) = 1 
+      THEN 1 ELSE 0 
+    END AS is_tier2_icp,
+    CASE 
+      WHEN MAX(CASE WHEN c.icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) = 0 
+      THEN 1 ELSE 0 
+    END AS is_non_icp,
     MAX(CASE WHEN c.pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
     MAX(CASE WHEN c.pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
 
@@ -587,6 +605,10 @@ SELECT
 
   child_count,
   domestic_parent_max_emp_count,
+
+  is_tier1_icp,
+  is_tier2_icp,
+  is_non_icp,
 
   has_tier1_icp,
   has_tier2_icp,

@@ -526,6 +526,7 @@ domestic_parent_details AS (
 
 SELECT 
   parent_id,
+  CONCAT(du_region, '_', parent_id) AS domestic_id,
   global_ultimate_parent_account_name AS parent_account_name,
   parent_industry,
   current_global_account_owner_name AS current_global_owner,

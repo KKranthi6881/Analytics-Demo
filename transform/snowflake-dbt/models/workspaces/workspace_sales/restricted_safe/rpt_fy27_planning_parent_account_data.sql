@@ -365,6 +365,7 @@ domestic_parent_representative AS (
     c.carving_region,
     c.area,
     c.segment,
+    c.child_name,
     c.crm_account_owner_geo,           
     c.crm_account_owner_region,        
     c.crm_account_owner_area,         
@@ -401,6 +402,7 @@ domestic_parent_attributes AS (
     carving_region,
     area AS carving_area,
     segment,
+    child_name AS domestic_parent_account_name,
     crm_account_owner_geo,           
     crm_account_owner_region,        
     crm_account_owner_area,         
@@ -424,6 +426,7 @@ domestic_parent_attributes AS (
 no_split_parent_highest_arr_child AS (
   SELECT 
     c.parent_id,
+    c.child_name,
     c.crm_account_owner_geo,
     c.crm_account_owner_region,
     c.crm_account_owner_area,
@@ -452,6 +455,7 @@ no_split_parent_attributes AS (
     nse.carving_region,
     nse.carving_area AS carving_area,
     nse.carving_segment AS segment,
+    h.child_name AS domestic_parent_account_name,
     h.crm_account_owner_geo,
     h.crm_account_owner_region,
     h.crm_account_owner_area,
@@ -493,6 +497,7 @@ domestic_parent_details AS (
     dpa.crm_account_owner_user_segment,
     dpa.global_ultimate_parent_account_name,
     dpa.current_global_account_owner_name,
+    dpa.domestic_parent_account_name,
     dpa.global_parent_country,
     dpa.global_parent_state,
     dpa.global_parent_city,
@@ -525,9 +530,10 @@ domestic_parent_details AS (
 )
 
 SELECT 
-  parent_id,
+  parent_id AS global_ultimate_parent_account_id,
   CONCAT(du_region, '_', parent_id) AS domestic_id,
-  global_ultimate_parent_account_name AS parent_account_name,
+  global_ultimate_parent_account_name,
+  domestic_parent_account_name,
   parent_industry,
   current_global_account_owner_name AS current_global_owner,
   du_region,

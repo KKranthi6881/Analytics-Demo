@@ -19,11 +19,7 @@
     {% if schema_exists(db_prod | trim, 'COMMON_PREP') %}
         {{zendesk_clean_content()}}
         {{zendesk_analyze_ticket()}}
-        {{ log("Schema exists!", info=true) }}
-    {% else %}
-        {{ log("Schema does not exist!", info=true) }}
     {% endif %}
-
 
 {%- else -%}
     
@@ -37,13 +33,9 @@
     {{crc32()}}
     {{parse_bigquery_object_array()}}
 
-
     {% if schema_exists((target.database | trim) ~ '_' ~ (db_prod | trim) , 'COMMON_PREP') %}
         {{zendesk_clean_content()}}
         {{zendesk_analyze_ticket()}}
-        {{ log("Schema exists!", info=true) }}
-    {% else %}
-        {{ log("Schema does not exist!", info=true) }}
     {% endif %}
 {%- endif -%}
 

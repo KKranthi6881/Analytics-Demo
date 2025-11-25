@@ -2,10 +2,16 @@
     {% set query %}
         SHOW TERSE SCHEMAS LIKE '{{ schema_name }}' in DATABASE {{ database_name }} LIMIT 1;
     {% endset %}
+    {{ log(query, info=true) }}
 
     {% if execute %}
-        return run_query(query)|length > 0
+        {% set results = run_query(query) %}
+        {% if results and results.rows | length > 0 %}
+            {{ return(true) }}
+        {% else %}
+            {{ return(false) }}
+        {% endif %}
     {% else %}
-        return(false)
+        {{ return(false) }}
     {% endif %}
 {% endmacro %}

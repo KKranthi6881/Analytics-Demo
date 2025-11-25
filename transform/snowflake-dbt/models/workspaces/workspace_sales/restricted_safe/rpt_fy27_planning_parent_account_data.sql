@@ -125,7 +125,9 @@ fy27_base AS (
     duo_arr,
     icp_tier,
     lam_dev_count_parent,
-    lam_dev_count_child
+    lam_dev_count_child,
+    sic_code,
+    is_pe_investment_sic
   FROM rpt_fy27_planning_account_data
   WHERE (du_region != 'JIHU' OR du_region IS NULL)
     AND carving_segment NOT IN ('JIHU')
@@ -236,6 +238,10 @@ domestic_parent_regions AS (
 
     MAX(CASE WHEN pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
     MAX(CASE WHEN pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
+
+    SUM(is_pe_investment_sic) AS pe_investment_child_count,
+    MAX(is_pe_investment_sic) AS has_pe_investment_sic,
+
     SUM(cur_arr) AS dp_total_cur_arr,
     SUM(py_cur_arr) AS dp_total_py_cur_arr,
     SUM(py2_cur_arr) AS dp_total_py2_cur_arr,
@@ -300,6 +306,10 @@ no_split_parent_aggregation AS (
     END) AS has_tier2_icp,
     MAX(CASE WHEN c.pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
     MAX(CASE WHEN c.pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
+
+    SUM(c.is_pe_investment_sic) AS pe_investment_child_count,
+    MAX(c.is_pe_investment_sic) AS has_pe_investment_sic,
+
     SUM(c.cur_arr) AS dp_total_cur_arr,
     SUM(c.py_cur_arr) AS dp_total_py_cur_arr,
     SUM(c.py2_cur_arr) AS dp_total_py2_cur_arr,
@@ -679,7 +689,9 @@ END AS segment_change_recommended,
   dp_total_fy27_sub_atr AS total_fy27_sub_atr,
 
   sum_of_domestic_parent_max_emp_counts AS parent_total_emp_across_dpas,
-  number_of_domestic_parents AS parent_dpa_count
+  number_of_domestic_parents AS parent_dpa_count,
+  pe_investment_child_count,
+  has_pe_investment_sic
   
 FROM domestic_parent_details
 ORDER BY 

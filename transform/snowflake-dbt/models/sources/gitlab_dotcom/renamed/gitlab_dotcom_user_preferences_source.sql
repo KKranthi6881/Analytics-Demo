@@ -37,7 +37,8 @@ renamed AS (
     keyboard_shortcuts_enabled::BOOLEAN          AS keyboard_shortcuts_enabled,
     project_studio_enabled::BOOLEAN              AS project_studio_enabled,
     merge_request_dashboard_show_drafts::BOOLEAN AS merge_request_dashboard_show_drafts,
-    early_access_studio_participant::BOOLEAN  AS early_access_studio_participant
+    early_access_studio_participant::BOOLEAN  AS early_access_studio_participant,
+    new_ui_enabled::BOOLEAN                      AS new_ui_enabled
   FROM source
 
 )

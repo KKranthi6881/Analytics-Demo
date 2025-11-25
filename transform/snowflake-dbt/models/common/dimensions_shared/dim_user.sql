@@ -88,7 +88,8 @@ WITH prep_user AS (
     has_hide_no_password_enabled,
     has_hide_no_ssh_key_enabled,
     has_hide_project_limit_enabled,
-    include_private_contributions
+    include_private_contributions,
+    new_ui_enabled
   FROM {{ ref('prep_user') }}
 
 )
@@ -96,7 +97,7 @@ WITH prep_user AS (
 {{ dbt_audit(
     cte_ref="prep_user",
     created_by="@mpeychet_",
-    updated_by="@utkarsh060",
+    updated_by="@gsaravanan19",
     created_date="2021-06-28",
-    updated_date="2025-06-06"
+    updated_date="2025-11-24"
 ) }}

@@ -1148,9 +1148,6 @@ SELECT
     ELSE 'Non-ICP'
   END                                                                                                                     AS icp_tier,
 
-  base_with_area.sic_code,
-  base_with_area.is_pe_investment_sic,
-
   dp.median_dev_pct                                                                                                       AS child_dev_pct,
 
   vdp.domestic_parent_max_emp_count,

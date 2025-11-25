@@ -2,7 +2,6 @@
     {% set query %}
         SHOW TERSE SCHEMAS LIKE '{{ schema_name }}' in DATABASE "{{ database_name }}" LIMIT 1;
     {% endset %}
-    {{ log(query, info=true) }}
 
     {% if execute %}
         {% set results = run_query(query) %}

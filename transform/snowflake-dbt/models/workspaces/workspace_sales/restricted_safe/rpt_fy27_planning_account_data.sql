@@ -737,6 +737,12 @@ base_with_regions AS (
     --pubsec type
     COALESCE(a.pubsec_type, 'Non-PubSec')                                                                                                                              AS pubsec_type,
 
+    COALESCE(raw.zi_sic_code__c, raw.sic)                                                                                                                              AS sic_code,
+    CASE 
+      WHEN COALESCE(raw.zi_sic_code__c, raw.sic) IN ('6211', '6221', '6231', '6282', '6289', '6371', '6733', '6722', '6726', '6799') THEN 1 
+      ELSE 0 
+    END                                                                                                                                                                AS is_pe_investment_sic,
+
     --industry values
     COALESCE(parent_industry, a.crm_account_industry)                                                                                                                  AS parent_industry,
     CASE
@@ -854,7 +860,7 @@ base_with_regions AS (
     AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
     AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
     AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-  {{ dbt_utils.group_by(n=34) }}
+  {{ dbt_utils.group_by(n=36) }}
 
 ),
 
@@ -1141,6 +1147,9 @@ SELECT
     WHEN base_with_area.expanded_industry_only = 1 AND (base_with_area.global_max_emp_count > 250 OR base_with_area.parent_revenue > 40000000) THEN 'ICP Tier 2'
     ELSE 'Non-ICP'
   END                                                                                                                     AS icp_tier,
+
+  base_with_area.sic_code,
+  base_with_area.is_pe_investment_sic,
 
   dp.median_dev_pct                                                                                                       AS child_dev_pct,
 

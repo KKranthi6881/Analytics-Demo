@@ -10,16 +10,20 @@
     {% for db in production_databases %}
         create schema if not exists "{{ db | trim }}".{{target.schema}};
     {% endfor %}
-    
-    {# Create COMMON_PREP schema for Zendesk UDFs #}
-    create schema if not exists "{{ db_prod | trim }}".COMMON_PREP;
-    
+
     {{sfdc_id_15_to_18()}}
     {{regexp_substr_to_array()}}
     {{crc32()}}
     {{parse_bigquery_object_array()}}
-    {{zendesk_clean_content()}}
-    {{zendesk_analyze_ticket()}}
+
+    {% if schema_exists(db_prod | trim, 'COMMON_PREP') %}
+        {{zendesk_clean_content()}}
+        {{zendesk_analyze_ticket()}}
+        {{ log("Schema exists!", info=true) }}
+    {% else %}
+        {{ log("Schema does not exist!", info=true) }}
+    {% endif %}
+
 
 {%- else -%}
     
@@ -28,16 +32,19 @@
         create schema if not exists "{{ target.database | trim }}_{{ db | trim}}".{{target.schema}};
     {% endfor %}
     
-    {# Create COMMON_PREP schema for Zendesk UDFs in dev environments #}
-    create schema if not exists "{{ target.database | trim }}_{{ db_prod | trim}}".COMMON_PREP;
-    
     {{sfdc_id_15_to_18()}}
     {{regexp_substr_to_array()}}
     {{crc32()}}
     {{parse_bigquery_object_array()}}
-    {{zendesk_clean_content()}}
-    {{zendesk_analyze_ticket()}}
 
+
+    {% if schema_exists((target.database | trim) ~ '_' ~ (db_prod | trim) , 'COMMON_PREP') %}
+        {{zendesk_clean_content()}}
+        {{zendesk_analyze_ticket()}}
+        {{ log("Schema exists!", info=true) }}
+    {% else %}
+        {{ log("Schema does not exist!", info=true) }}
+    {% endif %}
 {%- endif -%}
 
 

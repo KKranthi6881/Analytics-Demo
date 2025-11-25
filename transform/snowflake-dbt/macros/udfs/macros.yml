@@ -15,3 +15,5 @@ macros:
     description: '{{ doc("regexp_substr_to_array") }}'
   - name: sfdc_id_15_to_18
     description: '{{ doc("sfdc_id_15_to_18") }}'
+  - name: schema_exists
+#    description: '{{ doc("schema_exists") }}'

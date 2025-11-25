@@ -871,7 +871,7 @@ base AS (
     CASE WHEN (global_geo != du_geo) OR (global_region IS NULL) OR (global_region != du_region) THEN du_region ELSE global_region END                                  AS final_region,
 
     CASE
-      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
+      WHEN pubsec_type = 'US-PubSec' THEN 'PUBSEC'
       WHEN child_account_billingcountrycode = 'US' AND parent_industry IN ('Banking', 'Finance', 'Insurance') THEN 'FINS'
       ELSE NULL
     END                                                                                                                                                                AS vertical
@@ -885,7 +885,15 @@ base_with_segment AS (
     base.*,
     CASE
       WHEN global_geo = 'JIHU' THEN 'JIHU'
-      WHEN pubsec_type IN ('US-PubSec', 'ROW-PubSec') THEN 'PubSec'
+      WHEN pubsec_type IN ('US-PubSec') THEN 'PubSec'
+
+      WHEN pubsec_type = 'ROW-PubSec' THEN
+        CASE
+          WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
+          WHEN global_max_emp_count > 4000 THEN 'Large'
+          ELSE 'Mid-Market'  
+        END
+
       WHEN child_account_billingcountrycode IN ('AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MG', 'ML', 'MR', 'MW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'SY', 'SZ', 'TD', 'TG', 'TZ', 'UG', 'YE', 'ZA', 'ZM', 'ZW', 'AL', 'BA', 'CY', 'GR', 'HR', 'ME', 'MK', 'MT', 'RS', 'SI', 'BE', 'LU', 'BG', 'CZ', 'HU', 'PL', 'RO', 'SK', 'AM', 'AZ', 'GE', 'KG', 'KZ', 'MD', 'TJ', 'UA', 'UZ', 'AD', 'ES', 'PT', 'IL', 'IT', 'SM', 'VA', 'SA', 'DZ', 'EH', 'MA', 'TN', 'MU', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SH', 'ST', 'YT', 'AE', 'AF', 'BH', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PK', 'PS', 'QA', 'TM', 'LT', 'LV', 'EE', 'BY', 'RU', 'TR') AND global_max_emp_count > 2000 THEN 'Large'
       WHEN global_max_emp_count > 4000 THEN 'Large'
       WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250) OR du_region IN ('JAPAN', 'LATAM') OR cur_arr > 30000) THEN 'Mid-Market'
@@ -904,7 +912,7 @@ base_with_area AS (
     CASE
       WHEN base_with_segment.carving_segment = 'SMB' THEN 'SMB'
       WHEN base_with_segment.final_geo IS NULL THEN 'UNKNOWN'
-      WHEN base_with_segment.carving_segment = 'PUBSEC' THEN 'AMER'
+      WHEN base_with_segment.pubsec_type = 'US-PubSec' THEN 'AMER'
       ELSE base_with_segment.final_geo
     END AS carving_geo,
     CASE 

@@ -41,6 +41,13 @@ user AS (
   FROM {{ source('salesforce', 'user')}}
 ),
 
+dnb AS (
+  SELECT
+    dnbconnect__dunsnumber__c AS duns_number,
+    primindustcode_ussicv4__c AS sic_code
+  FROM {{ source('salesforce', 'DNBConnect__D_B_Connect_Company_Profile__c') }}
+),
+
 -- Calculate developer percentages by industry and segment
 dev_percentages_raw AS (
   SELECT
@@ -737,9 +744,9 @@ base_with_regions AS (
     --pubsec type
     COALESCE(a.pubsec_type, 'Non-PubSec')                                                                                                                              AS pubsec_type,
 
-    COALESCE(raw.zi_sic_code__c, raw.sic)                                                                                                                              AS sic_code,
+    dnb.sic_code                                                                                                                                                       AS sic_code,
     CASE 
-      WHEN COALESCE(raw.zi_sic_code__c, raw.sic) IN ('6211', '6221', '6231', '6282', '6289', '6371', '6733', '6722', '6726', '6799') THEN 1 
+      WHEN dnb.sic_code IN ('6211', '6221', '6231', '6282', '6289', '6371', '6733', '6722', '6726', '6799') THEN 1 
       ELSE 0 
     END                                                                                                                                                                AS is_pe_investment_sic,
 
@@ -846,6 +853,8 @@ base_with_regions AS (
     ON a.dim_crm_account_id = raw.account_id_18__c
   LEFT JOIN user
     ON raw.ownerid = user.id
+  LEFT JOIN dnb
+    ON raw.duns__c = dnb.duns_number
   LEFT JOIN global_ultimate_account
     ON raw.trachier__primary_master_account__c = global_ultimate_account.trachier__primary_master_account__c
   LEFT JOIN child_account
@@ -1118,6 +1127,16 @@ domestic_parent_totals AS (
   FROM valid_domestic_parents
   GROUP BY parent_id
 
+),
+
+parent_pe_flag AS (
+  SELECT
+    global_ultimate_parent_account_id                                                                                     AS parent_id,
+    SUM(is_pe_investment_sic)                                                                                             AS child_pe_sic_count,
+    COUNT(DISTINCT dim_crm_account_id)                                                                                    AS total_child_accounts,
+    CASE WHEN SUM(is_pe_investment_sic) > 0 THEN 1 ELSE 0 END                                                             AS has_pe_sic_code
+  FROM base_with_regions
+  GROUP BY 1
 )
 
 SELECT
@@ -1200,7 +1219,9 @@ SELECT
   COALESCE(net_arr_fiscal.fy23_churn_contraction_arr, 0)                                                                  AS fy23_churn_contraction_arr,
   COALESCE(net_arr_fiscal.fy24_churn_contraction_arr, 0)                                                                  AS fy24_churn_contraction_arr,
   COALESCE(net_arr_fiscal.fy25_churn_contraction_arr, 0)                                                                  AS fy25_churn_contraction_arr,
-  COALESCE(net_arr_fiscal.fy26_churn_contraction_arr, 0)                                                                  AS fy26_churn_contraction_arr
+  COALESCE(net_arr_fiscal.fy26_churn_contraction_arr, 0)                                                                  AS fy26_churn_contraction_arr,
+  COALESCE(pef.child_pe_sic_count, 0)                                                                                     AS parent_child_pe_sic_count,
+  COALESCE(pef.has_pe_sic_code, 0)                                                                                        AS parent_has_pe_sic_code
 FROM base_with_area
 LEFT JOIN open_renewal_opps
   ON base_with_area.dim_crm_account_id = open_renewal_opps.dim_crm_account_id
@@ -1240,3 +1261,5 @@ LEFT JOIN child_exceptions AS ce
 LEFT JOIN parent_exceptions AS pe
   ON base_with_area.global_ultimate_parent_account_id = pe.global_ultimate_parent_account_id
     AND base_with_area.du_region = pe.du_region
+LEFT JOIN parent_pe_flag AS pef
+  ON base_with_area.global_ultimate_parent_account_id = pef.parent_id

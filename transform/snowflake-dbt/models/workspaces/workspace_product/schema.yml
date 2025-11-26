@@ -277,7 +277,6 @@ models:
         description: '{{ doc("dbt_created_at") }}'
 
   - name: wk_community_program_proxy_id_verifications
-    tags: ["exception", "product"]
     description: Workspace table for community program proxy ID verifications from customers.gitlab.com. This table tracks proxy ID verifications for community programs such as EDU, allowing monitoring of strategy program workflows and lead paths.
     columns:
       - name: community_program_proxy_id_verification_id
@@ -295,18 +294,6 @@ models:
         description: Timestamp when the verification record was last updated
       - name: _uploaded_at
         description: Timestamp when record is inserted in the RAW layer
-      - name: created_by
-        description: '{{ doc("created_by") }}'
-      - name: updated_by
-        description: '{{ doc("updated_by") }}'
-      - name: model_created_date
-        description: '{{ doc("model_created_date") }}'
-      - name: model_updated_date
-        description: '{{ doc("model_updated_date") }}'
-      - name: dbt_updated_at
-        description: '{{ doc("dbt_updated_at") }}'
-      - name: dbt_created_at
-        description: '{{ doc("dbt_created_at") }}'
   - name: wk_dim_duo_workflow_user
     description: >
       Dimension model that represents the relationship between users, namespaces, and GitLab Duo workflows.

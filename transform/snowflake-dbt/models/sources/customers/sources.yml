@@ -244,6 +244,7 @@ sources:
           - name: id
             data_tests:
               - not_null
+              - unique
           - name: customer_id
           - name: status
           - name: created_at

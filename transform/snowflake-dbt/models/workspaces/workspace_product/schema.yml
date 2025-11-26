@@ -292,8 +292,6 @@ models:
         description: Timestamp when the verification record was created
       - name: updated_at
         description: Timestamp when the verification record was last updated
-      - name: _uploaded_at
-        description: Timestamp when record is inserted in the RAW layer
   - name: wk_dim_duo_workflow_user
     description: >
       Dimension model that represents the relationship between users, namespaces, and GitLab Duo workflows.

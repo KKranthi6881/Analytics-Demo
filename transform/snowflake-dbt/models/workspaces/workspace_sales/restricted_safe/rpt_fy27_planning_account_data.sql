@@ -45,7 +45,7 @@ dnb AS (
   SELECT
     dnbconnect__dunsnumber__c AS duns_number,
     primindustcode_ussicv4__c AS sic_code
-  FROM {{ source('salesforce', 'DNBConnect__D_B_Connect_Company_Profile__c') }}
+  FROM {{ source('salesforce', 'dnb_connect_company_profile') }}
 ),
 
 -- Calculate developer percentages by industry and segment

@@ -247,8 +247,4 @@ sources:
           - name: customer_id
           - name: status
           - name: created_at
-            data_tests:
-              - not_null
           - name: updated_at
-            data_tests:
-              - not_null

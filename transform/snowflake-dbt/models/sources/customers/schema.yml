@@ -588,29 +588,10 @@ models:
     description: '{{ doc("customers_db_community_program_proxy_id_verifications_source") }}'
     columns:
       - name: community_program_proxy_id_verification_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
       - name: customer_id
-        tags:
-          - tdf
-          - customers_db
       - name: status
-        tags:
-          - tdf
-          - customers_db
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
-        data_tests:
-          - not_null

@@ -168,6 +168,5 @@ sources:
       - name: zqu_zproduct
         identifier: zqu__zproduct__c
         description: '{{ doc("sfdc_zqu_zproduct_source")}}'
-    
-
-
+      - name: dnb_connect_company_profile
+        identifier: DNBConnect__D_B_Connect_Company_Profile__c

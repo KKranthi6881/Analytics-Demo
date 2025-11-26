@@ -594,15 +594,11 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: community_program_id
+      - name: customer_id
         tags:
           - tdf
           - customers_db
-      - name: user_id
-        tags:
-          - tdf
-          - customers_db
-      - name: verified_at
+      - name: status
         tags:
           - tdf
           - customers_db

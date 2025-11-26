@@ -244,9 +244,8 @@ sources:
           - name: id
             data_tests:
               - not_null
-          - name: community_program_id
-          - name: user_id
-          - name: verified_at
+          - name: customer_id
+          - name: status
           - name: created_at
             data_tests:
               - not_null

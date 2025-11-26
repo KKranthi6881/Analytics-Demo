@@ -11,9 +11,8 @@ renamed AS (
 
   SELECT
     id::NUMBER                    AS community_program_proxy_id_verification_id,
-    community_program_id::NUMBER  AS community_program_id,
-    user_id::NUMBER               AS user_id,
-    verified_at::TIMESTAMP        AS verified_at,
+    customer_id::NUMBER           AS customer_id,
+    status::VARCHAR               AS status,
     created_at::TIMESTAMP         AS created_at,
     updated_at::TIMESTAMP         AS updated_at
   FROM source

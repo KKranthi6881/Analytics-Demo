@@ -37,7 +37,8 @@
                       'employee_count',
                       'country',
                       'state',
-                      'project_studio_enabled'
+                      'project_studio_enabled',
+                      'new_ui_enabled'
                      ],
           invalidate_hard_deletes=True
          )

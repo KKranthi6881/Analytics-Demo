@@ -162,3 +162,28 @@ UDF stands for User-defined functions. They let you extend the system to perform
 
 This converts SFDC account ids that are 15 characters long to 18 characters.
 {% enddocs %}
+
+
+{% docs schema_exists %}
+A dbt macro that checks whether a specified schema exists within a Snowflake database.
+
+**Signature**
+
+```
+schema_exists(database_name, schema_name)
+```
+
+**Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `database_name` | string | Yes | The name of the database to check within |
+| `schema_name` | string | Yes | The name of the schema to verify |
+
+**Returns**
+
+- **Type:** `boolean`
+- **Values:**
+  - `true` - Schema exists in the specified database
+  - `false` - Schema does not exist or query execution failed
+{% enddocs %}

@@ -19,7 +19,7 @@
 
 💀boneyard_sheetload:
   <<: *extract_definition
-  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.5
   script:
     - python3 /sheetload/src/sheetload.py sheets --sheet_file extract/sheetload/boneyard/sheets.yml --schema boneyard --database PROD
   only:
@@ -28,7 +28,7 @@
 
 📜sheetload:
   <<: *extract_definition
-  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.5
   script:
     - python3 /sheetload/src/sheetload.py sheets --sheet_file extract/sheetload/sheets.yml
   only:
@@ -37,7 +37,7 @@
 
 📜driveload:
   <<: *extract_definition
-  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.5
   script:
     - python3 /sheetload/src/sheetload.py drive --drive_file extract/sheetload/drives.yml
   only:
@@ -46,7 +46,7 @@
 
 qualtrics_sheetload:
   <<: *extract_definition
-  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.3
+  image: registry.gitlab.com/gitlab-data/sheetload:v0.1.5
   script:
     - python3 /sheetload/src/sheetload.py qualtrics --load_type test
   only:

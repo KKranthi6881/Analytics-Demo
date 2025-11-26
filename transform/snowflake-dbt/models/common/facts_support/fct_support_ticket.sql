@@ -35,10 +35,9 @@ final AS (
     -- Timestamps from prep_timestamps
     prep_timestamps.created_at,
     prep_timestamps.updated_at,
-    prep_timestamps.due_at,
-    prep_timestamps.first_solved_at,
-    prep_timestamps.first_solved_at                 AS solved_at, -- retaining for backward compatibility with dependencies
-    prep_timestamps.last_solved_at, 
+    prep_timestamps.due_at, 
+    prep_timestamps.first_solved_at,                
+    prep_timestamps.last_solved_at                  AS solved_at, -- updated to use final resolution time for accuracy
     prep_timestamps.first_reply_at,
     prep_tags_flags.satisfaction_rating_created_at,
     prep_timestamps.initially_assigned_at,

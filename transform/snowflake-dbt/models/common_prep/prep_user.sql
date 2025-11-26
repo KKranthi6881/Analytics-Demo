@@ -53,7 +53,8 @@ user_preferences AS (
     COALESCE(early_access_studio_participant::VARCHAR, 'Unknown')  AS early_access_studio_participant,
     COALESCE(timezone::VARCHAR, 'Unknown')                         AS timezone,
     COALESCE(text_editor_type::VARCHAR, 'Unknown')                 AS text_editor_type,
-    COALESCE(project_studio_enabled::VARCHAR, 'Unknown')           AS project_studio_enabled
+    COALESCE(project_studio_enabled::VARCHAR, 'Unknown')           AS project_studio_enabled,
+    COALESCE(new_ui_enabled::VARCHAR, 'Unknown')                   AS new_ui_enabled
   FROM gitlab_dotcom_user_preferences
 
 ),
@@ -237,6 +238,7 @@ renamed AS (
     COALESCE(user_details.setup_for_company, 'Not Found')                                       AS setup_for_company,
     COALESCE(user_preferences.early_access_program_participant, 'Not Found')                    AS early_access_program_participant,
     COALESCE(user_preferences.early_access_studio_participant, 'Not Found')                     AS early_access_studio_participant,
+    COALESCE(user_preferences.new_ui_enabled, 'Not Found')                                      AS new_ui_enabled,
     COALESCE(user_preferences.timezone, 'Not Found')                                            AS timezone,
     COALESCE(user_details.jobs_to_be_done, 'Not Found')                                         AS jobs_to_be_done,
     COALESCE(user_preferences.text_editor_type, 'Not Found')                                    AS text_editor_type,

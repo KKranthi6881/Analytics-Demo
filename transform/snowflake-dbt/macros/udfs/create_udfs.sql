@@ -10,12 +10,17 @@
     {% for db in production_databases %}
         create schema if not exists "{{ db | trim }}".{{target.schema}};
     {% endfor %}
+
     {{sfdc_id_15_to_18()}}
     {{regexp_substr_to_array()}}
     {{crc32()}}
     {{parse_bigquery_object_array()}}
-    {{zendesk_clean_content()}}
-    {{zendesk_analyze_ticket()}}
+
+    {% if schema_exists(db_prod | trim, 'COMMON_PREP') %}
+        {{zendesk_clean_content()}}
+        {{zendesk_analyze_ticket()}}
+    {% endif %}
+
 
 {%- else -%}
     
@@ -23,13 +28,17 @@
     {% for db in production_databases %}
         create schema if not exists "{{ target.database | trim }}_{{ db | trim}}".{{target.schema}};
     {% endfor %}
+    
     {{sfdc_id_15_to_18()}}
     {{regexp_substr_to_array()}}
     {{crc32()}}
     {{parse_bigquery_object_array()}}
-    {{zendesk_clean_content()}}
-    {{zendesk_analyze_ticket()}}
 
+
+    {% if schema_exists((target.database | trim) ~ '_' ~ (db_prod | trim) , 'COMMON_PREP') %}
+        {{zendesk_clean_content()}}
+        {{zendesk_analyze_ticket()}}
+    {% endif %}
 {%- endif -%}
 
 

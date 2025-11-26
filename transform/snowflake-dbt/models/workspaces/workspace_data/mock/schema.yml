@@ -12,6 +12,9 @@ sources:
 models:
     - name: data_type_mock_table
       description: This table with mock data used for development.
+      meta:
+        atlan:
+          domainName: "Marketing"
       versions:
         - v: 1
           defined_in: data_type_mock_table.sql

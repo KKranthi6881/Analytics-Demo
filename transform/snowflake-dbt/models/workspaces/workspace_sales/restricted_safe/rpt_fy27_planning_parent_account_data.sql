@@ -125,7 +125,9 @@ fy27_base AS (
     duo_arr,
     icp_tier,
     lam_dev_count_parent,
-    lam_dev_count_child
+    lam_dev_count_child,
+    sic_code,
+    is_pe_investment_sic
   FROM rpt_fy27_planning_account_data
   WHERE (du_region != 'JIHU' OR du_region IS NULL)
     AND carving_segment NOT IN ('JIHU')
@@ -143,16 +145,16 @@ no_split_parent_exceptions AS (
     UNION ALL SELECT '0016100001HGPYwAAP' AS parent_id, 'AMER' AS carving_geo, 'EAST' AS carving_region, 'NE' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '00161000008ptefAAA' AS parent_id, 'AMER' AS carving_geo, 'WEST' AS carving_region, 'NORTH' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '0016100001QRxpHAAT' AS parent_id, 'AMER' AS carving_geo, 'EAST' AS carving_region, 'SE' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100000NmTVx' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100000NmTWT' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100000fdsC1' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '00161000004zqHU' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '00161000015M5IF' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100001bNIKm' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'NORNET' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100000AYw37' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100000KvabX' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '001PL000005q46O' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '001PL00000MbI15' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000NmTVxAAN' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000NmTWTAA3' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000fdsC1AAI' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000015O9YnAAK' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000015M5IFAA0' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100001bNIKmAAO' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'NORNET' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000AYw37AAD' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100000KvabXAAR' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '001PL000005q46OYAQ' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '001PL00000MbI15YAF' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     --UNION ALL SELECT '' AS parent_id, '' AS carving_geo, '' AS carving_region, '' AS carving_area, '' AS carving_segment, '' AS exception_comment
 ),
 
@@ -234,8 +236,24 @@ domestic_parent_regions AS (
     MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS has_tier1_icp,
     MAX(CASE WHEN icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) AS has_tier2_icp,
 
+    -- Mutually exclusive ICP flags
+    MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS is_tier1_icp,
+    CASE 
+      WHEN MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) = 0 
+       AND MAX(CASE WHEN icp_tier = 'ICP Tier 2' THEN 1 ELSE 0 END) = 1 
+      THEN 1 ELSE 0 
+    END AS is_tier2_icp,
+    CASE 
+      WHEN MAX(CASE WHEN icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) = 0 
+      THEN 1 ELSE 0 
+    END AS is_non_icp,
+
     MAX(CASE WHEN pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
     MAX(CASE WHEN pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
+
+    SUM(is_pe_investment_sic) AS pe_investment_child_count,
+    MAX(is_pe_investment_sic) AS has_pe_investment_sic,
+
     SUM(cur_arr) AS dp_total_cur_arr,
     SUM(py_cur_arr) AS dp_total_py_cur_arr,
     SUM(py2_cur_arr) AS dp_total_py2_cur_arr,
@@ -290,16 +308,26 @@ no_split_parent_aggregation AS (
     MAX(CASE WHEN c.cur_arr > 0 THEN 1 ELSE 0 END) AS has_customer,
     COUNT(DISTINCT c.child_id) AS child_count,
     MAX(c.global_max_emp_count) AS domestic_parent_max_emp_count,
-    MAX(CASE 
-      WHEN (COALESCE(c.successful_profile, 0) = 1 OR COALESCE(c.f500, 0) = 1 OR COALESCE(c.target_industry, 0) = 1) AND COALESCE(c.high_ptp, 0) = 1 THEN 1 
-      ELSE 0 
-    END) AS has_tier1_icp,
-    MAX(CASE 
-      WHEN (COALESCE(c.successful_profile, 0) = 1 OR COALESCE(c.f500, 0) = 1 OR COALESCE(c.target_industry, 0) = 1) OR COALESCE(c.high_ptp, 0) = 1 THEN 1 
-      ELSE 0 
-    END) AS has_tier2_icp,
+    MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS has_tier1_icp,
+    MAX(CASE WHEN c.icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) AS has_tier2_icp,
+  
+    -- Mutually exclusive ICP flags
+    MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS is_tier1_icp,
+    CASE 
+      WHEN MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) = 0 
+       AND MAX(CASE WHEN c.icp_tier = 'ICP Tier 2' THEN 1 ELSE 0 END) = 1 
+      THEN 1 ELSE 0 
+    END AS is_tier2_icp,
+    CASE 
+      WHEN MAX(CASE WHEN c.icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) = 0 
+      THEN 1 ELSE 0 
+    END AS is_non_icp,
     MAX(CASE WHEN c.pubsec_type = 'US-PubSec' THEN 1 ELSE 0 END) AS is_us_pubsec,
     MAX(CASE WHEN c.pubsec_type = 'ROW-PubSec' THEN 1 ELSE 0 END) AS is_row_pubsec,
+
+    SUM(c.is_pe_investment_sic) AS pe_investment_child_count,
+    MAX(c.is_pe_investment_sic) AS has_pe_investment_sic,
+
     SUM(c.cur_arr) AS dp_total_cur_arr,
     SUM(c.py_cur_arr) AS dp_total_py_cur_arr,
     SUM(c.py2_cur_arr) AS dp_total_py2_cur_arr,
@@ -365,6 +393,7 @@ domestic_parent_representative AS (
     c.carving_region,
     c.area,
     c.segment,
+    c.child_name,
     c.crm_account_owner_geo,           
     c.crm_account_owner_region,        
     c.crm_account_owner_area,         
@@ -401,6 +430,7 @@ domestic_parent_attributes AS (
     carving_region,
     area AS carving_area,
     segment,
+    child_name AS domestic_parent_account_name,
     crm_account_owner_geo,           
     crm_account_owner_region,        
     crm_account_owner_area,         
@@ -424,6 +454,7 @@ domestic_parent_attributes AS (
 no_split_parent_highest_arr_child AS (
   SELECT 
     c.parent_id,
+    c.child_name,
     c.crm_account_owner_geo,
     c.crm_account_owner_region,
     c.crm_account_owner_area,
@@ -452,6 +483,7 @@ no_split_parent_attributes AS (
     nse.carving_region,
     nse.carving_area AS carving_area,
     nse.carving_segment AS segment,
+    h.child_name AS domestic_parent_account_name,
     h.crm_account_owner_geo,
     h.crm_account_owner_region,
     h.crm_account_owner_area,
@@ -493,6 +525,7 @@ domestic_parent_details AS (
     dpa.crm_account_owner_user_segment,
     dpa.global_ultimate_parent_account_name,
     dpa.current_global_account_owner_name,
+    dpa.domestic_parent_account_name,
     dpa.global_parent_country,
     dpa.global_parent_state,
     dpa.global_parent_city,
@@ -525,9 +558,10 @@ domestic_parent_details AS (
 )
 
 SELECT 
-  parent_id,
+  parent_id AS global_ultimate_parent_account_id,
   CONCAT(du_region, '_', parent_id) AS domestic_id,
-  global_ultimate_parent_account_name AS parent_account_name,
+  global_ultimate_parent_account_name,
+  domestic_parent_account_name,
   parent_industry,
   current_global_account_owner_name AS current_global_owner,
   du_region,
@@ -571,6 +605,10 @@ SELECT
 
   child_count,
   domestic_parent_max_emp_count,
+
+  is_tier1_icp,
+  is_tier2_icp,
+  is_non_icp,
 
   has_tier1_icp,
   has_tier2_icp,
@@ -673,7 +711,9 @@ END AS segment_change_recommended,
   dp_total_fy27_sub_atr AS total_fy27_sub_atr,
 
   sum_of_domestic_parent_max_emp_counts AS parent_total_emp_across_dpas,
-  number_of_domestic_parents AS parent_dpa_count
+  number_of_domestic_parents AS parent_dpa_count,
+  pe_investment_child_count,
+  has_pe_investment_sic
   
 FROM domestic_parent_details
 ORDER BY 

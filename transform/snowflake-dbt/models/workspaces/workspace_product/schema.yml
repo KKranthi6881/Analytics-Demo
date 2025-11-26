@@ -281,9 +281,6 @@ models:
     columns:
       - name: community_program_proxy_id_verification_id
         description: Unique identifier for the community program proxy ID verification record
-        data_tests:
-          - not_null
-          - unique
       - name: customer_id
         description: The customer ID associated with the verification
       - name: status

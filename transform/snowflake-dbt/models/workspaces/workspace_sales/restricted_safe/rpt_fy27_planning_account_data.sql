@@ -46,6 +46,8 @@ dnb AS (
     dnbconnect__dunsnumber__c AS duns_number,
     primindustcode_ussicv4__c AS sic_code
   FROM {{ source('salesforce', 'dnb_connect_company_profile') }}
+  WHERE dnbconnect__dunsnumber__c IS NOT NULL
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dnbconnect__dunsnumber__c ORDER BY primindustcode_ussicv4__c) = 1
 ),
 
 -- Calculate developer percentages by industry and segment
@@ -400,7 +402,7 @@ ci_utilization AS (
 
 ),
 
-version_17_2_seat_count_cte_1 AS (
+version_18_2_seat_count_cte_1 AS (
 
   SELECT
     mart_arr.arr_month,
@@ -411,33 +413,43 @@ version_17_2_seat_count_cte_1 AS (
     mart_arr.product_tier_name,
     mart_arr.product_delivery_type,
     rpt_product_usage_health_score.license_user_count,
+    CASE 
+      WHEN mart_arr.is_arpu = TRUE AND mart_arr.is_licensed_user_base_product = TRUE 
+      THEN mart_arr.quantity 
+    END AS seats,
+    CASE 
+      WHEN rpt_product_usage_health_score.license_user_count IS NULL 
+        AND mart_arr.product_delivery_type != 'SaaS'
+      THEN seats  
+      ELSE 0  
+    END AS unknown_version_seats,
     MAX(rpt_product_usage_health_score.cleaned_version) AS gitlab_version,
     CASE
       WHEN
         (
-          LEFT(gitlab_version, 4) = '17.2'
-          OR LEFT(gitlab_version, 4) = '17.2'
-          OR LEFT(gitlab_version, 4) = '17.3'
-          OR LEFT(gitlab_version, 4) = '17.4'
-          OR LEFT(gitlab_version, 4) = '17.5'
+          LEFT(gitlab_version, 4) = '18.2'
+          OR LEFT(gitlab_version, 4) = '18.3'
+          OR LEFT(gitlab_version, 4) = '18.4'
+          OR LEFT(gitlab_version, 4) = '18.5'
+          OR LEFT(gitlab_version, 4) = '18.6'
           OR mart_arr.product_delivery_type = 'SaaS'
         )
         AND mart_arr.product_tier_name LIKE '%Ultimate%'
         THEN rpt_product_usage_health_score.license_user_count
-    END                                                 AS "# Ultimate Seats Gitlab 17.2+",
+    END                                                 AS "# Ultimate Seats Gitlab 18.2+",
     CASE
       WHEN
         (
-          LEFT(gitlab_version, 4) = '17.2'
-          OR LEFT(gitlab_version, 4) = '17.2'
-          OR LEFT(gitlab_version, 4) = '17.3'
-          OR LEFT(gitlab_version, 4) = '17.4'
-          OR LEFT(gitlab_version, 4) = '17.5'
+          LEFT(gitlab_version, 4) = '18.2'
+          OR LEFT(gitlab_version, 4) = '18.3'
+          OR LEFT(gitlab_version, 4) = '18.4'
+          OR LEFT(gitlab_version, 4) = '18.5'
+          OR LEFT(gitlab_version, 4) = '18.6'
           OR mart_arr.product_delivery_type = 'SaaS'
         )
         AND mart_arr.product_tier_name LIKE '%Premium%'
         THEN rpt_product_usage_health_score.license_user_count
-    END                                                 AS "# Premium Seats Gitlab 17.2+"
+    END                                                 AS "# Premium Seats Gitlab 18.2+"
   FROM mart_arr
   LEFT JOIN rpt_product_usage_health_score
     ON mart_arr.dim_subscription_id = rpt_product_usage_health_score.dim_subscription_id
@@ -449,13 +461,14 @@ version_17_2_seat_count_cte_1 AS (
 
 ),
 
-version_17_2_seat_count_cte_2 AS (
+version_18_2_seat_count_cte_2 AS (
 
   SELECT
     dim_crm_account_id,
-    SUM("# Ultimate Seats Gitlab 17.2+") AS "Total Ultimate Seats on Gitlab 17.2+",
-    SUM("# Premium Seats Gitlab 17.2+")  AS "Total Premium Seats on Gitlab 17.2+"
-  FROM version_17_2_seat_count_cte_1
+    SUM("# Ultimate Seats Gitlab 18.2+") AS "Total Ultimate Seats on Gitlab 18.2+",
+    SUM("# Premium Seats Gitlab 18.2+")  AS "Total Premium Seats on Gitlab 18.2+",
+    SUM(unknown_version_seats)               AS unknown_version_seats
+  FROM version_18_2_seat_count_cte_1
   GROUP BY 1
 
 ),
@@ -590,7 +603,8 @@ arr AS (
     SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                                 AS cur_ultimate_arr,
     SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                                  AS cur_premium_arr,
     SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END) AS cur_ultimate_seats,
-    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END) AS cur_premium_seats
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE AND is_licensed_user_base_product = TRUE THEN quantity END) AS cur_premium_seats,
+    SUM(CASE WHEN LOWER(product_tier_name) LIKE '%dedicated%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)                                                                AS cur_dedicated_arr
 
   FROM mart_arr
   GROUP BY 1
@@ -705,6 +719,21 @@ max_ptp_score AS (
     ON score_date.dim_marketing_contact_id = mart_marketing_contact_no_pii.dim_marketing_contact_id
   LEFT JOIN account
     ON mart_marketing_contact_no_pii.dim_crm_account_id = account.id
+  GROUP BY 1
+
+),
+
+saas_seats AS (
+  SELECT
+    dim_crm_account_id,
+    SUM(CASE 
+      WHEN LOWER(product_tier_name) LIKE '%saas%' 
+        AND is_arpu = TRUE 
+        AND is_licensed_user_base_product = TRUE
+        AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE))
+      THEN quantity 
+    END) AS cur_saas_seats
+  FROM mart_arr
   GROUP BY 1
 
 ),
@@ -1099,7 +1128,6 @@ domestic_parent_regions AS (
   SELECT
     base_with_area.global_ultimate_parent_account_id  AS parent_id,
     base_with_area.du_region,
-    base_with_area.final_geo,
     MAX(CASE WHEN arr.cur_arr > 0 THEN 1 ELSE 0 END)  AS has_customer,
     COUNT(DISTINCT base_with_area.dim_crm_account_id) AS child_count,
     MAX(base_with_area.child_account_employee_count)  AS domestic_parent_max_emp_count
@@ -1108,7 +1136,7 @@ domestic_parent_regions AS (
   LEFT JOIN arr
     ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id
   WHERE base_with_area.du_region IS NOT NULL
-  GROUP BY base_with_area.global_ultimate_parent_account_id, base_with_area.du_region, base_with_area.final_geo
+  GROUP BY base_with_area.global_ultimate_parent_account_id, base_with_area.du_region
 
 ),
 
@@ -1129,6 +1157,58 @@ domestic_parent_totals AS (
 
 ),
 
+domestic_parent_arr AS (
+  SELECT
+    base_with_area.global_ultimate_parent_account_id AS parent_id,
+    base_with_area.du_region,
+    SUM(arr.cur_arr)   AS domestic_parent_cur_arr,
+    SUM(arr.cur_seats) AS domestic_parent_cur_seats,
+    SUM(arr.cur_premium_seats) AS dp_total_premium_seats,
+    SUM(arr.cur_premium_arr)   AS dp_total_premium_arr,
+    SUM(arr.cur_ultimate_seats) AS dp_total_ultimate_seats,
+    SUM(arr.cur_ultimate_arr)   AS dp_total_ultimate_arr,
+    SUM(COALESCE(versioning."Total Ultimate Seats on Gitlab 18.2+", 0)) AS dp_total_ultimate_182_seats,
+    SUM(COALESCE(versioning."Total Premium Seats on Gitlab 18.2+", 0))  AS dp_total_premium_182_seats,
+    SUM(COALESCE(versioning.unknown_version_seats, 0))                  AS dp_total_unknown_version_seats,
+    SUM(COALESCE(saas.cur_saas_seats, 0))                               AS dp_total_saas_seats,
+    SUM(COALESCE(duo.duo_arr, 0))                                       AS dp_total_duo_arr,
+    SUM(CASE WHEN ci.ci_utilization IS NOT NULL 
+        THEN ci.ci_utilization * COALESCE(arr.cur_seats, 0) 
+        ELSE 0 
+    END) AS dp_weighted_ci_sum,
+    SUM(CASE WHEN ci.ci_utilization IS NOT NULL 
+        THEN COALESCE(arr.cur_seats, 0) 
+        ELSE 0 
+    END) AS dp_seats_with_ci,
+    SUM(COALESCE(op.fy27_op, 0)) AS dp_total_fy27_open_pipe,
+    MAX(base_with_area.max_pte_score) AS dp_max_pte_score,
+    MIN(base_with_area.min_ptc_score) AS dp_min_ptc_score,
+    MAX(GREATEST(COALESCE(base_with_area.max_trial_ptp_score, 0), 
+                 COALESCE(base_with_area.max_free_ptp_score, 0))) AS dp_max_ptp_score,
+    MAX(CASE WHEN arr.cur_ultimate_arr > 0 THEN 1 ELSE 0 END) AS dp_has_ultimate_arr,
+    MAX(base_with_area.industry_group) AS dp_industry_group, 
+    SUM(COALESCE(arr.cur_dedicated_arr, 0)) AS dp_total_dedicated_arr
+  FROM base_with_area
+  LEFT JOIN arr
+    ON base_with_area.dim_crm_account_id = arr.dim_crm_account_id
+  LEFT JOIN ci_utilization AS ci
+    ON base_with_area.dim_crm_account_id = ci.dim_crm_account_id
+  LEFT JOIN version_18_2_seat_count_cte_2 AS versioning
+    ON base_with_area.dim_crm_account_id = versioning.dim_crm_account_id
+  LEFT JOIN saas_seats AS saas
+    ON base_with_area.dim_crm_account_id = saas.dim_crm_account_id
+  LEFT JOIN duo_arr AS duo
+    ON base_with_area.dim_crm_account_id = duo.dim_crm_account_id
+  LEFT JOIN op
+    ON base_with_area.dim_crm_account_id = op.dim_crm_account_id
+  WHERE base_with_area.du_region IS NOT NULL
+    AND base_with_area.final_geo IS NOT NULL
+  GROUP BY 
+    base_with_area.global_ultimate_parent_account_id,
+    base_with_area.du_region
+
+),
+
 parent_pe_flag AS (
   SELECT
     global_ultimate_parent_account_id                                                                                     AS parent_id,
@@ -1137,6 +1217,23 @@ parent_pe_flag AS (
     CASE WHEN SUM(is_pe_investment_sic) > 0 THEN 1 ELSE 0 END                                                             AS has_pe_sic_code
   FROM base_with_regions
   GROUP BY 1
+),
+
+account_icp_tier AS (
+  SELECT
+    base_with_area.dim_crm_account_id,
+    CASE
+      WHEN (MAX(base_with_area.f500) = 1 OR MAX(base_with_area.target_industry) = 1) 
+        AND (MAX(base_with_area.global_max_emp_count) > 250 OR MAX(base_with_area.parent_revenue) > 40000000) 
+      THEN 'ICP Tier 1'
+      WHEN MAX(base_with_area.expanded_industry_only) = 1 
+        AND (MAX(base_with_area.global_max_emp_count) > 250 OR MAX(base_with_area.parent_revenue) > 40000000) 
+      THEN 'ICP Tier 2'
+      ELSE 'Non-ICP'
+    END AS icp_tier
+  FROM base_with_area
+  GROUP BY base_with_area.dim_crm_account_id
+
 )
 
 SELECT
@@ -1154,18 +1251,16 @@ SELECT
 
   COALESCE(ci.ci_utilization, 0)                                                                                          AS ci_utilization,
   COALESCE(duo.duo_arr, 0)                                                                                                AS duo_arr,
-  COALESCE(versioning."Total Ultimate Seats on Gitlab 17.2+", 0)                                                          AS "Total Ultimate Seats on Gitlab 17.2+",
-  COALESCE(versioning."Total Premium Seats on Gitlab 17.2+", 0)                                                           AS "Total Premium Seats on Gitlab 17.2+",
+  COALESCE(versioning."Total Ultimate Seats on Gitlab 18.2+", 0)                                                          AS "Total Ultimate Seats on Gitlab 18.2+",
+  COALESCE(versioning."Total Premium Seats on Gitlab 18.2+", 0)                                                           AS "Total Premium Seats on Gitlab 18.2+",
+  COALESCE(versioning.unknown_version_seats, 0)                                                                           AS unknown_version_seats,
+  COALESCE(saas.cur_saas_seats, 0)                                                                                        AS cur_saas_seats,
   open_renewal_opps.count_of_open_renewal_opportunities__c,
   CASE WHEN arr.cur_arr > 0 THEN 'Customer'
     ELSE 'Prospect'
   END                                                                                                                     AS account_type,
   
-  CASE
-    WHEN (base_with_area.f500 = 1 OR base_with_area.target_industry = 1) AND (base_with_area.global_max_emp_count > 250 OR base_with_area.parent_revenue > 40000000) THEN 'ICP Tier 1'
-    WHEN base_with_area.expanded_industry_only = 1 AND (base_with_area.global_max_emp_count > 250 OR base_with_area.parent_revenue > 40000000) THEN 'ICP Tier 2'
-    ELSE 'Non-ICP'
-  END                                                                                                                     AS icp_tier,
+  icp.icp_tier                                                                                                            AS icp_tier,
 
   dp.median_dev_pct                                                                                                       AS child_dev_pct,
 
@@ -1175,6 +1270,182 @@ SELECT
   plc.parent_estimated_dev_count                                                                                          AS lam_dev_count_parent, 
   plc.parent_lam_2_0                                                                                                      AS parent_lam_total,
   ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2) AS parent_lam_distributed,
+
+  dpt.number_of_domestic_parents                                                                                          AS dpa_count,
+  CASE WHEN dpt.number_of_domestic_parents = 1 THEN 1 ELSE 0 END                                                          AS is_single_dpa_upa,
+  CASE 
+    WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_lam_2_0
+    ELSE ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / 
+        NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2)
+  END                                                                                                                     AS domestic_parent_lam,
+  CASE 
+    WHEN dpa.dp_max_pte_score = 5 THEN 1.00
+    WHEN dpa.dp_max_pte_score = 4 THEN 0.95
+    WHEN dpa.dp_max_pte_score = 3 THEN 0.90
+    WHEN dpa.dp_max_pte_score = 2 THEN 0.85
+    WHEN dpa.dp_max_pte_score = 1 THEN 0.75
+    ELSE 0.90
+  END                                                                                                                     AS pte_multiplier,
+  CASE 
+      WHEN dpa.dp_min_ptc_score = 5 THEN 1.00
+      WHEN dpa.dp_min_ptc_score = 4 THEN 0.95
+      WHEN dpa.dp_min_ptc_score = 3 THEN 0.85
+      WHEN dpa.dp_min_ptc_score = 2 THEN 0.70
+      WHEN dpa.dp_min_ptc_score = 1 THEN 0.55
+      ELSE 1.00
+  END                                                                                                                     AS ptc_multiplier,
+  CASE 
+      WHEN dpa.dp_max_ptp_score = 5 THEN 1.00
+      WHEN dpa.dp_max_ptp_score = 4 THEN 0.95
+      WHEN dpa.dp_max_ptp_score = 3 THEN 0.85
+      WHEN dpa.dp_max_ptp_score = 2 THEN 0.75
+      WHEN dpa.dp_max_ptp_score = 1 THEN 0.65
+      ELSE 0.85                                         
+  END                                                                                                                     AS ptp_multiplier,
+
+  GREATEST(0.50, pte_multiplier * ptc_multiplier)                                                                         AS combined_customer_multiplier,
+
+  COALESCE(dpa.dp_total_ultimate_182_seats, 0) AS dp_duo_dap_ultimate_eligible_seats,
+  COALESCE(dpa.dp_total_premium_182_seats, 0)  AS dp_duo_dap_premium_eligible_seats,
+  CASE 
+    WHEN (dp_duo_dap_ultimate_eligible_seats + dp_duo_dap_premium_eligible_seats) > 0 
+      THEN GREATEST(0,
+        (239.40 * dp_duo_dap_ultimate_eligible_seats) +   -- 39.90 × 12 × 0.5
+        (119.40 * dp_duo_dap_premium_eligible_seats) -    -- 19.90 × 12 × 0.5
+        COALESCE(dpa.dp_total_duo_arr, 0)
+      )
+    WHEN COALESCE(dpa.dp_total_unknown_version_seats, 0) > 0 
+      THEN GREATEST(0,
+        (
+          (239.40 * COALESCE(dpa.dp_total_ultimate_seats, 0)) +
+          (119.40 * COALESCE(dpa.dp_total_premium_seats, 0)) -
+          COALESCE(dpa.dp_total_duo_arr, 0)
+        ) * 0.10  -- 10% credit for unknown version
+      )
+    ELSE 0
+  END AS dp_duo_dap_opportunity,
+
+  -- Duo+DAP Score (capped at 2.0)
+  LEAST(DIV0(dp_duo_dap_opportunity, 1000000), 2) AS duo_dap_score,
+
+  DIV0(dpa.dp_weighted_ci_sum, dpa.dp_seats_with_ci) AS dp_weighted_ci_utilization,
+  CASE 
+    WHEN dp_weighted_ci_utilization >= 1.00 THEN 1.00
+    WHEN dp_weighted_ci_utilization >= 0.75 THEN 0.75
+    WHEN dp_weighted_ci_utilization >= 0.50 THEN 0.50
+    WHEN dp_weighted_ci_utilization >= 0.25 THEN 0.25
+    ELSE 0.10
+  END AS dp_ci_weight,
+
+  LEAST(
+    DIV0(dp_ci_weight * COALESCE(dpa.dp_total_premium_seats, 0) * 400, 1000000), 
+    1
+  ) AS ultimate_upgrade_score,
+
+  CASE 
+    WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+    ELSE ROUND(plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+         NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 0)
+  END AS dpa_lam_dev_count,
+
+  CASE 
+    WHEN COALESCE(dpa.dp_total_dedicated_arr, 0) > 0 THEN 0
+
+    WHEN base_with_area.industry_group IN ('FinServ', 'Aerospace & Defense', 'HLS', 'Telcom', 'Automotive', 'Media', 'Public Services')
+      AND COALESCE(dpa.dp_total_ultimate_arr, 0) > 0
+      AND DIV0(COALESCE(dpa.dp_total_saas_seats, 0), NULLIF(dpa.domestic_parent_cur_seats, 0)) <= 0.5
+      AND (
+        CASE 
+          WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+          ELSE ROUND(plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+               NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 0)
+        END
+      ) >= 500
+    THEN 
+      LEAST(
+        CASE 
+          WHEN COALESCE(dpa.dp_total_ultimate_seats, 0) >= 500 THEN 1.0
+          ELSE 0.5
+        END
+        * 
+        DIV0(
+          CASE 
+            WHEN (
+              CASE 
+                WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+                ELSE ROUND(plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+                     NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 0)
+              END
+            ) <= 3000 THEN 500000    
+            WHEN (
+              CASE 
+                WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+                ELSE ROUND(plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+                     NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 0)
+              END
+            ) BETWEEN 3001 AND 5000 THEN 900000
+            WHEN (
+              CASE 
+                WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+                ELSE ROUND(plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+                     NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 0)
+              END
+            ) BETWEEN 5001 AND 10000 THEN 1600000
+            WHEN (
+              CASE 
+                WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+                ELSE ROUND(plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+                     NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 0)
+              END
+            ) BETWEEN 10001 AND 25000 THEN 2100000
+            WHEN (
+              CASE 
+                WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+                ELSE ROUND(plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+                     NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 0)
+              END
+            ) > 25000 THEN 2500000
+            ELSE 0
+          END,
+          1000000
+        ),
+        2.5 
+      )
+    ELSE 0
+  END AS dedicated_score,
+
+  GREATEST(0, 
+    ROUND(
+      CASE 
+        WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_estimated_dev_count
+        ELSE plc.parent_estimated_dev_count * vdp.domestic_parent_max_emp_count / 
+             NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0)
+      END - COALESCE(dpa.domestic_parent_cur_seats, 0), 
+      0
+    )
+  ) AS remaining_seats,
+  ROUND(remaining_seats * DIV0(dpa.domestic_parent_cur_arr, dpa.domestic_parent_cur_seats), 0) AS remaining_seat_opportunity,
+  LEAST(DIV0(remaining_seat_opportunity, 1000000) * 0.25, 1) AS seat_score,
+  DIV0(dpa.dp_total_fy27_open_pipe, 1000000) * 0.25 AS open_pipe_score,
+  ROUND(duo_dap_score + ultimate_upgrade_score + dedicated_score + seat_score, 2) AS customer_score_base,
+
+  ROUND(customer_score_base * combined_customer_multiplier, 2) AS customer_score_adjusted,
+  GREATEST(open_pipe_score, customer_score_adjusted) AS customer_score,
+
+  -- NEW: Prospect Score Calculation
+      CASE
+        WHEN COALESCE(dpa.domestic_parent_cur_arr, 0) > 0 THEN 0  -- DPAs with any ARR get 0 prospect score
+        WHEN COALESCE(ce.carving_segment, pe.carving_segment, base_with_area.carving_segment) = 'SMB' THEN 0
+        ELSE DIV0(
+          CASE 
+            WHEN dpt.number_of_domestic_parents = 1 THEN plc.parent_lam_2_0
+            ELSE ROUND(plc.parent_lam_2_0 * vdp.domestic_parent_max_emp_count / 
+                  NULLIF(dpt.sum_of_domestic_parent_max_emp_counts, 0), 2)
+          END * ptp_multiplier, 
+          1000000
+        )
+      END                                                                                                                 AS prospect_score,
+  COALESCE(arr.cur_dedicated_arr, 0)                                                                                      AS cur_dedicated_arr,
 
   COALESCE(atr.fy24_atr, 0)                                                                                               AS fy24_atr,
   COALESCE(atr.fy25_atr, 0)                                                                                               AS fy25_atr,
@@ -1241,10 +1512,12 @@ LEFT JOIN net_arr_fiscal
   ON base_with_area.dim_crm_account_id = net_arr_fiscal.dim_crm_account_id
 LEFT JOIN ci_utilization AS ci
   ON base_with_area.dim_crm_account_id = ci.dim_crm_account_id
-LEFT JOIN version_17_2_seat_count_cte_2 AS versioning
+LEFT JOIN version_18_2_seat_count_cte_2 AS versioning
   ON base_with_area.dim_crm_account_id = versioning.dim_crm_account_id
 LEFT JOIN duo_arr AS duo
   ON base_with_area.dim_crm_account_id = duo.dim_crm_account_id
+LEFT JOIN saas_seats AS saas
+  ON base_with_area.dim_crm_account_id = saas.dim_crm_account_id
 LEFT JOIN dev_percentages AS dp
   ON base_with_area.parent_industry = dp.industry
     AND base_with_area.carving_segment = dp.segment
@@ -1253,9 +1526,11 @@ LEFT JOIN parent_lam_with_calc AS plc
 LEFT JOIN valid_domestic_parents AS vdp
   ON base_with_area.global_ultimate_parent_account_id = vdp.parent_id
     AND base_with_area.du_region = vdp.du_region
-    AND base_with_area.final_geo = vdp.final_geo
 LEFT JOIN domestic_parent_totals AS dpt
   ON base_with_area.global_ultimate_parent_account_id = dpt.parent_id
+LEFT JOIN domestic_parent_arr AS dpa
+  ON base_with_area.global_ultimate_parent_account_id = dpa.parent_id
+    AND base_with_area.du_region = dpa.du_region
 LEFT JOIN child_exceptions AS ce
   ON base_with_area.dim_crm_account_id = ce.dim_crm_account_id
 LEFT JOIN parent_exceptions AS pe
@@ -1263,3 +1538,5 @@ LEFT JOIN parent_exceptions AS pe
     AND base_with_area.du_region = pe.du_region
 LEFT JOIN parent_pe_flag AS pef
   ON base_with_area.global_ultimate_parent_account_id = pef.parent_id
+LEFT JOIN account_icp_tier AS icp
+  ON base_with_area.dim_crm_account_id = icp.dim_crm_account_id

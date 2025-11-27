@@ -583,3 +583,15 @@ models:
         description: '{{ doc("error_message") }}'
       - name: zuora_response
         description: '{{ doc("zuora_response") }}'
+
+  - name: customers_db_community_program_proxy_id_verifications_source
+    description: '{{ doc("customers_db_community_program_proxy_id_verifications_source") }}'
+    columns:
+      - name: community_program_proxy_id_verification_id
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+      - name: status
+      - name: created_at
+      - name: updated_at

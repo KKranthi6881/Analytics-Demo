@@ -303,3 +303,9 @@ Error message if any
 Response from Zuora API
 
 {% enddocs %}
+
+{% docs customers_db_community_program_proxy_id_verifications_source %}
+
+This model is the data from tap-postgres for the community_program_proxy_id_verifications table from customers.gitlab.com. This table tracks proxy ID verifications for community programs such as EDU, allowing monitoring of strategy program workflows and lead paths. The schema of the database is defined in [this ruby code](https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb).
+
+{% enddocs %}

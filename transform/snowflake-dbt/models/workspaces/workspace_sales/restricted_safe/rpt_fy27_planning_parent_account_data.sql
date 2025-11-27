@@ -622,7 +622,10 @@ domestic_parent_details AS (
     dpa.global_parent_city,
     dpa.global_parent_zip,
     dpa.global_lam_dev_count,
-    dpa.domestic_lam_dev_count,
+    CASE 
+      WHEN dpt.number_of_domestic_parents = 1 THEN dpa.global_lam_dev_count
+      ELSE dpa.domestic_lam_dev_count
+    END AS domestic_lam_dev_count,
     dpa.domestic_parent_country,
     dpa.domestic_parent_state,
     dpa.domestic_parent_city,

@@ -1,7 +1,7 @@
 {{ config({
     "materialized":"incremental",
     "unique_key": "field_name",
-    "merge_exclude_columns": ["discovery_event_id", "discovery_date", "discovery_schema_version", "discovery_schema_url"],
+    "merge_exclude_columns": ["discovery_event_id", "discovery_at", "discovery_schema_version", "discovery_schema_url", "column_data_type"],
     "on_schema_change":"sync_all_columns",
     "tmp_relation_type":"table",
     "full_refresh": only_force_full_refresh(),

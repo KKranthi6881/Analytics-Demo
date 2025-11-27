@@ -123,11 +123,34 @@ fy27_base AS (
     fy27_sub_atr,
     ttm_net_arr,
     duo_arr,
+    cur_dedicated_arr,
     icp_tier,
     lam_dev_count_parent,
     lam_dev_count_child,
     sic_code,
-    is_pe_investment_sic
+    is_pe_investment_sic,
+    "Total Ultimate Seats on Gitlab 18.2+",
+    "Total Premium Seats on Gitlab 18.2+",
+    unknown_version_seats,
+    cur_saas_seats,
+    ci_utilization,
+    industry_group,
+    max_pte_score,
+    min_ptc_score,
+    GREATEST(COALESCE(max_trial_ptp_score, 0), COALESCE(max_free_ptp_score, 0)) AS max_ptp_score,
+    customer_score,
+    prospect_score,
+    duo_dap_score,
+    ultimate_upgrade_score,
+    dedicated_score,
+    seat_score,
+    open_pipe_score,
+    customer_score_base,
+    customer_score_adjusted,
+    pte_multiplier,
+    ptc_multiplier,
+    ptp_multiplier,
+    combined_customer_multiplier
   FROM rpt_fy27_planning_account_data
   WHERE (du_region != 'JIHU' OR du_region IS NULL)
     AND carving_segment NOT IN ('JIHU')
@@ -147,14 +170,14 @@ no_split_parent_exceptions AS (
     UNION ALL SELECT '0016100001QRxpHAAT' AS parent_id, 'AMER' AS carving_geo, 'EAST' AS carving_region, 'SE' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '0016100000NmTVxAAN' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '0016100000NmTWTAA3' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100000fdsC1AAI' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '00161000015O9YnAAK' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0014M00001pfxotQAA' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '00161000004zqHUAAY' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '00161000015M5IFAA0' AS parent_id, 'EMEA' AS carving_geo, 'DACH' AS carving_region, 'DE1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '0016100001bNIKmAAO' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'NORNET' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '0016100000AYw37AAD' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '001PL000006Ip8fYAC' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '0016100000KvabXAAR' AS parent_id, 'EMEA' AS carving_geo, 'NEUR' AS carving_region, 'UKI1' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     UNION ALL SELECT '001PL000005q46OYAQ' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
-    UNION ALL SELECT '001PL00000MbI15YAF' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
+    UNION ALL SELECT '0016100001an7HeAAI' AS parent_id, 'EMEA' AS carving_geo, 'SEUR' AS carving_region, 'FR2' AS carving_area, 'Large' AS carving_segment, '' AS exception_comment
     --UNION ALL SELECT '' AS parent_id, '' AS carving_geo, '' AS carving_region, '' AS carving_area, '' AS carving_segment, '' AS exception_comment
 ),
 
@@ -224,7 +247,7 @@ domestic_parent_regions AS (
   SELECT
     parent_id,
     du_region,
-    carving_geo,
+    NULL AS carving_geo,
     NULL AS carving_region,     
     NULL AS carving_area,      
     NULL AS segment,           
@@ -235,6 +258,18 @@ domestic_parent_regions AS (
     
     MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS has_tier1_icp,
     MAX(CASE WHEN icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) AS has_tier2_icp,
+
+    SUM("Total Ultimate Seats on Gitlab 18.2+") AS dp_total_ultimate_182_seats,
+    SUM("Total Premium Seats on Gitlab 18.2+") AS dp_total_premium_182_seats,
+    SUM(unknown_version_seats) AS dp_total_unknown_version_seats,
+    SUM(cur_saas_seats) AS dp_total_saas_seats,
+    SUM(ci_utilization * cur_seats) AS dp_weighted_ci_sum,
+    SUM(CASE WHEN ci_utilization IS NOT NULL THEN cur_seats ELSE 0 END) AS dp_seats_with_ci,
+    MAX(industry_group) AS dp_industry_group,
+    SUM(cur_dedicated_arr) AS dp_total_dedicated_arr,
+    MAX(max_pte_score) AS dp_max_pte_score,
+    MIN(min_ptc_score) AS dp_min_ptc_score,
+    MAX(max_ptp_score) AS dp_max_ptp_score,
 
     -- Mutually exclusive ICP flags
     MAX(CASE WHEN icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS is_tier1_icp,
@@ -283,7 +318,21 @@ domestic_parent_regions AS (
     SUM(fy27_atr) AS dp_total_fy27_atr,
     SUM(fy27_sub_atr) AS dp_total_fy27_sub_atr,
     SUM(ttm_net_arr) AS dp_total_ttm_net_arr,
-    SUM(duo_arr) AS dp_total_duo_arr
+    SUM(duo_arr) AS dp_total_duo_arr,
+    MAX(customer_score) AS dp_customer_score,
+    MAX(prospect_score) AS dp_prospect_score,
+    MAX(duo_dap_score) AS dp_duo_dap_score,
+    MAX(ultimate_upgrade_score) AS dp_ultimate_upgrade_score,
+    MAX(dedicated_score) AS dp_dedicated_score,
+    MAX(seat_score) AS dp_seat_score,
+    MAX(open_pipe_score) AS dp_open_pipe_score,
+    MAX(customer_score_base) AS dp_customer_score_base,
+    MAX(customer_score_adjusted) AS dp_customer_score_adjusted,
+    MAX(pte_multiplier) AS dp_pte_multiplier,
+    MAX(ptc_multiplier) AS dp_ptc_multiplier,
+    MAX(ptp_multiplier) AS dp_ptp_multiplier,
+    MAX(combined_customer_multiplier) AS dp_combined_customer_multiplier,
+    0 AS is_no_split_exception
   FROM (
     SELECT * FROM child_accounts
     WHERE NOT (
@@ -293,7 +342,7 @@ domestic_parent_regions AS (
     AND parent_id NOT IN (SELECT parent_id FROM no_split_parent_exceptions)
   ) AS filtered_child_accounts
   WHERE du_region IS NOT NULL
-  GROUP BY parent_id, du_region, carving_geo
+  GROUP BY parent_id, du_region
 ),
 
 no_split_parent_aggregation AS (
@@ -310,7 +359,34 @@ no_split_parent_aggregation AS (
     MAX(c.global_max_emp_count) AS domestic_parent_max_emp_count,
     MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS has_tier1_icp,
     MAX(CASE WHEN c.icp_tier IN ('ICP Tier 1', 'ICP Tier 2') THEN 1 ELSE 0 END) AS has_tier2_icp,
-  
+    SUM(c."Total Ultimate Seats on Gitlab 18.2+") AS dp_total_ultimate_182_seats,
+    SUM(c."Total Premium Seats on Gitlab 18.2+") AS dp_total_premium_182_seats,
+    SUM(c.unknown_version_seats) AS dp_total_unknown_version_seats,
+    SUM(c.cur_saas_seats) AS dp_total_saas_seats,
+    SUM(c.ci_utilization * c.cur_seats) AS dp_weighted_ci_sum,
+    SUM(CASE WHEN c.ci_utilization IS NOT NULL THEN c.cur_seats ELSE 0 END) AS dp_seats_with_ci,
+    MAX(c.industry_group) AS dp_industry_group,
+    SUM(c.cur_dedicated_arr) AS dp_total_dedicated_arr, 
+
+    ROUND(
+      DIV0(
+        SUM(COALESCE(c.max_pte_score, 3) * COALESCE(c.cur_seats, 0)),
+        SUM(COALESCE(c.cur_seats, 0))
+      )
+    ) AS dp_max_pte_score,
+    ROUND(
+      DIV0(
+        SUM(COALESCE(c.min_ptc_score, 3) * COALESCE(c.cur_seats, 0)),
+        SUM(COALESCE(c.cur_seats, 0))
+      )
+    ) AS dp_min_ptc_score,
+    ROUND(
+      DIV0(
+        SUM(COALESCE(c.max_ptp_score, 2) * COALESCE(c.cur_seats, 0)),
+        SUM(COALESCE(c.cur_seats, 0))
+      )
+    ) AS dp_max_ptp_score,
+
     -- Mutually exclusive ICP flags
     MAX(CASE WHEN c.icp_tier = 'ICP Tier 1' THEN 1 ELSE 0 END) AS is_tier1_icp,
     CASE 
@@ -357,7 +433,21 @@ no_split_parent_aggregation AS (
     SUM(c.fy27_atr) AS dp_total_fy27_atr,
     SUM(c.fy27_sub_atr) AS dp_total_fy27_sub_atr,
     SUM(c.ttm_net_arr) AS dp_total_ttm_net_arr,
-    SUM(c.duo_arr) AS dp_total_duo_arr
+    SUM(c.duo_arr) AS dp_total_duo_arr,
+    MAX(c.customer_score) AS dp_customer_score,
+    MAX(c.prospect_score) AS dp_prospect_score,
+    MAX(c.duo_dap_score) AS dp_duo_dap_score,
+    MAX(c.ultimate_upgrade_score) AS dp_ultimate_upgrade_score,
+    MAX(c.dedicated_score) AS dp_dedicated_score,
+    MAX(c.seat_score) AS dp_seat_score,
+    MAX(c.open_pipe_score) AS dp_open_pipe_score,
+    MAX(c.customer_score_base) AS dp_customer_score_base,
+    MAX(c.customer_score_adjusted) AS dp_customer_score_adjusted,
+    MAX(c.pte_multiplier) AS dp_pte_multiplier,
+    MAX(c.ptc_multiplier) AS dp_ptc_multiplier,
+    MAX(c.ptp_multiplier) AS dp_ptp_multiplier,
+    MAX(c.combined_customer_multiplier) AS dp_combined_customer_multiplier,
+    1 AS is_no_split_exception
   FROM child_accounts c
   INNER JOIN no_split_parent_exceptions nse
     ON c.parent_id = nse.parent_id
@@ -369,7 +459,7 @@ valid_domestic_parents AS (
   SELECT 
     *
   FROM domestic_parent_regions
-  WHERE has_customer = 1 OR (has_customer = 0 AND child_count >= 0)
+  WHERE has_customer = 1 OR (has_customer = 0 AND child_count > 0)
   
   UNION ALL
   SELECT * FROM no_split_parent_aggregation
@@ -411,7 +501,7 @@ domestic_parent_representative AS (
     c.billing_city,
     c.billing_postal_code,
     ROW_NUMBER() OVER (
-      PARTITION BY c.parent_id, c.du_region, c.carving_geo 
+      PARTITION BY c.parent_id, c.du_region
       ORDER BY 
         c.cur_arr DESC,
         c.child_emp_count DESC,
@@ -515,7 +605,8 @@ all_domestic_parent_attributes AS (
 
 domestic_parent_details AS (
   SELECT 
-    vdp.* EXCLUDE (carving_region, carving_area, segment, exception_comment),  
+    vdp.* EXCLUDE (carving_geo, carving_region, carving_area, segment, exception_comment),
+    COALESCE(vdp.carving_geo, dpa.carving_geo) AS carving_geo,
     COALESCE(vdp.carving_region, dpa.carving_region) AS carving_region,  
     COALESCE(vdp.carving_area, dpa.carving_area) AS carving_area,        
     COALESCE(vdp.segment, dpa.segment) AS segment,  
@@ -550,11 +641,175 @@ domestic_parent_details AS (
   LEFT JOIN all_domestic_parent_attributes AS dpa
     ON vdp.parent_id = dpa.parent_id
     AND vdp.du_region = dpa.du_region
-    AND vdp.carving_geo = dpa.carving_geo
   LEFT JOIN parent_lam_with_calc AS plc
     ON vdp.parent_id = plc.parent_id
   LEFT JOIN domestic_parent_totals AS dpt
     ON vdp.parent_id = dpt.parent_id
+),
+
+domestic_parent_base_calcs AS (
+  SELECT 
+    dpd.*,
+    plc.parent_estimated_dev_count,
+    CASE 
+      WHEN dpd.dp_max_pte_score = 5 THEN 1.00
+      WHEN dpd.dp_max_pte_score = 4 THEN 0.95
+      WHEN dpd.dp_max_pte_score = 3 THEN 0.90
+      WHEN dpd.dp_max_pte_score = 2 THEN 0.85
+      WHEN dpd.dp_max_pte_score = 1 THEN 0.75
+      ELSE 0.90
+    END AS calc_pte_multiplier,
+    CASE 
+      WHEN dpd.dp_min_ptc_score = 5 THEN 1.00
+      WHEN dpd.dp_min_ptc_score = 4 THEN 0.95
+      WHEN dpd.dp_min_ptc_score = 3 THEN 0.85
+      WHEN dpd.dp_min_ptc_score = 2 THEN 0.70
+      WHEN dpd.dp_min_ptc_score = 1 THEN 0.55
+      ELSE 1.00
+    END AS calc_ptc_multiplier,
+    CASE 
+      WHEN dpd.dp_max_ptp_score = 5 THEN 1.00
+      WHEN dpd.dp_max_ptp_score = 4 THEN 0.95
+      WHEN dpd.dp_max_ptp_score = 3 THEN 0.85
+      WHEN dpd.dp_max_ptp_score = 2 THEN 0.75
+      WHEN dpd.dp_max_ptp_score = 1 THEN 0.65
+      ELSE 0.85
+    END AS calc_ptp_multiplier,
+
+    CASE 
+      WHEN dpd.is_no_split_exception = 1 THEN plc.parent_estimated_dev_count
+      ELSE ROUND(plc.parent_estimated_dev_count * dpd.domestic_parent_max_emp_count / 
+           NULLIF(dpd.sum_of_domestic_parent_max_emp_counts, 0), 0)
+    END AS effective_dev_count,
+
+    CASE 
+      WHEN dpd.is_no_split_exception = 1 THEN dpd.parent_lam_2_0
+      ELSE ROUND(dpd.parent_lam_2_0 * dpd.domestic_parent_max_emp_count / 
+           NULLIF(dpd.sum_of_domestic_parent_max_emp_counts, 0), 2)
+    END AS effective_lam,
+
+    DIV0(dpd.dp_weighted_ci_sum, dpd.dp_seats_with_ci) AS calc_weighted_ci,
+
+    CASE 
+      WHEN (dpd.dp_total_ultimate_182_seats + dpd.dp_total_premium_182_seats) > 0 
+      THEN GREATEST(0,
+        (239.40 * dpd.dp_total_ultimate_182_seats) +
+        (119.40 * dpd.dp_total_premium_182_seats) -
+        COALESCE(dpd.dp_total_duo_arr, 0)
+      )
+      WHEN COALESCE(dpd.dp_total_unknown_version_seats, 0) > 0 
+      THEN GREATEST(0,
+        (
+          (239.40 * COALESCE(dpd.dp_total_cur_ultimate_seats, 0)) +
+          (119.40 * COALESCE(dpd.dp_total_cur_premium_seats, 0)) -
+          COALESCE(dpd.dp_total_duo_arr, 0)
+        ) * 0.10
+      )
+      ELSE 0
+    END AS calc_duo_dap_opportunity
+  FROM domestic_parent_details AS dpd
+  LEFT JOIN parent_lam_with_calc AS plc
+    ON dpd.parent_id = plc.parent_id
+),
+
+domestic_parent_score_components AS (
+  SELECT 
+    bc.*,
+    GREATEST(0.50, bc.calc_pte_multiplier * bc.calc_ptc_multiplier) AS calc_combined_multiplier,
+    LEAST(DIV0(bc.calc_duo_dap_opportunity, 1000000), 2) AS calc_duo_dap_score,
+    CASE 
+      WHEN bc.calc_weighted_ci >= 1.00 THEN 1.00
+      WHEN bc.calc_weighted_ci >= 0.75 THEN 0.75
+      WHEN bc.calc_weighted_ci >= 0.50 THEN 0.50
+      WHEN bc.calc_weighted_ci >= 0.25 THEN 0.25
+      ELSE 0.10
+    END AS calc_ci_weight,
+
+    GREATEST(0, ROUND(bc.effective_dev_count - COALESCE(bc.dp_total_cur_seats, 0), 0)) AS calc_remaining_seats,
+
+    DIV0(bc.dp_total_fy27_open_pipe, 1000000) * 0.25 AS calc_open_pipe_score,
+    CASE 
+      WHEN COALESCE(bc.dp_total_dedicated_arr, 0) > 0 THEN 0
+      WHEN bc.dp_industry_group IN ('FinServ', 'Aerospace & Defense', 'HLS', 'Telcom', 'Automotive', 'Media', 'Public Services')
+        AND COALESCE(bc.dp_total_cur_ultimate_arr, 0) > 0
+        AND DIV0(COALESCE(bc.dp_total_saas_seats, 0), NULLIF(bc.dp_total_cur_seats, 0)) <= 0.5
+        AND bc.effective_dev_count >= 500
+      THEN 
+        LEAST(
+          CASE WHEN COALESCE(bc.dp_total_cur_ultimate_seats, 0) >= 500 THEN 1.0 ELSE 0.5 END
+          * 
+          DIV0(
+            CASE 
+              WHEN bc.effective_dev_count <= 3000 THEN 500000    
+              WHEN bc.effective_dev_count BETWEEN 3001 AND 5000 THEN 900000
+              WHEN bc.effective_dev_count BETWEEN 5001 AND 10000 THEN 1600000
+              WHEN bc.effective_dev_count BETWEEN 10001 AND 25000 THEN 2100000
+              WHEN bc.effective_dev_count > 25000 THEN 2500000
+              ELSE 0
+            END,
+            1000000
+          ),
+          2.5 
+        )
+      ELSE 0
+    END AS calc_dedicated_score
+
+  FROM domestic_parent_base_calcs AS bc
+),
+domestic_parent_with_scores AS (
+  SELECT 
+    sc.*,
+    LEAST(DIV0(sc.calc_ci_weight * COALESCE(sc.dp_total_cur_premium_seats, 0) * 400, 1000000), 1) AS calc_ultimate_upgrade_score,
+    ROUND(sc.calc_remaining_seats * DIV0(sc.dp_total_cur_arr, sc.dp_total_cur_seats), 0) AS calc_remaining_seat_opportunity,
+    LEAST(DIV0(
+      ROUND(sc.calc_remaining_seats * DIV0(sc.dp_total_cur_arr, sc.dp_total_cur_seats), 0), 
+      1000000
+    ) * 0.25, 1) AS calc_seat_score,
+    CASE
+      WHEN COALESCE(sc.dp_total_cur_arr, 0) > 0 THEN 0
+      WHEN sc.segment = 'SMB' THEN 0
+      ELSE DIV0(sc.effective_lam * sc.calc_ptp_multiplier, 1000000)
+    END AS calc_prospect_score,
+    ROUND(
+      sc.calc_duo_dap_score + 
+      LEAST(DIV0(sc.calc_ci_weight * COALESCE(sc.dp_total_cur_premium_seats, 0) * 400, 1000000), 1) + 
+      sc.calc_dedicated_score + 
+      LEAST(DIV0(
+        ROUND(sc.calc_remaining_seats * DIV0(sc.dp_total_cur_arr, sc.dp_total_cur_seats), 0), 
+        1000000
+      ) * 0.25, 1), 
+      2
+    ) AS calc_customer_score_base,
+    ROUND(
+      ROUND(
+        sc.calc_duo_dap_score + 
+        LEAST(DIV0(sc.calc_ci_weight * COALESCE(sc.dp_total_cur_premium_seats, 0) * 400, 1000000), 1) + 
+        sc.calc_dedicated_score + 
+        LEAST(DIV0(
+          ROUND(sc.calc_remaining_seats * DIV0(sc.dp_total_cur_arr, sc.dp_total_cur_seats), 0), 
+          1000000
+        ) * 0.25, 1), 
+        2
+      ) * sc.calc_combined_multiplier, 
+      2
+    ) AS calc_customer_score_adjusted,
+    GREATEST(
+      sc.calc_open_pipe_score, 
+      ROUND(
+        ROUND(
+          sc.calc_duo_dap_score + 
+          LEAST(DIV0(sc.calc_ci_weight * COALESCE(sc.dp_total_cur_premium_seats, 0) * 400, 1000000), 1) + 
+          sc.calc_dedicated_score + 
+          LEAST(DIV0(
+            ROUND(sc.calc_remaining_seats * DIV0(sc.dp_total_cur_arr, sc.dp_total_cur_seats), 0), 
+            1000000
+          ) * 0.25, 1), 
+          2
+        ) * sc.calc_combined_multiplier, 
+        2
+      )
+    ) AS calc_customer_score
+  FROM domestic_parent_score_components AS sc
 )
 
 SELECT 
@@ -713,9 +968,22 @@ END AS segment_change_recommended,
   sum_of_domestic_parent_max_emp_counts AS parent_total_emp_across_dpas,
   number_of_domestic_parents AS parent_dpa_count,
   pe_investment_child_count,
-  has_pe_investment_sic
-  
-FROM domestic_parent_details
+  has_pe_investment_sic,
+  CASE WHEN is_no_split_exception = 1 THEN calc_customer_score ELSE dp_customer_score END AS customer_score,
+  CASE WHEN is_no_split_exception = 1 THEN calc_prospect_score ELSE dp_prospect_score END AS prospect_score,
+  CASE WHEN is_no_split_exception = 1 THEN calc_duo_dap_score ELSE dp_duo_dap_score END AS duo_dap_score,
+  CASE WHEN is_no_split_exception = 1 THEN calc_ultimate_upgrade_score ELSE dp_ultimate_upgrade_score END AS ultimate_upgrade_score,
+  CASE WHEN is_no_split_exception = 1 THEN calc_dedicated_score ELSE dp_dedicated_score END AS dedicated_score,
+  CASE WHEN is_no_split_exception = 1 THEN calc_seat_score ELSE dp_seat_score END AS seat_score,
+  CASE WHEN is_no_split_exception = 1 THEN calc_open_pipe_score ELSE dp_open_pipe_score END AS open_pipe_score,
+  CASE WHEN is_no_split_exception = 1 THEN calc_customer_score_base ELSE dp_customer_score_base END AS customer_score_base,
+  CASE WHEN is_no_split_exception = 1 THEN calc_customer_score_adjusted ELSE dp_customer_score_adjusted END AS customer_score_adjusted,
+  CASE WHEN is_no_split_exception = 1 THEN calc_pte_multiplier ELSE dp_pte_multiplier END AS pte_multiplier,
+  CASE WHEN is_no_split_exception = 1 THEN calc_ptc_multiplier ELSE dp_ptc_multiplier END AS ptc_multiplier,
+  CASE WHEN is_no_split_exception = 1 THEN calc_ptp_multiplier ELSE dp_ptp_multiplier END AS ptp_multiplier,
+  CASE WHEN is_no_split_exception = 1 THEN calc_combined_multiplier ELSE dp_combined_customer_multiplier END AS combined_customer_multiplier,
+  is_no_split_exception
+FROM domestic_parent_with_scores
 ORDER BY 
   domestic_parent_remaining_lam DESC,
   parent_id,

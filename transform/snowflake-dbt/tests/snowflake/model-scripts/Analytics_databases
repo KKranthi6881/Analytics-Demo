@@ -1,0 +1,11 @@
+-- Landing / raw data
+CREATE DATABASE IF NOT EXISTS ANALYTICS_RAW;
+
+-- Cleansed / prepared layer
+CREATE DATABASE IF NOT EXISTS ANALYTICS_PREP;
+
+-- Curated marts (BI/consumption)
+CREATE DATABASE IF NOT EXISTS ANALYTICS_PROD;
+
+-- Snapshots (historical SCD, etc.)
+CREATE DATABASE IF NOT EXISTS ANALYTICS_SNAPSHOT;

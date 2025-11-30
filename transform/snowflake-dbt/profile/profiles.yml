@@ -1,7 +1,17 @@
-
 gitlab-snowflake:
-  target: prod
+  target: local
   outputs:
+    local:
+      type: snowflake
+      threads: 4
+      account: "QLAGJBO-QG68839"
+      user: "KKONDAPAKA"
+      password: "{{ env_var('DBT_SNOWFLAKE_PASSWORD') }}"
+      database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}"
+      role: "ACCOUNTADMIN"
+      warehouse: "COMPUTE_WH"
+      schema: "{{ env_var('SNOWFLAKE_PREPARATION_SCHEMA') }}"
+      client_session_keep_alive: True
     prod_cleanup:
       type: snowflake
       threads: "{{ env_var('GITLAB_DBT_THREADS', 16) }}"

@@ -1,5 +1,5 @@
 {% macro production_targets() %}
 
-('prod','docs','ci')
+('prod','docs','ci','local')
 
 {% endmacro %}

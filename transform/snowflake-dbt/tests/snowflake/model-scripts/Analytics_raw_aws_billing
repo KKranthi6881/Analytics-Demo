@@ -1,0 +1,191 @@
+CREATE DATABASE IF NOT EXISTS ANALYTICS_RAW;
+CREATE SCHEMA IF NOT EXISTS ANALYTICS_RAW.aws_billing;
+
+-- All 6 tables share the same structure
+CREATE OR REPLACE TABLE ANALYTICS_RAW.aws_billing.dedicated_legacy_0475 (
+  year_mo_partition              VARCHAR,
+  "METADATA$FILE_LAST_MODIFIED"  TIMESTAMP_NTZ,
+  value                          VARIANT
+);
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.aws_billing.dedicated_dev_3675 (
+  year_mo_partition              VARCHAR,
+  "METADATA$FILE_LAST_MODIFIED"  TIMESTAMP_NTZ,
+  value                          VARIANT
+);
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.aws_billing.gitlab_marketplace_5127 (
+  year_mo_partition              VARCHAR,
+  "METADATA$FILE_LAST_MODIFIED"  TIMESTAMP_NTZ,
+  value                          VARIANT
+);
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.aws_billing.itorg_3027 (
+  year_mo_partition              VARCHAR,
+  "METADATA$FILE_LAST_MODIFIED"  TIMESTAMP_NTZ,
+  value                          VARIANT
+);
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.aws_billing.legacy_gitlab_0347 (
+  year_mo_partition              VARCHAR,
+  "METADATA$FILE_LAST_MODIFIED"  TIMESTAMP_NTZ,
+  value                          VARIANT
+);
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.aws_billing.services_org_6953 (
+  year_mo_partition              VARCHAR,
+  "METADATA$FILE_LAST_MODIFIED"  TIMESTAMP_NTZ,
+  value                          VARIANT
+);
+
+
+
+TRUNCATE TABLE ANALYTICS_RAW.aws_billing.dedicated_legacy_0475;
+TRUNCATE TABLE ANALYTICS_RAW.aws_billing.dedicated_dev_3675;
+TRUNCATE TABLE ANALYTICS_RAW.aws_billing.gitlab_marketplace_5127;
+TRUNCATE TABLE ANALYTICS_RAW.aws_billing.itorg_3027;
+TRUNCATE TABLE ANALYTICS_RAW.aws_billing.legacy_gitlab_0347;
+TRUNCATE TABLE ANALYTICS_RAW.aws_billing.services_org_6953;
+
+
+
+
+INSERT INTO ANALYTICS_RAW.aws_billing.dedicated_legacy_0475
+  (year_mo_partition, "METADATA$FILE_LAST_MODIFIED", value)
+SELECT
+  '2024-05'                                 AS year_mo_partition,
+  '2024-06-01 00:00:00'::TIMESTAMP_NTZ      AS "METADATA$FILE_LAST_MODIFIED",
+  PARSE_JSON($$
+  {
+    "bill_bill_type": "Anniversary",
+    "bill_payer_account_id": "111111111111",
+    "bill_billing_period_end_date": "2024-05-31T23:59:59Z",
+    "line_item_usage_account_id": "111111111111",
+    "line_item_product_code": "AmazonEC2",
+    "line_item_line_item_description": "EC2 compute",
+    "line_item_usage_amount": 720,
+    "pricing_unit": "Hrs",
+    "line_item_net_unblended_cost": 120.0,
+    "pricing_public_on_demand_cost": 150.0,
+    "line_item_usage_start_date": "2024-05-01T00:00:00Z",
+    "line_item_usage_end_date": "2024-05-31T23:59:59Z"
+  }
+  $$)                                         AS value;
+
+
+  INSERT INTO ANALYTICS_RAW.aws_billing.dedicated_dev_3675
+  (year_mo_partition, "METADATA$FILE_LAST_MODIFIED", value)
+SELECT
+  '2024-05'                                 AS year_mo_partition,
+  '2024-06-01 00:00:00'::TIMESTAMP_NTZ      AS "METADATA$FILE_LAST_MODIFIED",
+  PARSE_JSON($$
+  {
+    "bill_bill_type": "Anniversary",
+    "bill_payer_account_id": "222222222222",
+    "bill_billing_period_end_date": "2024-05-31T23:59:59Z",
+    "line_item_usage_account_id": "222222222222",
+    "line_item_product_code": "AmazonS3",
+    "line_item_line_item_description": "S3 storage",
+    "line_item_usage_amount": 1000,
+    "pricing_unit": "GB-Mo",
+    "line_item_net_unblended_cost": 25.0,
+    "pricing_public_on_demand_cost": 30.0,
+    "line_item_usage_start_date": "2024-05-01T00:00:00Z",
+    "line_item_usage_end_date": "2024-05-31T23:59:59Z"
+  }
+  $$)                                         AS value;
+
+
+
+  INSERT INTO ANALYTICS_RAW.aws_billing.gitlab_marketplace_5127
+  (year_mo_partition, "METADATA$FILE_LAST_MODIFIED", value)
+SELECT
+  '2024-05'                                 AS year_mo_partition,
+  '2024-06-01 00:00:00'::TIMESTAMP_NTZ      AS "METADATA$FILE_LAST_MODIFIED",
+  PARSE_JSON($$
+  {
+    "bill_bill_type": "Invoice",
+    "bill_payer_account_id": "333333333333",
+    "bill_billing_period_end_date": "2024-05-31T23:59:59Z",
+    "line_item_usage_account_id": "333333333333",
+    "line_item_product_code": "AmazonRDS",
+    "line_item_line_item_description": "RDS instance hours",
+    "line_item_usage_amount": 500,
+    "pricing_unit": "Hrs",
+    "line_item_net_unblended_cost": 80.0,
+    "pricing_public_on_demand_cost": 100.0,
+    "line_item_usage_start_date": "2024-05-01T00:00:00Z",
+    "line_item_usage_end_date": "2024-05-31T23:59:59Z"
+  }
+  $$)                                         AS value;
+
+
+
+  INSERT INTO ANALYTICS_RAW.aws_billing.itorg_3027
+  (year_mo_partition, "METADATA$FILE_LAST_MODIFIED", value)
+SELECT
+  '2024-05'                                 AS year_mo_partition,
+  '2024-06-01 00:00:00'::TIMESTAMP_NTZ      AS "METADATA$FILE_LAST_MODIFIED",
+  PARSE_JSON($$
+  {
+    "bill_bill_type": "Invoice",
+    "bill_payer_account_id": "444444444444",
+    "bill_billing_period_end_date": "2024-05-31T23:59:59Z",
+    "line_item_usage_account_id": "444444444444",
+    "line_item_product_code": "AmazonCloudFront",
+    "line_item_line_item_description": "CDN data transfer",
+    "line_item_usage_amount": 2000,
+    "pricing_unit": "GB",
+    "line_item_net_unblended_cost": 40.0,
+    "pricing_public_on_demand_cost": 50.0,
+    "line_item_usage_start_date": "2024-05-01T00:00:00Z",
+    "line_item_usage_end_date": "2024-05-31T23:59:59Z"
+  }
+  $$)                                         AS value;
+
+
+
+  INSERT INTO ANALYTICS_RAW.aws_billing.legacy_gitlab_0347
+  (year_mo_partition, "METADATA$FILE_LAST_MODIFIED", value)
+SELECT
+  '2024-05'                                 AS year_mo_partition,
+  '2024-06-01 00:00:00'::TIMESTAMP_NTZ      AS "METADATA$FILE_LAST_MODIFIED",
+  PARSE_JSON($$
+  {
+    "bill_bill_type": "Invoice",
+    "bill_payer_account_id": "555555555555",
+    "bill_billing_period_end_date": "2024-05-31T23:59:59Z",
+    "line_item_usage_account_id": "555555555555",
+    "line_item_product_code": "AmazonEKS",
+    "line_item_line_item_description": "EKS cluster hours",
+    "line_item_usage_amount": 300,
+    "pricing_unit": "Hrs",
+    "line_item_net_unblended_cost": 60.0,
+    "pricing_public_on_demand_cost": 70.0,
+    "line_item_usage_start_date": "2024-05-01T00:00:00Z",
+    "line_item_usage_end_date": "2024-05-31T23:59:59Z"
+  }
+  $$)                                         AS value;
+
+
+  INSERT INTO ANALYTICS_RAW.aws_billing.services_org_6953
+  (year_mo_partition, "METADATA$FILE_LAST_MODIFIED", value)
+SELECT
+  '2024-05'                                 AS year_mo_partition,
+  '2024-06-01 00:00:00'::TIMESTAMP_NTZ      AS "METADATA$FILE_LAST_MODIFIED",
+  PARSE_JSON($$
+  {
+    "bill_bill_type": "Anniversary",
+    "bill_payer_account_id": "666666666666",
+    "bill_billing_period_end_date": "2024-05-31T23:59:59Z",
+    "line_item_usage_account_id": "666666666666",
+    "line_item_product_code": "AmazonRedshift",
+    "line_item_line_item_description": "Redshift compute",
+    "line_item_usage_amount": 400,
+    "pricing_unit": "Hrs",
+    "line_item_net_unblended_cost": 90.0,
+    "pricing_public_on_demand_cost": 110.0,
+    "line_item_usage_start_date": "2024-05-01T00:00:00Z",
+    "line_item_usage_end_date": "2024-05-31T23:59:59Z"
+  }
+  $$)                                         AS value;

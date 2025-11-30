@@ -1,0 +1,117 @@
+CREATE SCHEMA IF NOT EXISTS ANALYTICS_RAW.bamboohr;
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.bamboohr.directory (
+  uploaded_at TIMESTAMP_NTZ,
+  jsontext    STRING
+);
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.bamboohr.job_info (
+  uploaded_at TIMESTAMP_NTZ,
+  jsontext    STRING
+);
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.bamboohr.compensation (
+  uploaded_at TIMESTAMP_NTZ,
+  jsontext    STRING
+);
+
+
+
+TRUNCATE TABLE ANALYTICS_RAW.bamboohr.directory;
+TRUNCATE TABLE ANALYTICS_RAW.bamboohr.job_info;
+TRUNCATE TABLE ANALYTICS_RAW.bamboohr.compensation;
+
+INSERT INTO ANALYTICS_RAW.bamboohr.directory (uploaded_at, jsontext)
+VALUES (
+  '2024-05-10 00:00:00',
+  '[
+    {
+      "id": 101,
+      "displayName": "Alice Smith",
+      "jobTitle": "Senior Engineer",
+      "supervisor": "CTO",
+      "workEmail": "alice.smith@example.com"
+    },
+    {
+      "id": 102,
+      "displayName": "Bob Jones",
+      "jobTitle": "Sales Manager",
+      "supervisor": "VP Sales",
+      "workEmail": "bob.jones@example.com"
+    }
+  ]'
+);
+
+INSERT INTO ANALYTICS_RAW.bamboohr.job_info (uploaded_at, jsontext)
+VALUES (
+  '2024-05-10 00:00:00',
+  '[
+    {
+      "id": 1,
+      "employeeId": 101,
+      "jobTitle": "Senior Engineer",
+      "date": "2023-01-01",
+      "department": "Engineering",
+      "division": "R&D",
+      "location": "US",
+      "reportsTo": "CTO"
+    },
+    {
+      "id": 2,
+      "employeeId": 102,
+      "jobTitle": "Sales Manager",
+      "date": "2023-03-01",
+      "department": "Sales",
+      "division": "Go-To-Market",
+      "location": "US",
+      "reportsTo": "VP Sales"
+    }
+  ]'
+);
+
+INSERT INTO ANALYTICS_RAW.bamboohr.compensation (uploaded_at, jsontext)
+VALUES (
+  '2024-05-10 00:00:00',
+  '[
+    {
+      "id": 5001,
+      "employeeId": 101,
+      "startDate": "2023-01-01",
+      "type": "Salary",
+      "reason": "Hire",
+      "paidPer": "Year",
+      "rate": {
+        "value": "150000",
+        "currency": "USD"
+      }
+    },
+    {
+      "id": 5002,
+      "employeeId": 102,
+      "startDate": "2023-03-01",
+      "type": "Salary",
+      "reason": "Hire",
+      "paidPer": "Year",
+      "rate": {
+        "value": "130000",
+        "currency": "USD"
+      }
+    }
+  ]'
+);
+
+
+
+
+CREATE OR REPLACE VIEW ANALYTICS_RAW.bamboohr.jobinfo AS
+SELECT *
+FROM ANALYTICS_RAW.bamboohr.job_info;
+
+
+ALTER TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_users
+  ADD COLUMN hide_no_password BOOLEAN;
+
+-- Optional: set a default value for existing rows
+UPDATE ANALYTICS_RAW.tap_postgres.gitlab_db_users
+SET hide_no_password = FALSE
+WHERE hide_no_password IS NULL;

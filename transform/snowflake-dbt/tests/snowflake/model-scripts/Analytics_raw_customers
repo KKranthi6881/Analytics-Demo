@@ -1,0 +1,87 @@
+CREATE DATABASE IF NOT EXISTS ANALYTICS_RAW;
+CREATE SCHEMA IF NOT EXISTS ANALYTICS_RAW.tap_postgres;
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.customers_db_customers (
+  id                       NUMBER,
+  first_name               VARCHAR,
+  last_name                VARCHAR,
+  email                    VARCHAR,
+  created_at               TIMESTAMP,
+  updated_at               TIMESTAMP,
+  sign_in_count            NUMBER,
+  current_sign_in_at       TIMESTAMP,
+  last_sign_in_at          TIMESTAMP,
+  phone_number             VARCHAR,
+  provider                 VARCHAR,
+  uid                      VARCHAR,
+  country                  VARCHAR,
+  state                    VARCHAR,
+  city                     VARCHAR,
+  vat_code                 VARCHAR,
+  company                  VARCHAR,
+  company_size             VARCHAR,
+  salesforce_account_id    VARCHAR,
+  billable                 BOOLEAN,
+  confirmed_at             TIMESTAMP,
+  confirmation_sent_at     TIMESTAMP,
+  _uploaded_at             NUMBER  -- epoch seconds, used in loaded_at_field
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.customers_db_customers;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.customers_db_customers (
+  id, first_name, last_name, email, created_at, updated_at,
+  sign_in_count, current_sign_in_at, last_sign_in_at,
+  phone_number, provider, uid, country, state, city,
+  vat_code, company, company_size, salesforce_account_id,
+  billable, confirmed_at, confirmation_sent_at, _uploaded_at
+)
+VALUES
+  (
+    1, 'Alice', 'Anderson', 'alice@example.com',
+    '2024-01-10 10:00:00', '2024-05-01 09:00:00',
+    5, '2024-05-01 08:50:00', '2024-04-20 12:00:00',
+    '+1-555-0001', 'password', 'alice-uid-1', 'US', 'CA', 'San Francisco',
+    'US123456789', 'Acme Corp', '201-500', '001XXXXXXXXXXXX', TRUE,
+    '2024-01-10 10:05:00', '2024-01-10 10:02:00',
+    1714550400  -- example epoch seconds
+  ),
+  (
+    2, 'Bob', 'Baker', 'bob@example.com',
+    '2024-02-15 11:00:00', '2024-04-15 15:30:00',
+    3, '2024-04-15 15:00:00', '2024-03-30 09:00:00',
+    '+1-555-0002', 'oauth', 'bob-uid-1', 'UK', 'London', 'London',
+    NULL, 'Beta Ltd', '51-200', '001YYYYYYYYYYYY', TRUE,
+    '2024-02-15 11:10:00', '2024-02-15 11:05:00',
+    1713178800
+  );
+
+
+  CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.customers_db_billing_accounts (
+  id                    NUMBER,
+  zuora_account_id      VARCHAR,
+  zuora_account_name    VARCHAR,
+  salesforce_account_id VARCHAR,
+  created_at            TIMESTAMP,
+  updated_at            TIMESTAMP,
+  _uploaded_at          NUMBER
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.customers_db_billing_accounts;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.customers_db_billing_accounts (
+  id, zuora_account_id, zuora_account_name, salesforce_account_id,
+  created_at, updated_at, _uploaded_at
+)
+VALUES
+  (
+    1001, 'Z-0001', 'Acme Corp Billing', '001XXXXXXXXXXXX',
+    '2024-01-15 09:00:00', '2024-05-01 09:00:00',
+    1714550400
+  ),
+  (
+    1002, 'Z-0002', 'Beta Ltd Billing', '001YYYYYYYYYYYY',
+    '2024-02-20 10:00:00', '2024-04-15 15:30:00',
+    1713178800
+  );
+

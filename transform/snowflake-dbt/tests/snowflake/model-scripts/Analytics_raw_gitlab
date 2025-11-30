@@ -1,0 +1,406 @@
+CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_users (
+  id                              NUMBER,
+  remember_created_at             TIMESTAMP_NTZ,
+  sign_in_count                   NUMBER,
+  current_sign_in_at              TIMESTAMP_NTZ,
+  last_sign_in_at                 TIMESTAMP_NTZ,
+  created_at                      TIMESTAMP_NTZ,
+  updated_at                      TIMESTAMP_NTZ,
+  admin                           BOOLEAN,
+  projects_limit                  NUMBER,
+  failed_attempts                 NUMBER,
+  locked_at                       TIMESTAMP_NTZ,
+  can_create_group                BOOLEAN,
+  can_create_team                 BOOLEAN,
+  state                           VARCHAR,
+  color_scheme_id                 NUMBER,
+  password_expires_at             TIMESTAMP_NTZ,
+  created_by_id                   NUMBER,
+  last_credential_check_at        TIMESTAMP_NTZ,
+  avatar                          VARCHAR,
+  confirmed_at                    TIMESTAMP_NTZ,
+  confirmation_sent_at            TIMESTAMP_NTZ,
+  hide_no_ssh_key                 BOOLEAN,
+  admin_email_unsubscribed_at     TIMESTAMP_NTZ,
+  notification_email              VARCHAR,
+  email                           VARCHAR,
+  public_email                    VARCHAR,
+  commit_email                    VARCHAR,
+  email_opted_in                  BOOLEAN,
+  email_opted_in_source_id        NUMBER,
+  email_opted_in_at               TIMESTAMP_NTZ,
+  dashboard                       NUMBER,
+  project_view                    NUMBER,
+  consumed_timestep               NUMBER,
+  layout                          NUMBER,
+  hide_project_limit              BOOLEAN,
+  otp_grace_period_started_at     TIMESTAMP_NTZ,
+  external                        BOOLEAN,
+  auditor                         BOOLEAN,
+  require_two_factor_authentication_from_group BOOLEAN,
+  two_factor_grace_period         NUMBER,
+  last_activity_on                TIMESTAMP_NTZ,
+  notified_of_own_activity        BOOLEAN,
+  preferred_language              VARCHAR,
+  theme_id                        NUMBER,
+  accepted_term_id                NUMBER,
+  private_profile                 BOOLEAN,
+  roadmap_layout                  NUMBER,
+  include_private_contributions   BOOLEAN,
+  group_view                      NUMBER,
+  managing_group_id               NUMBER,
+  username                        VARCHAR,
+  first_name                      VARCHAR,
+  last_name                       VARCHAR,
+  color_mode_id                   VARCHAR,
+  name                            VARCHAR,
+  user_type                       NUMBER,
+  _uploaded_at                    NUMBER
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_users;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.gitlab_db_users (
+  id, created_at, updated_at, state, email, notification_email,
+  public_email, commit_email, username, first_name, last_name,
+  projects_limit, last_activity_on, admin, external, auditor,
+  email_opted_in, user_type, _uploaded_at
+) VALUES (
+  1001,
+  '2024-05-01 10:00:00', '2024-05-10 12:00:00', 'active',
+  'dev1@example.com', 'dev1@example.com',
+  'dev1_public@example.com', 'dev1_commits@example.com',
+  'dev1', 'Dev', 'One',
+  100, '2024-05-10 11:00:00',
+  FALSE, FALSE, FALSE,
+  TRUE, 0,
+  1714550400
+);
+
+
+
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_projects (
+  id                                       NUMBER,
+  description                              VARCHAR,
+  import_source                            VARCHAR,
+  issues_template                          VARCHAR,
+  name                                     VARCHAR,
+  path                                     VARCHAR,
+  import_url                               VARCHAR,
+  merge_requests_template                  VARCHAR,
+  created_at                               TIMESTAMP_NTZ,
+  updated_at                               TIMESTAMP_NTZ,
+  creator_id                               NUMBER,
+  namespace_id                             NUMBER,
+  last_activity_at                         TIMESTAMP_NTZ,
+  visibility_level                         NUMBER,
+  archived                                 BOOLEAN,
+  avatar                                   VARCHAR,
+  star_count                               NUMBER,
+  merge_requests_rebase_enabled            BOOLEAN,
+  import_type                              VARCHAR,
+  approvals_before_merge                   NUMBER,
+  reset_approvals_on_push                  BOOLEAN,
+  merge_requests_ff_only_enabled           BOOLEAN,
+  mirror                                   BOOLEAN,
+  mirror_user_id                           NUMBER,
+  shared_runners_enabled                   BOOLEAN,
+  build_allow_git_fetch                    BOOLEAN,
+  build_timeout                            NUMBER,
+  mirror_trigger_builds                    BOOLEAN,
+  pending_delete                           BOOLEAN,
+  public_builds                            BOOLEAN,
+  last_repository_check_failed             BOOLEAN,
+  last_repository_check_at                 TIMESTAMP_NTZ,
+  container_registry_enabled               BOOLEAN,
+  only_allow_merge_if_pipeline_succeeds    BOOLEAN,
+  has_external_issue_tracker               BOOLEAN,
+  repository_storage                       VARCHAR,
+  repository_read_only                     BOOLEAN,
+  request_access_enabled                   BOOLEAN,
+  has_external_wiki                        BOOLEAN,
+  ci_config_path                           VARCHAR,
+  lfs_enabled                              BOOLEAN,
+  only_allow_merge_if_all_discussions_are_resolved BOOLEAN,
+  repository_size_limit                    NUMBER,
+  printing_merge_request_link_enabled      BOOLEAN,
+  auto_cancel_pending_pipelines            NUMBER,
+  service_desk_enabled                     BOOLEAN,
+  delete_error                             VARCHAR,
+  last_repository_updated_at               TIMESTAMP_NTZ,
+  storage_version                          NUMBER,
+  resolve_outdated_diff_discussions        BOOLEAN,
+  disable_overriding_approvers_per_merge_request BOOLEAN,
+  remote_mirror_available_overridden       BOOLEAN,
+  only_mirror_protected_branches           BOOLEAN,
+  pull_mirror_available_overridden         BOOLEAN,
+  mirror_overwrites_diverged_branches      BOOLEAN,
+  external_authorization_classification_label VARCHAR,
+  project_namespace_id                     NUMBER,
+  _uploaded_at                             NUMBER
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_projects;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.gitlab_db_projects (
+  id, description, import_source, issues_template, name, path,
+  import_url, created_at, updated_at, creator_id, namespace_id,
+  last_activity_at, visibility_level, archived, star_count,
+  shared_runners_enabled, lfs_enabled, project_namespace_id, _uploaded_at
+) VALUES (
+  2001,
+  'Demo project for analytics', NULL, NULL,
+  'demo-project', 'demo-project',
+  'https://gitlab.com/example/demo-project.git',
+  '2024-05-01 10:00:00', '2024-05-10 12:00:00',
+  1001, 5001,
+  '2024-05-10 11:30:00',
+  20,         -- e.g. public
+  FALSE,
+  5,
+  TRUE, TRUE,
+  5001,
+  1714550400
+);
+
+
+
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_projects (
+  id                                       NUMBER,
+  description                              VARCHAR,
+  import_source                            VARCHAR,
+  issues_template                          VARCHAR,
+  name                                     VARCHAR,
+  path                                     VARCHAR,
+  import_url                               VARCHAR,
+  merge_requests_template                  VARCHAR,
+  created_at                               TIMESTAMP_NTZ,
+  updated_at                               TIMESTAMP_NTZ,
+  creator_id                               NUMBER,
+  namespace_id                             NUMBER,
+  last_activity_at                         TIMESTAMP_NTZ,
+  visibility_level                         NUMBER,
+  archived                                 BOOLEAN,
+  avatar                                   VARCHAR,
+  star_count                               NUMBER,
+  merge_requests_rebase_enabled            BOOLEAN,
+  import_type                              VARCHAR,
+  approvals_before_merge                   NUMBER,
+  reset_approvals_on_push                  BOOLEAN,
+  merge_requests_ff_only_enabled           BOOLEAN,
+  mirror                                   BOOLEAN,
+  mirror_user_id                           NUMBER,
+  shared_runners_enabled                   BOOLEAN,
+  build_allow_git_fetch                    BOOLEAN,
+  build_timeout                            NUMBER,
+  mirror_trigger_builds                    BOOLEAN,
+  pending_delete                           BOOLEAN,
+  public_builds                            BOOLEAN,
+  last_repository_check_failed             BOOLEAN,
+  last_repository_check_at                 TIMESTAMP_NTZ,
+  container_registry_enabled               BOOLEAN,
+  only_allow_merge_if_pipeline_succeeds    BOOLEAN,
+  has_external_issue_tracker               BOOLEAN,
+  repository_storage                       VARCHAR,
+  repository_read_only                     BOOLEAN,
+  request_access_enabled                   BOOLEAN,
+  has_external_wiki                        BOOLEAN,
+  ci_config_path                           VARCHAR,
+  lfs_enabled                              BOOLEAN,
+  only_allow_merge_if_all_discussions_are_resolved BOOLEAN,
+  repository_size_limit                    NUMBER,
+  printing_merge_request_link_enabled      BOOLEAN,
+  auto_cancel_pending_pipelines            NUMBER,
+  service_desk_enabled                     BOOLEAN,
+  delete_error                             VARCHAR,
+  last_repository_updated_at               TIMESTAMP_NTZ,
+  storage_version                          NUMBER,
+  resolve_outdated_diff_discussions        BOOLEAN,
+  disable_overriding_approvers_per_merge_request BOOLEAN,
+  remote_mirror_available_overridden       BOOLEAN,
+  only_mirror_protected_branches           BOOLEAN,
+  pull_mirror_available_overridden         BOOLEAN,
+  mirror_overwrites_diverged_branches      BOOLEAN,
+  external_authorization_classification_label VARCHAR,
+  project_namespace_id                     NUMBER,
+  _uploaded_at                             NUMBER
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_projects;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.gitlab_db_projects (
+  id, description, import_source, issues_template, name, path,
+  import_url, created_at, updated_at, creator_id, namespace_id,
+  last_activity_at, visibility_level, archived, star_count,
+  shared_runners_enabled, lfs_enabled, project_namespace_id, _uploaded_at
+) VALUES (
+  2001,
+  'Demo project for analytics', NULL, NULL,
+  'demo-project', 'demo-project',
+  'https://gitlab.com/example/demo-project.git',
+  '2024-05-01 10:00:00', '2024-05-10 12:00:00',
+  1001, 5001,
+  '2024-05-10 11:30:00',
+  20,         -- e.g. public
+  FALSE,
+  5,
+  TRUE, TRUE,
+  5001,
+  1714550400
+);
+
+
+
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_projects_internal_only (
+  id                 NUMBER,
+  description        VARCHAR,
+  name               VARCHAR,
+  path               VARCHAR,
+  import_url         VARCHAR,
+  created_at         TIMESTAMP_NTZ,
+  updated_at         TIMESTAMP_NTZ,
+  namespace_id       NUMBER,
+  _uploaded_at       NUMBER
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_projects_internal_only;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.gitlab_db_projects_internal_only (
+  id, description, name, path, import_url,
+  created_at, updated_at, namespace_id, _uploaded_at
+) VALUES (
+  2001,
+  'Internal description for demo-project',
+  'demo-project-internal',
+  'demo-project-internal',
+  'https://gitlab.com/example/demo-project.git',
+  '2024-05-01 10:00:00', '2024-05-10 12:00:00',
+  5001,
+  1714550400
+);
+
+
+
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_issues (
+  id                         NUMBER,
+  iid                        NUMBER,
+  author_id                  NUMBER,
+  project_id                 NUMBER,
+  milestone_id               NUMBER,
+  sprint_id                  NUMBER,
+  updated_by_id              NUMBER,
+  last_edited_by_id          NUMBER,
+  moved_to_id                NUMBER,
+  created_at                 TIMESTAMP_NTZ,
+  updated_at                 TIMESTAMP_NTZ,
+  last_edited_at             TIMESTAMP_NTZ,
+  closed_at                  TIMESTAMP_NTZ,
+  confidential               BOOLEAN,
+  pgp_is_deleted             BOOLEAN,
+  pgp_is_deleted_updated_at  TIMESTAMP_NTZ,
+  title                      VARCHAR,
+  description                VARCHAR,
+  state_id                   NUMBER,
+  weight                     NUMBER,
+  due_date                   DATE,
+  lock_version               NUMBER,
+  time_estimate              NUMBER,
+  discussion_locked          BOOLEAN,
+  closed_by_id               NUMBER,
+  relative_position          NUMBER,
+  service_desk_reply_to      VARCHAR,
+  duplicated_to_id           NUMBER,
+  promoted_to_epic_id        NUMBER,
+  work_item_type_id          NUMBER,
+  health_status              NUMBER,
+  namespace_id               NUMBER,
+  _uploaded_at               NUMBER
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_issues;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.gitlab_db_issues (
+  id, iid, author_id, project_id, milestone_id, sprint_id,
+  updated_by_id, last_edited_by_id, created_at, updated_at,
+  closed_at, confidential, pgp_is_deleted, title, description,
+  state_id, weight, due_date, lock_version, time_estimate,
+  discussion_locked, closed_by_id, relative_position,
+  service_desk_reply_to, work_item_type_id, health_status,
+  namespace_id, _uploaded_at
+) VALUES (
+  3001, 1,
+  1001,          -- author_id matches user_id
+  2001,          -- project_id matches project_id
+  NULL, NULL,
+  1001, 1001,
+  '2024-05-02 09:00:00', '2024-05-05 10:00:00',
+  NULL,
+  FALSE, FALSE,
+  'Demo issue: onboarding',
+  'This is a demo issue for analytics.',
+  1,            -- state_id (mapped to open)
+  3,
+  '2024-05-10',
+  1,
+  3600,
+  FALSE,
+  NULL,
+  100,
+  'support@example.com',
+  1,
+  1,
+  5001,
+  1714636800
+);
+
+
+
+CREATE OR REPLACE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_issues_internal_only (
+  id                         NUMBER,
+  iid                        NUMBER,
+  title                      VARCHAR,
+  description                VARCHAR,
+  project_id                 NUMBER,
+  service_desk_reply_to      VARCHAR,
+  _uploaded_at               NUMBER
+);
+
+TRUNCATE TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_issues_internal_only;
+
+INSERT INTO ANALYTICS_RAW.tap_postgres.gitlab_db_issues_internal_only (
+  id, iid, title, description, project_id, service_desk_reply_to, _uploaded_at
+) VALUES (
+  3001, 1,
+  'Internal title: demo onboarding',
+  'Internal-only description for demo issue.',
+  2001,
+  'support@example.com',
+  1714636800
+);
+
+
+ALTER TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_issues_internal_only
+  ADD COLUMN updated_at TIMESTAMP_NTZ
+
+
+SNOWFLAKE_SAMPLE_DATA
+  UPDATE ANALYTICS_RAW.tap_postgres.gitlab_db_issues_internal_only
+SET updated_at = '2024-05-05 10:00:00'
+WHERE id = 3001;
+
+
+
+DESC TABLE ANALYTICS_PREP.gitlab_dotcom.gitlab_dotcom_users_dedupe_source;
+
+
+ALTER TABLE ANALYTICS_RAW.tap_postgres.gitlab_db_users
+  ADD COLUMN password_automatically_set BOOLEAN;
+
+-- optional: set a default
+UPDATE ANALYTICS_RAW.tap_postgres.gitlab_db_users
+SET password_automatically_set = FALSE
+WHERE password_automatically_set IS NULL;
